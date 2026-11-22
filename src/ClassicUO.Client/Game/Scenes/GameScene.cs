@@ -707,8 +707,6 @@ namespace ClassicUO.Game.Scenes
                     (graphic is >= 0x0E2D and <= 0x0E33 or >= 0x0A0F and <= 0x0A29 or >= 0x0B1A and <= 0x0B26))
                     _materials.RegisterFlame(obj, x + _offset.X, y + _offset.Y);
 
-                light.SkaraBrazier = ProfileManager.CurrentProfile.EnhancedWorldRendering &&
-                    obj == lightObject && graphic == 0x0E31 && obj.X == 6923 && obj.Y == 226 && WorldMaterials.NearSkaraRift(obj);
                 light.DrawX = x;
                 light.DrawY = y;
                 light.WorldX = obj.X;
@@ -1557,22 +1555,11 @@ namespace ClassicUO.Game.Scenes
                     lightColor -= 0.04f;
                 }
 
-                var ambient = new Vector3(lightColor);
-                if (ProfileManager.CurrentProfile.EnhancedWorldRendering)
-                {
-                    ambient.X *= .85f + .15f * lightColor;
-                    ambient.Z = Math.Min(1f, lightColor * (1.24f - .24f * lightColor));
-                    if (_world.MapIndex == 0)
-                    {
-                        int distance = Math.Max(Math.Abs(_world.Player.X - 6925), Math.Abs(_world.Player.Y - 222));
-                        float night = Math.Clamp((.85f - lightColor) * 2, 0, 1);
-                        float mix = night * Math.Clamp((18 - distance) / 10f, 0, 1);
-                        ambient *= Vector3.Lerp(Vector3.One, new Vector3(.78f, .89f, 1.19f), mix);
-                    }
-                }
                 batcher.GraphicsDevice.Clear(
                     ClearOptions.Target,
-                    new Vector4(ambient, 1),
+                    ProfileManager.CurrentProfile.EnhancedWorldRendering
+                        ? new Vector4(lightColor * (.85f + .15f * lightColor), lightColor, Math.Min(1f, lightColor * (1.24f - .24f * lightColor)), 1)
+                        : new Vector4(lightColor, lightColor, lightColor, 1),
                     0f,
                     0
                 );
@@ -1616,12 +1603,6 @@ namespace ClassicUO.Game.Scenes
                 else
                 {
                     hue.Z = 1f;
-                }
-
-                if (l.SkaraBrazier && ProfileManager.CurrentProfile.UseColoredLights && _materials.SkaraBrazierLight is Texture2D pool)
-                {
-                    batcher.Draw(pool, new Vector2(l.DrawX - 80, l.DrawY - 47), pool.Bounds, new Vector3(0, 0, hue.Z));
-                    continue;
                 }
 
                 hue.X = l.Color;
@@ -1950,7 +1931,6 @@ namespace ClassicUO.Game.Scenes
             public byte Id;
             public ushort Color;
             public bool IsHue;
-            public bool SkaraBrazier;
             public int DrawX,
                 DrawY;
             public ushort WorldX,

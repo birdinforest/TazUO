@@ -867,11 +867,6 @@ namespace ClassicUO.Game.GameObjects
 
                 hueVec = ShaderHueTranslator.GetHueVector(hue, partialHue, hueVec.Z);
 
-                if (ProfileManager.CurrentProfile.EnhancedWorldRendering && owner.IsMounted &&
-                    WorldMaterials.NearSkaraRift(owner) && owner.World.Light.IsometricLevel < .85f &&
-                    !owner.World.Player.IsDead && hueVec.Y <= ShaderHueTranslator.SHADER_PARTIAL_HUED)
-                    hueVec.Y += 60;
-
                 if (spriteInfo.Texture != null)
                 {
                     var pos = new Vector2(x, y);

@@ -20,12 +20,6 @@ internal sealed class WorldMaterials : IDisposable
     private Dictionary<(int X, int Y), (int PixelX, int PixelY, int Z, int Distance)> _lamps = new(), _collecting = new();
     private Texture2D _windMask;
 
-    private Texture2D _riftRim;
-    internal Texture2D SkaraBrazierLight { get; private set; }
-    internal bool HasRiftRim => _riftRim != null;
-    internal static bool NearSkaraRift(GameObject obj) =>
-        obj.World.MapIndex == 0 && Math.Abs(obj.X - 6925) <= 8 && Math.Abs(obj.Y - 222) <= 8 && Math.Abs((int)obj.Z) <= 12;
-
     internal void RegisterFlame(GameObject source, int px, int py)
     {
         if (_wetness <= 0) return;
@@ -57,7 +51,6 @@ internal sealed class WorldMaterials : IDisposable
         bool raining = !disableWeather && world.Weather?.CurrentWeather == WeatherType.WT_RAIN;
         _wetness = MathHelper.Clamp(_wetness + dt * (raining ? .22f : -.035f), 0, 1);
         batcher.SetWorldMaterialFrame(new Vector4(offset.X, offset.Y, tick * .001f, _wetness));
-        if (_riftRim != null) batcher.GraphicsDevice.Textures[5] = _riftRim;
         if (_windMask != null) batcher.GraphicsDevice.Textures[4] = _windMask;
     }
 
@@ -101,17 +94,6 @@ internal sealed class WorldMaterials : IDisposable
     {
         _loaded = true;
         string directory = Path.Combine(AppContext.BaseDirectory, "Data", "WorldMaterials");
-        Texture2D ReadSceneTexture(string name)
-        {
-            try
-            {
-                using var stream = File.OpenRead(Path.Combine(directory, name));
-                return Texture2D.FromStream(device, stream);
-            }
-            catch (Exception ex) { Log.Warn($"World material {name}: {ex.Message}"); return null; }
-        }
-        _riftRim = ReadSceneTexture("skara-rift-rim.png");
-        SkaraBrazierLight = ReadSceneTexture("skara-brazier-light.png");
         string file = Path.Combine(directory, "materials.json");
         if (!File.Exists(file)) return;
         try
@@ -150,10 +132,5 @@ internal sealed class WorldMaterials : IDisposable
         catch (Exception ex) { Log.Warn($"World materials {file}: {ex.Message}"); }
     }
 
-    public void Dispose()
-    {
-        _windMask?.Dispose();
-        _riftRim?.Dispose();
-        SkaraBrazierLight?.Dispose();
-    }
+    public void Dispose() => _windMask?.Dispose();
 }
