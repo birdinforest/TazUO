@@ -6,19 +6,17 @@ using ClassicUO.Game.GameObjects;
 using ClassicUO.Renderer;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace ClassicUO.Game;
 
 // The map and material classification use original UO units, independently of camera zoom and atlas size.
-internal sealed class WorldMaterials : IDisposable
+internal sealed class WorldMaterials
 {
-    internal const int Grass = 12, Water = 13, Stone = 14, Foliage = 15, MaskedFoliage = 16, Rift = 17, PartialRift = 18, SlopeOffset = 40;
+    internal const int Grass = 12, Water = 13, Stone = 14, Rift = 17, PartialRift = 18, SlopeOffset = 40;
     private readonly Dictionary<(bool Land, int Graphic), (int Kind, float Strength)> _entries = new();
     // Lights are discovered as objects draw. Resolve receiving surfaces against the previous
     // complete frame, so reflections do not depend on whether a lamp sorts before the floor.
     private Dictionary<(int X, int Y), (int PixelX, int PixelY, int Z, int Distance)> _lamps = new(), _collecting = new();
-    private Texture2D _windMask;
 
     internal void RegisterFlame(GameObject source, int px, int py)
     {
@@ -39,7 +37,7 @@ internal sealed class WorldMaterials : IDisposable
 
     internal void BeginFrame(World world, UltimaBatcher2D batcher, Point offset, bool disableWeather)
     {
-        if (!_loaded) Load(batcher.GraphicsDevice);
+        if (!_loaded) Load();
         uint tick = Time.Ticks;
         float dt = Math.Min(1, unchecked(tick - _previousTick) * .001f);
         _previousTick = tick;
@@ -51,7 +49,6 @@ internal sealed class WorldMaterials : IDisposable
         bool raining = !disableWeather && world.Weather?.CurrentWeather == WeatherType.WT_RAIN;
         _wetness = MathHelper.Clamp(_wetness + dt * (raining ? .22f : -.035f), 0, 1);
         batcher.SetWorldMaterialFrame(new Vector4(offset.X, offset.Y, tick * .001f, _wetness));
-        if (_windMask != null) batcher.GraphicsDevice.Textures[4] = _windMask;
     }
 
     internal float Strength(GameObject obj, ushort graphic, int mode)
@@ -70,7 +67,7 @@ internal sealed class WorldMaterials : IDisposable
         if (!_entries.TryGetValue((obj is Land, graphic), out var entry))
         {
             if (wet && Contains("water")) return Water;
-            if (foliage) return Foliage;
+            if (foliage) return 0;
             if (obj is Land && Contains("grass")) return Grass;
             if (!Contains("cobblestone") && !Contains("flagstone")) return 0;
         }
@@ -90,7 +87,7 @@ internal sealed class WorldMaterials : IDisposable
         bool Contains(string term) => name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
     }
 
-    private void Load(GraphicsDevice device)
+    private void Load()
     {
         _loaded = true;
         string directory = Path.Combine(AppContext.BaseDirectory, "Data", "WorldMaterials");
@@ -110,20 +107,10 @@ internal sealed class WorldMaterials : IDisposable
                     if (category is not ("land" or "static")) throw new InvalidDataException("Unknown category");
                     int kind = row.GetProperty("material").GetString() switch
                     {
-                        "foliage" => Foliage, "stone" => Stone, "water" => Water, "grass" => Grass,
+                        "foliage" => 0, "stone" => Stone, "water" => Water, "grass" => Grass,
                         _ => throw new InvalidDataException("Unknown material")
                     };
                     float strength = Math.Clamp(row.GetProperty("strength").GetSingle(), 0, 2);
-                    if (category == "land" && kind == Foliage) throw new InvalidDataException("Foliage requires a sprite");
-                    if (kind == Foliage && row.TryGetProperty("useWindMask", out var useMask) && useMask.GetBoolean())
-                    {
-                        if (_windMask == null)
-                        {
-                            using var input = File.OpenRead(Path.Combine(directory, "wind-weight.png"));
-                            _windMask = Texture2D.FromStream(device, input);
-                        }
-                        kind = MaskedFoliage;
-                    }
                     _entries[(category == "land", graphic)] = (kind, strength);
                 }
                 catch (Exception ex) { Log.Warn($"World material {row.GetRawText()}: {ex.Message}"); }
@@ -131,6 +118,4 @@ internal sealed class WorldMaterials : IDisposable
         }
         catch (Exception ex) { Log.Warn($"World materials {file}: {ex.Message}"); }
     }
-
-    public void Dispose() => _windMask?.Dispose();
 }

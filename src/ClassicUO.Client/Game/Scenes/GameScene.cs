@@ -475,7 +475,6 @@ namespace ClassicUO.Game.Scenes
 
             AsyncNetClient.Socket.Disconnected -= SocketOnDisconnected;
             _ = AsyncNetClient.Socket.Disconnect();
-            _materials.Dispose();
             _lightRenderTarget?.Dispose();
             _worldRenderTarget?.Dispose();
             _xbr?.Dispose();

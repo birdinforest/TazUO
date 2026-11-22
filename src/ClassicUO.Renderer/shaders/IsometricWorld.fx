@@ -25,7 +25,6 @@ float2 Viewport;
 float Brightlight;
 float2 TexelSize;
 float4 MaterialFrame; // world projection offset, seconds, precipitation wetness
-sampler WindMask : register(s4);
 
 sampler DrawSampler : register(s0);
 sampler HueSampler0 : register(s1);
@@ -105,33 +104,13 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
     // World draw positions precede camera transforms, including peek, shake and zoom.
     bool slopeMaterial = mode >= 52 && mode <= 54;
     int material = slopeMaterial ? mode - 40 : mode;
-    if (material >= 12 && material <= 16)
+    if (material >= 12 && material <= 14)
     {
         if (color.a == 0) discard;
         float2 p = IN.DrawPosition + MaterialFrame.xy;
         float t = MaterialFrame.z;
         float strength = IN.Hue.x;
         float wave = sin(p.x*.083 + p.y*.14 + t*1.9 + .8*sin(p.y*.057-t));
-        if (material == 15 || material == 16)
-        {
-            float width = floor(IN.Normal.z / 4096);
-            float2 extent = float2(width, IN.Normal.z - width*4096);
-            float2 local = (IN.DrawPosition-IN.Normal.xy)/extent;
-            float weight = 1-smoothstep(.28,.80,local.y);
-            if (material == 16) weight = tex2Dlod(WindMask,float4(saturate(local),0,0)).r;
-            // A continuous blend inside each crown avoids snapping entire scanlines.
-            float2 anchor = IN.Normal.xy + MaterialFrame.xy;
-            float phase = t*1.55 + dot(anchor,float2(.009,.013));
-            float bend = sin(phase + .55*sin(local.x*5 + local.y*3))*weight;
-            float2 stepPx = sign(bend)*float2(1,-1);
-            float2 pixel = floor(local*extent) + stepPx;
-            if (all(pixel >= 0) && all(pixel < extent))
-            {
-                float4 leaf = tex2Dlod(DrawSampler,float4(IN.TexCoord.xy + stepPx*TexelSize,0,0));
-                if (leaf.a > .99)
-                    color.rgb = lerp(color.rgb,leaf.rgb,saturate(abs(bend)*strength*.48));
-            }
-        }
         if (material == 13)
             color.rgb += strength*(.035+.15*pow(saturate(wave),9))*float3(.35,.69,.90);
         if (material == 14)

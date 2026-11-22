@@ -342,7 +342,7 @@ namespace ClassicUO.Game.GameObjects
                     batcher.DrawShadow(artInfo.Texture, pos, artInfo.UV, false, depth + DEPTH_SHADOW_OFFSET);
                 }
 
-                if (hue.Y >= WorldMaterials.Foliage && hue.Y <= WorldMaterials.PartialRift)
+                if (hue.Y >= WorldMaterials.Rift && hue.Y <= WorldMaterials.PartialRift)
                 {
                     // Local coordinates and logical dimensions for sampling inside this animation frame.
                     var bounds = new Vector3(pos.X, pos.Y, artInfo.UV.Width * 4096 + artInfo.UV.Height);
