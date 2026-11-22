@@ -93,6 +93,9 @@ namespace ClassicUO.Game.GameObjects
             posX += (int)Offset.X;
             posY += (int)(Offset.Y + Offset.Z);
 
+            if (currentProfile.EnhancedWorldRendering && !IsHousePreview && State == 0)
+                ApplyWorldMaterial(graphic, ItemData.Name, ItemData.IsWet, ItemData.IsFoliage, ref hueVec);
+
             DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: OutlineColor);
 
             if (ItemData.IsLight)

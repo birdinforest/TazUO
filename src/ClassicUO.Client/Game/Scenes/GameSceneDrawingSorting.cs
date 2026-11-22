@@ -1307,13 +1307,16 @@ namespace ClassicUO.Game.Scenes
                 tileOffY += (int)(zoom * (Camera.Offset.Y - Camera.Offset.X) / 44);
             }
 
+            // Include nearby emitters before their centres enter the viewport.
+            int materialMargin = ProfileManager.CurrentProfile.EnhancedWorldRendering ? 4 : 0;
+            size += materialMargin;
             int realMinRangeX = Math.Max(0, tileOffX - size);
             int realMinRangeY = Math.Max(0, tileOffY - size);
 
             int realMaxRangeX = tileOffX + size;
             int realMaxRangeY = tileOffY + size;
 
-            int drawOffset = (int)(44 / zoom);
+            int drawOffset = (int)((44 + 44 * materialMargin) / zoom);
 
             Point p = Point.Zero;
             p.X -= drawOffset;

@@ -480,6 +480,7 @@ public static class VideoTab
                 new Accessor<bool>(() => profile.AuraOnMouse),
                 search: new SearchMetadata(TazLang.Get("mog_videotab_misc_targetaura"), Keywords: [TazLang.Get("mog_kw_target"), TazLang.Get("mog_kw_aura")])
             ),
+            Option.Checkbox(TazLang.Get("enhanced_world_rendering"), new Accessor<bool>(() => profile.EnhancedWorldRendering)),
             Option.Checkbox(
                 TazLang.Get("mog_videotab_misc_animwater"),
                 new Accessor<bool>(() => profile.AnimatedWaterEffect),

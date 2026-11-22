@@ -379,6 +379,8 @@ namespace ClassicUO.Configuration
         public int TerrainShadowsLevel { get; set => SetProperty(ref field, value); } = 15;
         public int AuraUnderFeetType { get; set => SetProperty(ref field, value); } // 0 = NO, 1 = in warmode, 2 = ctrl+shift, 3 = always
         public bool AuraOnMouse { get; set => SetProperty(ref field, value); } = true;
+        public bool EnhancedWorldRendering { get; set => SetProperty(ref field, value); }
+
         public bool AnimatedWaterEffect { get; set => SetProperty(ref field, value); } = false;
         public bool EnableWeatherEffects { get; set => SetProperty(ref field, value); } = false;
         public bool EnableEnhancedWeather { get; set => SetProperty(ref field, value); } = false;

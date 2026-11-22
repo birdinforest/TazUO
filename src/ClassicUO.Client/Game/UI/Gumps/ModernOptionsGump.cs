@@ -1287,6 +1287,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.BlankLine();
 
+            content.AddToRight(new CheckboxWithLabel(TazLang.Get("enhanced_world_rendering"), isChecked: profile.EnhancedWorldRendering, valueChanged: b => profile.EnhancedWorldRendering = b), true, page);
             content.AddToRight
             (new CheckboxWithLabel(TazLang.Get("mog_video_animwater"), isChecked: profile.AnimatedWaterEffect, valueChanged: (b) => { profile.AnimatedWaterEffect = b; }),
                 true, page);

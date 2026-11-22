@@ -136,6 +136,8 @@ namespace ClassicUO.Renderer
         }
 
 
+        public void SetWorldMaterialFrame(Vector4 frame) => _basicUOEffect.Parameters["MaterialFrame"].SetValue(frame);
+
         public void SetBrightlight(float f) => _basicUOEffect.Brighlight.SetValue(f);
 
         // For IFontStashRenderer

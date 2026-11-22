@@ -292,6 +292,21 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
+        protected int ApplyWorldMaterial(ushort graphic, string name, bool wet, bool foliage, ref Vector3 hue)
+        {
+            if (!_profile.EnhancedWorldRendering || hue.Y != ShaderHueTranslator.SHADER_NONE || World.Player.IsDead)
+                return 0;
+
+            var materials = Scenes.GameScene.Instance.Materials;
+            int mode = materials.Resolve(this, graphic, name, wet, foliage);
+            if (mode != 0)
+            {
+                hue.Y = mode;
+                hue.X = materials.Strength(this, graphic, mode);
+            }
+            return mode;
+        }
+
         protected static void DrawStaticAnimated(
             UltimaBatcher2D batcher,
             ushort graphic,
@@ -327,7 +342,13 @@ namespace ClassicUO.Game.GameObjects
                     batcher.DrawShadow(artInfo.Texture, pos, artInfo.UV, false, depth + DEPTH_SHADOW_OFFSET);
                 }
 
-                if (isWet)
+                if (hue.Y == WorldMaterials.Foliage || hue.Y == WorldMaterials.MaskedFoliage)
+                {
+                    // Local coordinates and logical dimensions for weight lookup within this animation frame.
+                    var bounds = new Vector3(pos.X, pos.Y, artInfo.UV.Width * 4096 + artInfo.UV.Height);
+                    batcher.DrawOutlined(artInfo.Texture, pos, artInfo.UV, hue, bounds, 0f, Vector2.Zero, Vector2.One, SpriteEffects.None, renderDepth);
+                }
+                else if (isWet)
                 {
                     // Draw base layer at slightly lower depth to prevent z-fighting
                     batcher.Draw(

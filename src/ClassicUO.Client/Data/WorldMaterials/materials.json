@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "entries": [
+    { "category": "static", "graphic": 3397, "material": "foliage", "strength": 1.25, "useWindMask": true },
+    { "category": "land", "graphic": 513, "material": "stone", "strength": 0.85 }
+  ]
+}

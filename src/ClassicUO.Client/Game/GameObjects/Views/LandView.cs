@@ -78,6 +78,18 @@ namespace ClassicUO.Game.GameObjects
                     : ShaderHueTranslator.SHADER_NONE;
             }
 
+            bool enhancedWater = false;
+            if (_profile.EnhancedWorldRendering && hue == 0 && !World.Player.IsDead)
+            {
+                var materials = Scenes.GameScene.Instance.Materials;
+                int mode = materials.Resolve(this, Graphic, TileData.Name, TileData.IsWet, false);
+                if (mode != 0)
+                {
+                    enhancedWater = mode == WorldMaterials.Water;
+                    hueVec.X = materials.Strength(this, Graphic, mode);
+                    hueVec.Y = mode + (IsStretched ? WorldMaterials.SlopeOffset : 0);
+                }
+            }
             if (IsStretched)
             {
                 posY += Z * Z_TO_PIXEL_MULTIPLIER;
@@ -110,7 +122,7 @@ namespace ClassicUO.Game.GameObjects
                         posY,
                         hueVec,
                         depth,
-                        _profile.AnimatedWaterEffect && TileData.IsWet
+                        !enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet
                     );
                 }
             }
@@ -123,7 +135,7 @@ namespace ClassicUO.Game.GameObjects
                     var pos = new Vector2(posX, posY);
                     Vector2 scale = Vector2.One;
 
-                    if (_profile.AnimatedWaterEffect && TileData.IsWet)
+                    if (!enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet)
                     {
                         // Draw base water layer for depth effect
                         batcher.Draw(

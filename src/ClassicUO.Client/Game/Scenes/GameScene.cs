@@ -195,6 +195,8 @@ namespace ClassicUO.Game.Scenes
             && ProfileManager.CurrentProfile.UseAlternativeLights;
 
         private uint _lastResync = Time.Ticks;
+        private readonly WorldMaterials _materials = new();
+        internal WorldMaterials Materials => _materials;
         private Matrix _worldRtMatrix;
 
         /// <summary>The crop of <see cref="_worldRenderTarget"/> that fills the viewport this frame.
@@ -473,6 +475,7 @@ namespace ClassicUO.Game.Scenes
 
             AsyncNetClient.Socket.Disconnected -= SocketOnDisconnected;
             _ = AsyncNetClient.Socket.Disconnect();
+            _materials.Dispose();
             _lightRenderTarget?.Dispose();
             _worldRenderTarget?.Dispose();
             _xbr?.Dispose();
@@ -699,6 +702,10 @@ namespace ClassicUO.Game.Scenes
                 {
                     light.Color++;
                 }
+
+                if (ProfileManager.CurrentProfile.EnhancedWorldRendering && ProfileManager.CurrentProfile.UseColoredLights &&
+                    (graphic is >= 0x0E2D and <= 0x0E33 or >= 0x0A0F and <= 0x0A29 or >= 0x0B1A and <= 0x0B26))
+                    _materials.RegisterFlame(obj, x + _offset.X, y + _offset.Y);
 
                 light.DrawX = x;
                 light.DrawY = y;
@@ -1293,6 +1300,7 @@ namespace ClassicUO.Game.Scenes
                 batcher.Draw(
                     _lightRenderTarget,
                     new Rectangle(0, 0, Camera.Bounds.Width, Camera.Bounds.Height),
+                    ProfileManager.CurrentProfile.EnhancedWorldRendering ? _worldSrcRect : (Rectangle?)null,
                     hue
                 );
 
@@ -1425,6 +1433,8 @@ namespace ClassicUO.Game.Scenes
         {
             Profiler.EnterContext("WorldSelection");
             FillGameObjectList();
+            if (ProfileManager.CurrentProfile.EnhancedWorldRendering)
+                _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather);
             Profiler.ExitContext("WorldSelection");
 
             // Always use render target for consistent scaling
@@ -1547,7 +1557,9 @@ namespace ClassicUO.Game.Scenes
 
                 batcher.GraphicsDevice.Clear(
                     ClearOptions.Target,
-                    new Vector4(lightColor, lightColor, lightColor, 1),
+                    ProfileManager.CurrentProfile.EnhancedWorldRendering
+                        ? new Vector4(lightColor * (.85f + .15f * lightColor), lightColor, Math.Min(1f, lightColor * (1.24f - .24f * lightColor)), 1)
+                        : new Vector4(lightColor, lightColor, lightColor, 1),
                     0f,
                     0
                 );

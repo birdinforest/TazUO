@@ -24,6 +24,8 @@ float4x4 WorldMatrix;
 float2 Viewport;
 float Brightlight;
 float2 TexelSize;
+float4 MaterialFrame; // world projection offset, seconds, precipitation wetness
+sampler WindMask : register(s4);
 
 sampler DrawSampler : register(s0);
 sampler HueSampler0 : register(s1);
@@ -43,6 +45,7 @@ struct PS_INPUT
 	float3 TexCoord : TEXCOORD0;
 	float3 Normal	: TEXCOORD1;
 	float3 Hue		: TEXCOORD2;
+    float2 DrawPosition : TEXCOORD3;
 };
 
 float3 get_rgb(float gray, float hue)
@@ -86,6 +89,7 @@ PS_INPUT VertexShaderFunction(VS_INPUT IN)
 	OUT.Position.y += 0.5 / Viewport.y;
 
 	OUT.TexCoord = IN.TexCoord;
+	OUT.DrawPosition = IN.Position.xy;
 	OUT.Normal = IN.Normal;
 	OUT.Hue = IN.Hue;
 
@@ -97,6 +101,59 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
 	float4 color = tex2D(DrawSampler, IN.TexCoord.xy);
 
 	int mode = int(IN.Hue.y);
+
+    // World draw positions precede camera transforms, including peek, shake and zoom.
+    bool slopeMaterial = mode >= 52 && mode <= 54;
+    int material = slopeMaterial ? mode - 40 : mode;
+    if (material >= 12 && material <= 16)
+    {
+        if (color.a == 0) discard;
+        float2 p = IN.DrawPosition + MaterialFrame.xy;
+        float t = MaterialFrame.z;
+        float strength = IN.Hue.x;
+        float sun = sin(p.x*.015 + p.y*.009 + .28*sin(t*.7)) *
+                    sin(p.y*.021 - p.x*.005 + .16*sin(t*.9));
+        float wave = sin(p.x*.083 + p.y*.14 + t*1.9 + .8*sin(p.y*.057-t));
+        if (material == 15 || material == 16)
+        {
+            float width = floor(IN.Normal.z / 4096);
+            float2 extent = float2(width, IN.Normal.z - width*4096);
+            float2 local = (IN.DrawPosition-IN.Normal.xy)/extent;
+            float weight = 1-smoothstep(.28,.80,local.y);
+            if (material == 16) weight = tex2Dlod(WindMask,float4(saturate(local),0,0)).r;
+            float shift = round(sin(p.y*.036+p.x*.008+t*1.8)*weight*strength);
+            float2 delta = float2(shift,0);
+            float4 leaf = tex2Dlod(DrawSampler,float4(IN.TexCoord.xy+delta*TexelSize,0,0));
+            if (local.x*width+shift >= .5 && local.x*width+shift < width && leaf.a > .99) color.rgb=leaf.rgb;
+        }
+        if (material == 12 || material == 15 || material == 16)
+            color.rgb *= lerp(float3(.86,.93,1.02),float3(1.34,1.18,.91),smoothstep(-.48,.62,sun)*saturate(strength));
+        if (material == 13)
+            color.rgb += strength*(.035+.15*pow(saturate(wave),9))*float3(.35,.69,.90);
+        if (material == 14)
+        {
+            float warmth = 0;
+            if (strength >= 64)
+            {
+                float packed = strength-64;
+                float cell = floor(packed/32);
+                strength = (packed-cell*32)/15;
+                float2 lamp = float2(cell-512*floor(cell/512),floor(cell/512));
+                float2 delta = (frac((p-lamp- float2(-8,18))/512+.5)-.5)*512/float2(44,57);
+                warmth = exp2(-2*dot(delta,delta));
+            }
+            float wet = saturate(MaterialFrame.w*strength);
+            float grain = dot(color.rgb,float3(.30,.59,.11));
+            color.rgb = color.rgb*(1-.18*wet)+wet*grain*(float3(.28,.43,.62)+warmth*float3(1.65,.82,.19))*smoothstep(.55,.98,wave);
+            float2 patch = p/float2(86,43);
+            float2 pool = (frac(patch)-float2(.5,.5))*float2(2.5,4.8);
+            float radius = length(pool);
+            float ring = saturate(1-25*abs(radius-frac(t*.42+sin(dot(floor(patch),float2(12,19))))));
+            color.rgb += wet*saturate(1-radius)*(.012+.055*ring)*float3(.42,.66,1);
+        }
+        if (slopeMaterial) color.rgb *= get_light(IN.Normal);
+        return color*IN.Hue.z;
+    }
 
     if (mode == OUTLINE)
     {
