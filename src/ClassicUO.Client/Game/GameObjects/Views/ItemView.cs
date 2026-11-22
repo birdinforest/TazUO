@@ -170,6 +170,9 @@ namespace ClassicUO.Game.GameObjects
 
             if (_profile.EnhancedWorldRendering && !World.Player.IsDead && graphic == 0x1FD4 && hue == 0x497 && Hue == hue)
             {
+                if (WorldMaterials.NearSkaraRift(this) && Scenes.GameScene.Instance.Materials.HasRiftRim &&
+                    (hueVec.Y == ShaderHueTranslator.SHADER_HUED || hueVec.Y == ShaderHueTranslator.SHADER_PARTIAL_HUED))
+                    hueVec.X = -1; // Use the Skara rim palette in place of the ordinary rift hue.
                 if (hueVec.Y == ShaderHueTranslator.SHADER_HUED) hueVec.Y = WorldMaterials.Rift;
                 else if (hueVec.Y == ShaderHueTranslator.SHADER_PARTIAL_HUED) hueVec.Y = WorldMaterials.PartialRift;
             }

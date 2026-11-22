@@ -25,6 +25,7 @@ float2 Viewport;
 float Brightlight;
 float2 TexelSize;
 float4 MaterialFrame; // world projection offset, seconds, precipitation wetness
+sampler RiftRim : register(s5);
 sampler WindMask : register(s4);
 
 sampler DrawSampler : register(s0);
@@ -173,9 +174,17 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
                           min(tex2Dlod(DrawSampler,float4(uv + float2(0,TexelSize.y),0,0)).a,
                               tex2Dlod(DrawSampler,float4(uv - float2(0,TexelSize.y),0,0)).a));
         if (any(pixel < 1) || any(pixel >= size - 1)) inner = 0;
-        if (mode == 17 || (color.r == color.g && color.r == color.b)) color.rgb = get_rgb(color.r, IN.Hue.x);
-        float pulse = .68 + .22*sin(MaterialFrame.z*2.1 + pixel.y*.067);
-        color.rgb = lerp(color.rgb, float3(.43,.47,.96)*pulse, 1-saturate(inner));
+        if (IN.Hue.x >= 0)
+        {
+            if (mode == 17 || (color.r == color.g && color.r == color.b)) color.rgb = get_rgb(color.r, IN.Hue.x);
+            float pulse = .68 + .22*sin(MaterialFrame.z*2.1 + pixel.y*.067);
+            color.rgb = lerp(color.rgb, float3(.43,.47,.96)*pulse, 1-saturate(inner));
+            return color*IN.Hue.z;
+        }
+        float2 centered = pixel/size - .5;
+        float angle = frac(atan2(centered.y, centered.x)*.15915494 + .5);
+        float3 rim = tex2Dlod(RiftRim,float4(angle,.5,0,0)).rgb;
+        color.rgb = rim*(1-saturate(inner))*(.88+.12*sin(MaterialFrame.z*1.8+angle*18.85));
         return color*IN.Hue.z;
     }
 
@@ -214,7 +223,9 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
 		return color * alpha;
 	}
 
-	float hue = IN.Hue.x;
+	bool skaraRider = mode >= 60 && mode <= 62;
+    if (skaraRider) mode -= 60;
+    float hue = IN.Hue.x;
 
 	if (mode >= GUMP)
 	{
@@ -274,7 +285,9 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
 		color.rgb = get_rgb(color.g, hue);
 	}
 
-	return color * alpha;
+	if (skaraRider)
+        color.rgb += sqrt(saturate(color.rgb))*.21*float3(.83,.91,1);
+    return color * alpha;
 }
 
 technique HueTechnique
