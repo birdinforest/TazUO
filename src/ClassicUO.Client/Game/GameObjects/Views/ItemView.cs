@@ -168,13 +168,12 @@ namespace ClassicUO.Game.GameObjects
             if (_profile.EnhancedWorldRendering && !IsMulti && !IsCoin)
                 ApplyWorldMaterial(graphic, ItemData.Name, ItemData.IsWet, ItemData.IsFoliage, ref hueVec);
 
-            Color? outline = OutlineColor;
             if (_profile.EnhancedWorldRendering && !World.Player.IsDead && graphic == 0x1FD4 && hue == 0x497 && Hue == hue)
             {
-                float pulse = .82f + .18f * (float)Math.Sin(Time.Ticks * .002 + Serial);
-                outline ??= new Color(.45f * pulse, .50f * pulse, .97f * pulse);
+                if (hueVec.Y == ShaderHueTranslator.SHADER_HUED) hueVec.Y = WorldMaterials.Rift;
+                else if (hueVec.Y == ShaderHueTranslator.SHADER_PARTIAL_HUED) hueVec.Y = WorldMaterials.PartialRift;
             }
-            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: outline);
+            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: OutlineColor);
 
             return true;
         }

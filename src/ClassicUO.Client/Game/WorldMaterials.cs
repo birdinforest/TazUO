@@ -13,7 +13,7 @@ namespace ClassicUO.Game;
 // The map and material classification use original UO units, independently of camera zoom and atlas size.
 internal sealed class WorldMaterials : IDisposable
 {
-    internal const int Grass = 12, Water = 13, Stone = 14, Foliage = 15, MaskedFoliage = 16, SlopeOffset = 40;
+    internal const int Grass = 12, Water = 13, Stone = 14, Foliage = 15, MaskedFoliage = 16, Rift = 17, PartialRift = 18, SlopeOffset = 40;
     private readonly Dictionary<(bool Land, int Graphic), (int Kind, float Strength)> _entries = new();
     // Lights are discovered as objects draw. Resolve receiving surfaces against the previous
     // complete frame, so reflections do not depend on whether a lamp sorts before the floor.

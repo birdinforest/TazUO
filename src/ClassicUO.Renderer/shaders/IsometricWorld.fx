@@ -155,6 +155,26 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
         return color*IN.Hue.z;
     }
 
+    if (mode == 17 || mode == 18)
+    {
+        // Shade the opaque side of the actual rift silhouette. A neighbour outside the
+        // current frame is transparent regardless of adjacent sprites in the atlas.
+        if (color.a == 0) discard;
+        float width = floor(IN.Normal.z / 4096);
+        float2 size = float2(width, IN.Normal.z - width * 4096);
+        float2 pixel = IN.DrawPosition - IN.Normal.xy;
+        float2 uv = IN.TexCoord.xy;
+        float inner = min(min(tex2Dlod(DrawSampler,float4(uv + float2(TexelSize.x,0),0,0)).a,
+                              tex2Dlod(DrawSampler,float4(uv - float2(TexelSize.x,0),0,0)).a),
+                          min(tex2Dlod(DrawSampler,float4(uv + float2(0,TexelSize.y),0,0)).a,
+                              tex2Dlod(DrawSampler,float4(uv - float2(0,TexelSize.y),0,0)).a));
+        if (any(pixel < 1) || any(pixel >= size - 1)) inner = 0;
+        if (mode == 17 || (color.r == color.g && color.r == color.b)) color.rgb = get_rgb(color.r, IN.Hue.x);
+        float pulse = .68 + .22*sin(MaterialFrame.z*2.1 + pixel.y*.067);
+        color.rgb = lerp(color.rgb, float3(.43,.47,.96)*pulse, 1-saturate(inner));
+        return color*IN.Hue.z;
+    }
+
     if (mode == OUTLINE)
     {
         if (color.a > 0.0f) discard;

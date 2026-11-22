@@ -342,9 +342,9 @@ namespace ClassicUO.Game.GameObjects
                     batcher.DrawShadow(artInfo.Texture, pos, artInfo.UV, false, depth + DEPTH_SHADOW_OFFSET);
                 }
 
-                if (hue.Y == WorldMaterials.Foliage || hue.Y == WorldMaterials.MaskedFoliage)
+                if (hue.Y >= WorldMaterials.Foliage && hue.Y <= WorldMaterials.PartialRift)
                 {
-                    // Local coordinates and logical dimensions for weight lookup within this animation frame.
+                    // Local coordinates and logical dimensions for sampling inside this animation frame.
                     var bounds = new Vector3(pos.X, pos.Y, artInfo.UV.Width * 4096 + artInfo.UV.Height);
                     batcher.DrawOutlined(artInfo.Texture, pos, artInfo.UV, hue, bounds, 0f, Vector2.Zero, Vector2.One, SpriteEffects.None, renderDepth);
                 }
