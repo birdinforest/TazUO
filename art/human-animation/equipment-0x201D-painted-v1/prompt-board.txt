@@ -1,0 +1,7 @@
+Image 1 is the EDIT TARGET: a 1024 by 1024 board of separate Ultima Online vampire-robe sprites, graphic 0x201D. Each sprite is already placed in its cell. Repaint every occupied cell in place. Do not move, resize, merge, add, or delete robes. Empty white stays empty.
+
+Keep each cell's own camera angle, silhouette, sleeves, neck opening, hem, and gaps. A front view stays front, a three-quarter view stays three-quarter, and a side view stays side and faces the same way.
+
+Use silver-gray woven cloth and soft folds. Paint a belt, buckle, placket, or front opening only where that cell already shows it, and only at the same amount of detail. Do not add gems, metal buckles, embroidered plackets, or an open front slit.
+
+No person, head, hands, feet, floor, shadow, labels, or text. Return one 1024 by 1024 board with the same cell positions and a white background in the empty areas.

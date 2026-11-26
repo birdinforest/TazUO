@@ -1,0 +1,49 @@
+{
+  "graphic": "0x0E57",
+  "logical_size": [
+    47,
+    60
+  ],
+  "texture_size": [
+    188,
+    240
+  ],
+  "master_canvas_size": [
+    1110,
+    1417
+  ],
+  "density": 4,
+  "offset": [
+    -1,
+    -16
+  ],
+  "texture_parameters": {
+    "donor_interior_share": 0.8839670350252856,
+    "fine_sigma": [
+      0.55,
+      2.6
+    ],
+    "grain_sigma": [
+      2.6,
+      5.5
+    ],
+    "fine_gain": 1.1,
+    "grain_gain": 0.78,
+    "gain_rgb": [
+      1.21,
+      1.01,
+      0.68
+    ]
+  },
+  "metrics_at_alpha_128": {
+    "current": {
+      "silhouette_xor": 0,
+      "silhouette_iou": 1.0
+    },
+    "candidate": {
+      "silhouette_xor": 0,
+      "silhouette_iou": 1.0
+    }
+  },
+  "runtime_imported": false
+}

@@ -49,6 +49,7 @@ namespace ClassicUO.Renderer
         );
         private readonly RasterizerState _rasterizerState;
         private SamplerState _sampler;
+        private readonly HashSet<Texture2D> _linearTextures = new();
 
         /// <summary>
         /// Sampler for <see cref="SpareTextureSlot"/>. Point by default, matching the slots either
@@ -77,6 +78,8 @@ namespace ClassicUO.Renderer
         /// either of those for scratch use breaks hueing for the rest of the session.
         /// </summary>
         public const int SpareTextureSlot = 3;
+        private const int SurfaceTextureSlot = 4;
+        private readonly Dictionary<Texture2D, Texture2D> _surfaceMaps = new();
 
         public UltimaBatcher2D(GraphicsDevice device)
         {
@@ -136,7 +139,23 @@ namespace ClassicUO.Renderer
         }
 
 
+
         public void SetWorldMaterialFrame(Vector4 frame) => _basicUOEffect.Parameters["MaterialFrame"].SetValue(frame);
+
+        public void SetSurfaceSun(Vector4 sun) => _basicUOEffect.Parameters["SurfaceSun"].SetValue(sun);
+        public void SetSurfacePreviewSkip(Vector3 skip) => _basicUOEffect.Parameters["SurfacePreviewSkip"].SetValue(skip);
+
+        public void SetSurfacePreviewMaterial(Vector3 strengths, Vector4 horizonReflection)
+        {
+            _basicUOEffect.Parameters["SurfaceStrengthAdjustment"].SetValue(strengths - Vector3.One);
+            _basicUOEffect.Parameters["SurfaceHorizonReflection"].SetValue(horizonReflection);
+        }
+
+        public void SetSurfaceMaps(Texture2D albedo, Texture2D maps)
+        {
+            if (maps == null) _surfaceMaps.Remove(albedo);
+            else _surfaceMaps[albedo] = maps;
+        }
 
         public void SetBrightlight(float f) => _basicUOEffect.Brighlight.SetValue(f);
 
@@ -235,6 +254,7 @@ namespace ClassicUO.Renderer
             sprite.Normal3.Y = g;
             sprite.Normal3.Z = b;
 
+            SetSurface(ref sprite, default);
             _textureInfo[_numSprites] = texture;
             ++_numSprites;
         }
@@ -356,6 +376,38 @@ namespace ClassicUO.Renderer
             public int Bottom;
         }
 
+        private static void SetFarVariant(ref PositionNormalTextureColor4 sprite, int height, float blend)
+        {
+            // Integer part: atlas texel offset. Half the fractional range stores the weight.
+            float variant = blend > 0f ? height + 2 + blend * .5f : 0f;
+            sprite.TextureCoordinate0.Z = sprite.TextureCoordinate1.Z =
+                sprite.TextureCoordinate2.Z = sprite.TextureCoordinate3.Z = variant;
+        }
+
+        private static void SetSurface(ref PositionNormalTextureColor4 sprite, SurfaceLighting surface)
+        {
+            if (surface.Roughness <= 0f)
+            {
+                sprite.Surface0 = sprite.Surface1 = sprite.Surface2 = sprite.Surface3 = Vector4.Zero;
+                sprite.PointLight0 = sprite.PointLight1 = sprite.PointLight2 = sprite.PointLight3 = Vector4.Zero;
+                return;
+            }
+
+            float kind = surface.Terrain ? 1f : 2f;
+            var material = new Vector4(surface.HasMaps ? -kind : kind, surface.Roughness, surface.Detail, surface.Height);
+            sprite.Surface0 = sprite.Surface1 = sprite.Surface2 = sprite.Surface3 = material;
+            sprite.PointLight0 = sprite.PointLight1 = sprite.PointLight2 = sprite.PointLight3 = surface.LocalLight;
+            if (float.IsFinite(surface.GroundY))
+            {
+                sprite.Surface0.W += Math.Max(0f, surface.GroundY - sprite.Position0.Y);
+                sprite.Surface1.W += Math.Max(0f, surface.GroundY - sprite.Position1.Y);
+                sprite.Surface2.W += Math.Max(0f, surface.GroundY - sprite.Position2.Y);
+                sprite.Surface3.W += Math.Max(0f, surface.GroundY - sprite.Position3.Y);
+            }
+            if (surface.Normal != Vector3.Zero)
+                sprite.Normal0 = sprite.Normal1 = sprite.Normal2 = sprite.Normal3 = surface.Normal;
+        }
+
         public void DrawStretchedLand
         (
             Texture2D texture,
@@ -367,7 +419,10 @@ namespace ClassicUO.Renderer
             ref Vector3 normalLeft,
             ref Vector3 normalBottom,
             Vector3 hue,
-            float depth
+            float depth,
+            float farBlend = 0f,
+            SurfaceLighting surface = default,
+            Vector2? flatArtScale = null
         )
         {
             // Skip if texture is null or disposed
@@ -380,11 +435,14 @@ namespace ClassicUO.Renderer
 
             ref PositionNormalTextureColor4 vertex = ref _vertexInfo[_numSprites];
 
-            // we need to apply an offset to the texture
-            float sourceX = ((sourceRect.X + 0.5f) / (float)texture.Width);
-            float sourceY = ((sourceRect.Y + 0.5f) / (float)texture.Height);
-            float sourceW = ((sourceRect.Width - 1f) / (float)texture.Width);
-            float sourceH = ((sourceRect.Height - 1f) / (float)texture.Height);
+            // Flat artwork is already projected. Sample its diamond corners
+            // at the sprite edges, where the HD atlas has an opaque gutter.
+            bool isFlatArt = flatArtScale.HasValue;
+            float inset = isFlatArt ? 0f : .5f;
+            float sourceX = (sourceRect.X + inset) / texture.Width;
+            float sourceY = (sourceRect.Y + inset) / texture.Height;
+            float sourceW = (sourceRect.Width - 2f * inset) / texture.Width;
+            float sourceH = (sourceRect.Height - 2f * inset) / texture.Height;
 
             vertex.TextureCoordinate0.X = (_cornerOffsetX[0] * sourceW) + sourceX;
             vertex.TextureCoordinate0.Y = (_cornerOffsetY[0] * sourceH) + sourceY;
@@ -394,31 +452,27 @@ namespace ClassicUO.Renderer
             vertex.TextureCoordinate2.Y = (_cornerOffsetY[2] * sourceH) + sourceY;
             vertex.TextureCoordinate3.X = (_cornerOffsetX[3] * sourceW) + sourceX;
             vertex.TextureCoordinate3.Y = (_cornerOffsetY[3] * sourceH) + sourceY;
-            vertex.TextureCoordinate0.Z = 0;
-            vertex.TextureCoordinate1.Z = 0;
-            vertex.TextureCoordinate2.Z = 0;
-            vertex.TextureCoordinate3.Z = 0;
+            if (isFlatArt)
+            {
+                vertex.TextureCoordinate0.X = vertex.TextureCoordinate3.X = sourceX + sourceW * .5f;
+                vertex.TextureCoordinate1.Y = vertex.TextureCoordinate2.Y = sourceY + sourceH * .5f;
+            }
+            SetFarVariant(ref vertex, sourceRect.Height, farBlend);
 
             vertex.Normal0 = normalTop;
             vertex.Normal1 = normalRight;
             vertex.Normal2 = normalLeft;
             vertex.Normal3 = normalBottom;
 
-            // Top
-            vertex.Position0.X = position.X + 22;
+            var scale = flatArtScale ?? Vector2.One;
+            vertex.Position0.X = position.X + 22 * scale.X;
             vertex.Position0.Y = position.Y - yOffsets.Top;
-
-            // Right
-            vertex.Position1.X = position.X + 44;
-            vertex.Position1.Y = position.Y + (22 - yOffsets.Right);
-
-            // Left
+            vertex.Position1.X = position.X + 44 * scale.X;
+            vertex.Position1.Y = position.Y + 22 * scale.Y - yOffsets.Right;
             vertex.Position2.X = position.X;
-            vertex.Position2.Y = position.Y + (22 - yOffsets.Left);
-
-            // Bottom
-            vertex.Position3.X = position.X + 22;
-            vertex.Position3.Y = position.Y + (44 - yOffsets.Bottom);
+            vertex.Position2.Y = position.Y + 22 * scale.Y - yOffsets.Left;
+            vertex.Position3.X = position.X + 22 * scale.X;
+            vertex.Position3.Y = position.Y + 44 * scale.Y - yOffsets.Bottom;
 
 
             vertex.Position0.Z = depth;
@@ -428,10 +482,19 @@ namespace ClassicUO.Renderer
 
             vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
-            PushSprite(texture);
+            SetSurface(ref vertex, surface);
+            if (surface.Roughness > 0 && !isFlatArt)
+            {
+                vertex.Surface0.W = yOffsets.Top;
+                vertex.Surface1.W = yOffsets.Right;
+                vertex.Surface2.W = yOffsets.Left;
+                vertex.Surface3.W = yOffsets.Bottom;
+            }
+            PushSprite(texture, surfaceSet: true);
         }
 
-        public void DrawShadow(Texture2D texture, Vector2 position, Rectangle sourceRect, bool flip, float depth)
+        public void DrawShadow(Texture2D texture, Vector2 position, Rectangle sourceRect, bool flip, float depth,
+            Vector2? projectedTop = null, float opacity = .4f, float scale = 1f, float? groundY = null, Vector2? projectedRight = null)
         {
             // Skip if texture is null or disposed
             if (texture == null || texture.IsDisposed)
@@ -459,6 +522,18 @@ namespace ClassicUO.Renderer
 
             vertex.Position3.X = position.X + width;
             vertex.Position3.Y = translatedY + height;
+
+            if (projectedTop is Vector2 top)
+            {
+                // Use a screen-space ground quad with its bottom edge at the caster's feet.
+                float bottom = groundY ?? position.Y + sourceRect.Height * scale;
+                var origin = new Vector2(position.X, bottom);
+                var right = projectedRight ?? new Vector2(width * scale, 0);
+                vertex.Position0 = new Vector3(origin + top, depth);
+                vertex.Position1 = new Vector3(origin + top + right, depth);
+                vertex.Position2 = new Vector3(origin, depth);
+                vertex.Position3 = new Vector3(origin + right, depth);
+            }
 
             vertex.Position0.Z = depth;
             vertex.Position1.Z = depth;
@@ -505,6 +580,22 @@ namespace ClassicUO.Renderer
             vertex.Hue0.Z = vertex.Hue1.Z = vertex.Hue2.Z = vertex.Hue3.Z = vertex.Hue0.X = vertex.Hue1.X = vertex.Hue2.X = vertex.Hue3.X = 0;
             vertex.Hue0.Y = vertex.Hue1.Y = vertex.Hue2.Y = vertex.Hue3.Y = ShaderHueTranslator.SHADER_SHADOW;
 
+            if (projectedTop.HasValue)
+            {
+                Vector3 right = vertex.Position3 - vertex.Position2;
+                Vector3 topEdge = vertex.Position0 - vertex.Position2;
+                if (right.X * topEdge.Y - right.Y * topEdge.X > 0)
+                {
+                    (vertex.Position0, vertex.Position2) = (vertex.Position2, vertex.Position0);
+                    (vertex.Position1, vertex.Position3) = (vertex.Position3, vertex.Position1);
+                    (vertex.TextureCoordinate0, vertex.TextureCoordinate2) = (vertex.TextureCoordinate2, vertex.TextureCoordinate0);
+                    (vertex.TextureCoordinate1, vertex.TextureCoordinate3) = (vertex.TextureCoordinate3, vertex.TextureCoordinate1);
+                }
+
+                var tint = new Vector3(0, ShaderHueTranslator.SHADER_PROJECTED_SHADOW, opacity);
+                vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = tint;
+            }
+
             PushSprite(texture);
         }
 
@@ -516,7 +607,8 @@ namespace ClassicUO.Renderer
             Vector3 mod,
             Vector3 hue,
             bool flip,
-            float depth
+            float depth,
+            SurfaceLighting surface = default
         )
         {
             // Skip if texture is null or disposed
@@ -597,7 +689,8 @@ namespace ClassicUO.Renderer
 
                 vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
-                PushSprite(texture);
+                SetSurface(ref vertex, surface);
+                PushSprite(texture, surfaceSet: true);
             }
 
             if (mod.Y != 0.0f)
@@ -661,7 +754,8 @@ namespace ClassicUO.Renderer
 
                 vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
-                PushSprite(texture);
+                SetSurface(ref vertex, surface);
+                PushSprite(texture, surfaceSet: true);
             }
 
             if (mod.Z != 0.0f)
@@ -725,7 +819,8 @@ namespace ClassicUO.Renderer
 
                 vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
-                PushSprite(texture);
+                SetSurface(ref vertex, surface);
+                PushSprite(texture, surfaceSet: true);
             }
         }
 
@@ -996,7 +1091,8 @@ namespace ClassicUO.Renderer
             Vector2 origin,
             float scale,
             SpriteEffects effects,
-            float layerDepth
+            float layerDepth,
+            SurfaceLighting surface = default
         )
         {
             float sourceX, sourceY, sourceW, sourceH;
@@ -1022,6 +1118,7 @@ namespace ClassicUO.Renderer
                 destH *= texture.Height;
             }
 
+            int vertexIndex = _numSprites;
             AddSprite
             (
                 texture,
@@ -1041,6 +1138,8 @@ namespace ClassicUO.Renderer
                 layerDepth,
                 (byte)(effects & (SpriteEffects)0x03)
             );
+            if (_numSprites != vertexIndex)
+                SetSurface(ref _vertexInfo[vertexIndex], surface);
         }
 
         public void Draw
@@ -1053,7 +1152,9 @@ namespace ClassicUO.Renderer
             Vector2 origin,
             Vector2 scale,
             SpriteEffects effects,
-            float layerDepth
+            float layerDepth,
+            float farBlend = 0f,
+            SurfaceLighting surface = default
         )
         {
             float sourceX, sourceY, sourceW, sourceH;
@@ -1076,6 +1177,7 @@ namespace ClassicUO.Renderer
                 scale.Y *= texture.Height;
             }
 
+            int vertexIndex = _numSprites;
             AddSprite
             (
                 texture,
@@ -1095,6 +1197,12 @@ namespace ClassicUO.Renderer
                 layerDepth,
                 (byte)(effects & (SpriteEffects)0x03)
             );
+            if (_numSprites != vertexIndex)
+            {
+                SetSurface(ref _vertexInfo[vertexIndex], surface);
+                if (farBlend > 0f && sourceRectangle.HasValue)
+                    SetFarVariant(ref _vertexInfo[vertexIndex], sourceRectangle.Value.Height, farBlend);
+            }
         }
 
         public void Draw
@@ -1398,8 +1506,7 @@ namespace ClassicUO.Renderer
                 normal
             );
 
-            _textureInfo[_numSprites] = texture;
-            ++_numSprites;
+            PushSprite(texture);
         }
 
 
@@ -1531,7 +1638,7 @@ namespace ClassicUO.Renderer
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool PushSprite(Texture2D texture)
+        private bool PushSprite(Texture2D texture, bool surfaceSet = false)
         {
             if (texture == null || texture.IsDisposed)
             {
@@ -1539,6 +1646,7 @@ namespace ClassicUO.Renderer
             }
 
             EnsureSize();
+            if (!surfaceSet) SetSurface(ref _vertexInfo[_numSprites], default);
             _textureInfo[_numSprites++] = texture;
 
             return true;
@@ -1652,6 +1760,14 @@ namespace ClassicUO.Renderer
             }
 
             GraphicsDevice.Textures[0] = texture;
+            GraphicsDevice.SamplerStates[0] = texture is Texture2D sprite && _linearTextures.Contains(sprite)
+                ? SamplerState.LinearClamp : _sampler;
+            if (_customEffect == null)
+            {
+                GraphicsDevice.Textures[SurfaceTextureSlot] = texture is Texture2D color &&
+                    _surfaceMaps.TryGetValue(color, out var maps) ? maps : null;
+                GraphicsDevice.SamplerStates[SurfaceTextureSlot] = GraphicsDevice.SamplerStates[0];
+            }
 
             if (_customEffect != null)
             {
@@ -1698,6 +1814,14 @@ namespace ClassicUO.Renderer
                 width,
                 height
             );
+
+            return ClipBeginViewport(scissor);
+        }
+
+        public bool ClipBeginViewport(Rectangle scissor)
+        {
+            if (scissor.Width <= 0 || scissor.Height <= 0)
+                return false;
 
             Flush();
 
@@ -1775,6 +1899,12 @@ namespace ClassicUO.Renderer
         /// Restores the default (legacy short-range) projection depth planes.
         /// </summary>
         public void ResetProjectionDepthRange() => SetProjectionDepthRange(short.MinValue, short.MaxValue);
+
+        public void SetTextureLinearSampling(Texture2D texture, bool enabled)
+        {
+            if (enabled) _linearTextures.Add(texture);
+            else _linearTextures.Remove(texture);
+        }
 
         public void SetSampler(SamplerState sampler)
         {
@@ -1871,21 +2001,29 @@ namespace ClassicUO.Renderer
             public Vector3 Normal0;
             public Vector3 TextureCoordinate0;
             public Vector3 Hue0;
+            public Vector4 Surface0;
+            public Vector4 PointLight0;
 
             public Vector3 Position1;
             public Vector3 Normal1;
             public Vector3 TextureCoordinate1;
             public Vector3 Hue1;
+            public Vector4 Surface1;
+            public Vector4 PointLight1;
 
             public Vector3 Position2;
             public Vector3 Normal2;
             public Vector3 TextureCoordinate2;
             public Vector3 Hue2;
+            public Vector4 Surface2;
+            public Vector4 PointLight2;
 
             public Vector3 Position3;
             public Vector3 Normal3;
             public Vector3 TextureCoordinate3;
             public Vector3 Hue3;
+            public Vector4 Surface3;
+            public Vector4 PointLight3;
 
             VertexDeclaration IVertexType.VertexDeclaration => VertexDeclaration;
 
@@ -1894,10 +2032,12 @@ namespace ClassicUO.Renderer
                 new VertexElement(0, VertexElementFormat.Vector3, VertexElementUsage.Position, 0),                          // position
                 new VertexElement(sizeof(float) * 3, VertexElementFormat.Vector3, VertexElementUsage.Normal, 0),            // normal
                 new VertexElement(sizeof(float) * 6, VertexElementFormat.Vector3, VertexElementUsage.TextureCoordinate, 0), // tex coord
-                new VertexElement(sizeof(float) * 9, VertexElementFormat.Vector3, VertexElementUsage.TextureCoordinate, 1)  // hue
+                new VertexElement(sizeof(float) * 9, VertexElementFormat.Vector3, VertexElementUsage.TextureCoordinate, 1), // hue
+                new VertexElement(sizeof(float) * 12, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2),
+                new VertexElement(sizeof(float) * 16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 3)
             );
 
-            public const int SIZE_IN_BYTES = sizeof(float) * 12 * 4;
+            public const int SIZE_IN_BYTES = sizeof(float) * 20 * 4;
         }
     }
 

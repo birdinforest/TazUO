@@ -1,0 +1,36 @@
+[
+  {
+    "graphic": "0x003D",
+    "frames": [
+      3,
+      5,
+      6,
+      8
+    ],
+    "group": 0,
+    "direction": 2,
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "source": "../0x003D/masters/0x003D/hook-source.png",
+    "output": "../0x003D/masters/0x003D/hook-painted.png",
+    "prompt": "Use case: precise-object-edit. First image shows the exact four unmounted walking poses 03, 05, 06, 08, in the original two by two cell order. Repaint the exact silhouette, view, claw placement, fold angles, overlap, neck, eyes, tail and pose of each source cell as a high quality hand-painted sprite. The second image gives the approved character appearance: polished but organically textured red scales with depth, warm amber membrane with fibers and ribs, porcelain colored horns and sharp individual claws, stable light direction. The small ivory hook at the middle wing joint is critical. It has a clearly painted curved base, long pointed ivory tip, and continuous dark root. Follow its joint in all four cells; make its visibility and length consistent while the foreleg moves. Retain the four distinct phases, exact viewpoints and the original color palette. Deliver four isolated whole dragons in the original 2 by 2 layout with ample transparent space. Use transparent RGBA; no floor or background, matte, haze, labels, rider or extras.",
+    "appearanceReference": "../../dragon-walk-review/reference-master-square.png"
+  },
+  {
+    "graphic": "0x0249",
+    "frames": [
+      0,
+      2,
+      5,
+      8
+    ],
+    "group": 0,
+    "direction": 2,
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "source": "../0x0249/masters/0x0249/riding-source.png",
+    "output": "../0x0249/masters/0x0249/riding-painted.png",
+    "prompt": "Use case: precise-object-edit. First image shows the exact four riderless mount flight poses 00, 02, 05, 08, in the original two by two cell order. Repaint the exact silhouette, view, claw placement, fold angles, overlap, neck, eyes, tail and pose of each source cell as a high quality hand-painted sprite. The second image gives the approved character appearance: polished but organically textured red scales with depth, warm amber membrane with fibers and ribs, porcelain colored horns and sharp individual claws, stable light direction. Pay special attention to wing wrist hooks and fingers, actual membrane open spaces, tail curl, near and far claws that become visible during the wingbeat. Make wings visibly move in all four poses. Retain the four distinct phases, exact viewpoints and the original color palette. Deliver four isolated whole dragons in the original 2 by 2 layout with ample transparent space. Use transparent RGBA; no floor or background, matte, haze, labels, rider or extras.",
+    "appearanceReference": "../../dragon-walk-review/reference-master-square.png"
+  }
+]

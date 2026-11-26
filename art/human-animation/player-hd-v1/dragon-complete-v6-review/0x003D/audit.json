@@ -1,0 +1,8759 @@
+{
+  "graphics": "0x003D",
+  "levels": [
+    0.66,
+    0.3
+  ],
+  "sequences": [
+    {
+      "group": 0,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          5.8246,
+          8.5574
+        ],
+        "dark_hits": [
+          397,
+          390,
+          569,
+          590,
+          674,
+          650,
+          640,
+          639,
+          494,
+          434
+        ],
+        "motion": [
+          6.0776,
+          5.1069,
+          5.0382,
+          4.6152,
+          4.4018,
+          4.686,
+          5.1287,
+          5.8491,
+          6.6841,
+          6.4683
+        ],
+        "source_pale_component_response": [
+          [
+            14,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            0
+          ],
+          [
+            24,
+            2
+          ],
+          [
+            32,
+            1,
+            8
+          ],
+          [
+            23,
+            0
+          ],
+          [
+            21
+          ],
+          [
+            32,
+            0,
+            4
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            20
+          ],
+          [
+            26,
+            0,
+            5
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.221,
+              8.7709
+            ],
+            "dark_hits": [
+              361,
+              330,
+              493,
+              551,
+              604,
+              574,
+              576,
+              579,
+              456,
+              372
+            ],
+            "motion": [
+              6.1934,
+              5.2413,
+              5.1708,
+              4.7014,
+              4.5105,
+              4.8005,
+              5.2438,
+              5.9993,
+              6.8697,
+              6.6547
+            ],
+            "source_pale_component_response": [
+              [
+                14,
+                0,
+                0
+              ],
+              [
+                19,
+                0,
+                0
+              ],
+              [
+                24,
+                2
+              ],
+              [
+                32,
+                1,
+                8
+              ],
+              [
+                23,
+                0
+              ],
+              [
+                21
+              ],
+              [
+                32,
+                0,
+                4
+              ],
+              [
+                24,
+                0
+              ],
+              [
+                20
+              ],
+              [
+                26,
+                0,
+                5
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          5.3262,
+          8.2777
+        ],
+        "dark_hits": [
+          747,
+          675,
+          721,
+          767,
+          795,
+          819,
+          717,
+          810,
+          722,
+          779
+        ],
+        "motion": [
+          5.0529,
+          3.6272,
+          3.724,
+          3.6727,
+          3.8184,
+          4.0445,
+          4.1843,
+          4.7887,
+          5.3262,
+          5.1866
+        ],
+        "source_pale_component_response": [
+          [
+            22,
+            6,
+            0
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            13
+          ],
+          [
+            6,
+            7,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [],
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            16
+          ],
+          [
+            19,
+            5,
+            0
+          ],
+          [
+            23,
+            5,
+            0
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.704,
+              8.4857
+            ],
+            "dark_hits": [
+              669,
+              594,
+              625,
+              644,
+              681,
+              721,
+              622,
+              700,
+              648,
+              693
+            ],
+            "motion": [
+              5.146,
+              3.7711,
+              3.8744,
+              3.8074,
+              3.9404,
+              4.174,
+              4.3178,
+              4.9385,
+              5.482,
+              5.3621
+            ],
+            "source_pale_component_response": [
+              [
+                22,
+                6,
+                0
+              ],
+              [
+                13,
+                1
+              ],
+              [
+                13
+              ],
+              [
+                6,
+                7,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [],
+              [
+                16,
+                8,
+                2
+              ],
+              [
+                16
+              ],
+              [
+                19,
+                5,
+                0
+              ],
+              [
+                23,
+                5,
+                0
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          6.3646,
+          7.8113
+        ],
+        "dark_hits": [
+          306,
+          425,
+          348,
+          553,
+          310,
+          425,
+          397,
+          441,
+          476,
+          335
+        ],
+        "motion": [
+          7.7418,
+          9.8414,
+          10.9369,
+          9.6943,
+          6.8508,
+          7.5118,
+          10.7591,
+          11.4633,
+          10.9914,
+          6.5885
+        ],
+        "source_pale_component_response": [
+          [
+            11,
+            4
+          ],
+          [],
+          [
+            8
+          ],
+          [
+            16
+          ],
+          [
+            17
+          ],
+          [
+            5,
+            12
+          ],
+          [],
+          [
+            8
+          ],
+          [],
+          [
+            11
+          ]
+        ],
+        "wing_hook_roi_response": [
+          31,
+          54,
+          19,
+          1,
+          7,
+          0,
+          0,
+          4,
+          8,
+          23
+        ]
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true,
+            "hook_has_visible_ivory": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.755,
+              8.0444
+            ],
+            "dark_hits": [
+              297,
+              373,
+              366,
+              499,
+              302,
+              399,
+              419,
+              442,
+              406,
+              341
+            ],
+            "motion": [
+              7.8354,
+              9.791,
+              10.8829,
+              9.4799,
+              6.9147,
+              7.6078,
+              10.6043,
+              11.3108,
+              10.7821,
+              6.7051
+            ],
+            "source_pale_component_response": [
+              [
+                11,
+                4
+              ],
+              [],
+              [
+                8
+              ],
+              [
+                16
+              ],
+              [
+                17
+              ],
+              [
+                5,
+                12
+              ],
+              [],
+              [
+                8
+              ],
+              [],
+              [
+                11
+              ]
+            ],
+            "wing_hook_roi_response": [
+              267,
+              279,
+              256,
+              230,
+              251,
+              174,
+              184,
+              152,
+              209,
+              287
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          6.1437,
+          9.2398
+        ],
+        "dark_hits": [
+          601,
+          678,
+          673,
+          607,
+          556,
+          555,
+          512,
+          640,
+          866,
+          772
+        ],
+        "motion": [
+          5.5201,
+          4.0185,
+          4.0335,
+          4.0105,
+          3.9709,
+          4.2693,
+          4.5474,
+          5.1161,
+          5.0916,
+          5.1344
+        ],
+        "source_pale_component_response": [
+          [
+            18,
+            29
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            23,
+            20
+          ],
+          [
+            16,
+            23
+          ],
+          [
+            19,
+            30
+          ],
+          [
+            22,
+            26
+          ],
+          [
+            25,
+            27
+          ],
+          [
+            23,
+            29
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            36,
+            15
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5582,
+              9.4813
+            ],
+            "dark_hits": [
+              536,
+              586,
+              633,
+              536,
+              457,
+              486,
+              449,
+              551,
+              709,
+              686
+            ],
+            "motion": [
+              5.5935,
+              4.1436,
+              4.1815,
+              4.1349,
+              4.1001,
+              4.3824,
+              4.7116,
+              5.2949,
+              5.265,
+              5.3311
+            ],
+            "source_pale_component_response": [
+              [
+                18,
+                29
+              ],
+              [
+                30,
+                22
+              ],
+              [
+                23,
+                20
+              ],
+              [
+                16,
+                23
+              ],
+              [
+                19,
+                30
+              ],
+              [
+                22,
+                26
+              ],
+              [
+                25,
+                27
+              ],
+              [
+                23,
+                29
+              ],
+              [
+                17,
+                30
+              ],
+              [
+                36,
+                15
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          6.7634,
+          9.0429
+        ],
+        "dark_hits": [
+          1214,
+          1345,
+          1325,
+          1246,
+          982,
+          874,
+          912,
+          1078,
+          1224,
+          1223
+        ],
+        "motion": [
+          5.7624,
+          4.5901,
+          4.8115,
+          5.2227,
+          5.8315,
+          5.1455,
+          5.5773,
+          5.906,
+          5.6892,
+          5.7548
+        ],
+        "source_pale_component_response": [
+          [
+            55,
+            44
+          ],
+          [
+            62,
+            38
+          ],
+          [
+            55,
+            37,
+            12
+          ],
+          [
+            67,
+            44
+          ],
+          [
+            66,
+            40
+          ],
+          [
+            35,
+            52
+          ],
+          [
+            41,
+            58,
+            6
+          ],
+          [
+            33,
+            58,
+            10
+          ],
+          [
+            31,
+            61,
+            4
+          ],
+          [
+            48,
+            44
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.2238,
+              9.2834
+            ],
+            "dark_hits": [
+              1095,
+              1213,
+              1198,
+              1114,
+              891,
+              787,
+              849,
+              968,
+              1096,
+              1105
+            ],
+            "motion": [
+              5.8879,
+              4.7355,
+              4.9604,
+              5.352,
+              5.9259,
+              5.2701,
+              5.7546,
+              6.0836,
+              5.8885,
+              5.9816
+            ],
+            "source_pale_component_response": [
+              [
+                55,
+                44
+              ],
+              [
+                62,
+                38
+              ],
+              [
+                55,
+                37,
+                12
+              ],
+              [
+                67,
+                44
+              ],
+              [
+                66,
+                40
+              ],
+              [
+                35,
+                52
+              ],
+              [
+                41,
+                58,
+                6
+              ],
+              [
+                33,
+                58,
+                10
+              ],
+              [
+                31,
+                61,
+                4
+              ],
+              [
+                48,
+                44
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 1,
+      "baseline": {
+        "detail_whole": [
+          6.3133,
+          8.5475
+        ],
+        "dark_hits": [
+          577
+        ],
+        "motion": [],
+        "source_pale_component_response": [
+          [
+            12
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8144,
+              8.7887
+            ],
+            "dark_hits": [
+              480
+            ],
+            "motion": [],
+            "source_pale_component_response": [
+              [
+                12
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 1,
+      "baseline": {
+        "detail_whole": [
+          5.7521,
+          8.4612
+        ],
+        "dark_hits": [
+          964
+        ],
+        "motion": [],
+        "source_pale_component_response": [
+          [
+            1,
+            4
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.2214,
+              8.6889
+            ],
+            "dark_hits": [
+              865
+            ],
+            "motion": [],
+            "source_pale_component_response": [
+              [
+                1,
+                4
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 1,
+      "baseline": {
+        "detail_whole": [
+          6.6701,
+          7.4277
+        ],
+        "dark_hits": [
+          4051
+        ],
+        "motion": [],
+        "source_pale_component_response": [
+          [
+            4
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.2106,
+              7.6605
+            ],
+            "dark_hits": [
+              3173
+            ],
+            "motion": [],
+            "source_pale_component_response": [
+              [
+                4
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 1,
+      "baseline": {
+        "detail_whole": [
+          6.6613,
+          9.6205
+        ],
+        "dark_hits": [
+          929
+        ],
+        "motion": [],
+        "source_pale_component_response": [
+          [
+            13,
+            25
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.1671,
+              9.8868
+            ],
+            "dark_hits": [
+              826
+            ],
+            "motion": [],
+            "source_pale_component_response": [
+              [
+                13,
+                25
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 1,
+      "baseline": {
+        "detail_whole": [
+          7.6965,
+          9.5095
+        ],
+        "dark_hits": [
+          1102
+        ],
+        "motion": [],
+        "source_pale_component_response": [
+          [
+            67,
+            47
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              8.274,
+              9.782
+            ],
+            "dark_hits": [
+              984
+            ],
+            "motion": [],
+            "source_pale_component_response": [
+              [
+                67,
+                47
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1711,
+          8.5626
+        ],
+        "dark_hits": [
+          690,
+          246,
+          808,
+          1104
+        ],
+        "motion": [
+          18.1429,
+          21.2623,
+          11.3346
+        ],
+        "source_pale_component_response": [
+          [
+            15
+          ],
+          [],
+          [
+            23
+          ],
+          [
+            23
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.6268,
+              8.7887
+            ],
+            "dark_hits": [
+              595,
+              201,
+              687,
+              910
+            ],
+            "motion": [
+              18.0516,
+              21.4056,
+              11.3934
+            ],
+            "source_pale_component_response": [
+              [
+                15
+              ],
+              [],
+              [
+                23
+              ],
+              [
+                23
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1843,
+          8.7258
+        ],
+        "dark_hits": [
+          749,
+          753,
+          846,
+          832
+        ],
+        "motion": [
+          13.7126,
+          22.2394,
+          10.7338
+        ],
+        "source_pale_component_response": [
+          [
+            15
+          ],
+          [
+            17
+          ],
+          [
+            12,
+            52
+          ],
+          [
+            57,
+            30
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.6329,
+              8.9574
+            ],
+            "dark_hits": [
+              688,
+              689,
+              712,
+              665
+            ],
+            "motion": [
+              13.5689,
+              22.2852,
+              10.8815
+            ],
+            "source_pale_component_response": [
+              [
+                15
+              ],
+              [
+                17
+              ],
+              [
+                12,
+                52
+              ],
+              [
+                57,
+                30
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.3506,
+          8.5868
+        ],
+        "dark_hits": [
+          3413,
+          1519,
+          1262,
+          957
+        ],
+        "motion": [
+          13.5419,
+          16.8835,
+          11.9138
+        ],
+        "source_pale_component_response": [
+          [
+            7
+          ],
+          [
+            18
+          ],
+          [
+            55
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8073,
+              8.815
+            ],
+            "dark_hits": [
+              2737,
+              1314,
+              1041,
+              766
+            ],
+            "motion": [
+              13.5704,
+              17.0027,
+              12.1025
+            ],
+            "source_pale_component_response": [
+              [
+                7
+              ],
+              [
+                18
+              ],
+              [
+                55
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.4276,
+          9.6621
+        ],
+        "dark_hits": [
+          851,
+          897,
+          1062,
+          956
+        ],
+        "motion": [
+          15.33,
+          18.8356,
+          12.5243
+        ],
+        "source_pale_component_response": [
+          [
+            32,
+            15,
+            16
+          ],
+          [
+            12,
+            20,
+            13
+          ],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8725,
+              9.9117
+            ],
+            "dark_hits": [
+              760,
+              801,
+              900,
+              796
+            ],
+            "motion": [
+              15.3307,
+              19.0537,
+              12.7102
+            ],
+            "source_pale_component_response": [
+              [
+                32,
+                15,
+                16
+              ],
+              [
+                12,
+                20,
+                13
+              ],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.5291,
+          9.5291
+        ],
+        "dark_hits": [
+          851,
+          852,
+          935,
+          610
+        ],
+        "motion": [
+          20.7026,
+          15.6084,
+          13.1796
+        ],
+        "source_pale_component_response": [
+          [
+            58,
+            22
+          ],
+          [
+            38,
+            37,
+            29
+          ],
+          [],
+          [
+            25
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.99,
+              9.7839
+            ],
+            "dark_hits": [
+              785,
+              790,
+              824,
+              525
+            ],
+            "motion": [
+              20.8171,
+              15.6003,
+              13.3941
+            ],
+            "source_pale_component_response": [
+              [
+                58,
+                22
+              ],
+              [
+                38,
+                37,
+                29
+              ],
+              [],
+              [
+                25
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.0438,
+          8.656
+        ],
+        "dark_hits": [
+          710,
+          438,
+          558,
+          305
+        ],
+        "motion": [
+          15.0422,
+          14.2193,
+          11.6667
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [
+            30,
+            21
+          ],
+          [
+            31,
+            19,
+            11
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.4819,
+              8.8961
+            ],
+            "dark_hits": [
+              642,
+              372,
+              468,
+              246
+            ],
+            "motion": [
+              14.9516,
+              14.2631,
+              11.8638
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [
+                30,
+                21
+              ],
+              [
+                31,
+                19,
+                11
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.0377,
+          8.2294
+        ],
+        "dark_hits": [
+          1058,
+          755,
+          753,
+          683
+        ],
+        "motion": [
+          13.2105,
+          20.8612,
+          11.6114
+        ],
+        "source_pale_component_response": [
+          [
+            15
+          ],
+          [
+            24
+          ],
+          [
+            27
+          ],
+          [
+            32,
+            13
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.4719,
+              8.4475
+            ],
+            "dark_hits": [
+              956,
+              702,
+              628,
+              586
+            ],
+            "motion": [
+              13.0925,
+              20.9283,
+              11.7808
+            ],
+            "source_pale_component_response": [
+              [
+                15
+              ],
+              [
+                24
+              ],
+              [
+                27
+              ],
+              [
+                32,
+                13
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.4157,
+          8.7708
+        ],
+        "dark_hits": [
+          2227,
+          945,
+          1445,
+          810
+        ],
+        "motion": [
+          15.5274,
+          20.5081,
+          13.3425
+        ],
+        "source_pale_component_response": [
+          [
+            22,
+            16
+          ],
+          [
+            10,
+            14,
+            22,
+            27
+          ],
+          [
+            14
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8869,
+              9.0166
+            ],
+            "dark_hits": [
+              1928,
+              784,
+              1292,
+              636
+            ],
+            "motion": [
+              15.4906,
+              20.7425,
+              13.621
+            ],
+            "source_pale_component_response": [
+              [
+                22,
+                16
+              ],
+              [
+                10,
+                14,
+                22,
+                27
+              ],
+              [
+                14
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.413,
+          8.7168
+        ],
+        "dark_hits": [
+          992,
+          530,
+          760,
+          677
+        ],
+        "motion": [
+          14.2629,
+          14.0779,
+          10.0308
+        ],
+        "source_pale_component_response": [
+          [
+            61
+          ],
+          [
+            60
+          ],
+          [
+            28
+          ],
+          [
+            3,
+            24
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8703,
+              8.9536
+            ],
+            "dark_hits": [
+              891,
+              482,
+              663,
+              571
+            ],
+            "motion": [
+              14.2299,
+              14.2618,
+              10.2691
+            ],
+            "source_pale_component_response": [
+              [
+                61
+              ],
+              [
+                60
+              ],
+              [
+                28
+              ],
+              [
+                3,
+                24
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.5764,
+          8.6645
+        ],
+        "dark_hits": [
+          1410,
+          1038,
+          790,
+          774
+        ],
+        "motion": [
+          13.5916,
+          14.2378,
+          7.3876
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            14
+          ],
+          [],
+          [
+            9
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.0352,
+              8.9052
+            ],
+            "dark_hits": [
+              1280,
+              919,
+              691,
+              603
+            ],
+            "motion": [
+              13.6074,
+              14.4513,
+              7.5535
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                14
+              ],
+              [],
+              [
+                9
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1699,
+          8.4228
+        ],
+        "dark_hits": [
+          557,
+          809,
+          932,
+          1056
+        ],
+        "motion": [
+          6.2298,
+          6.0833,
+          6.0177
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            16
+          ],
+          [
+            17,
+            12,
+            5
+          ],
+          [
+            25
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.6078,
+              8.6329
+            ],
+            "dark_hits": [
+              491,
+              709,
+              834,
+              921
+            ],
+            "motion": [
+              6.3245,
+              6.2049,
+              6.0958
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                16
+              ],
+              [
+                17,
+                12,
+                5
+              ],
+              [
+                25
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.2953,
+          7.8546
+        ],
+        "dark_hits": [
+          895,
+          916,
+          937,
+          821
+        ],
+        "motion": [
+          4.8701,
+          4.9929,
+          4.8707
+        ],
+        "source_pale_component_response": [
+          [
+            0
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            12
+          ],
+          [
+            19
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.6717,
+              8.0542
+            ],
+            "dark_hits": [
+              794,
+              799,
+              794,
+              728
+            ],
+            "motion": [
+              4.941,
+              5.035,
+              4.8853
+            ],
+            "source_pale_component_response": [
+              [
+                0
+              ],
+              [
+                13,
+                8
+              ],
+              [
+                12
+              ],
+              [
+                19
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.2839,
+          7.3785
+        ],
+        "dark_hits": [
+          4109,
+          4036,
+          3892,
+          3855
+        ],
+        "motion": [
+          5.313,
+          5.0419,
+          4.9912
+        ],
+        "source_pale_component_response": [
+          [
+            7,
+            2
+          ],
+          [
+            11
+          ],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7257,
+              7.5891
+            ],
+            "dark_hits": [
+              3327,
+              3277,
+              3073,
+              3090
+            ],
+            "motion": [
+              5.4427,
+              5.1732,
+              5.0669
+            ],
+            "source_pale_component_response": [
+              [
+                7,
+                2
+              ],
+              [
+                11
+              ],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1717,
+          9.2761
+        ],
+        "dark_hits": [
+          1156,
+          914,
+          859,
+          813
+        ],
+        "motion": [
+          5.7559,
+          5.3566,
+          5.6506
+        ],
+        "source_pale_component_response": [
+          [
+            25,
+            29
+          ],
+          [
+            16,
+            36
+          ],
+          [
+            13,
+            43
+          ],
+          [
+            12,
+            48
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5968,
+              9.5087
+            ],
+            "dark_hits": [
+              1063,
+              857,
+              750,
+              764
+            ],
+            "motion": [
+              5.8242,
+              5.4578,
+              5.7267
+            ],
+            "source_pale_component_response": [
+              [
+                25,
+                29
+              ],
+              [
+                16,
+                36
+              ],
+              [
+                13,
+                43
+              ],
+              [
+                12,
+                48
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.7518,
+          8.7421
+        ],
+        "dark_hits": [
+          1048,
+          1085,
+          1048,
+          1065
+        ],
+        "motion": [
+          8.3779,
+          7.3258,
+          6.3204
+        ],
+        "source_pale_component_response": [
+          [
+            55,
+            59
+          ],
+          [
+            58,
+            41
+          ],
+          [
+            61,
+            37
+          ],
+          [
+            29,
+            57,
+            16
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.2187,
+              8.9747
+            ],
+            "dark_hits": [
+              936,
+              968,
+              951,
+              948
+            ],
+            "motion": [
+              8.442,
+              7.4484,
+              6.419
+            ],
+            "source_pale_component_response": [
+              [
+                55,
+                59
+              ],
+              [
+                58,
+                41
+              ],
+              [
+                61,
+                37
+              ],
+              [
+                29,
+                57,
+                16
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1321,
+          7.9
+        ],
+        "dark_hits": [
+          557,
+          619,
+          668,
+          817
+        ],
+        "motion": [
+          7.0679,
+          7.2124,
+          7.3605
+        ],
+        "source_pale_component_response": [
+          [
+            33
+          ],
+          [
+            33
+          ],
+          [
+            56
+          ],
+          [
+            59
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5847,
+              8.1155
+            ],
+            "dark_hits": [
+              496,
+              532,
+              568,
+              713
+            ],
+            "motion": [
+              7.1736,
+              7.3446,
+              7.2824
+            ],
+            "source_pale_component_response": [
+              [
+                33
+              ],
+              [
+                33
+              ],
+              [
+                56
+              ],
+              [
+                59
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.598,
+          7.9561
+        ],
+        "dark_hits": [
+          943,
+          971,
+          1119,
+          1078
+        ],
+        "motion": [
+          4.7902,
+          4.2182,
+          3.9494
+        ],
+        "source_pale_component_response": [
+          [
+            13
+          ],
+          [
+            17
+          ],
+          [
+            9,
+            24
+          ],
+          [
+            30
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0053,
+              8.1606
+            ],
+            "dark_hits": [
+              829,
+              851,
+              988,
+              936
+            ],
+            "motion": [
+              4.8597,
+              4.3285,
+              4.0528
+            ],
+            "source_pale_component_response": [
+              [
+                13
+              ],
+              [
+                17
+              ],
+              [
+                9,
+                24
+              ],
+              [
+                30
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.2275,
+          7.5853
+        ],
+        "dark_hits": [
+          4042,
+          3965,
+          3966,
+          4028
+        ],
+        "motion": [
+          5.4427,
+          4.8232,
+          4.7487
+        ],
+        "source_pale_component_response": [
+          [
+            37
+          ],
+          [
+            29
+          ],
+          [
+            20
+          ],
+          [
+            22
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.6614,
+              7.8024
+            ],
+            "dark_hits": [
+              3305,
+              3238,
+              3247,
+              3279
+            ],
+            "motion": [
+              5.5332,
+              4.9643,
+              4.819
+            ],
+            "source_pale_component_response": [
+              [
+                37
+              ],
+              [
+                29
+              ],
+              [
+                20
+              ],
+              [
+                22
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.1493,
+          9.1774
+        ],
+        "dark_hits": [
+          1165,
+          1026,
+          1165,
+          1064
+        ],
+        "motion": [
+          5.7238,
+          5.006,
+          4.6331
+        ],
+        "source_pale_component_response": [
+          [
+            15,
+            35
+          ],
+          [
+            22,
+            53
+          ],
+          [
+            18,
+            56
+          ],
+          [
+            25,
+            64
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5701,
+              9.4152
+            ],
+            "dark_hits": [
+              1040,
+              918,
+              1053,
+              957
+            ],
+            "motion": [
+              5.8039,
+              5.118,
+              4.6916
+            ],
+            "source_pale_component_response": [
+              [
+                15,
+                35
+              ],
+              [
+                22,
+                53
+              ],
+              [
+                18,
+                56
+              ],
+              [
+                25,
+                64
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.3145,
+          8.5532
+        ],
+        "dark_hits": [
+          1375,
+          1223,
+          1459,
+          1495
+        ],
+        "motion": [
+          7.1036,
+          6.6731,
+          6.0385
+        ],
+        "source_pale_component_response": [
+          [
+            55,
+            48
+          ],
+          [
+            61,
+            46
+          ],
+          [
+            41,
+            30
+          ],
+          [
+            27,
+            33
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7541,
+              8.7854
+            ],
+            "dark_hits": [
+              1269,
+              1128,
+              1329,
+              1353
+            ],
+            "motion": [
+              7.2024,
+              6.8042,
+              6.1145
+            ],
+            "source_pale_component_response": [
+              [
+                55,
+                48
+              ],
+              [
+                61,
+                46
+              ],
+              [
+                41,
+                30
+              ],
+              [
+                27,
+                33
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.7216,
+          8.7714
+        ],
+        "dark_hits": [
+          371,
+          328,
+          716,
+          720
+        ],
+        "motion": [
+          16.8919,
+          22.0447,
+          28.3476
+        ],
+        "source_pale_component_response": [
+          [
+            19,
+            16
+          ],
+          [
+            37
+          ],
+          [
+            85
+          ],
+          [
+            14,
+            108
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.1415,
+              8.9999
+            ],
+            "dark_hits": [
+              322,
+              317,
+              661,
+              561
+            ],
+            "motion": [
+              16.8694,
+              22.194,
+              28.4517
+            ],
+            "source_pale_component_response": [
+              [
+                19,
+                16
+              ],
+              [
+                37
+              ],
+              [
+                85
+              ],
+              [
+                14,
+                108
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.649,
+          8.7288
+        ],
+        "dark_hits": [
+          770,
+          259,
+          930,
+          927
+        ],
+        "motion": [
+          13.1272,
+          21.0326,
+          18.9971
+        ],
+        "source_pale_component_response": [
+          [
+            11
+          ],
+          [
+            13,
+            18
+          ],
+          [
+            20,
+            46
+          ],
+          [
+            7,
+            28,
+            11,
+            31
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0696,
+              8.9614
+            ],
+            "dark_hits": [
+              669,
+              224,
+              866,
+              751
+            ],
+            "motion": [
+              12.9465,
+              21.1484,
+              19.1688
+            ],
+            "source_pale_component_response": [
+              [
+                11
+              ],
+              [
+                13,
+                18
+              ],
+              [
+                20,
+                46
+              ],
+              [
+                7,
+                28,
+                11,
+                31
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.8338,
+          8.6355
+        ],
+        "dark_hits": [
+          3617,
+          998,
+          1249,
+          1031
+        ],
+        "motion": [
+          10.6255,
+          23.5298,
+          23.594
+        ],
+        "source_pale_component_response": [
+          [
+            9
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            7
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.2716,
+              8.8707
+            ],
+            "dark_hits": [
+              3030,
+              885,
+              1135,
+              874
+            ],
+            "motion": [
+              10.5242,
+              23.7199,
+              23.744
+            ],
+            "source_pale_component_response": [
+              [
+                9
+              ],
+              [
+                30,
+                30
+              ],
+              [
+                28,
+                18
+              ],
+              [
+                7
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.0531,
+          9.1188
+        ],
+        "dark_hits": [
+          1007,
+          1470,
+          1707,
+          892
+        ],
+        "motion": [
+          17.5033,
+          16.2201,
+          14.6154
+        ],
+        "source_pale_component_response": [
+          [
+            22,
+            31
+          ],
+          [
+            21,
+            27
+          ],
+          [
+            29,
+            5
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.4895,
+              9.3573
+            ],
+            "dark_hits": [
+              897,
+              1377,
+              1586,
+              722
+            ],
+            "motion": [
+              17.4838,
+              16.2767,
+              14.7617
+            ],
+            "source_pale_component_response": [
+              [
+                22,
+                31
+              ],
+              [
+                21,
+                27
+              ],
+              [
+                29,
+                5
+              ],
+              [
+                0,
+                8
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.2861,
+          9.3443
+        ],
+        "dark_hits": [
+          1070,
+          1173,
+          1502,
+          612
+        ],
+        "motion": [
+          14.621,
+          17.1977,
+          16.6846
+        ],
+        "source_pale_component_response": [
+          [
+            50,
+            63
+          ],
+          [
+            22,
+            29
+          ],
+          [
+            15,
+            33,
+            32
+          ],
+          [
+            15,
+            17,
+            26
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7348,
+              9.6034
+            ],
+            "dark_hits": [
+              970,
+              1044,
+              1394,
+              498
+            ],
+            "motion": [
+              14.6993,
+              17.2387,
+              16.7696
+            ],
+            "source_pale_component_response": [
+              [
+                50,
+                63
+              ],
+              [
+                22,
+                29
+              ],
+              [
+                15,
+                33,
+                32
+              ],
+              [
+                15,
+                17,
+                26
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.317,
+          7.9668
+        ],
+        "dark_hits": [
+          569,
+          826,
+          881,
+          731
+        ],
+        "motion": [
+          6.4646,
+          5.6436,
+          5.6102
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7642,
+              8.1693
+            ],
+            "dark_hits": [
+              481,
+              688,
+              741,
+              619
+            ],
+            "motion": [
+              6.5234,
+              5.6858,
+              5.6704
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          5.5293,
+          8.203
+        ],
+        "dark_hits": [
+          843,
+          788,
+          815,
+          801
+        ],
+        "motion": [
+          4.1834,
+          4.745,
+          4.3507
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            2
+          ],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.9327,
+              8.4068
+            ],
+            "dark_hits": [
+              739,
+              678,
+              683,
+              706
+            ],
+            "motion": [
+              4.2719,
+              4.8127,
+              4.436
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                2
+              ],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.5587,
+          7.1954
+        ],
+        "dark_hits": [
+          4058,
+          3949,
+          3844,
+          3846
+        ],
+        "motion": [
+          4.7994,
+          4.2987,
+          4.2164
+        ],
+        "source_pale_component_response": [
+          [
+            13,
+            14,
+            26
+          ],
+          [
+            12,
+            27
+          ],
+          [],
+          [
+            18,
+            21
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.0335,
+              7.4096
+            ],
+            "dark_hits": [
+              3185,
+              3098,
+              3012,
+              3028
+            ],
+            "motion": [
+              4.923,
+              4.425,
+              4.3686
+            ],
+            "source_pale_component_response": [
+              [
+                13,
+                14,
+                26
+              ],
+              [
+                12,
+                27
+              ],
+              [],
+              [
+                18,
+                21
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          6.458,
+          9.2273
+        ],
+        "dark_hits": [
+          1087,
+          878,
+          794,
+          777
+        ],
+        "motion": [
+          5.6794,
+          4.7291,
+          4.7685
+        ],
+        "source_pale_component_response": [
+          [
+            28
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            18,
+            30,
+            1,
+            11
+          ],
+          [
+            17,
+            34
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.9036,
+              9.4692
+            ],
+            "dark_hits": [
+              960,
+              746,
+              691,
+              663
+            ],
+            "motion": [
+              5.7656,
+              4.814,
+              4.8663
+            ],
+            "source_pale_component_response": [
+              [
+                28
+              ],
+              [
+                20,
+                30
+              ],
+              [
+                18,
+                30,
+                1,
+                11
+              ],
+              [
+                17,
+                34
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 4,
+      "baseline": {
+        "detail_whole": [
+          7.174,
+          8.8989
+        ],
+        "dark_hits": [
+          1159,
+          1170,
+          1207,
+          1230
+        ],
+        "motion": [
+          6.4811,
+          6.6051,
+          6.1766
+        ],
+        "source_pale_component_response": [
+          [
+            57,
+            59,
+            12
+          ],
+          [
+            45,
+            41,
+            8,
+            49
+          ],
+          [
+            38,
+            52,
+            88,
+            4
+          ],
+          [
+            34,
+            55,
+            40,
+            13
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.6633,
+              9.1365
+            ],
+            "dark_hits": [
+              1029,
+              1045,
+              1069,
+              1094
+            ],
+            "motion": [
+              6.5734,
+              6.7153,
+              6.2615
+            ],
+            "source_pale_component_response": [
+              [
+                57,
+                59,
+                12
+              ],
+              [
+                45,
+                41,
+                8,
+                49
+              ],
+              [
+                38,
+                52,
+                88,
+                4
+              ],
+              [
+                34,
+                55,
+                40,
+                13
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.911,
+          8.2315
+        ],
+        "dark_hits": [
+          677,
+          903,
+          827,
+          807,
+          701
+        ],
+        "motion": [
+          5.913,
+          5.6128,
+          5.4085,
+          4.9248
+        ],
+        "source_pale_component_response": [
+          [
+            31
+          ],
+          [
+            90
+          ],
+          [
+            13,
+            93
+          ],
+          [
+            17,
+            96
+          ],
+          [
+            16
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.3262,
+              8.4482
+            ],
+            "dark_hits": [
+              562,
+              761,
+              702,
+              713,
+              595
+            ],
+            "motion": [
+              5.965,
+              5.6834,
+              5.4989,
+              4.9895
+            ],
+            "source_pale_component_response": [
+              [
+                31
+              ],
+              [
+                90
+              ],
+              [
+                13,
+                93
+              ],
+              [
+                17,
+                96
+              ],
+              [
+                16
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.2159,
+          7.3141
+        ],
+        "dark_hits": [
+          715,
+          737,
+          812,
+          873,
+          887
+        ],
+        "motion": [
+          6.8124,
+          6.3957,
+          5.4008,
+          4.9924
+        ],
+        "source_pale_component_response": [
+          [
+            3,
+            15,
+            16
+          ],
+          [
+            0,
+            46
+          ],
+          [
+            43
+          ],
+          [
+            37
+          ],
+          [
+            15,
+            22
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5849,
+              7.5046
+            ],
+            "dark_hits": [
+              641,
+              649,
+              696,
+              764,
+              780
+            ],
+            "motion": [
+              6.8388,
+              6.3505,
+              5.4421,
+              5.0628
+            ],
+            "source_pale_component_response": [
+              [
+                3,
+                15,
+                16
+              ],
+              [
+                0,
+                46
+              ],
+              [
+                43
+              ],
+              [
+                37
+              ],
+              [
+                15,
+                22
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.8988,
+          7.5915
+        ],
+        "dark_hits": [
+          3524,
+          3609,
+          3998,
+          4790,
+          4603
+        ],
+        "motion": [
+          7.7657,
+          7.1491,
+          6.0949,
+          5.3131
+        ],
+        "source_pale_component_response": [
+          [
+            12
+          ],
+          [],
+          [],
+          [],
+          [
+            13
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.3102,
+              7.8049
+            ],
+            "dark_hits": [
+              2984,
+              3150,
+              3497,
+              4128,
+              3886
+            ],
+            "motion": [
+              7.7923,
+              7.1687,
+              6.2064,
+              5.4101
+            ],
+            "source_pale_component_response": [
+              [
+                12
+              ],
+              [],
+              [],
+              [],
+              [
+                13
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.875,
+          9.2534
+        ],
+        "dark_hits": [
+          938,
+          1416,
+          1167,
+          1103,
+          1231
+        ],
+        "motion": [
+          8.739,
+          7.9935,
+          7.5051,
+          7.9271
+        ],
+        "source_pale_component_response": [
+          [
+            16,
+            28
+          ],
+          [
+            22,
+            45
+          ],
+          [
+            14,
+            44
+          ],
+          [
+            17,
+            39
+          ],
+          [
+            23
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.2816,
+              9.4852
+            ],
+            "dark_hits": [
+              863,
+              1321,
+              1037,
+              1016,
+              1120
+            ],
+            "motion": [
+              8.7451,
+              7.9767,
+              7.5497,
+              8.011
+            ],
+            "source_pale_component_response": [
+              [
+                16,
+                28
+              ],
+              [
+                22,
+                45
+              ],
+              [
+                14,
+                44
+              ],
+              [
+                17,
+                39
+              ],
+              [
+                23
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.3877,
+          8.5338
+        ],
+        "dark_hits": [
+          1287,
+          954,
+          1047,
+          1131,
+          1126
+        ],
+        "motion": [
+          8.155,
+          9.2052,
+          7.8577,
+          7.2272
+        ],
+        "source_pale_component_response": [
+          [
+            58,
+            56
+          ],
+          [
+            52,
+            48
+          ],
+          [
+            49,
+            53
+          ],
+          [
+            59,
+            66
+          ],
+          [
+            59,
+            56
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8386,
+              8.7678
+            ],
+            "dark_hits": [
+              1177,
+              885,
+              941,
+              1043,
+              1020
+            ],
+            "motion": [
+              8.3023,
+              9.2213,
+              7.9569,
+              7.2681
+            ],
+            "source_pale_component_response": [
+              [
+                58,
+                56
+              ],
+              [
+                52,
+                48
+              ],
+              [
+                49,
+                53
+              ],
+              [
+                59,
+                66
+              ],
+              [
+                59,
+                56
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 15,
+      "baseline": {
+        "detail_whole": [
+          5.3255,
+          7.7594
+        ],
+        "dark_hits": [
+          653,
+          616,
+          588,
+          498,
+          296,
+          710,
+          1077,
+          929,
+          815,
+          755,
+          655,
+          521,
+          547,
+          695,
+          678
+        ],
+        "motion": [
+          7.3327,
+          6.4999,
+          5.9616,
+          7.1634,
+          8.8497,
+          12.3765,
+          9.9414,
+          8.0958,
+          8.1072,
+          8.9381,
+          8.9044,
+          9.3761,
+          10.5291,
+          19.7691
+        ],
+        "source_pale_component_response": [
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            20
+          ],
+          [
+            19
+          ],
+          [
+            18,
+            3
+          ],
+          [
+            24,
+            5
+          ],
+          [
+            17,
+            18,
+            21,
+            11
+          ],
+          [
+            32,
+            16,
+            26,
+            13,
+            2
+          ],
+          [
+            38,
+            34,
+            11,
+            12,
+            10
+          ],
+          [
+            25,
+            66,
+            42,
+            9,
+            12
+          ],
+          [
+            37,
+            62,
+            21,
+            42,
+            12,
+            16,
+            16
+          ],
+          [
+            49,
+            52,
+            39,
+            34,
+            12,
+            16,
+            16
+          ],
+          [
+            53,
+            43,
+            64,
+            27,
+            13,
+            34,
+            13,
+            15
+          ],
+          [
+            56,
+            35,
+            40,
+            15,
+            12,
+            12
+          ],
+          [
+            34,
+            22,
+            34
+          ],
+          [
+            34
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.7034,
+              7.9627
+            ],
+            "dark_hits": [
+              584,
+              526,
+              498,
+              397,
+              261,
+              626,
+              1011,
+              850,
+              729,
+              673,
+              557,
+              461,
+              492,
+              630,
+              613
+            ],
+            "motion": [
+              7.3653,
+              6.4848,
+              6.0069,
+              6.9683,
+              8.9033,
+              12.5342,
+              9.9772,
+              8.1382,
+              8.1882,
+              8.9794,
+              8.9067,
+              9.3582,
+              10.6046,
+              19.6218
+            ],
+            "source_pale_component_response": [
+              [
+                20,
+                0,
+                0
+              ],
+              [
+                20
+              ],
+              [
+                19
+              ],
+              [
+                18,
+                3
+              ],
+              [
+                24,
+                5
+              ],
+              [
+                17,
+                18,
+                21,
+                11
+              ],
+              [
+                32,
+                16,
+                26,
+                13,
+                2
+              ],
+              [
+                38,
+                34,
+                11,
+                12,
+                10
+              ],
+              [
+                25,
+                66,
+                42,
+                9,
+                12
+              ],
+              [
+                37,
+                62,
+                21,
+                42,
+                12,
+                16,
+                16
+              ],
+              [
+                49,
+                52,
+                39,
+                34,
+                12,
+                16,
+                16
+              ],
+              [
+                53,
+                43,
+                64,
+                27,
+                13,
+                34,
+                13,
+                15
+              ],
+              [
+                56,
+                35,
+                40,
+                15,
+                12,
+                12
+              ],
+              [
+                34,
+                22,
+                34
+              ],
+              [
+                34
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 15,
+      "baseline": {
+        "detail_whole": [
+          5.3698,
+          8.1585
+        ],
+        "dark_hits": [
+          887,
+          702,
+          676,
+          639,
+          617,
+          663,
+          730,
+          789,
+          692,
+          725,
+          602,
+          579,
+          694,
+          519,
+          718
+        ],
+        "motion": [
+          4.4287,
+          4.2316,
+          5.6428,
+          6.5019,
+          8.492,
+          10.8581,
+          8.7668,
+          4.9345,
+          8.856,
+          10.1805,
+          10.2401,
+          9.5421,
+          11.2953,
+          11.7761
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            6,
+            4
+          ],
+          [
+            18,
+            4,
+            1
+          ],
+          [
+            13,
+            16
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            58,
+            46,
+            16
+          ],
+          [
+            19,
+            96,
+            20
+          ],
+          [
+            12,
+            76,
+            34
+          ],
+          [
+            99
+          ],
+          [
+            15,
+            86,
+            15,
+            15,
+            16
+          ],
+          [
+            40,
+            66,
+            16,
+            12
+          ],
+          [
+            33,
+            42,
+            13
+          ],
+          [
+            38,
+            51,
+            12,
+            6
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            11,
+            3
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.747,
+              8.3641
+            ],
+            "dark_hits": [
+              774,
+              598,
+              608,
+              561,
+              537,
+              610,
+              678,
+              691,
+              607,
+              635,
+              540,
+              482,
+              596,
+              428,
+              653
+            ],
+            "motion": [
+              4.4834,
+              4.3272,
+              5.721,
+              6.4166,
+              8.5594,
+              10.9742,
+              8.8237,
+              4.9864,
+              8.9718,
+              10.266,
+              10.2747,
+              9.5182,
+              11.3396,
+              11.8512
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                6,
+                4
+              ],
+              [
+                18,
+                4,
+                1
+              ],
+              [
+                13,
+                16
+              ],
+              [
+                12,
+                14
+              ],
+              [
+                58,
+                46,
+                16
+              ],
+              [
+                19,
+                96,
+                20
+              ],
+              [
+                12,
+                76,
+                34
+              ],
+              [
+                99
+              ],
+              [
+                15,
+                86,
+                15,
+                15,
+                16
+              ],
+              [
+                40,
+                66,
+                16,
+                12
+              ],
+              [
+                33,
+                42,
+                13
+              ],
+              [
+                38,
+                51,
+                12,
+                6
+              ],
+              [
+                15,
+                0
+              ],
+              [
+                11,
+                3
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 15,
+      "baseline": {
+        "detail_whole": [
+          5.6499,
+          7.6109
+        ],
+        "dark_hits": [
+          3650,
+          2970,
+          2444,
+          1734,
+          1035,
+          894,
+          474,
+          602,
+          843,
+          829,
+          714,
+          1227,
+          1530,
+          1913,
+          3006
+        ],
+        "motion": [
+          4.6344,
+          4.3249,
+          5.5771,
+          6.1768,
+          9.9981,
+          10.4118,
+          10.3298,
+          6.8142,
+          7.9958,
+          9.5778,
+          10.389,
+          10.445,
+          12.5524,
+          11.0786
+        ],
+        "source_pale_component_response": [
+          [
+            18
+          ],
+          [
+            15
+          ],
+          [
+            21
+          ],
+          [
+            12,
+            20
+          ],
+          [
+            20
+          ],
+          [
+            69,
+            86,
+            23
+          ],
+          [
+            63,
+            36,
+            15,
+            26,
+            30
+          ],
+          [
+            20,
+            42
+          ],
+          [
+            23,
+            19,
+            17,
+            45,
+            16
+          ],
+          [
+            36,
+            81,
+            21,
+            30,
+            35,
+            19
+          ],
+          [
+            56,
+            46,
+            20,
+            11,
+            34
+          ],
+          [
+            51,
+            66,
+            14,
+            18,
+            37,
+            18
+          ],
+          [
+            55,
+            64,
+            17,
+            18,
+            15
+          ],
+          [
+            55,
+            0,
+            15
+          ],
+          [
+            14
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0466,
+              7.8114
+            ],
+            "dark_hits": [
+              3011,
+              2356,
+              1984,
+              1437,
+              907,
+              816,
+              412,
+              538,
+              786,
+              719,
+              631,
+              1075,
+              1322,
+              1603,
+              2431
+            ],
+            "motion": [
+              4.7258,
+              4.4131,
+              5.6445,
+              6.1563,
+              10.0267,
+              10.5694,
+              10.3836,
+              6.8594,
+              8.0404,
+              9.5736,
+              10.3838,
+              10.3538,
+              12.7336,
+              11.2758
+            ],
+            "source_pale_component_response": [
+              [
+                18
+              ],
+              [
+                15
+              ],
+              [
+                21
+              ],
+              [
+                12,
+                20
+              ],
+              [
+                20
+              ],
+              [
+                69,
+                86,
+                23
+              ],
+              [
+                63,
+                36,
+                15,
+                26,
+                30
+              ],
+              [
+                20,
+                42
+              ],
+              [
+                23,
+                19,
+                17,
+                45,
+                16
+              ],
+              [
+                36,
+                81,
+                21,
+                30,
+                35,
+                19
+              ],
+              [
+                56,
+                46,
+                20,
+                11,
+                34
+              ],
+              [
+                51,
+                66,
+                14,
+                18,
+                37,
+                18
+              ],
+              [
+                55,
+                64,
+                17,
+                18,
+                15
+              ],
+              [
+                55,
+                0,
+                15
+              ],
+              [
+                14
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 15,
+      "baseline": {
+        "detail_whole": [
+          5.3293,
+          8.2139
+        ],
+        "dark_hits": [
+          1251,
+          1074,
+          848,
+          834,
+          957,
+          1528,
+          1467,
+          816,
+          1295,
+          1137,
+          1248,
+          1075,
+          1244,
+          1096,
+          1487
+        ],
+        "motion": [
+          5.2942,
+          4.7205,
+          5.7758,
+          7.1897,
+          10.5447,
+          10.1863,
+          8.0004,
+          4.2934,
+          6.9389,
+          9.016,
+          8.1072,
+          8.9809,
+          8.6057,
+          10.6199
+        ],
+        "source_pale_component_response": [
+          [
+            15,
+            32
+          ],
+          [
+            13,
+            42
+          ],
+          [
+            42
+          ],
+          [
+            44
+          ],
+          [
+            16,
+            43
+          ],
+          [
+            41,
+            68,
+            18
+          ],
+          [
+            57
+          ],
+          [],
+          [
+            16,
+            16
+          ],
+          [
+            27,
+            25
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            30,
+            14
+          ],
+          [
+            28,
+            12,
+            15
+          ],
+          [
+            18,
+            18,
+            25
+          ],
+          [
+            17,
+            40
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.7009,
+              8.4213
+            ],
+            "dark_hits": [
+              1120,
+              956,
+              727,
+              719,
+              838,
+              1422,
+              1394,
+              754,
+              1200,
+              1061,
+              1151,
+              955,
+              1090,
+              987,
+              1346
+            ],
+            "motion": [
+              5.3756,
+              4.7926,
+              5.7986,
+              7.1006,
+              10.668,
+              10.3051,
+              8.0897,
+              4.3353,
+              6.9951,
+              9.0468,
+              8.106,
+              8.9801,
+              8.765,
+              10.7287
+            ],
+            "source_pale_component_response": [
+              [
+                15,
+                32
+              ],
+              [
+                13,
+                42
+              ],
+              [
+                42
+              ],
+              [
+                44
+              ],
+              [
+                16,
+                43
+              ],
+              [
+                41,
+                68,
+                18
+              ],
+              [
+                57
+              ],
+              [],
+              [
+                16,
+                16
+              ],
+              [
+                27,
+                25
+              ],
+              [
+                25,
+                18
+              ],
+              [
+                30,
+                14
+              ],
+              [
+                28,
+                12,
+                15
+              ],
+              [
+                18,
+                18,
+                25
+              ],
+              [
+                17,
+                40
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 15,
+      "baseline": {
+        "detail_whole": [
+          5.4891,
+          8.4155
+        ],
+        "dark_hits": [
+          1234,
+          1097,
+          929,
+          675,
+          509,
+          1494,
+          2990,
+          1642,
+          1987,
+          2062,
+          1109,
+          649,
+          982,
+          2565,
+          1776
+        ],
+        "motion": [
+          6.5737,
+          5.5292,
+          6.0661,
+          8.9142,
+          8.2511,
+          8.7066,
+          8.5476,
+          4.5038,
+          7.2076,
+          8.0402,
+          8.2416,
+          9.0781,
+          11.6021,
+          12.7652
+        ],
+        "source_pale_component_response": [
+          [
+            57,
+            39
+          ],
+          [
+            67,
+            38
+          ],
+          [
+            63,
+            33,
+            22,
+            15
+          ],
+          [
+            30,
+            51,
+            19
+          ],
+          [
+            28,
+            59,
+            27
+          ],
+          [
+            29,
+            61,
+            23
+          ],
+          [
+            32,
+            29
+          ],
+          [
+            26,
+            24
+          ],
+          [
+            27,
+            23
+          ],
+          [
+            23,
+            19
+          ],
+          [
+            20,
+            20
+          ],
+          [
+            22,
+            21
+          ],
+          [
+            15,
+            24
+          ],
+          [
+            16,
+            27
+          ],
+          [
+            32,
+            24
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.8667,
+              8.6385
+            ],
+            "dark_hits": [
+              1124,
+              989,
+              857,
+              609,
+              468,
+              1371,
+              2807,
+              1514,
+              1857,
+              1950,
+              998,
+              578,
+              880,
+              2402,
+              1665
+            ],
+            "motion": [
+              6.6696,
+              5.5913,
+              6.0714,
+              8.7373,
+              8.4322,
+              8.7729,
+              8.5877,
+              4.5188,
+              7.2489,
+              8.1033,
+              8.3152,
+              9.1329,
+              11.7088,
+              12.8244
+            ],
+            "source_pale_component_response": [
+              [
+                57,
+                39
+              ],
+              [
+                67,
+                38
+              ],
+              [
+                63,
+                33,
+                22,
+                15
+              ],
+              [
+                30,
+                51,
+                19
+              ],
+              [
+                28,
+                59,
+                27
+              ],
+              [
+                29,
+                61,
+                23
+              ],
+              [
+                32,
+                29
+              ],
+              [
+                26,
+                24
+              ],
+              [
+                27,
+                23
+              ],
+              [
+                23,
+                19
+              ],
+              [
+                20,
+                20
+              ],
+              [
+                22,
+                21
+              ],
+              [
+                15,
+                24
+              ],
+              [
+                16,
+                27
+              ],
+              [
+                32,
+                24
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.0381,
+          7.9909
+        ],
+        "dark_hits": [
+          599,
+          598,
+          642
+        ],
+        "motion": [
+          7.0268,
+          6.7535
+        ],
+        "source_pale_component_response": [
+          [
+            20,
+            9
+          ],
+          [
+            21,
+            7
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.4684,
+              8.1989
+            ],
+            "dark_hits": [
+              528,
+              522,
+              538
+            ],
+            "motion": [
+              6.9486,
+              6.6949
+            ],
+            "source_pale_component_response": [
+              [
+                20,
+                9
+              ],
+              [
+                21,
+                7
+              ],
+              [
+                20,
+                0
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.8129,
+          8.2614
+        ],
+        "dark_hits": [
+          959,
+          999,
+          998
+        ],
+        "motion": [
+          3.9462,
+          4.313
+        ],
+        "source_pale_component_response": [
+          [
+            10,
+            11
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            7,
+            9,
+            1
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.2378,
+              8.4688
+            ],
+            "dark_hits": [
+              877,
+              893,
+              895
+            ],
+            "motion": [
+              3.992,
+              4.3837
+            ],
+            "source_pale_component_response": [
+              [
+                10,
+                11
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                7,
+                9,
+                1
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.5693,
+          7.4528
+        ],
+        "dark_hits": [
+          3910,
+          3604,
+          3969
+        ],
+        "motion": [
+          4.4446,
+          4.6638
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            18
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.0479,
+              7.6636
+            ],
+            "dark_hits": [
+              3108,
+              2776,
+              3046
+            ],
+            "motion": [
+              4.5258,
+              4.7931
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                18
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.304,
+          9.0542
+        ],
+        "dark_hits": [
+          1199,
+          882,
+          880
+        ],
+        "motion": [
+          5.7006,
+          5.4611
+        ],
+        "source_pale_component_response": [
+          [
+            15,
+            37
+          ],
+          [
+            47
+          ],
+          [
+            15,
+            37
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7447,
+              9.284
+            ],
+            "dark_hits": [
+              1059,
+              770,
+              754
+            ],
+            "motion": [
+              5.6937,
+              5.4618
+            ],
+            "source_pale_component_response": [
+              [
+                15,
+                37
+              ],
+              [
+                47
+              ],
+              [
+                15,
+                37
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.768,
+          8.9546
+        ],
+        "dark_hits": [
+          1240,
+          953,
+          1084
+        ],
+        "motion": [
+          7.3312,
+          6.4277
+        ],
+        "source_pale_component_response": [
+          [
+            73,
+            40
+          ],
+          [
+            54,
+            39
+          ],
+          [
+            73,
+            40
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.2327,
+              9.1937
+            ],
+            "dark_hits": [
+              1139,
+              855,
+              992
+            ],
+            "motion": [
+              7.3825,
+              6.4479
+            ],
+            "source_pale_component_response": [
+              [
+                73,
+                40
+              ],
+              [
+                54,
+                39
+              ],
+              [
+                73,
+                40
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.3237,
+          8.7656
+        ],
+        "dark_hits": [
+          596,
+          590,
+          634
+        ],
+        "motion": [
+          6.9946,
+          6.632
+        ],
+        "source_pale_component_response": [
+          [
+            2,
+            15
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            15,
+            19
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7679,
+              8.9825
+            ],
+            "dark_hits": [
+              532,
+              522,
+              578
+            ],
+            "motion": [
+              6.9665,
+              6.6483
+            ],
+            "source_pale_component_response": [
+              [
+                2,
+                15
+              ],
+              [
+                10,
+                12
+              ],
+              [
+                15,
+                19
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.7769,
+          8.3202
+        ],
+        "dark_hits": [
+          1002,
+          1164,
+          1005
+        ],
+        "motion": [
+          5.257,
+          5.0184
+        ],
+        "source_pale_component_response": [
+          [
+            15
+          ],
+          [],
+          [
+            9
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.1881,
+              8.5379
+            ],
+            "dark_hits": [
+              900,
+              1040,
+              890
+            ],
+            "motion": [
+              5.2968,
+              5.0687
+            ],
+            "source_pale_component_response": [
+              [
+                15
+              ],
+              [],
+              [
+                9
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "direction": 2,
+      "strength": 0.3,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.5062,
+          7.2902
+        ],
+        "dark_hits": [
+          3923,
+          3862,
+          3665
+        ],
+        "motion": [
+          4.4087,
+          4.2466
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": false,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.9791,
+              7.5079
+            ],
+            "dark_hits": [
+              3103,
+              2990,
+              2831
+            ],
+            "motion": [
+              4.5589,
+              4.4015
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        },
+        {
+          "strength": 0.3,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7167,
+              7.3926
+            ],
+            "dark_hits": [
+              3509,
+              3421,
+              3209
+            ],
+            "motion": [
+              4.4774,
+              4.3219
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          6.5047,
+          9.5398
+        ],
+        "dark_hits": [
+          920,
+          886,
+          696
+        ],
+        "motion": [
+          5.3148,
+          5.2927
+        ],
+        "source_pale_component_response": [
+          [
+            22,
+            26
+          ],
+          [
+            41,
+            29
+          ],
+          [
+            22,
+            26
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.9481,
+              9.7821
+            ],
+            "dark_hits": [
+              809,
+              775,
+              620
+            ],
+            "motion": [
+              5.3525,
+              5.3387
+            ],
+            "source_pale_component_response": [
+              [
+                22,
+                26
+              ],
+              [
+                41,
+                29
+              ],
+              [
+                22,
+                26
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          7.3701,
+          8.8045
+        ],
+        "dark_hits": [
+          1067,
+          1014,
+          1103
+        ],
+        "motion": [
+          6.0223,
+          6.3122
+        ],
+        "source_pale_component_response": [
+          [
+            65,
+            50
+          ],
+          [
+            51,
+            57
+          ],
+          [
+            62,
+            50
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.8804,
+              9.0326
+            ],
+            "dark_hits": [
+              958,
+              866,
+              958
+            ],
+            "motion": [
+              6.1185,
+              6.4176
+            ],
+            "source_pale_component_response": [
+              [
+                65,
+                50
+              ],
+              [
+                51,
+                57
+              ],
+              [
+                62,
+                50
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 17,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.0382,
+          8.0173
+        ],
+        "dark_hits": [
+          654,
+          693,
+          751,
+          791,
+          727
+        ],
+        "motion": [
+          6.0356,
+          5.7943,
+          4.9494,
+          4.5588
+        ],
+        "source_pale_component_response": [
+          [
+            12,
+            13,
+            5
+          ],
+          [
+            5
+          ],
+          [
+            1
+          ],
+          [],
+          [
+            9,
+            1
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.4844,
+              8.2273
+            ],
+            "dark_hits": [
+              564,
+              609,
+              653,
+              692,
+              637
+            ],
+            "motion": [
+              6.1469,
+              5.8522,
+              5.0431,
+              4.6619
+            ],
+            "source_pale_component_response": [
+              [
+                12,
+                13,
+                5
+              ],
+              [
+                5
+              ],
+              [
+                1
+              ],
+              [],
+              [
+                9,
+                1
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 17,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.3999,
+          7.8702
+        ],
+        "dark_hits": [
+          920,
+          923,
+          862,
+          950,
+          854
+        ],
+        "motion": [
+          4.5487,
+          4.1146,
+          3.7235,
+          4.0889
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [
+            0
+          ],
+          [
+            16
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.7883,
+              8.073
+            ],
+            "dark_hits": [
+              808,
+              808,
+              764,
+              866,
+              775
+            ],
+            "motion": [
+              4.6526,
+              4.1865,
+              3.8024,
+              4.1913
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [
+                0
+              ],
+              [
+                16
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 17,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.1132,
+          7.0635
+        ],
+        "dark_hits": [
+          4307,
+          4207,
+          4498,
+          5035,
+          4559
+        ],
+        "motion": [
+          5.4966,
+          4.8781,
+          4.7209,
+          4.4348
+        ],
+        "source_pale_component_response": [
+          [
+            33
+          ],
+          [
+            14
+          ],
+          [],
+          [
+            12
+          ],
+          [
+            34
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5485,
+              7.2642
+            ],
+            "dark_hits": [
+              3548,
+              3452,
+              3674,
+              4154,
+              3721
+            ],
+            "motion": [
+              5.6491,
+              4.9577,
+              4.7957,
+              4.57
+            ],
+            "source_pale_component_response": [
+              [
+                33
+              ],
+              [
+                14
+              ],
+              [],
+              [
+                12
+              ],
+              [
+                34
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 17,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.0804,
+          8.9824
+        ],
+        "dark_hits": [
+          1029,
+          1207,
+          1085,
+          1176,
+          873
+        ],
+        "motion": [
+          5.551,
+          5.4197,
+          4.7991,
+          4.8379
+        ],
+        "source_pale_component_response": [
+          [
+            29
+          ],
+          [
+            16,
+            25
+          ],
+          [
+            21,
+            41
+          ],
+          [
+            16,
+            28
+          ],
+          [
+            25
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.5115,
+              9.2158
+            ],
+            "dark_hits": [
+              962,
+              1118,
+              1017,
+              1059,
+              745
+            ],
+            "motion": [
+              5.6497,
+              5.449,
+              4.8392,
+              4.9602
+            ],
+            "source_pale_component_response": [
+              [
+                29
+              ],
+              [
+                16,
+                25
+              ],
+              [
+                21,
+                41
+              ],
+              [
+                16,
+                28
+              ],
+              [
+                25
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 17,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.6871,
+          8.5101
+        ],
+        "dark_hits": [
+          1385,
+          1299,
+          1169,
+          1279,
+          1237
+        ],
+        "motion": [
+          7.9717,
+          7.4642,
+          6.5259,
+          5.8865
+        ],
+        "source_pale_component_response": [
+          [
+            68,
+            48
+          ],
+          [
+            61,
+            47
+          ],
+          [
+            57,
+            55
+          ],
+          [
+            57,
+            53
+          ],
+          [
+            60,
+            53
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              7.1518,
+              8.7354
+            ],
+            "dark_hits": [
+              1280,
+              1142,
+              1042,
+              1155,
+              1110
+            ],
+            "motion": [
+              8.1286,
+              7.5477,
+              6.5937,
+              5.9957
+            ],
+            "source_pale_component_response": [
+              [
+                68,
+                48
+              ],
+              [
+                61,
+                47
+              ],
+              [
+                57,
+                55
+              ],
+              [
+                57,
+                53
+              ],
+              [
+                60,
+                53
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 18,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.6146,
+          7.6537
+        ],
+        "dark_hits": [
+          531,
+          531,
+          607,
+          497,
+          526
+        ],
+        "motion": [
+          6.4073,
+          5.8829,
+          5.7859,
+          5.1166
+        ],
+        "source_pale_component_response": [
+          [
+            15,
+            0,
+            2
+          ],
+          [
+            16
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            8
+          ],
+          [
+            7,
+            0,
+            3
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0177,
+              7.8438
+            ],
+            "dark_hits": [
+              478,
+              461,
+              533,
+              447,
+              472
+            ],
+            "motion": [
+              6.4602,
+              5.8737,
+              5.8332,
+              5.2072
+            ],
+            "source_pale_component_response": [
+              [
+                15,
+                0,
+                2
+              ],
+              [
+                16
+              ],
+              [
+                16,
+                0
+              ],
+              [
+                8
+              ],
+              [
+                7,
+                0,
+                3
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 18,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          5.4644,
+          7.7648
+        ],
+        "dark_hits": [
+          956,
+          859,
+          929,
+          921,
+          937
+        ],
+        "motion": [
+          5.4339,
+          4.6083,
+          4.7168,
+          4.3501
+        ],
+        "source_pale_component_response": [
+          [
+            2
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            10
+          ],
+          [
+            4
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.8532,
+              7.9632
+            ],
+            "dark_hits": [
+              817,
+              733,
+              781,
+              796,
+              832
+            ],
+            "motion": [
+              5.4899,
+              4.6446,
+              4.7804,
+              4.436
+            ],
+            "source_pale_component_response": [
+              [
+                2
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                13
+              ],
+              [
+                10
+              ],
+              [
+                4
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 18,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.3115,
+          6.9912
+        ],
+        "dark_hits": [
+          4090,
+          4113,
+          4465,
+          4066,
+          3970
+        ],
+        "motion": [
+          5.9596,
+          4.8805,
+          5.0153,
+          4.9271
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [],
+          [
+            14
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.7633,
+              7.1903
+            ],
+            "dark_hits": [
+              3388,
+              3386,
+              3653,
+              3265,
+              3108
+            ],
+            "motion": [
+              6.0952,
+              5.013,
+              5.1516,
+              5.0643
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [],
+              [
+                14
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 18,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.2171,
+          9.2616
+        ],
+        "dark_hits": [
+          1319,
+          1454,
+          1337,
+          956,
+          1100
+        ],
+        "motion": [
+          6.6735,
+          5.9342,
+          6.0863,
+          5.2173
+        ],
+        "source_pale_component_response": [
+          [
+            13,
+            33
+          ],
+          [
+            18,
+            57
+          ],
+          [
+            25,
+            45
+          ],
+          [
+            27,
+            40
+          ],
+          [
+            18,
+            33
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.6431,
+              9.4949
+            ],
+            "dark_hits": [
+              1199,
+              1336,
+              1215,
+              824,
+              970
+            ],
+            "motion": [
+              6.7469,
+              6.0055,
+              6.1891,
+              5.3021
+            ],
+            "source_pale_component_response": [
+              [
+                13,
+                33
+              ],
+              [
+                18,
+                57
+              ],
+              [
+                25,
+                45
+              ],
+              [
+                27,
+                40
+              ],
+              [
+                18,
+                33
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 18,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 5,
+      "baseline": {
+        "detail_whole": [
+          6.3926,
+          8.7464
+        ],
+        "dark_hits": [
+          1362,
+          1617,
+          1570,
+          1373,
+          1405
+        ],
+        "motion": [
+          7.6299,
+          6.8224,
+          6.3565,
+          5.8606
+        ],
+        "source_pale_component_response": [
+          [
+            58,
+            44
+          ],
+          [
+            45,
+            44
+          ],
+          [
+            52,
+            40
+          ],
+          [
+            61,
+            45
+          ],
+          [
+            54,
+            50
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.8361,
+              8.9869
+            ],
+            "dark_hits": [
+              1248,
+              1456,
+              1423,
+              1259,
+              1276
+            ],
+            "motion": [
+              7.749,
+              6.8215,
+              6.4546,
+              5.9542
+            ],
+            "source_pale_component_response": [
+              [
+                58,
+                44
+              ],
+              [
+                45,
+                44
+              ],
+              [
+                52,
+                40
+              ],
+              [
+                61,
+                45
+              ],
+              [
+                54,
+                50
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 19,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          4.8924,
+          7.7389
+        ],
+        "dark_hits": [
+          300,
+          622,
+          428,
+          418,
+          319,
+          396,
+          738,
+          1588,
+          1535,
+          687
+        ],
+        "motion": [
+          6.6729,
+          10.9415,
+          14.4972,
+          6.149,
+          8.0976,
+          8.8008,
+          8.2615,
+          7.9257,
+          8.7264,
+          9.3864
+        ],
+        "source_pale_component_response": [
+          [
+            12,
+            14,
+            0,
+            17
+          ],
+          [
+            27,
+            13,
+            4
+          ],
+          [
+            6,
+            7,
+            5,
+            8
+          ],
+          [
+            12,
+            9,
+            3
+          ],
+          [
+            16
+          ],
+          [
+            12,
+            12,
+            30,
+            22,
+            7
+          ],
+          [
+            19,
+            13,
+            6
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            11,
+            2
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.229,
+              7.9468
+            ],
+            "dark_hits": [
+              248,
+              588,
+              403,
+              377,
+              291,
+              356,
+              714,
+              1533,
+              1427,
+              635
+            ],
+            "motion": [
+              6.6976,
+              10.8527,
+              14.5588,
+              6.1657,
+              8.1443,
+              8.8003,
+              8.1639,
+              8.0453,
+              8.5733,
+              9.4217
+            ],
+            "source_pale_component_response": [
+              [
+                12,
+                14,
+                0,
+                17
+              ],
+              [
+                27,
+                13,
+                4
+              ],
+              [
+                6,
+                7,
+                5,
+                8
+              ],
+              [
+                12,
+                9,
+                3
+              ],
+              [
+                16
+              ],
+              [
+                12,
+                12,
+                30,
+                22,
+                7
+              ],
+              [
+                19,
+                13,
+                6
+              ],
+              [
+                17,
+                1
+              ],
+              [
+                10,
+                15
+              ],
+              [
+                11,
+                2
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 19,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          4.7224,
+          7.4078
+        ],
+        "dark_hits": [
+          354,
+          690,
+          392,
+          362,
+          474,
+          962,
+          883,
+          987,
+          1055,
+          981
+        ],
+        "motion": [
+          6.7946,
+          10.663,
+          13.3993,
+          6.3704,
+          8.3318,
+          11.0537,
+          8.0646,
+          12.9858,
+          9.3,
+          8.7976
+        ],
+        "source_pale_component_response": [
+          [
+            12,
+            17
+          ],
+          [
+            37
+          ],
+          [
+            10,
+            5,
+            22
+          ],
+          [
+            15,
+            3,
+            10,
+            6
+          ],
+          [],
+          [
+            38,
+            17
+          ],
+          [
+            52,
+            15,
+            19
+          ],
+          [
+            29,
+            13,
+            16,
+            20
+          ],
+          [
+            21,
+            14,
+            14
+          ],
+          [
+            13,
+            20,
+            14
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.0511,
+              7.6006
+            ],
+            "dark_hits": [
+              288,
+              660,
+              368,
+              318,
+              446,
+              911,
+              843,
+              961,
+              962,
+              904
+            ],
+            "motion": [
+              6.8581,
+              10.6067,
+              13.4704,
+              6.322,
+              8.2651,
+              11.0128,
+              7.9609,
+              12.9899,
+              9.236,
+              8.827
+            ],
+            "source_pale_component_response": [
+              [
+                12,
+                17
+              ],
+              [
+                37
+              ],
+              [
+                10,
+                5,
+                22
+              ],
+              [
+                15,
+                3,
+                10,
+                6
+              ],
+              [],
+              [
+                38,
+                17
+              ],
+              [
+                52,
+                15,
+                19
+              ],
+              [
+                29,
+                13,
+                16,
+                20
+              ],
+              [
+                21,
+                14,
+                14
+              ],
+              [
+                13,
+                20,
+                14
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 19,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          5.2263,
+          7.5426
+        ],
+        "dark_hits": [
+          293,
+          1280,
+          2304,
+          1505,
+          1698,
+          2055,
+          1595,
+          1270,
+          669,
+          699
+        ],
+        "motion": [
+          9.0112,
+          12.4907,
+          12.7799,
+          6.1968,
+          10.0418,
+          8.8467,
+          8.2942,
+          9.6184,
+          11.4458,
+          12.6451
+        ],
+        "source_pale_component_response": [
+          [
+            21
+          ],
+          [
+            59,
+            33
+          ],
+          [
+            37,
+            39
+          ],
+          [
+            37,
+            28
+          ],
+          [
+            51,
+            28
+          ],
+          [
+            20
+          ],
+          [
+            65
+          ],
+          [
+            38
+          ],
+          [
+            33
+          ],
+          [
+            19,
+            61
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5914,
+              7.7369
+            ],
+            "dark_hits": [
+              253,
+              1112,
+              1879,
+              1272,
+              1501,
+              1767,
+              1431,
+              1164,
+              625,
+              591
+            ],
+            "motion": [
+              9.0494,
+              12.4716,
+              12.8572,
+              6.2553,
+              10.0172,
+              8.8409,
+              8.2062,
+              9.6836,
+              11.3205,
+              12.7043
+            ],
+            "source_pale_component_response": [
+              [
+                21
+              ],
+              [
+                59,
+                33
+              ],
+              [
+                37,
+                39
+              ],
+              [
+                37,
+                28
+              ],
+              [
+                51,
+                28
+              ],
+              [
+                20
+              ],
+              [
+                65
+              ],
+              [
+                38
+              ],
+              [
+                33
+              ],
+              [
+                19,
+                61
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 19,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          4.6446,
+          7.0777
+        ],
+        "dark_hits": [
+          385,
+          804,
+          512,
+          423,
+          519,
+          573,
+          1187,
+          355,
+          605,
+          494
+        ],
+        "motion": [
+          7.913,
+          11.0251,
+          12.781,
+          7.0133,
+          8.1284,
+          9.2969,
+          7.5437,
+          9.4758,
+          12.3035,
+          10.3495
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [
+            12
+          ],
+          [
+            32
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              4.9742,
+              7.2591
+            ],
+            "dark_hits": [
+              340,
+              716,
+              459,
+              364,
+              505,
+              524,
+              1130,
+              326,
+              571,
+              448
+            ],
+            "motion": [
+              7.9304,
+              10.8824,
+              12.6748,
+              6.772,
+              8.152,
+              9.254,
+              7.4204,
+              9.4842,
+              12.343,
+              10.3385
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [
+                12
+              ],
+              [
+                32
+              ],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 19,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 10,
+      "baseline": {
+        "detail_whole": [
+          4.912,
+          7.4583
+        ],
+        "dark_hits": [
+          663,
+          673,
+          406,
+          457,
+          562,
+          1089,
+          1011,
+          253,
+          439,
+          657
+        ],
+        "motion": [
+          8.8346,
+          9.7462,
+          14.684,
+          9.3599,
+          7.1094,
+          11.9756,
+          7.7515,
+          8.5423,
+          11.5408,
+          9.5299
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            8
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            15
+          ],
+          [
+            19
+          ],
+          [
+            14
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.2639,
+              7.6591
+            ],
+            "dark_hits": [
+              589,
+              646,
+              368,
+              406,
+              539,
+              1013,
+              961,
+              239,
+              402,
+              628
+            ],
+            "motion": [
+              8.8373,
+              9.7598,
+              14.5901,
+              9.2716,
+              7.2424,
+              11.8934,
+              7.7271,
+              8.6244,
+              11.718,
+              9.4828
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                8
+              ],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [
+                15
+              ],
+              [
+                19
+              ],
+              [
+                14
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 20,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.6398,
+          8.3788
+        ],
+        "dark_hits": [
+          431,
+          239,
+          199
+        ],
+        "motion": [
+          12.6234,
+          15.5795
+        ],
+        "source_pale_component_response": [
+          [
+            14
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            17,
+            0,
+            12
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0387,
+              8.5913
+            ],
+            "dark_hits": [
+              390,
+              204,
+              181
+            ],
+            "motion": [
+              12.6697,
+              15.5819
+            ],
+            "source_pale_component_response": [
+              [
+                14
+              ],
+              [
+                0,
+                12
+              ],
+              [
+                17,
+                0,
+                12
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 20,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.6148,
+          8.0822
+        ],
+        "dark_hits": [
+          930,
+          543,
+          822
+        ],
+        "motion": [
+          15.5399,
+          24.1805
+        ],
+        "source_pale_component_response": [
+          [
+            17,
+            13,
+            13
+          ],
+          [
+            16,
+            12,
+            25
+          ],
+          [
+            11,
+            10
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              6.0276,
+              8.2993
+            ],
+            "dark_hits": [
+              858,
+              483,
+              706
+            ],
+            "motion": [
+              15.5733,
+              24.1489
+            ],
+            "source_pale_component_response": [
+              [
+                17,
+                13,
+                13
+              ],
+              [
+                16,
+                12,
+                25
+              ],
+              [
+                11,
+                10
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 20,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.5814,
+          7.6506
+        ],
+        "dark_hits": [
+          1016,
+          1906,
+          2887
+        ],
+        "motion": [
+          20.5997,
+          20.2691
+        ],
+        "source_pale_component_response": [
+          [
+            40,
+            14,
+            67
+          ],
+          [
+            29,
+            15,
+            46
+          ],
+          [
+            18,
+            15,
+            21
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.9977,
+              7.8589
+            ],
+            "dark_hits": [
+              905,
+              1627,
+              2502
+            ],
+            "motion": [
+              20.5669,
+              20.4966
+            ],
+            "source_pale_component_response": [
+              [
+                40,
+                14,
+                67
+              ],
+              [
+                29,
+                15,
+                46
+              ],
+              [
+                18,
+                15,
+                21
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 20,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.5802,
+          8.009
+        ],
+        "dark_hits": [
+          1049,
+          1002,
+          859
+        ],
+        "motion": [
+          13.2709,
+          21.5702
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            29
+          ],
+          [
+            40,
+            64
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.979,
+              8.2186
+            ],
+            "dark_hits": [
+              966,
+              953,
+              786
+            ],
+            "motion": [
+              13.1986,
+              21.6977
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                29
+              ],
+              [
+                40,
+                64
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 20,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 3,
+      "baseline": {
+        "detail_whole": [
+          5.1937,
+          7.6581
+        ],
+        "dark_hits": [
+          1330,
+          890,
+          1176
+        ],
+        "motion": [
+          11.9048,
+          14.273
+        ],
+        "source_pale_component_response": [
+          [],
+          [
+            13,
+            13,
+            16
+          ],
+          [
+            10,
+            26
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5566,
+              7.8682
+            ],
+            "dark_hits": [
+              1193,
+              785,
+              1113
+            ],
+            "motion": [
+              11.7819,
+              14.333
+            ],
+            "source_pale_component_response": [
+              [],
+              [
+                13,
+                13,
+                16
+              ],
+              [
+                10,
+                26
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 21,
+      "direction": 0,
+      "strength": 0.66,
+      "frame_count": 7,
+      "baseline": {
+        "detail_whole": [
+          5.1885,
+          8.2566
+        ],
+        "dark_hits": [
+          311,
+          377,
+          475,
+          860,
+          497,
+          871,
+          803
+        ],
+        "motion": [
+          6.6487,
+          13.7471,
+          17.3054,
+          14.0143,
+          17.8895,
+          17.7084
+        ],
+        "source_pale_component_response": [
+          [
+            16,
+            14,
+            11,
+            20,
+            0,
+            13
+          ],
+          [
+            18,
+            16,
+            29,
+            9,
+            12
+          ],
+          [],
+          [],
+          [],
+          [
+            83,
+            23
+          ],
+          [
+            13,
+            74
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5499,
+              8.4769
+            ],
+            "dark_hits": [
+              238,
+              310,
+              445,
+              814,
+              481,
+              845,
+              723
+            ],
+            "motion": [
+              6.4629,
+              13.7115,
+              17.3631,
+              13.9193,
+              17.9923,
+              17.6927
+            ],
+            "source_pale_component_response": [
+              [
+                16,
+                14,
+                11,
+                20,
+                0,
+                13
+              ],
+              [
+                18,
+                16,
+                29,
+                9,
+                12
+              ],
+              [],
+              [],
+              [],
+              [
+                83,
+                23
+              ],
+              [
+                13,
+                74
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 21,
+      "direction": 1,
+      "strength": 0.66,
+      "frame_count": 7,
+      "baseline": {
+        "detail_whole": [
+          5.1866,
+          7.9666
+        ],
+        "dark_hits": [
+          362,
+          532,
+          647,
+          718,
+          829,
+          782,
+          599
+        ],
+        "motion": [
+          6.045,
+          12.2815,
+          15.3682,
+          12.9682,
+          15.8863,
+          16.3243
+        ],
+        "source_pale_component_response": [
+          [
+            14,
+            20,
+            9
+          ],
+          [
+            22,
+            22
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            85,
+            25
+          ],
+          [
+            18,
+            53
+          ],
+          [
+            21
+          ],
+          [
+            15,
+            44
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5541,
+              8.1766
+            ],
+            "dark_hits": [
+              285,
+              431,
+              606,
+              686,
+              794,
+              727,
+              543
+            ],
+            "motion": [
+              5.8931,
+              12.2151,
+              15.4204,
+              12.8339,
+              15.9265,
+              16.4857
+            ],
+            "source_pale_component_response": [
+              [
+                14,
+                20,
+                9
+              ],
+              [
+                22,
+                22
+              ],
+              [
+                12,
+                13
+              ],
+              [
+                85,
+                25
+              ],
+              [
+                18,
+                53
+              ],
+              [
+                21
+              ],
+              [
+                15,
+                44
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 21,
+      "direction": 2,
+      "strength": 0.66,
+      "frame_count": 7,
+      "baseline": {
+        "detail_whole": [
+          5.3717,
+          7.7676
+        ],
+        "dark_hits": [
+          365,
+          436,
+          685,
+          1056,
+          1236,
+          1135,
+          562
+        ],
+        "motion": [
+          6.6226,
+          14.0829,
+          16.6304,
+          14.8669,
+          19.0103,
+          15.9565
+        ],
+        "source_pale_component_response": [
+          [
+            21,
+            19
+          ],
+          [
+            25,
+            10,
+            20
+          ],
+          [
+            23,
+            34,
+            32
+          ],
+          [
+            33,
+            46,
+            22
+          ],
+          [
+            35,
+            41
+          ],
+          [
+            36,
+            20,
+            22,
+            25
+          ],
+          [
+            22,
+            6
+          ]
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.7693,
+              7.9869
+            ],
+            "dark_hits": [
+              327,
+              378,
+              641,
+              985,
+              1159,
+              1080,
+              505
+            ],
+            "motion": [
+              6.4449,
+              13.9793,
+              16.6486,
+              14.8535,
+              19.0153,
+              16.2424
+            ],
+            "source_pale_component_response": [
+              [
+                21,
+                19
+              ],
+              [
+                25,
+                10,
+                20
+              ],
+              [
+                23,
+                34,
+                32
+              ],
+              [
+                33,
+                46,
+                22
+              ],
+              [
+                35,
+                41
+              ],
+              [
+                36,
+                20,
+                22,
+                25
+              ],
+              [
+                22,
+                6
+              ]
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 21,
+      "direction": 3,
+      "strength": 0.66,
+      "frame_count": 7,
+      "baseline": {
+        "detail_whole": [
+          5.2067,
+          7.734
+        ],
+        "dark_hits": [
+          324,
+          363,
+          559,
+          872,
+          782,
+          1084,
+          498
+        ],
+        "motion": [
+          6.6899,
+          13.3562,
+          19.2179,
+          16.6542,
+          17.5825,
+          16.9084
+        ],
+        "source_pale_component_response": [
+          [],
+          [],
+          [
+            24
+          ],
+          [
+            41
+          ],
+          [
+            22,
+            20
+          ],
+          [],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5911,
+              7.9472
+            ],
+            "dark_hits": [
+              275,
+              310,
+              490,
+              822,
+              739,
+              973,
+              435
+            ],
+            "motion": [
+              6.5107,
+              13.3152,
+              19.2812,
+              16.6196,
+              17.6061,
+              17.1627
+            ],
+            "source_pale_component_response": [
+              [],
+              [],
+              [
+                24
+              ],
+              [
+                41
+              ],
+              [
+                22,
+                20
+              ],
+              [],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    },
+    {
+      "group": 21,
+      "direction": 4,
+      "strength": 0.66,
+      "frame_count": 7,
+      "baseline": {
+        "detail_whole": [
+          5.1682,
+          7.9616
+        ],
+        "dark_hits": [
+          756,
+          442,
+          657,
+          1046,
+          733,
+          1008,
+          384
+        ],
+        "motion": [
+          6.7048,
+          15.4661,
+          16.9028,
+          16.1998,
+          17.6676,
+          12.9997
+        ],
+        "source_pale_component_response": [
+          [
+            5
+          ],
+          [
+            7,
+            11
+          ],
+          [],
+          [
+            21,
+            9
+          ],
+          [
+            24
+          ],
+          [
+            8,
+            25
+          ],
+          []
+        ],
+        "wing_hook_roi_response": []
+      },
+      "attempts": [
+        {
+          "strength": 0.66,
+          "checks": {
+            "detail": true,
+            "dark_spots": true,
+            "motion": true,
+            "pale_parts": true,
+            "hook_region": true
+          },
+          "metrics": {
+            "detail_whole": [
+              5.5412,
+              8.1852
+            ],
+            "dark_hits": [
+              690,
+              374,
+              625,
+              994,
+              689,
+              1003,
+              306
+            ],
+            "motion": [
+              6.5765,
+              15.4479,
+              16.9856,
+              16.1869,
+              17.721,
+              13.0794
+            ],
+            "source_pale_component_response": [
+              [
+                5
+              ],
+              [
+                7,
+                11
+              ],
+              [],
+              [
+                21,
+                9
+              ],
+              [
+                24
+              ],
+              [
+                8,
+                25
+              ],
+              []
+            ],
+            "wing_hook_roi_response": []
+          }
+        }
+      ]
+    }
+  ]
+}

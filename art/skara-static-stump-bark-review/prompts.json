@@ -1,0 +1,16 @@
+[
+  {
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "input": "../skara-static-stump-review/source-enlarged.png",
+    "output": "first-painted-master.png",
+    "prompt": "Fixed-canvas material repaint for a small isometric weathered oak stump sprite. Repaint inside the uploaded image's full padded canvas, preserving the exact tree and nine small detached wood chips in their existing positions, the tree silhouette, elongated diagonal front root, cut-face ellipse and front lip, gaps between roots, viewing angle, original relative darks and lights, and the empty margin under the chips. Keep the same aspect ratio. Treat the physical material as the governing rule for detail: this is a solid old oak stump with mostly intact bark, not decomposed, shaggy, or peeling. The trunk side is broad continuous dark honey-brown bark with only a few long shallow vertical grain channels and a few joined broad bark plates, low contrast, muted, with broad quiet areas and readable structure. Bark lies flush to the trunk. No curling bark, hanging flaps, raised chips on the trunk, flaky shards, repeated grooves everywhere, carved filigree, busy microtexture, or new broken pieces. The cut surface carries a few clearly readable uneven soft growth rings and one faint hairline drying crack, no dramatic gouge or deep spiral. The exposed diagonal root has smoothly joined parallel fibers and gentle broad shading. Existing detached chips are plain wood slivers. Distribute detail by observation of real material and by visibility at normal game sprite scale. File is a transparent isolated 2D hand-painted isometric sprite, no ground, cast shadow, props, text, labels, or grid."
+  },
+  {
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "input": "first-painted-master.png",
+    "output": "fixed-canvas-master.png",
+    "prompt": "Finish this source-coordinate 2D isometric oak stump sprite on exactly the full existing tall transparent canvas. Keep the bark side and roots visually like the supplied image: quiet broadly shaded intact wood, an unbroken bark surface with a few shallow long grooves and no flaky, peeling, lifted, hanging, or broken bark, no additional chips or clutter. Make a narrowly scoped material refinement: the flat cut face should have five legible nested oval oak growth rings and a single restrained hairline crack, with clean smooth end-grain highlights. Keep the ring center, ellipse, and front lip in the same position. Subtly sharpen only the parallel fine fibers on the existing large diagonal pale root. Paint over each of the existing nine blocky detached chips as simple natural slivers within the same chip shape and in the same location, retaining their gaps. The stump geometry, silhouette, view, scale, margins and all positions are fixed. Texture amount follows the physics of each surface, clean and readable at normal game size. Preserve transparent RGBA; no scenery, floor, shadow, border, text, grid, recentering, or cropping."
+  }
+]

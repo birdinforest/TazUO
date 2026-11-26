@@ -1,0 +1,36 @@
+[
+  {
+    "kind": "hard",
+    "method": "nearest",
+    "source_size": [
+      47,
+      60
+    ],
+    "target_size": [
+      188,
+      240
+    ],
+    "source_levels": 2,
+    "resolved_levels": 2,
+    "graphic": "0x0E57",
+    "alpha_matches_existing_export": true,
+    "existing_levels": 2
+  },
+  {
+    "kind": "hard",
+    "method": "nearest",
+    "source_size": [
+      47,
+      63
+    ],
+    "target_size": [
+      188,
+      252
+    ],
+    "source_levels": 2,
+    "resolved_levels": 2,
+    "graphic": "0x0E56",
+    "alpha_matches_existing_export": true,
+    "existing_levels": 2
+  }
+]

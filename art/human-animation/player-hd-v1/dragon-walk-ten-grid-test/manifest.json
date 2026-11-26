@@ -1,0 +1,519 @@
+{
+  "graphic": "0x003D",
+  "assetVersion": "5.0.0-walk-ten-grid-test.1",
+  "runtimeImported": false,
+  "painted_board_size": [
+    1983,
+    793
+  ],
+  "frames": [
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 0,
+      "raw_painted_subject_size": [
+        305,
+        226
+      ],
+      "previous_painted_subject_size": [
+        490,
+        373
+      ],
+      "raw_source_silhouette_IoU": 0.84872,
+      "raw_source_legs_IoU": 0.75355,
+      "registered_paint_mean_weight": 0.24596,
+      "whole_red_skin_spot_hits_before_after": [
+        306,
+        339
+      ],
+      "4x": {
+        "file": "frames-4x/frame-00.png",
+        "size": [
+          764,
+          568
+        ],
+        "center": [
+          232,
+          4
+        ],
+        "meanMasterWeight": 0.246
+      },
+      "2x": {
+        "file": "frames-2x/frame-00.png",
+        "size": [
+          382,
+          284
+        ],
+        "center": [
+          116,
+          2
+        ],
+        "meanMasterWeight": 0.246
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 1,
+      "raw_painted_subject_size": [
+        306,
+        225
+      ],
+      "previous_painted_subject_size": [
+        500,
+        372
+      ],
+      "raw_source_silhouette_IoU": 0.80198,
+      "raw_source_legs_IoU": 0.6495,
+      "registered_paint_mean_weight": 0.2231,
+      "whole_red_skin_spot_hits_before_after": [
+        425,
+        375
+      ],
+      "4x": {
+        "file": "frames-4x/frame-01.png",
+        "size": [
+          752,
+          560
+        ],
+        "center": [
+          220,
+          12
+        ],
+        "meanMasterWeight": 0.2231
+      },
+      "2x": {
+        "file": "frames-2x/frame-01.png",
+        "size": [
+          376,
+          280
+        ],
+        "center": [
+          110,
+          6
+        ],
+        "meanMasterWeight": 0.2231
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 2,
+      "raw_painted_subject_size": [
+        307,
+        223
+      ],
+      "previous_painted_subject_size": [
+        478,
+        341
+      ],
+      "raw_source_silhouette_IoU": 0.80422,
+      "raw_source_legs_IoU": 0.61249,
+      "registered_paint_mean_weight": 0.22692,
+      "whole_red_skin_spot_hits_before_after": [
+        348,
+        343
+      ],
+      "4x": {
+        "file": "frames-4x/frame-02.png",
+        "size": [
+          748,
+          548
+        ],
+        "center": [
+          212,
+          16
+        ],
+        "meanMasterWeight": 0.2269
+      },
+      "2x": {
+        "file": "frames-2x/frame-02.png",
+        "size": [
+          374,
+          274
+        ],
+        "center": [
+          106,
+          8
+        ],
+        "meanMasterWeight": 0.2269
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 3,
+      "raw_painted_subject_size": [
+        316,
+        225
+      ],
+      "previous_painted_subject_size": [
+        493,
+        367
+      ],
+      "raw_source_silhouette_IoU": 0.85345,
+      "raw_source_legs_IoU": 0.72081,
+      "registered_paint_mean_weight": 0.26247,
+      "whole_red_skin_spot_hits_before_after": [
+        553,
+        548
+      ],
+      "4x": {
+        "file": "frames-4x/frame-03.png",
+        "size": [
+          780,
+          544
+        ],
+        "center": [
+          228,
+          16
+        ],
+        "meanMasterWeight": 0.2625
+      },
+      "2x": {
+        "file": "frames-2x/frame-03.png",
+        "size": [
+          390,
+          272
+        ],
+        "center": [
+          114,
+          8
+        ],
+        "meanMasterWeight": 0.2625
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 4,
+      "raw_painted_subject_size": [
+        323,
+        223
+      ],
+      "previous_painted_subject_size": [
+        526,
+        364
+      ],
+      "raw_source_silhouette_IoU": 0.86057,
+      "raw_source_legs_IoU": 0.78602,
+      "registered_paint_mean_weight": 0.27719,
+      "whole_red_skin_spot_hits_before_after": [
+        310,
+        399
+      ],
+      "4x": {
+        "file": "frames-4x/frame-04.png",
+        "size": [
+          800,
+          540
+        ],
+        "center": [
+          248,
+          16
+        ],
+        "meanMasterWeight": 0.2772
+      },
+      "2x": {
+        "file": "frames-2x/frame-04.png",
+        "size": [
+          400,
+          270
+        ],
+        "center": [
+          124,
+          8
+        ],
+        "meanMasterWeight": 0.2772
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 5,
+      "raw_painted_subject_size": [
+        324,
+        222
+      ],
+      "previous_painted_subject_size": [
+        517,
+        353
+      ],
+      "raw_source_silhouette_IoU": 0.8883,
+      "raw_source_legs_IoU": 0.77534,
+      "registered_paint_mean_weight": 0.27843,
+      "whole_red_skin_spot_hits_before_after": [
+        425,
+        461
+      ],
+      "4x": {
+        "file": "frames-4x/frame-05.png",
+        "size": [
+          800,
+          544
+        ],
+        "center": [
+          244,
+          16
+        ],
+        "meanMasterWeight": 0.2784
+      },
+      "2x": {
+        "file": "frames-2x/frame-05.png",
+        "size": [
+          400,
+          272
+        ],
+        "center": [
+          122,
+          8
+        ],
+        "meanMasterWeight": 0.2784
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 6,
+      "raw_painted_subject_size": [
+        326,
+        232
+      ],
+      "previous_painted_subject_size": [
+        528,
+        369
+      ],
+      "raw_source_silhouette_IoU": 0.87937,
+      "raw_source_legs_IoU": 0.73633,
+      "registered_paint_mean_weight": 0.26125,
+      "whole_red_skin_spot_hits_before_after": [
+        397,
+        553
+      ],
+      "4x": {
+        "file": "frames-4x/frame-06.png",
+        "size": [
+          804,
+          572
+        ],
+        "center": [
+          244,
+          -8
+        ],
+        "meanMasterWeight": 0.2612
+      },
+      "2x": {
+        "file": "frames-2x/frame-06.png",
+        "size": [
+          402,
+          286
+        ],
+        "center": [
+          122,
+          -4
+        ],
+        "meanMasterWeight": 0.2612
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 7,
+      "raw_painted_subject_size": [
+        317,
+        234
+      ],
+      "previous_painted_subject_size": [
+        500,
+        358
+      ],
+      "raw_source_silhouette_IoU": 0.86853,
+      "raw_source_legs_IoU": 0.79563,
+      "registered_paint_mean_weight": 0.26758,
+      "whole_red_skin_spot_hits_before_after": [
+        441,
+        452
+      ],
+      "4x": {
+        "file": "frames-4x/frame-07.png",
+        "size": [
+          776,
+          580
+        ],
+        "center": [
+          248,
+          -12
+        ],
+        "meanMasterWeight": 0.2676
+      },
+      "2x": {
+        "file": "frames-2x/frame-07.png",
+        "size": [
+          388,
+          290
+        ],
+        "center": [
+          124,
+          -6
+        ],
+        "meanMasterWeight": 0.2676
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 8,
+      "raw_painted_subject_size": [
+        322,
+        234
+      ],
+      "previous_painted_subject_size": [
+        525,
+        373
+      ],
+      "raw_source_silhouette_IoU": 0.86156,
+      "raw_source_legs_IoU": 0.73448,
+      "registered_paint_mean_weight": 0.27315,
+      "whole_red_skin_spot_hits_before_after": [
+        476,
+        538
+      ],
+      "4x": {
+        "file": "frames-4x/frame-08.png",
+        "size": [
+          780,
+          580
+        ],
+        "center": [
+          248,
+          -8
+        ],
+        "meanMasterWeight": 0.2731
+      },
+      "2x": {
+        "file": "frames-2x/frame-08.png",
+        "size": [
+          390,
+          290
+        ],
+        "center": [
+          124,
+          -4
+        ],
+        "meanMasterWeight": 0.2731
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 9,
+      "raw_painted_subject_size": [
+        316,
+        234
+      ],
+      "previous_painted_subject_size": [
+        513,
+        367
+      ],
+      "raw_source_silhouette_IoU": 0.88265,
+      "raw_source_legs_IoU": 0.8343,
+      "registered_paint_mean_weight": 0.26351,
+      "whole_red_skin_spot_hits_before_after": [
+        335,
+        408
+      ],
+      "4x": {
+        "file": "frames-4x/frame-09.png",
+        "size": [
+          784,
+          572
+        ],
+        "center": [
+          240,
+          0
+        ],
+        "meanMasterWeight": 0.2635
+      },
+      "2x": {
+        "file": "frames-2x/frame-09.png",
+        "size": [
+          392,
+          286
+        ],
+        "center": [
+          120,
+          0
+        ],
+        "meanMasterWeight": 0.2635
+      }
+    }
+  ],
+  "mean_4x_detail": {
+    "prior": {
+      "whole": [
+        6.3646,
+        7.8113
+      ],
+      "head_mouth": [
+        9.1321,
+        8.7071
+      ],
+      "neck": [
+        5.8999,
+        6.046
+      ],
+      "trunk_muscles": [
+        5.6854,
+        7.4046
+      ],
+      "legs_claws": [
+        7.1374,
+        8.1379
+      ],
+      "wings_tail": [
+        6.2672,
+        7.9635
+      ],
+      "tail_tip": [
+        6.6331,
+        8.787
+      ]
+    },
+    "cut": {
+      "whole": [
+        7.925,
+        12.0281
+      ]
+    },
+    "registered": {
+      "whole": [
+        5.831,
+        8.0091
+      ],
+      "head_mouth": [
+        8.4589,
+        8.4932
+      ],
+      "neck": [
+        5.133,
+        5.9762
+      ],
+      "trunk_muscles": [
+        4.7962,
+        7.3204
+      ],
+      "legs_claws": [
+        5.8957,
+        7.8006
+      ],
+      "wings_tail": [
+        6.0343,
+        8.5079
+      ],
+      "tail_tip": [
+        6.4959,
+        9.2864
+      ]
+    }
+  }
+}

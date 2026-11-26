@@ -1,0 +1,38 @@
+{
+  "graphic": "0x0E57",
+  "stage_build_success": true,
+  "manifest_entry_verified": {
+    "width": 47,
+    "height": 60,
+    "scale": 4,
+    "anchor": [
+      -1,
+      -16
+    ],
+    "faceNormals": [
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "albedo": "0E57-albedo.png",
+    "normal": "0E57-normal.png",
+    "occlusion": "0E57-ao.png",
+    "roughness": "0E57-roughness.png",
+    "faces": "0E57-faces.png"
+  },
+  "installed_into": {
+    "project": "src/ClassicUO.Client/Data/WorldMaterials/SkaraHD",
+    "Debug": "bin/Debug/net10.0/osx-arm64/Data/WorldMaterials/SkaraHD",
+    "Release": "bin/Release/net10.0/osx-arm64/Data/WorldMaterials/SkaraHD"
+  },
+  "sha256": {
+    "0E57-albedo.png": "621478c3a3046d3b81f6cea8755994fd4f35773681e30a6412765f48498461ab",
+    "0E57-normal.png": "bf24a8f5500a978e9412f4467db964022bb519d9199940e1a0e8c48640b3b6a4",
+    "0E57-ao.png": "1abbdfc890c916e077119b1933b452bb8612280b3409e98deed418ff6aeb0a34",
+    "0E57-roughness.png": "f8c995470e70465c30f2ee5838bb890d7452d49880dfa8305dc9895725b15fb7",
+    "0E57-faces.png": "b2a6f8f449d208f7c99b457c4d18a4bef1c176f21ad10aa50f7e02e9270659b0"
+  },
+  "backup": "versions/pre-import"
+}

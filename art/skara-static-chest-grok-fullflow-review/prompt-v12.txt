@@ -1,0 +1,9 @@
+Repaint the same closed chest from the first reference. Keep the camera, pebbled black body, hammered gold arches at both ends of the lid, gold corner plates, and the small hasp on the long front wall. Flat 2D hand-painted game sprite on white.
+
+The two gold arches sit on the chest's two side ends. The chest's left-right direction is the long line that joins one gold arch to the other gold arch. The front is the long wall with the hasp.
+
+The lid is made of long plates of the same pebbled black material as the body. Each plate runs from the left gold arch all the way to the right gold arch. Draw five of these black plates. Their seams are long dark lines that also start at the left gold arch and end at the right gold arch. Stack the plates from the front lip, just above the hasp, toward the back of the lid. The seams must not climb from the front lip over the crown to the far side. The plates are black like the body, with the same wear. They are not brass and not gold.
+
+Hang one brass pull ring on the short side wall at the lower right, on the black wall below the near gold arch. Closed oval ring, small brass mount. Not on the front wall.
+
+Gold stays on the two arches, the corner plates, the front hasp, and this ring. No keyhole, coins, feet, floor, shadow, or text.

@@ -1,0 +1,10 @@
+{
+  "tool": "ImageGen",
+  "transparentBackground": true,
+  "inputs": [
+    "source-enlarged.png",
+    "../../tools/skara-sources/statics/0E57.png"
+  ],
+  "output": "painted-master.png",
+  "prompt": "Use case: precise-object-edit. Produce a detailed transparent 2D hand-painted isometric game-art reference for a weathered cut stump. First input is a geometry guide and canvas, an enlarged pixel silhouette. Preserve its lean, narrow cylindrical trunk, ground contact, exact flattened oval cut face and camera tilt. Trace the visual landmarks closely. The main pale diagonal front root slopes from the center left toward the lower middle right and ends bluntly; the shorter rear/right root angles toward 3 o'clock; the secondary lower-right root is thinner; the one on the left is narrow and partly hidden in shadow. Retain original gaps between roots and the discrete small wood chips loosely scattered with the same placement. Keep the transparent margins, including the large unused margin under the chips. Second input guides quality of surface paint only. Paint nested eccentric warm caramel end-grain rings with restrained radial hairline cracks, layered chestnut bark fibers and light caught by the exposed main root, darker wood in the root sockets. Individual crisp grain, rich but readable at sprite scale, natural surface shading. Follow the first reference's pale warm front root and darker right trunk. No surrounding ground, no added roots or extra chips, no shadow beyond the silhouette, no new structure, no leaves, no text, true transparent background."
+}

@@ -173,7 +173,9 @@ namespace ClassicUO.Game.GameObjects
                 if (hueVec.Y == ShaderHueTranslator.SHADER_HUED) hueVec.Y = WorldMaterials.Rift;
                 else if (hueVec.Y == ShaderHueTranslator.SHADER_PARTIAL_HUED) hueVec.Y = WorldMaterials.PartialRift;
             }
-            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: OutlineColor);
+            bool worldItem = OnGround && !IsMulti && !IsHidden && SerialHelper.IsValid(Serial);
+            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: OutlineColor,
+                sampleTile: worldItem ? new Point(X, Y) : null, sunObject: worldItem ? this : null);
 
             return true;
         }
@@ -417,6 +419,7 @@ namespace ClassicUO.Game.GameObjects
 
                 var pos = new Vector2(posX, posY);
                 Rectangle rect = spriteInfo.UV;
+                var surface = GameScene.Instance?.ActorLighting(owner, posY + rect.Height + spriteInfo.Center.Y) ?? default;
 
                 int diffY = (spriteInfo.UV.Height + spriteInfo.Center.Y);
                 int value = /*!isMounted && diffX <= 44 ? spriteInfo.UV.Height * 2 :*/
@@ -442,7 +445,8 @@ namespace ClassicUO.Game.GameObjects
                         Vector2.Zero,
                         1f,
                         flipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
-                        depth + 1f + (i * tiles)
+                        depth + 1f + (i * tiles),
+                        surface
                     //depth + (i * tiles) + (owner.PriorityZ * 0.001f)
                     );
 

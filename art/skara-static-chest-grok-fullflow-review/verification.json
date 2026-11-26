@@ -1,0 +1,29 @@
+{
+  "albedo": "/Users/forrrest/projects/TazUO/art/skara-static-chest-grok-fullflow-review/0E43-v12.png",
+  "size": [
+    200,
+    248
+  ],
+  "uniform_scale": 0.2335,
+  "alpha_levels": 234,
+  "partial_pixels": 2012,
+  "transparent_rgb_nonzero": 0,
+  "anchor": [
+    -3,
+    -18
+  ],
+  "materials_json": "unchanged; wooden chest is not grass, water, stone, or a name inferred as cobblestone",
+  "brass_pixels": 1414,
+  "normal_outside": [
+    128,
+    128,
+    255
+  ],
+  "roughness_wood_median": 208,
+  "roughness_brass_median": 119,
+  "ao_min_inside": 184,
+  "faces_values": [
+    0,
+    85
+  ]
+}

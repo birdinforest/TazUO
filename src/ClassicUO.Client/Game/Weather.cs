@@ -19,8 +19,11 @@ namespace ClassicUO.Game
         private readonly Texture2D _rainImage = ExternalImageLoader.Instance.GetImageTexture(
             System.IO.Path.Combine(CUOEnviroment.ExecutablePath, "ExternalImages", "rain.png"));
 
-        public Weather(World world) : base(world)
+        private readonly bool _preview;
+
+        public Weather(World world, bool preview = false) : base(world)
         {
+            _preview = preview;
         }
 
         public override void Reset()
@@ -34,7 +37,8 @@ namespace ClassicUO.Game
 
         public override void Generate(WeatherType type, byte count, byte temp)
         {
-            if (CurrentWeather.HasValue && CurrentWeather == type)
+            if ((_preview && Type == type && Count == count)
+                || (!_preview && CurrentWeather.HasValue && CurrentWeather == type))
             {
                 return;
             }
@@ -56,7 +60,10 @@ namespace ClassicUO.Game
                 return;
             }
 
-            bool showMessage = Count > 0;
+            bool showMessage = Count > 0 && !_preview;
+
+            if (_preview && Count > 0)
+                CurrentWeather = type;
 
             switch (type)
             {
@@ -93,7 +100,7 @@ namespace ClassicUO.Game
 
                         CurrentWeather = type;
 
-                        PlayThunder();
+                        if (!_preview) PlayThunder();
                     }
 
                     break;
@@ -113,7 +120,7 @@ namespace ClassicUO.Game
 
                         CurrentWeather = type;
 
-                        PlayWind();
+                        if (!_preview) PlayWind();
                     }
 
                     break;
@@ -133,7 +140,7 @@ namespace ClassicUO.Game
 
                         CurrentWeather = type;
 
-                        PlayThunder();
+                        if (!_preview) PlayThunder();
                     }
 
                     break;
@@ -151,7 +158,7 @@ namespace ClassicUO.Game
 
         public override void UpdateAudio()
         {
-            if (IsWeatherDisabled)
+            if (!_preview && IsWeatherDisabled)
             {
                 if (CurrentWeather.HasValue || CurrentCount > 0)
                 {
@@ -162,7 +169,7 @@ namespace ClassicUO.Game
 
         public override void Draw(UltimaBatcher2D batcher, int x, int y, float layerDepth)
         {
-            if (IsWeatherDisabled)
+            if (!_preview && IsWeatherDisabled)
             {
                 if (CurrentWeather.HasValue || CurrentCount > 0)
                 {
@@ -174,7 +181,7 @@ namespace ClassicUO.Game
 
             bool removeEffects = false;
 
-            if (_timer < Time.Ticks)
+            if (!_preview && _timer < Time.Ticks)
             {
                 if (CurrentCount == 0)
                 {
@@ -274,7 +281,7 @@ namespace ClassicUO.Game
 
                         if (windChanged)
                         {
-                            PlayThunder();
+                            if (!_preview) PlayThunder();
                         }
 
                         break;
@@ -301,11 +308,11 @@ namespace ClassicUO.Game
 
                             if (Type == WeatherType.WT_SNOW)
                             {
-                                PlayWind();
+                                if (!_preview) PlayWind();
                             }
                             else
                             {
-                                PlayThunder();
+                                if (!_preview) PlayThunder();
                             }
                         }
 

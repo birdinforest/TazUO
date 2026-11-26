@@ -1,0 +1,161 @@
+{
+  "graphic": "0x0E57",
+  "asset_version": "0E57-bark-v3-master-rgb-review",
+  "method": "master-rgb-local-edge-repair-v1",
+  "master_size": [
+    1110,
+    1417
+  ],
+  "texture_size": [
+    188,
+    240
+  ],
+  "original_draw_offset": [
+    -1,
+    -16
+  ],
+  "body_rgb_copied_pixels": 10836,
+  "body_rgb_extended_pixels": 2029,
+  "chip_adjustments": [
+    {
+      "master_box": [
+        16,
+        83,
+        16,
+        17
+      ],
+      "source_box": [
+        14,
+        82,
+        24,
+        20
+      ],
+      "extended_pixels": 125
+    },
+    {
+      "master_box": [
+        16,
+        107,
+        13,
+        20
+      ],
+      "source_box": [
+        14,
+        106,
+        20,
+        24
+      ],
+      "extended_pixels": 127
+    },
+    {
+      "master_box": [
+        163,
+        121,
+        16,
+        15
+      ],
+      "source_box": [
+        162,
+        118,
+        24,
+        20
+      ],
+      "extended_pixels": 117
+    },
+    {
+      "master_box": [
+        36,
+        128,
+        18,
+        17
+      ],
+      "source_box": [
+        34,
+        126,
+        24,
+        20
+      ],
+      "extended_pixels": 137
+    },
+    {
+      "master_box": [
+        67,
+        132,
+        9,
+        20
+      ],
+      "source_box": [
+        66,
+        130,
+        16,
+        24
+      ],
+      "extended_pixels": 86
+    },
+    {
+      "master_box": [
+        129,
+        149,
+        12,
+        19
+      ],
+      "source_box": [
+        126,
+        146,
+        20,
+        24
+      ],
+      "extended_pixels": 107
+    },
+    {
+      "master_box": [
+        156,
+        149,
+        9,
+        20
+      ],
+      "source_box": [
+        154,
+        146,
+        16,
+        24
+      ],
+      "extended_pixels": 78
+    },
+    {
+      "master_box": [
+        92,
+        157,
+        17,
+        14
+      ],
+      "source_box": [
+        90,
+        153,
+        24,
+        21
+      ],
+      "extended_pixels": 99
+    },
+    {
+      "master_box": [
+        115,
+        181,
+        10,
+        12
+      ],
+      "source_box": [
+        114,
+        178,
+        16,
+        16
+      ],
+      "extended_pixels": 76
+    }
+  ],
+  "alpha_equals_current_v3": true,
+  "logical_silhouette_xor": 0,
+  "visible_components": 10,
+  "new_image_generation_calls": 0,
+  "runtime_imported": false
+}

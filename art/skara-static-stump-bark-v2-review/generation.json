@@ -1,0 +1,49 @@
+{
+  "graphic": "0x0E57",
+  "assetVersion": "0E57-bark-v2",
+  "previousAssetVersion": "0E57-bark-v1",
+  "date": "2026-11-25",
+  "generation": {
+    "tool": "Built-in ImageGen",
+    "modelVersion": "undisclosed",
+    "transparentBackground": true,
+    "inputs": [
+      {
+        "path": "../skara-static-stump-review/source-enlarged.png",
+        "role": "source geometry and full canvas"
+      },
+      {
+        "path": "../skara-static-stump-bark-review/fixed-canvas-master.png",
+        "role": "previous material hierarchy"
+      }
+    ],
+    "prompt": "Repaint this fixed-canvas hand-painted isometric oak stump with warm medium-brown compact intact bark and restrained natural material detail. First reference is the hard source geometry: preserve full canvas aspect and transparent margins, cut-face ellipse and lip, ground contact, diagonal exposed root and nine separate wood chips in their existing pixel regions. Second reference is the previous art for material hierarchy only. Maintain broad quiet bark surfaces with just a few long shallow irregular longitudinal furrows, flush intact bark, subtle variations in tone. Avoid flaky or raised bark, peeling strips, sharp decorative cracks, clutter, uniform high frequency texture, or additional chips. On the cut face alone paint irregular, naturally spaced growth lines and one faint narrow drying check; rings read as lines in grain rather than deeply carved concentric grooves. Exposed diagonal root and chips show fine oriented wood fibers. Preserve the fixed tall framing, original proportions and lighting. True transparency, no ground, shadows outside the subject, lettering, or labels. Single full-canvas sprite.",
+    "selectedMaster": "fixed-canvas-master.png",
+    "selectionReason": "The generated cut face has finer, irregular growth lines, while the bark remains continuous with restrained furrows."
+  },
+  "production": {
+    "method": "fixed-canvas-v1",
+    "script": "../../tools/bake-stump-fixed-canvas-review.py",
+    "parameters": "fixed-canvas.json",
+    "output": "0E57.png",
+    "comparisons": [
+      "comparison-light.png",
+      "comparison-dark.png"
+    ]
+  },
+  "validation": {
+    "stage": "offline",
+    "logicalSilhouetteXor": 0,
+    "sourceSize": [
+      47,
+      60
+    ],
+    "outputSize": [
+      188,
+      240
+    ],
+    "sameAlphaAsPrevious": true,
+    "connectedComponents": 10,
+    "runtimeImported": false
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0-equipment-board.1",
+  "method": "source-locked per-pose procedural paint boards",
+  "input": "source/source-manifest.json",
+  "inputSha256": "fd21b1958a09e40d8864222467da9558033ec21421bdb3105dfcf84be54e5c72",
+  "density": [
+    4,
+    2
+  ],
+  "boardPixels": [
+    1024,
+    1024
+  ],
+  "alphaPolicy": "exact source alpha at 4x, 2x BOX from 4x",
+  "colorPolicy": "authored palette and per-cell brush texture; source luminance bounded to structure; old HD RGB excluded",
+  "budget": {
+    "sampleIterations": 2,
+    "fullPasses": 1,
+    "localRepairIterations": 2
+  },
+  "inputs": [
+    {
+      "graphic": "0x201D",
+      "runtimeGraphic": "0x01A4",
+      "master": "masters/0x201D-robe.png",
+      "masterSha256": "146be3817644029eb8c0d274ddf4306dd49a0619d4f94c2ad5aeb85f8f919003",
+      "frameCount": 1050
+    },
+    {
+      "graphic": "0x1718",
+      "runtimeGraphic": "0x0199",
+      "master": "masters/0x1718-hat.png",
+      "masterSha256": "ad258849ce3c2ff514589b2943ce13ce41dd8126cfcb93637c85b86669c08f4a",
+      "frameCount": 1050
+    },
+    {
+      "graphic": "0x13FF",
+      "runtimeGraphic": "0x0273",
+      "master": "masters/0x13FF-katana.png",
+      "masterSha256": "db42e8e2797ebc2cf0abc084ef3e4e6b8069a0ccd8ee52b4a28ad29aecfacd14",
+      "frameCount": 1050
+    }
+  ]
+}

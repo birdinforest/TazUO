@@ -1,0 +1,32 @@
+{
+  "albedo": "/Users/forrrest/projects/TazUO/art/skara-static-torch-0A0C-grok-fullflow-review/0A0C-v3.png",
+  "size": [
+    176,
+    176
+  ],
+  "uniform_scale": 0.1548,
+  "alpha_levels": 208,
+  "partial_pixels": 1755,
+  "transparent_rgb_nonzero": 0,
+  "anchor": [
+    0,
+    0
+  ],
+  "materials_json": "unchanged; wall torch is not grass, water, stone, or a cobblestone name",
+  "flame_pixels": 461,
+  "wood_pixels": 523,
+  "iron_pixels": 2749,
+  "normal_outside": [
+    128,
+    128,
+    255
+  ],
+  "roughness_wood_median": 207,
+  "roughness_iron_median": 123,
+  "roughness_flame_median": 168,
+  "ao_min_inside": 199,
+  "faces_values": [
+    0,
+    85
+  ]
+}

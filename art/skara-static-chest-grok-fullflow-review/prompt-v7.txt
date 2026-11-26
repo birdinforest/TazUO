@@ -1,0 +1,5 @@
+Paint 0x0E43 as a new master. The attached image is only the silhouette, camera, and lighting direction of the original chest. Do not copy its chunky pixels. Paint one flat 2D hand-painted game sprite, not a 3D render and not a smooth plastic model.
+
+Camera stays the same: a long coffer running down toward the lower right, near corner at the bottom. The largest surface is the low dome seen from above. Under it is only a short dark rim, not a tall front door.
+
+Upper-left daylight. The upper-left of the dome is lighter and the lower rim is darker, and that split must stay readable at 50×62. On the black surface, paint a fine pebbled wear running along the dome, plus a few short pale scuffs on the lit upper-left. The wear is small and irregular, not wooden planks and not board seams. The gold is hammered: each band is made of small facets, with a bright top edge and a dark underside. At the near corner, build the clasp from several small gold pieces stacked together, with engraved edges. No keyhole, no coins, no feet, no floor, no shadow, no text. White background, the chest filling the frame.

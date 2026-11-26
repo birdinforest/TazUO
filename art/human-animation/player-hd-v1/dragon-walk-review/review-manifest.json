@@ -1,0 +1,685 @@
+{
+  "scope": "Dragon 0x003D side walk only. Approval preview.",
+  "graphic": "0x003D",
+  "reference": "reference-master.png",
+  "previewFrameMilliseconds": 100,
+  "landmarks": [
+    [
+      [
+        1,
+        48
+      ],
+      [
+        1,
+        48
+      ],
+      "snout tip"
+    ],
+    [
+      [
+        13,
+        44
+      ],
+      [
+        13,
+        44
+      ],
+      "eye"
+    ],
+    [
+      [
+        29,
+        38
+      ],
+      [
+        30,
+        35
+      ],
+      "upper horn"
+    ],
+    [
+      [
+        31,
+        52
+      ],
+      [
+        34,
+        51
+      ],
+      "rear horn"
+    ],
+    [
+      [
+        19,
+        54
+      ],
+      [
+        21,
+        51
+      ],
+      "jaw"
+    ],
+    [
+      [
+        19,
+        68
+      ],
+      [
+        23,
+        67
+      ],
+      "throat"
+    ],
+    [
+      [
+        43,
+        74
+      ],
+      [
+        45,
+        73
+      ],
+      "back of neck"
+    ],
+    [
+      [
+        29,
+        89
+      ],
+      [
+        31,
+        87
+      ],
+      "chest"
+    ],
+    [
+      [
+        51,
+        92
+      ],
+      [
+        49,
+        94
+      ],
+      "shoulder"
+    ],
+    [
+      [
+        20,
+        106
+      ],
+      [
+        17,
+        107
+      ],
+      "raised foreclaw"
+    ],
+    [
+      [
+        54,
+        110
+      ],
+      [
+        55,
+        111
+      ],
+      "front shin"
+    ],
+    [
+      [
+        49,
+        136
+      ],
+      [
+        49,
+        137
+      ],
+      "front foot tip"
+    ],
+    [
+      [
+        67,
+        137
+      ],
+      [
+        68,
+        137
+      ],
+      "front heel"
+    ],
+    [
+      [
+        76,
+        132
+      ],
+      [
+        73,
+        130
+      ],
+      "hind claws"
+    ],
+    [
+      [
+        79,
+        118
+      ],
+      [
+        80,
+        118
+      ],
+      "hind ankle"
+    ],
+    [
+      [
+        78,
+        103
+      ],
+      [
+        79,
+        100
+      ],
+      "hind knee"
+    ],
+    [
+      [
+        91,
+        93
+      ],
+      [
+        87,
+        93
+      ],
+      "hip"
+    ],
+    [
+      [
+        103,
+        116
+      ],
+      [
+        101,
+        120
+      ],
+      "far hind claw"
+    ],
+    [
+      [
+        110,
+        92
+      ],
+      [
+        115,
+        92
+      ],
+      "tail root"
+    ],
+    [
+      [
+        127,
+        116
+      ],
+      [
+        128,
+        119
+      ],
+      "tail bend"
+    ],
+    [
+      [
+        151,
+        127
+      ],
+      [
+        152,
+        129
+      ],
+      "tail center"
+    ],
+    [
+      [
+        171,
+        126
+      ],
+      [
+        171,
+        128
+      ],
+      "tail outer bend"
+    ],
+    [
+      [
+        190,
+        109
+      ],
+      [
+        190,
+        111
+      ],
+      "tail tip"
+    ],
+    [
+      [
+        51,
+        2
+      ],
+      [
+        55,
+        2
+      ],
+      "high wing joint"
+    ],
+    [
+      [
+        49,
+        36
+      ],
+      [
+        50,
+        37
+      ],
+      "high wing leading edge"
+    ],
+    [
+      [
+        50,
+        68
+      ],
+      [
+        49,
+        68
+      ],
+      "inner leading edge"
+    ],
+    [
+      [
+        61,
+        41
+      ],
+      [
+        62,
+        41
+      ],
+      "low wing joint"
+    ],
+    [
+      [
+        66,
+        81
+      ],
+      [
+        65,
+        86
+      ],
+      "wing root"
+    ],
+    [
+      [
+        77,
+        61
+      ],
+      [
+        79,
+        61
+      ],
+      "short wing rib"
+    ],
+    [
+      [
+        88,
+        79
+      ],
+      [
+        88,
+        76
+      ],
+      "membrane scallop"
+    ],
+    [
+      [
+        83,
+        23
+      ],
+      [
+        83,
+        22
+      ],
+      "upper wing contour"
+    ],
+    [
+      [
+        115,
+        44
+      ],
+      [
+        116,
+        43
+      ],
+      "upper wing contour"
+    ],
+    [
+      [
+        134,
+        67
+      ],
+      [
+        136,
+        67
+      ],
+      "outer membrane"
+    ],
+    [
+      [
+        152,
+        90
+      ],
+      [
+        153,
+        92
+      ],
+      "membrane tip"
+    ],
+    [
+      [
+        164,
+        108
+      ],
+      [
+        163,
+        109
+      ],
+      "long wing tip"
+    ]
+  ],
+  "frames": [
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 0,
+      "4x": {
+        "file": "frames-4x/frame-00.png",
+        "size": [
+          764,
+          568
+        ],
+        "center": [
+          232,
+          4
+        ],
+        "meanMasterWeight": 0.93
+      },
+      "2x": {
+        "file": "frames-2x/frame-00.png",
+        "size": [
+          382,
+          284
+        ],
+        "center": [
+          116,
+          2
+        ],
+        "meanMasterWeight": 0.9302
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 1,
+      "4x": {
+        "file": "frames-4x/frame-01.png",
+        "size": [
+          752,
+          560
+        ],
+        "center": [
+          220,
+          12
+        ],
+        "meanMasterWeight": 0.9057
+      },
+      "2x": {
+        "file": "frames-2x/frame-01.png",
+        "size": [
+          376,
+          280
+        ],
+        "center": [
+          110,
+          6
+        ],
+        "meanMasterWeight": 0.9057
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 2,
+      "4x": {
+        "file": "frames-4x/frame-02.png",
+        "size": [
+          748,
+          548
+        ],
+        "center": [
+          212,
+          16
+        ],
+        "meanMasterWeight": 0.876
+      },
+      "2x": {
+        "file": "frames-2x/frame-02.png",
+        "size": [
+          374,
+          274
+        ],
+        "center": [
+          106,
+          8
+        ],
+        "meanMasterWeight": 0.876
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 3,
+      "4x": {
+        "file": "frames-4x/frame-03.png",
+        "size": [
+          780,
+          544
+        ],
+        "center": [
+          228,
+          16
+        ],
+        "meanMasterWeight": 0.8643
+      },
+      "2x": {
+        "file": "frames-2x/frame-03.png",
+        "size": [
+          390,
+          272
+        ],
+        "center": [
+          114,
+          8
+        ],
+        "meanMasterWeight": 0.864
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 4,
+      "4x": {
+        "file": "frames-4x/frame-04.png",
+        "size": [
+          800,
+          540
+        ],
+        "center": [
+          248,
+          16
+        ],
+        "meanMasterWeight": 0.8771
+      },
+      "2x": {
+        "file": "frames-2x/frame-04.png",
+        "size": [
+          400,
+          270
+        ],
+        "center": [
+          124,
+          8
+        ],
+        "meanMasterWeight": 0.8769
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 5,
+      "4x": {
+        "file": "frames-4x/frame-05.png",
+        "size": [
+          800,
+          544
+        ],
+        "center": [
+          244,
+          16
+        ],
+        "meanMasterWeight": 0.8578
+      },
+      "2x": {
+        "file": "frames-2x/frame-05.png",
+        "size": [
+          400,
+          272
+        ],
+        "center": [
+          122,
+          8
+        ],
+        "meanMasterWeight": 0.8576
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 6,
+      "4x": {
+        "file": "frames-4x/frame-06.png",
+        "size": [
+          804,
+          572
+        ],
+        "center": [
+          244,
+          -8
+        ],
+        "meanMasterWeight": 0.8294
+      },
+      "2x": {
+        "file": "frames-2x/frame-06.png",
+        "size": [
+          402,
+          286
+        ],
+        "center": [
+          122,
+          -4
+        ],
+        "meanMasterWeight": 0.8293
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 7,
+      "4x": {
+        "file": "frames-4x/frame-07.png",
+        "size": [
+          776,
+          580
+        ],
+        "center": [
+          248,
+          -12
+        ],
+        "meanMasterWeight": 0.8408
+      },
+      "2x": {
+        "file": "frames-2x/frame-07.png",
+        "size": [
+          388,
+          290
+        ],
+        "center": [
+          124,
+          -6
+        ],
+        "meanMasterWeight": 0.8407
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 8,
+      "4x": {
+        "file": "frames-4x/frame-08.png",
+        "size": [
+          780,
+          580
+        ],
+        "center": [
+          248,
+          -8
+        ],
+        "meanMasterWeight": 0.834
+      },
+      "2x": {
+        "file": "frames-2x/frame-08.png",
+        "size": [
+          390,
+          290
+        ],
+        "center": [
+          124,
+          -4
+        ],
+        "meanMasterWeight": 0.8339
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 9,
+      "4x": {
+        "file": "frames-4x/frame-09.png",
+        "size": [
+          784,
+          572
+        ],
+        "center": [
+          240,
+          0
+        ],
+        "meanMasterWeight": 0.8762
+      },
+      "2x": {
+        "file": "frames-2x/frame-09.png",
+        "size": [
+          392,
+          286
+        ],
+        "center": [
+          120,
+          0
+        ],
+        "meanMasterWeight": 0.8761
+      }
+    }
+  ]
+}

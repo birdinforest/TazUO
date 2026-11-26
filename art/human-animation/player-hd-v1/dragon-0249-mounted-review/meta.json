@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "assetId": "dragon-mounted-0249",
+  "assetVersion": "4.0.0-review.1",
+  "versionDate": "2026-11-24",
+  "revision": 4,
+  "status": "local-client-test",
+  "review": {
+    "fullPackApproval": "pending",
+    "viewer": "review.html",
+    "previewHue": 2944,
+    "defaultPalette": "base",
+    "previewFrameMilliseconds": 100
+  },
+  "runtime": {
+    "imported": true,
+    "currentPack": "../hd-2x",
+    "currentDragonRevision": 4,
+    "currentDragonVersion": "4.0.0-review.1"
+  },
+  "source": {
+    "graphic": "0x0249",
+    "animationId": "0x00DD",
+    "container": "anim5.mul",
+    "layout": "low",
+    "frameManifest": "../source/source-manifest.json"
+  },
+  "baseline": {
+    "revision": 3,
+    "manifest": "../versions/v3-material-detail/hd-2x/manifest.json"
+  },
+  "coverage": {
+    "logicalFrames": 255,
+    "pngFiles": 510,
+    "actionGroups": 9,
+    "storedDirections": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sequences": 45,
+    "actions": [
+      {
+        "group": 0,
+        "name": "骑乘移动",
+        "framesByDirection": {
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10,
+          "4": 10
+        }
+      },
+      {
+        "group": 1,
+        "name": "骑乘奔跑",
+        "framesByDirection": {
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10,
+          "4": 10
+        }
+      },
+      {
+        "group": 2,
+        "name": "骑乘待机",
+        "framesByDirection": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      {
+        "group": 3,
+        "name": "动作 03 · 抬身",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 4,
+        "name": "动作 04 · 展翼",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 5,
+        "name": "动作 05 · 喷火",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 6,
+        "name": "动作 06 · 俯冲",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 7,
+        "name": "动作 07 · 抬头",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 8,
+        "name": "动作 08 · 倒地",
+        "framesByDirection": {
+          "0": 6,
+          "1": 6,
+          "2": 6,
+          "3": 6,
+          "4": 6
+        }
+      }
+    ]
+  },
+  "frameFormat": {
+    "densities": [
+      4,
+      2
+    ],
+    "channels": "RGBA",
+    "alpha": "straight",
+    "transparentRgb": [
+      0,
+      0,
+      0
+    ],
+    "frameKey": [
+      "group",
+      "direction",
+      "frame"
+    ],
+    "dimensionsAndCenterUnits": "texture pixels at the declared density",
+    "logicalSilhouetteAlphaThreshold": 128
+  },
+  "improvements": [
+    "按骑乘源图的俯视投影和五个方向补绘鳞片、翼骨、翼膜、角与趾爪。",
+    "按原锚点跟踪同一动作中的材质，移动和奔跑共用源姿势一致的输出。",
+    "保留源透明覆盖率、骑手独立绘制所需的位置，以及动作 05 的原喷火效果。",
+    "提供 4× 母稿、2× 候选及同屏动态对照。"
+  ],
+  "provenance": {
+    "approvedMaterialMaster": "../dragon-walk-review/reference-master.png",
+    "masterBoardPrompts": "masters/prompts.json",
+    "generator": "../../../../tools/human-animation/bake-mounted-dragon-review.py"
+  },
+  "frameManifest": {
+    "file": "manifest.json",
+    "sha256": "431fa74123e13db56c50424856488ce68ef3d28d875f8b17f069d7b1332cb562"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "tool": "ImageGen",
+  "transparentBackground": true,
+  "inputs": [
+    "../skara-static-stump-review/source-enlarged.png",
+    "../skara-static-stump-review/painted-master.png"
+  ],
+  "output": "fixed-canvas-master.png",
+  "prompt": "Edit the FIRST input in its existing image coordinate system. It is the full padded canvas for a narrow stump with nine wood chips. Do not crop, recenter, resize the subject, change the canvas aspect, or move any interior structure. Trace its flattened oval top and front lip in place, its center of end grain, trunk walls, root forks and diagonal pale front root, all nine chips and the large transparent lower margin. The SECOND input supplies paint quality and material only: tightly resolved warm amber concentric end-grain lines, dark brown fibrous bark, highlights along the pale diagonal root, and individual split wood fibers. Apply this detail inside the exact first image shapes, preserving all their original proportions, placement, viewing angle, shadows and gaps. Match the first image's tall canvas ratio and exact in-canvas pixels. True transparent background, no background floor, text, props or extra chips. A single full-frame stump sprite."
+}

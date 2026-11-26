@@ -1,0 +1,16 @@
+{
+  "queue": 1,
+  "graphic": 2472,
+  "hex": "09A8",
+  "name": "metal box",
+  "width": 44,
+  "height": 34,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 3308,
+  "alphaLevels": 2,
+  "partialPixels": 0,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09A8/master.jpg"
+}

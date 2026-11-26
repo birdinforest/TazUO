@@ -108,8 +108,15 @@ namespace ClassicUO.Game
             }
         }
 
-        public EnhancedWeather(World world) : base(world)
+        private readonly bool _preview;
+        private readonly RippleEffect _rippleEffect;
+        private readonly SplashEffect _splashEffect;
+
+        public EnhancedWeather(World world, bool preview = false) : base(world)
         {
+            _preview = preview;
+            _rippleEffect = preview ? new RippleEffect(world) : world.RippleEffect;
+            _splashEffect = preview ? new SplashEffect() : world.SplashEffect;
         }
 
         /// <summary>
@@ -214,19 +221,21 @@ namespace ClassicUO.Game
             Wind = 0;
             _windTimer = _timer = 0;
             CurrentWeather = null;
-            StopRainSound();
-            _world.RippleEffect.Reset();
-            _world.SplashEffect.Reset();
+            if (!_preview) StopRainSound();
+            _rippleEffect.Reset();
+            _splashEffect.Reset();
         }
 
         public override void Generate(WeatherType type, byte count, byte temp)
         {
-            if (IsWeatherDisabled)
+            if (!_preview && IsWeatherDisabled)
             {
                 return;
             }
 
             bool extended = CurrentWeather.HasValue && CurrentWeather == type;
+            if (_preview && Type == type && Count == count)
+                return;
 
             if (!extended)
             {
@@ -248,7 +257,9 @@ namespace ClassicUO.Game
                 return;
             }
 
-            bool showMessage = Count > 0 && !extended;
+            bool showMessage = Count > 0 && !extended && !_preview;
+            if (_preview)
+                CurrentWeather = Count > 0 ? type : null;
 
             switch (type)
             {
@@ -338,7 +349,7 @@ namespace ClassicUO.Game
             ScaledCount = CalculateScaledCount(Count);
             CurrentCount = ScaledCount;
 
-            if (Type == WeatherType.WT_RAIN || Type == WeatherType.WT_STORM_APPROACH)
+            if (!_preview && (Type == WeatherType.WT_RAIN || Type == WeatherType.WT_STORM_APPROACH))
             {
                 UpdateRainSound();
             }
@@ -547,7 +558,7 @@ namespace ClassicUO.Game
                     break;
             }
 
-            _world.SplashEffect.CreateSplash(worldX, worldY, config);
+            _splashEffect.CreateSplash(worldX, worldY, config);
         }
 
         private void PlayMinorRain()
@@ -686,6 +697,9 @@ namespace ClassicUO.Game
         /// </summary>
         public override void UpdateAudio()
         {
+            if (_preview)
+                return;
+
             if (IsWeatherDisabled)
             {
                 if (CurrentWeather.HasValue || CurrentCount > 0 || Client.Game.Audio.HasAmbientSound)
@@ -709,7 +723,7 @@ namespace ClassicUO.Game
 
         public override void Draw(UltimaBatcher2D batcher, int x, int y, float layerDepth)
         {
-            if (IsWeatherDisabled)
+            if (!_preview && IsWeatherDisabled)
             {
                 if (CurrentWeather.HasValue || CurrentCount > 0 || Client.Game.Audio.HasAmbientSound)
                 {
@@ -720,7 +734,7 @@ namespace ClassicUO.Game
 
             bool removeEffects = false;
 
-            if (_timer < Time.Ticks)
+            if (!_preview && _timer < Time.Ticks)
             {
                 if (CurrentCount == 0)
                 {
@@ -914,7 +928,7 @@ namespace ClassicUO.Game
 
                         if (windChanged)
                         {
-                            PlayThunder();
+                            if (!_preview) PlayThunder();
                         }
 
                         break;
@@ -952,7 +966,7 @@ namespace ClassicUO.Game
 
                         if (windChanged)
                         {
-                            PlayWind();
+                            if (!_preview) PlayWind();
                         }
 
                         break;
@@ -970,7 +984,7 @@ namespace ClassicUO.Game
 
                             effect.SpeedMagnitude = (float)Math.Sqrt(Math.Pow(effect.SpeedX, 2) + Math.Pow(effect.SpeedY, 2));
 
-                            PlayThunder();
+                            if (!_preview) PlayThunder();
                         }
 
                         float speedAngle = effect.SpeedAngle;
@@ -1061,7 +1075,7 @@ namespace ClassicUO.Game
                                             bool isWaterTile = IsWaterTileAtPosition(effect.WorldX, effect.WorldY);
                                             if (isWaterTile)
                                             {
-                                                _world.RippleEffect.CreateRipple(effect.WorldX, effect.WorldY);
+                                                _rippleEffect.CreateRipple(effect.WorldX, effect.WorldY);
                                                 effect.RippleCreated = true;
                                             }
                                         }
@@ -1625,18 +1639,18 @@ namespace ClassicUO.Game
 
             Profiler.ExitContext("Particles");
 
-            if (!IsWeatherDisabled)
+            if (_preview || !IsWeatherDisabled)
             {
                 float deltaTime = passed / 1000f; // Convert milliseconds to seconds
 
                 Profiler.EnterContext("Splashes");
-                _world.SplashEffect.Update(deltaTime, viewportOffsetX, viewportOffsetY, visibleRangeX, visibleRangeY);
-                _world.SplashEffect.Draw(batcher, layerDepth);
+                _splashEffect.Update(deltaTime, viewportOffsetX, viewportOffsetY, visibleRangeX, visibleRangeY);
+                _splashEffect.Draw(batcher, layerDepth);
                 Profiler.ExitContext("Splashes");
 
                 Profiler.EnterContext("Ripples");
-                _world.RippleEffect.Update(deltaTime, viewportOffsetX, viewportOffsetY, visibleRangeX, visibleRangeY);
-                _world.RippleEffect.Draw(batcher, layerDepth);
+                _rippleEffect.Update(deltaTime, viewportOffsetX, viewportOffsetY, visibleRangeX, visibleRangeY);
+                _rippleEffect.Draw(batcher, layerDepth);
                 Profiler.ExitContext("Ripples");
             }
 

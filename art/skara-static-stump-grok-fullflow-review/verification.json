@@ -1,0 +1,30 @@
+{
+  "v1": {
+    "size": [
+      188,
+      240
+    ],
+    "alpha_xor": 0,
+    "logical_silhouette_xor": 0,
+    "invisible_colored_pixels": 0,
+    "mean_local_luma_bandpass_4x": {
+      "cut_face": 4.548,
+      "trunk": 9.059,
+      "exposed_root": 6.971
+    }
+  },
+  "v2": {
+    "size": [
+      188,
+      240
+    ],
+    "alpha_xor": 0,
+    "logical_silhouette_xor": 0,
+    "invisible_colored_pixels": 0,
+    "mean_local_luma_bandpass_4x": {
+      "cut_face": 6.528,
+      "trunk": 10.212,
+      "exposed_root": 10.231
+    }
+  }
+}

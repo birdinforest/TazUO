@@ -1,0 +1,394 @@
+{
+  "version": "1.0.0-review",
+  "graphic": "0x0249",
+  "animationId": "0x00DD",
+  "storage": "anim5.mul",
+  "slot": 23367,
+  "mulBlockSha256": "6f024ec408a95d4c848b28f59e2a980b36f0d6fd034e416c7cdcf1168b6d27fa",
+  "group": 0,
+  "direction": 2,
+  "frameCount": 10,
+  "runtimeImported": false,
+  "frames": [
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 0,
+      "sourceFile": "source/0x0249-g00-d2-f00.png",
+      "sourceSha256": "b5d6fa62f32b4b8ec07ba0f9fc7053408560ea5d6980c3a57dc9af5aca2cc920",
+      "width": 226,
+      "height": 215,
+      "centerX": 62,
+      "centerY": 3,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f00.png",
+        "width": 904,
+        "height": 860,
+        "centerX": 248,
+        "centerY": 12
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f00.png",
+        "width": 452,
+        "height": 430,
+        "centerX": 124,
+        "centerY": 6
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-a-painted.png",
+      "paintBoardSha256": "5c9a912e856122b32130c7a939cb4cd79005a735593151b08162bca590be7bb2",
+      "boardCellCrop": [
+        24,
+        35,
+        464,
+        441
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f00.png",
+      "directBoardCoverage": 0.975592,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 1,
+      "sourceFile": "source/0x0249-g00-d2-f01.png",
+      "sourceSha256": "473c004ff57646de77bdf35208564e8781bec70b6534e20f225fa9dd95421866",
+      "width": 235,
+      "height": 197,
+      "centerX": 63,
+      "centerY": -39,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f01.png",
+        "width": 940,
+        "height": 788,
+        "centerX": 252,
+        "centerY": -156
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f01.png",
+        "width": 470,
+        "height": 394,
+        "centerX": 126,
+        "centerY": -78
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-a-painted.png",
+      "paintBoardSha256": "5c9a912e856122b32130c7a939cb4cd79005a735593151b08162bca590be7bb2",
+      "boardCellCrop": [
+        536,
+        61,
+        464,
+        389
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f01.png",
+      "directBoardCoverage": 0.970575,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 2,
+      "sourceFile": "source/0x0249-g00-d2-f02.png",
+      "sourceSha256": "460a8a99c65d07a6dc9101dd40f6083667f95c41e2603aa8caf93eb98b644669",
+      "width": 242,
+      "height": 186,
+      "centerX": 66,
+      "centerY": -95,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f02.png",
+        "width": 968,
+        "height": 744,
+        "centerX": 264,
+        "centerY": -380
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f02.png",
+        "width": 484,
+        "height": 372,
+        "centerX": 132,
+        "centerY": -190
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-a-painted.png",
+      "paintBoardSha256": "5c9a912e856122b32130c7a939cb4cd79005a735593151b08162bca590be7bb2",
+      "boardCellCrop": [
+        24,
+        589,
+        464,
+        357
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f02.png",
+      "directBoardCoverage": 0.977374,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 3,
+      "sourceFile": "source/0x0249-g00-d2-f03.png",
+      "sourceSha256": "2fea66a47a0612f46e59224c8ef943e23c8dea3788a5134fe081e4ecebe62d08",
+      "width": 263,
+      "height": 188,
+      "centerX": 87,
+      "centerY": -111,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f03.png",
+        "width": 1052,
+        "height": 752,
+        "centerX": 348,
+        "centerY": -444
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f03.png",
+        "width": 526,
+        "height": 376,
+        "centerX": 174,
+        "centerY": -222
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-a-painted.png",
+      "paintBoardSha256": "5c9a912e856122b32130c7a939cb4cd79005a735593151b08162bca590be7bb2",
+      "boardCellCrop": [
+        536,
+        602,
+        464,
+        332
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f03.png",
+      "directBoardCoverage": 0.981023,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 4,
+      "sourceFile": "source/0x0249-g00-d2-f04.png",
+      "sourceSha256": "a4e55cf6de2d4e64cfbf76a425701de861d457d26eac79f5f72c37674b6c3ea2",
+      "width": 238,
+      "height": 203,
+      "centerX": 65,
+      "centerY": -130,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f04.png",
+        "width": 952,
+        "height": 812,
+        "centerX": 260,
+        "centerY": -520
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f04.png",
+        "width": 476,
+        "height": 406,
+        "centerX": 130,
+        "centerY": -260
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-b-painted.png",
+      "paintBoardSha256": "51979a36045c9ab12024aeae6089d391adfce06ed86b6c9946d6d59dd941b652",
+      "boardCellCrop": [
+        24,
+        58,
+        464,
+        396
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f04.png",
+      "directBoardCoverage": 0.931601,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 5,
+      "sourceFile": "source/0x0249-g00-d2-f05.png",
+      "sourceSha256": "a47612d6e377b4d33376e66186a6db35637a7b8680b22be5e8b45092c0606481",
+      "width": 236,
+      "height": 205,
+      "centerX": 65,
+      "centerY": -126,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f05.png",
+        "width": 944,
+        "height": 820,
+        "centerX": 260,
+        "centerY": -504
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f05.png",
+        "width": 472,
+        "height": 410,
+        "centerX": 130,
+        "centerY": -252
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-b-painted.png",
+      "paintBoardSha256": "51979a36045c9ab12024aeae6089d391adfce06ed86b6c9946d6d59dd941b652",
+      "boardCellCrop": [
+        536,
+        54,
+        464,
+        403
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f05.png",
+      "directBoardCoverage": 0.930889,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 6,
+      "sourceFile": "source/0x0249-g00-d2-f06.png",
+      "sourceSha256": "89d9d92155bda6e1113497150def0174b4d7de806ff071bc58d8b8f14b318bcf",
+      "width": 239,
+      "height": 159,
+      "centerX": 65,
+      "centerY": -63,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f06.png",
+        "width": 956,
+        "height": 636,
+        "centerX": 260,
+        "centerY": -252
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f06.png",
+        "width": 478,
+        "height": 318,
+        "centerX": 130,
+        "centerY": -126
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-b-painted.png",
+      "paintBoardSha256": "51979a36045c9ab12024aeae6089d391adfce06ed86b6c9946d6d59dd941b652",
+      "boardCellCrop": [
+        24,
+        613,
+        464,
+        309
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f06.png",
+      "directBoardCoverage": 0.928878,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 7,
+      "sourceFile": "source/0x0249-g00-d2-f07.png",
+      "sourceSha256": "4399ba2ad0937cd6425075233831cdbda3ad0a80a885167dc276073088c36aa2",
+      "width": 243,
+      "height": 164,
+      "centerX": 64,
+      "centerY": -2,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f07.png",
+        "width": 972,
+        "height": 656,
+        "centerX": 256,
+        "centerY": -8
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f07.png",
+        "width": 486,
+        "height": 328,
+        "centerX": 128,
+        "centerY": -4
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-b-painted.png",
+      "paintBoardSha256": "51979a36045c9ab12024aeae6089d391adfce06ed86b6c9946d6d59dd941b652",
+      "boardCellCrop": [
+        536,
+        611,
+        464,
+        313
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f07.png",
+      "directBoardCoverage": 0.921397,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 8,
+      "sourceFile": "source/0x0249-g00-d2-f08.png",
+      "sourceSha256": "2a58871877a8073897407af34b63cae811d0ac909366421a73c2855f39a86dbd",
+      "width": 243,
+      "height": 188,
+      "centerX": 64,
+      "centerY": 0,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f08.png",
+        "width": 972,
+        "height": 752,
+        "centerX": 256,
+        "centerY": 0
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f08.png",
+        "width": 486,
+        "height": 376,
+        "centerX": 128,
+        "centerY": 0
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-c-painted.png",
+      "paintBoardSha256": "3a287febf45884e36eb85a189f6a32169b3054fd0445294c926819905dff9ca1",
+      "boardCellCrop": [
+        24,
+        76,
+        464,
+        359
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f08.png",
+      "directBoardCoverage": 0.957898,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    },
+    {
+      "graphic": "0x0249",
+      "animationId": "0x00DD",
+      "group": 0,
+      "direction": 2,
+      "frame": 9,
+      "sourceFile": "source/0x0249-g00-d2-f09.png",
+      "sourceSha256": "9fbb33780e20f62bee6720784e00303ddb7e00f75a1a9cefdc1dac5010e7daba",
+      "width": 238,
+      "height": 198,
+      "centerX": 62,
+      "centerY": 1,
+      "hd4x": {
+        "file": "hd-4x/0x0249-g00-d2-f09.png",
+        "width": 952,
+        "height": 792,
+        "centerX": 248,
+        "centerY": 4
+      },
+      "hd2x": {
+        "file": "hd-2x/0x0249-g00-d2-f09.png",
+        "width": 476,
+        "height": 396,
+        "centerX": 124,
+        "centerY": 2
+      },
+      "paintBoard": "../../0x003D/flight/boards/0x003D-flight-board-c-painted.png",
+      "paintBoardSha256": "3a287febf45884e36eb85a189f6a32169b3054fd0445294c926819905dff9ca1",
+      "boardCellCrop": [
+        536,
+        63,
+        464,
+        386
+      ],
+      "preMask4x": "stages/pre-mask-4x/0x0249-g00-d2-f09.png",
+      "directBoardCoverage": 0.958374,
+      "colorSource": "same painted cell as 0x003D flight; source pixels identical"
+    }
+  ]
+}

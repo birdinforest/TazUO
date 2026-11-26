@@ -1,0 +1,16 @@
+{
+  "queue": 6,
+  "graphic": 2588,
+  "hex": "0A1C",
+  "name": "lantern",
+  "width": 44,
+  "height": 44,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 2024,
+  "alphaLevels": 193,
+  "partialPixels": 817,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A1C/master.jpg"
+}

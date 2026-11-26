@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+﻿// SPDX-License-Identifier: BSD-2-Clause
 
 using System;
 using System.Runtime.CompilerServices;
@@ -142,7 +142,8 @@ namespace ClassicUO.Game.GameObjects
             Vector3 hue,
             float depth,
             bool isWet = false,
-            Color? outlineColor = null
+            Color? outlineColor = null,
+            SurfaceLighting surface = default
         )
         {
             ref readonly SpriteInfo artInfo = ref Client.Game.UO.Arts.GetArt(graphic);
@@ -171,7 +172,8 @@ namespace ClassicUO.Game.GameObjects
                         Vector2.Zero,
                         Vector2.One,
                         SpriteEffects.None,
-                        depth + DEPTH_WET_BASE_OFFSET
+                        depth + DEPTH_WET_BASE_OFFSET,
+                        surface: surface
                     );
 
                     // Draw animated water layer on top
@@ -185,7 +187,8 @@ namespace ClassicUO.Game.GameObjects
                         Vector2.Zero,
                         scale,
                         SpriteEffects.None,
-                        renderDepth
+                        renderDepth,
+                        surface: surface
                     );
                 }
                 else
@@ -199,7 +202,8 @@ namespace ClassicUO.Game.GameObjects
                         Vector2.Zero,
                         Vector2.One,
                         SpriteEffects.None,
-                        renderDepth
+                        renderDepth,
+                        surface: surface
                     );
                 }
 
@@ -261,7 +265,7 @@ namespace ClassicUO.Game.GameObjects
             float angle,
             Vector3 hue,
             float depth,
-            bool isWet = false
+            SurfaceLighting surface = default
         )
         {
             ref readonly SpriteInfo artInfo = ref Client.Game.UO.Arts.GetArt(graphic);
@@ -276,25 +280,22 @@ namespace ClassicUO.Game.GameObjects
 
                 batcher.Draw(
                     artInfo.Texture,
-                    new Rectangle(
-                        x - index.Width,
-                        y - index.Height,
-                        artInfo.UV.Width,
-                        artInfo.UV.Height
-                    ),
+                    new Vector2(x - index.Width, y - index.Height),
                     artInfo.UV,
                     hue,
                     angle,
                     Vector2.Zero,
+                    Vector2.One,
                     SpriteEffects.None,
-                    renderDepth
+                    renderDepth,
+                    surface: surface
                 );
             }
         }
 
         protected int ApplyWorldMaterial(ushort graphic, string name, bool wet, bool foliage, ref Vector3 hue)
         {
-            if (!_profile.EnhancedWorldRendering || hue.Y != ShaderHueTranslator.SHADER_NONE || World.Player.IsDead)
+            if (!Scenes.GameScene.Instance.UseWorldMaterials || hue.Y != ShaderHueTranslator.SHADER_NONE || World.Player.IsDead)
                 return 0;
 
             var materials = Scenes.GameScene.Instance.Materials;
@@ -307,7 +308,7 @@ namespace ClassicUO.Game.GameObjects
             return mode;
         }
 
-        protected static void DrawStaticAnimated(
+        private protected static void DrawStaticAnimated(
             UltimaBatcher2D batcher,
             ushort graphic,
             int x,
@@ -316,33 +317,56 @@ namespace ClassicUO.Game.GameObjects
             bool shadow,
             float depth,
             bool isWet = false,
-            Color? outlineColor = null
+            Color? outlineColor = null,
+            Point? sampleTile = null,
+            GameObject sunObject = null
         )
         {
             ref UOFileIndex index = ref Client.Game.UO.FileManager.Arts.File.GetValidRefEntry(graphic + ART_STATIC_OFFSET);
 
+            ushort baseGraphic = graphic;
             graphic = (ushort)(graphic + index.AnimOffset);
 
-            ref readonly SpriteInfo artInfo = ref Client.Game.UO.Arts.GetArt(graphic);
+            SpriteInfo original = Client.Game.UO.Arts.GetArt(graphic);
+            var materials = Scenes.GameScene.Instance.SkaraSample.Hd;
+            bool riftEffect = hue.Y >= WorldMaterials.Rift && hue.Y <= WorldMaterials.PartialRift;
+            SpriteInfo artInfo = !riftEffect && sampleTile is Point tile
+                ? materials.GetStatic(original, graphic, tile, sunObject == null ? int.MinValue : sunObject.Z)
+                : original;
 
             if (artInfo.Texture != null)
             {
+                var tileOrigin = new Vector2(x, y);
                 index = ref Client.Game.UO.FileManager.Arts.File.GetValidRefEntry(graphic + ART_STATIC_OFFSET);
-                index.Width = (short)((artInfo.UV.Width >> 1) - TILE_CENTER_OFFSET);
-                index.Height = (short)(artInfo.UV.Height - TILE_HEIGHT_OFFSET);
+                index.Width = (short)((original.UV.Width >> 1) - TILE_CENTER_OFFSET);
+                index.Height = (short)(original.UV.Height - TILE_HEIGHT_OFFSET);
 
                 x -= index.Width;
                 y -= index.Height;
 
                 var pos = new Vector2(x, y);
                 float renderDepth = depth + DEPTH_RENDER_OFFSET;
+                var logicalScale = new Vector2((float)original.UV.Width / artInfo.UV.Width,
+                    (float)original.UV.Height / artInfo.UV.Height);
 
-                if (shadow)
+                var scene = Scenes.GameScene.Instance;
+                var preview = scene.LightingPreview;
+                SurfaceLighting surface = default;
+                if (sunObject != null && !riftEffect)
                 {
-                    batcher.DrawShadow(artInfo.Texture, pos, artInfo.UV, false, depth + DEPTH_SHADOW_OFFSET);
+                    ref var tileData = ref Client.Game.UO.FileManager.TileData.StaticData[baseGraphic];
+                    if (preview.OverrideTime)
+                        scene.QueueStaticSunShadow(sunObject, graphic, tileData, original, pos, tileOrigin, shadow);
+                    if (hue.Y != ShaderHueTranslator.SHADER_SPECTRAL)
+                        surface = scene.SpriteLighting(sunObject, graphic, tileData, artInfo, tileOrigin.Y + TILE_HEIGHT_OFFSET);
                 }
 
-                if (hue.Y >= WorldMaterials.Rift && hue.Y <= WorldMaterials.PartialRift)
+                if (!preview.OverrideTime && shadow)
+                {
+                    batcher.DrawShadow(original.Texture, pos, original.UV, false, depth + DEPTH_SHADOW_OFFSET);
+                }
+
+                if (riftEffect)
                 {
                     // Local coordinates and logical dimensions for sampling inside this animation frame.
                     var bounds = new Vector3(pos.X, pos.Y, artInfo.UV.Width * 4096 + artInfo.UV.Height);
@@ -358,13 +382,14 @@ namespace ClassicUO.Game.GameObjects
                         hue,
                         0f,
                         Vector2.Zero,
-                        Vector2.One,
+                        logicalScale,
                         SpriteEffects.None,
-                        depth + DEPTH_WET_BASE_OFFSET
+                        depth + DEPTH_WET_BASE_OFFSET,
+                        surface: surface
                     );
 
                     // Draw animated water layer on top
-                    Vector2 scale = GetWaterAnimationScale();
+                    Vector2 scale = GetWaterAnimationScale() * logicalScale;
                     batcher.Draw(
                         artInfo.Texture,
                         pos,
@@ -374,7 +399,8 @@ namespace ClassicUO.Game.GameObjects
                         Vector2.Zero,
                         scale,
                         SpriteEffects.None,
-                        renderDepth
+                        renderDepth,
+                        surface: surface
                     );
                 }
                 else
@@ -386,9 +412,11 @@ namespace ClassicUO.Game.GameObjects
                         hue,
                         0f,
                         Vector2.Zero,
-                        Vector2.One,
+                        logicalScale,
                         SpriteEffects.None,
-                        renderDepth
+                        renderDepth,
+                        materials.FarBlend(artInfo),
+                        surface
                     );
                 }
 
@@ -399,9 +427,9 @@ namespace ClassicUO.Game.GameObjects
                     Vector3 outlineHue = ShaderHueTranslator.GetOutlineHueVector(hue.Z);
 
                     batcher.DrawOutlined(
-                        artInfo.Texture,
+                        original.Texture,
                         pos,
-                        artInfo.UV,
+                        original.UV,
                         outlineHue,
                         outlineNormal,
                         0f,

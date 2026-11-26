@@ -1,0 +1,54 @@
+.back, .map-link {
+  color: var(--accent);
+  font-size: 13px;
+  border-bottom: 1px solid #8e774e;
+  text-decoration: none;
+  padding-bottom: 2px;
+}
+.compare { max-width: 1750px; }
+.compare-heading {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+#map-info { margin: 8px 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.compare-controls { display: flex; gap: 6px; }
+.compare-controls button {
+  border: 1px solid #66736b;
+  border-radius: 4px;
+  background: #242d2a;
+  color: #f5ead4;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.compare-controls button[aria-pressed="true"] { color: #28251e; background: var(--accent); border-color: #bd9a60; }
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.compare-grid section { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: #202625; }
+.pane-head { display: flex; justify-content: space-between; align-items: baseline; min-height: 47px; padding: 12px 14px; gap: 6px; }
+.pane-head h2 { margin: 0; font-size: 15px; white-space: nowrap; }
+.pane-head span { font-size: 11px; color: var(--muted); }
+.map-stage {
+  height: clamp(400px, calc(100svh - 272px), 790px);
+  position: relative;
+  background: #384743;
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+}
+.map-stage:active { cursor: grabbing; }
+.map-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.map-stage canvas.guide { pointer-events: none; }
+.compare-footer { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 12px; }
+#map-status { color: var(--accent); font-size: 13px; }
+#map-status:empty { display: none; }
+@media (max-width: 720px) {
+  .compare { padding-left: 12px; padding-right: 12px; }
+  .compare-grid { gap: 6px; }
+  .pane-head { padding: 8px 6px; min-height: 34px; }
+  .pane-head h2 { font-size: 12px; }
+  .pane-head span { display: none; }
+  .map-stage { height: clamp(210px, 60vw, 390px); }
+}

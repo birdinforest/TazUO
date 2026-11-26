@@ -1,0 +1,16 @@
+{
+  "queue": 1,
+  "graphic": 1113,
+  "hex": "0459",
+  "name": "marble bench",
+  "width": 44,
+  "height": 54,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 2800,
+  "alphaLevels": 213,
+  "partialPixels": 1287,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0459/master.jpg"
+}

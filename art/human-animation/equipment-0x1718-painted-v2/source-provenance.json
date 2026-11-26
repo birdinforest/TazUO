@@ -1,0 +1,15 @@
+{
+  "clientDataDirectory": "/Users/forrrest/projects/UO-Memento/Client/Data Files",
+  "files": {
+    "anim.mul": "066aaf249967ac06d68b5ec87c1cc23e5e89808f7f0c323fea3af85fd6858ddb",
+    "anim.idx": "437704f8be050521470cceb37529025fc93f42528e027e183bc329b4fd75d709",
+    "tiledata.mul": "9afb9b4fa49ec1f505f4623579fb0b39c4cdceb21db414f9ca626424bc34265b",
+    "Equipconv.def": "f1af0364e6551f99779e22c9b140c5d0cd24162a4e210b1a2193310e49817273"
+  },
+  "itemToAnimation": {
+    "0x201D": "0x01A4",
+    "0x1718": "0x0199",
+    "0x13FF": "0x0273"
+  },
+  "equipConversion": "No matching conversion entries for these animation IDs in the supplied Equipconv.def"
+}

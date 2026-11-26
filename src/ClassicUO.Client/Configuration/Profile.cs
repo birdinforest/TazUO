@@ -379,6 +379,16 @@ namespace ClassicUO.Configuration
         public int TerrainShadowsLevel { get; set => SetProperty(ref field, value); } = 15;
         public int AuraUnderFeetType { get; set => SetProperty(ref field, value); } // 0 = NO, 1 = in warmode, 2 = ctrl+shift, 3 = always
         public bool AuraOnMouse { get; set => SetProperty(ref field, value); } = true;
+        public bool SkaraNightMaterials { get; set => SetProperty(ref field, value); }
+        public bool SkaraNightLighting { get; set => SetProperty(ref field, value); }
+        public bool SkaraCompareMaterials { get; set => SetProperty(ref field, value); }
+        public int SkaraLandResolutionAtZoomOne { get; set => SetProperty(ref field, value); } = 44;
+        public int SkaraRoadRelief { get; set => SetProperty(ref field, value); }
+        public int SkaraTintMaterial { get; set => SetProperty(ref field, value); }
+        public int SkaraTintRed { get; set => SetProperty(ref field, value); } = 100;
+        public int SkaraTintGreen { get; set => SetProperty(ref field, value); } = 100;
+        public int SkaraTintBlue { get; set => SetProperty(ref field, value); } = 100;
+
         public bool EnhancedWorldRendering { get; set => SetProperty(ref field, value); }
 
         public bool AnimatedWaterEffect { get; set => SetProperty(ref field, value); } = false;

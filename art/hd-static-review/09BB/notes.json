@@ -1,0 +1,16 @@
+{
+  "queue": 8,
+  "graphic": 2491,
+  "hex": "09BB",
+  "name": "roast pig",
+  "width": 73,
+  "height": 56,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 12309,
+  "alphaLevels": 230,
+  "partialPixels": 1653,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09BB/master.jpg"
+}

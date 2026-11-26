@@ -1,0 +1,5 @@
+Paint 0x0E43 again as one flat 2D hand-painted game sprite on pure white. Use the attached chest only for silhouette, camera, and lighting direction. Do not copy its chunky pixels. This is a painted illustration with continuous brush shading, not a 3D render, not a product photo, and not pixel art.
+
+Camera: the largest surface is the low dome of the lid, seen from above as the chest runs down toward the lower right. The near corner is at the bottom. Under the dome there is only a short dark rim. Do not paint a tall front panel, a front door, or a side wall facing the viewer.
+
+Lighting and material: upper-left daylight. The upper-left of the dome is a lighter black; the short lower rim is darker. Keep the body near-black with soft continuous shading and slight surface wear. No wooden planks and no board seams. Gold is the only bright material: a thin highlighted gold curve on the upper-left of the dome, and one small gold clasp cluster at the near corner. No keyhole, no horizontal gold strap, no gold frame around the whole lid, no rivets, no feet, no coins, no floor, no shadow, no text. The light/dark split and the gold must remain readable at 50 by 62.

@@ -1,0 +1,427 @@
+{
+  "generatedAt": "2026-11-26T14:48:08",
+  "source": "tools/skara-hd.py authored_statics",
+  "count": 42,
+  "items": [
+    {
+      "graphic": 1113,
+      "hex": "0459",
+      "name": "marble bench",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0459.png"
+    },
+    {
+      "graphic": 1114,
+      "hex": "045A",
+      "name": "marble bench",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "045A.png"
+    },
+    {
+      "graphic": 1900,
+      "hex": "076C",
+      "name": "sandstone",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "076C.png"
+    },
+    {
+      "graphic": 2429,
+      "hex": "097D",
+      "name": "wedge of cheese",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "097D.png"
+    },
+    {
+      "graphic": 2444,
+      "hex": "098C",
+      "name": "bread",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "098C.png"
+    },
+    {
+      "graphic": 2463,
+      "hex": "099F",
+      "name": "bottle of ale",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "099F.png"
+    },
+    {
+      "graphic": 2464,
+      "hex": "09A0",
+      "name": "bottles of ale",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "09A0.png"
+    },
+    {
+      "graphic": 2491,
+      "hex": "09BB",
+      "name": "roast pig",
+      "material": "detail",
+      "width": 73,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "09BB.png"
+    },
+    {
+      "graphic": 2507,
+      "hex": "09CB",
+      "name": "goblet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "09CB.png"
+    },
+    {
+      "graphic": 2519,
+      "hex": "09D7",
+      "name": "plate",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09D7.png"
+    },
+    {
+      "graphic": 2520,
+      "hex": "09D8",
+      "name": "plate of food",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09D8.png"
+    },
+    {
+      "graphic": 2521,
+      "hex": "09D9",
+      "name": "plate of food",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09D9.png"
+    },
+    {
+      "graphic": 2523,
+      "hex": "09DB",
+      "name": "plate of food",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09DB.png"
+    },
+    {
+      "graphic": 2545,
+      "hex": "09F1",
+      "name": "cut of raw ribs",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09F1.png"
+    },
+    {
+      "graphic": 2546,
+      "hex": "09F2",
+      "name": "cut of ribs",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09F2.png"
+    },
+    {
+      "graphic": 2572,
+      "hex": "0A0C",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A0C.png"
+    },
+    {
+      "graphic": 2578,
+      "hex": "0A12",
+      "name": "torch",
+      "material": "detail",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "0A12.png"
+    },
+    {
+      "graphic": 2580,
+      "hex": "0A14",
+      "name": "torch",
+      "material": "detail",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "0A14.png"
+    },
+    {
+      "graphic": 2581,
+      "hex": "0A15",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A15.png"
+    },
+    {
+      "graphic": 2582,
+      "hex": "0A16",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A16.png"
+    },
+    {
+      "graphic": 2588,
+      "hex": "0A1C",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A1C.png"
+    },
+    {
+      "graphic": 2590,
+      "hex": "0A1E",
+      "name": "bowl of flour",
+      "material": "detail",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0A1E.png"
+    },
+    {
+      "graphic": 2612,
+      "hex": "0A34",
+      "name": "chest of drawers",
+      "material": "detail",
+      "width": 45,
+      "height": 75,
+      "inManifest": true,
+      "sourceAlbedo": "0A34.png"
+    },
+    {
+      "graphic": 2711,
+      "hex": "0A97",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A97.png"
+    },
+    {
+      "graphic": 2712,
+      "hex": "0A98",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A98.png"
+    },
+    {
+      "graphic": 2713,
+      "hex": "0A99",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A99.png"
+    },
+    {
+      "graphic": 2716,
+      "hex": "0A9C",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A9C.png"
+    },
+    {
+      "graphic": 2852,
+      "hex": "0B24",
+      "name": "lamp post",
+      "material": "metal",
+      "width": 26,
+      "height": 103,
+      "inManifest": true,
+      "sourceAlbedo": "0B24.png"
+    },
+    {
+      "graphic": 3649,
+      "hex": "0E41",
+      "name": "metal chest",
+      "material": "metal",
+      "width": 50,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "0E41.png"
+    },
+    {
+      "graphic": 3650,
+      "hex": "0E42",
+      "name": "wooden chest",
+      "material": "wood",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0E42.png"
+    },
+    {
+      "graphic": 3651,
+      "hex": "0E43",
+      "name": "wooden chest",
+      "material": "wood",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0E43.png"
+    },
+    {
+      "graphic": 3670,
+      "hex": "0E56",
+      "name": "stump",
+      "material": "wood",
+      "width": 47,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0E56.png"
+    },
+    {
+      "graphic": 3671,
+      "hex": "0E57",
+      "name": "stump",
+      "material": "wood",
+      "width": 47,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0E57.png"
+    },
+    {
+      "graphic": 4724,
+      "hex": "1274",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "1274.png"
+    },
+    {
+      "graphic": 4725,
+      "hex": "1275",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "1275.png"
+    },
+    {
+      "graphic": 4726,
+      "hex": "1276",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "1276.png"
+    },
+    {
+      "graphic": 4727,
+      "hex": "1277",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "1277.png"
+    },
+    {
+      "graphic": 4728,
+      "hex": "1278",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "1278.png"
+    },
+    {
+      "graphic": 4729,
+      "hex": "1279",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "1279.png"
+    },
+    {
+      "graphic": 4730,
+      "hex": "127A",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "127A.png"
+    },
+    {
+      "graphic": 4731,
+      "hex": "127B",
+      "name": "block",
+      "material": "metal",
+      "width": 45,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "127B.png"
+    },
+    {
+      "graphic": 4732,
+      "hex": "127C",
+      "name": "block",
+      "material": "wood",
+      "width": 45,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "127C.png"
+    }
+  ]
+}

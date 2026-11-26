@@ -437,6 +437,12 @@ namespace ClassicUO.Game.Scenes
                 return false;
             }
 
+            if (IsOverSkaraDivider() && !Client.Game.UO.GameCursor.ItemHold.Enabled)
+            {
+                _draggingSkaraDivider = true;
+                return true;
+            }
+
             // Drop focus from other inputs the instant the world is pressed, not just on release,
             // so a press-and-hold (e.g. hold-to-walk) also releases the previously focused field.
             UIManager.RestoreSystemChatFocus();
@@ -511,6 +517,12 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseUp()
         {
+            if (_draggingSkaraDivider)
+            {
+                _draggingSkaraDivider = false;
+                return true;
+            }
+
             if (
                 UIManager.PopupMenu != null
                 && !UIManager.PopupMenu.Bounds.Contains(Mouse.Position.X, Mouse.Position.Y)
@@ -919,6 +931,9 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseDoubleClick()
         {
+            if (_draggingSkaraDivider || (UIManager.IsMouseOverWorld && IsOverSkaraDivider()))
+                return true;
+
             bool result = false;
 
             if (!UIManager.IsMouseOverWorld)
@@ -1258,6 +1273,9 @@ namespace ClassicUO.Game.Scenes
 
         internal override bool OnMouseDragging()
         {
+            if (_draggingSkaraDivider)
+                return true;
+
             if (!UIManager.IsMouseOverWorld)
             {
                 return false;

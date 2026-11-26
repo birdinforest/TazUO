@@ -1,0 +1,20 @@
+{
+  "assetVersion": "6.0.0-dragon-batch-review.1",
+  "targets": [
+    {
+      "graphic": "0x003D",
+      "frames": 455,
+      "sequences": 85,
+      "generated": 455,
+      "fallback": 0
+    },
+    {
+      "graphic": "0x0249",
+      "frames": 255,
+      "sequences": 45,
+      "generated": 255,
+      "fallback": 0
+    }
+  ],
+  "runtimeImported": false
+}

@@ -1,0 +1,61 @@
+{
+  "size": [
+    188,
+    240
+  ],
+  "logical_size": [
+    47,
+    60
+  ],
+  "draw_offset": [
+    -1,
+    -16
+  ],
+  "maps": {
+    "0E57-albedo.png": {
+      "mode": "RGBA",
+      "minimum": [
+        1,
+        1,
+        0,
+        255
+      ],
+      "maximum": [
+        235,
+        187,
+        139,
+        255
+      ],
+      "diff_pixels_from_approved_v2": 0
+    },
+    "0E57-normal.png": {
+      "mode": "RGB",
+      "minimum": [
+        61,
+        65,
+        235
+      ],
+      "maximum": [
+        188,
+        187,
+        255
+      ],
+      "maximum_unit_length_error": 0.005108061122221841
+    },
+    "0E57-ao.png": {
+      "mode": "L",
+      "minimum": 202,
+      "maximum": 255
+    },
+    "0E57-roughness.png": {
+      "mode": "L",
+      "minimum": 185,
+      "maximum": 235
+    },
+    "0E57-faces.png": {
+      "mode": "L",
+      "minimum": 85,
+      "maximum": 85
+    }
+  }
+}

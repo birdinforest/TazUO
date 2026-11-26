@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using ClassicUO.Assets;
+using ClassicUO.Configuration;
+using ClassicUO.Game.Data;
+using ClassicUO.Game.GameObjects;
+using ClassicUO.Renderer;
+using Microsoft.Xna.Framework;
+
+namespace ClassicUO.Game.Scenes;
+
+public partial class GameScene
+{
+    private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
+    private readonly Dictionary<Point, BuildingColumn> _buildingShadowColumns = new();
+    private bool _collectSunShadows;
+
+    private static bool IsStructure(in StaticTiles data) =>
+        data.IsRoof || data.IsWall && (data.IsNoShoot || data.IsImpassable) && data.Height >= 12;
+
+    private static bool IsTreeTrunk(ushort graphic, in StaticTiles data) =>
+        !data.IsFoliage && (StaticFilters.IsTree(graphic, out _) ||
+            string.Equals(data.Name, "tree", StringComparison.OrdinalIgnoreCase) ||
+            data.Name?.EndsWith(" tree", StringComparison.OrdinalIgnoreCase) == true ||
+            data.Name?.EndsWith(" trunk", StringComparison.OrdinalIgnoreCase) == true);
+
+    internal void QueueStaticSunShadow(GameObject obj, ushort graphic, in StaticTiles data,
+        SpriteInfo art, Vector2 sprite, Vector2 tileOrigin, bool legacyCaster)
+    {
+        var preview = LightingPreview;
+        if (!_collectSunShadows || preview.ShadowOpacity <= 0 || !ProfileManager.CurrentProfile.ShadowsStatics ||
+            data.IsWet || data.IsInternal ||
+            data.IsTranslucent || obj.AlphaHue == 0 || art.Texture == null)
+            return;
+
+        if (IsStructure(data))
+        {
+            var tile = new Point(obj.X, obj.Y);
+            int top = obj.Z + Math.Max(1, (int)data.Height);
+            if (_buildingShadowColumns.TryGetValue(tile, out var column))
+            {
+                if (top > column.TopZ)
+                    _buildingShadowColumns[tile] = column with { TopZ = top };
+            }
+            else
+            {
+                int groundZ = _world.Map.GetTileZ(obj.X, obj.Y);
+                if (groundZ <= -125) groundZ = obj.Z;
+                var ground = tileOrigin + new Vector2(22, 22 + (obj.Z - groundZ) * 4);
+                _buildingShadowColumns.Add(tile, new BuildingColumn(ground, groundZ, top));
+            }
+            return;
+        }
+
+        bool trunk = IsTreeTrunk(graphic, data);
+        if (data.IsTransparent || !trunk && !legacyCaster && !data.IsFoliage && !data.IsContainer && data.Height < 3)
+            return;
+
+        // The atlas rectangle includes transparent padding. Crop to the art
+        // so padding below a trunk does not push its shadow away from the root.
+        Rectangle bounds = ShadowArtBounds(graphic, art);
+        var source = new Rectangle(art.UV.X + bounds.X, art.UV.Y + bounds.Y, bounds.Width, bounds.Height);
+        Vector2 topLeft = sprite + new Vector2(bounds.X, bounds.Y);
+        float rootY = sprite.Y + bounds.Bottom;
+        if (data.IsFoliage && TryGetTreeRootY(obj, graphic, tileOrigin, out float sharedRoot))
+            rootY = sharedRoot;
+        else if (!trunk && !data.IsFoliage && graphic != Constants.TREE_REPLACE_GRAPHIC)
+        {
+            int ground = _world.Map.GetTileZ(obj.X, obj.Y);
+            if (ground > -125)
+                rootY += Math.Max(0, obj.Z - ground) * 4;
+        }
+
+        Vector2 direction = preview.GetShadowTop(1);
+        var projection = LightingPreview.ProjectStaticShadow(topLeft, bounds.Width, bounds.Height, rootY, direction);
+        QueueProjectedShadow(art.Texture, source, projection.Origin, false, projection.Top,
+            preview.ShadowOpacity, 1f, projection.Origin.Y, projection.Right);
+    }
+
+    private static Rectangle ShadowArtBounds(ushort graphic, SpriteInfo art)
+    {
+        var bounds = Client.Game.UO.Arts.GetRealArtBounds(graphic);
+        return bounds.Width > 0 && bounds.Height > 0
+            ? new Rectangle(bounds.X, bounds.Y, bounds.Width + 1, bounds.Height + 1)
+            : new Rectangle(0, 0, art.UV.Width, art.UV.Height);
+    }
+
+    private bool TryGetTreeRootY(GameObject canopy, ushort graphic, Vector2 tileOrigin, out float rootY)
+    {
+        // Split tree art places the leaf graphic immediately after its trunk
+        // graphic. Select the matching trunk in the same map cell and level.
+        for (GameObject candidate = _world.Map.GetTile(canopy.X, canopy.Y, false);
+            candidate != null; candidate = candidate.TNext)
+        {
+            if (candidate.IsDestroyed || candidate.Z != canopy.Z || candidate.Graphic + 1 != graphic)
+                continue;
+            if (candidate is not (Static or Multi or Item))
+                continue;
+            var data = Client.Game.UO.FileManager.TileData.StaticData[candidate.Graphic];
+            if (!IsTreeTrunk(candidate.Graphic, data)) continue;
+
+            var art = Client.Game.UO.Arts.GetArt(candidate.Graphic);
+            if (art.Texture == null) continue;
+            var bounds = ShadowArtBounds(candidate.Graphic, art);
+            rootY = tileOrigin.Y + 44 - art.UV.Height + bounds.Bottom;
+            return true;
+        }
+        rootY = 0;
+        return false;
+    }
+
+    private void DrawSunShadows(UltimaBatcher2D batcher)
+    {
+        if (_projectedShadows.Count == 0 && _buildingShadowColumns.Count == 0) return;
+        batcher.SetStencil(_drawGroundShadow);
+
+        // The first opaque silhouette consumes this pixel's ground mask.
+        // Prioritize the stronger contact shadow during very low sunlight.
+        float sunOpacity = LightingPreview.ShadowOpacity;
+        foreach (var shadow in _projectedShadows)
+            if (shadow.Opacity > sunOpacity)
+                DrawProjected(shadow);
+
+        if (_buildingShadowColumns.Count > 0)
+        {
+            var white = SolidColorTextureCache.GetTexture(Color.White);
+            var pixel = new Rectangle(0, 0, 1, 1);
+            Span<SunShadowQuad> quads = stackalloc SunShadowQuad[4];
+            foreach (var column in _buildingShadowColumns.Values)
+            {
+                int height = column.TopZ - column.GroundZ;
+                if (height <= 0) continue;
+                Vector2 delta = LightingPreview.ShadowPerPixel * (height * 4);
+                LightingPreview.ProjectBuildingColumn(column.Ground, delta, quads);
+                foreach (var quad in quads)
+                    batcher.DrawShadow(white, quad.Origin, pixel, false, 0,
+                        quad.Top, sunOpacity, 1f, quad.Origin.Y, quad.Right);
+            }
+        }
+
+        foreach (var shadow in _projectedShadows)
+            if (shadow.Opacity <= sunOpacity)
+                DrawProjected(shadow);
+
+        _buildingShadowColumns.Clear();
+        _projectedShadows.Clear();
+
+        void DrawProjected(ProjectedShadow shadow) =>
+            batcher.DrawShadow(shadow.Texture, shadow.Position, shadow.Source, shadow.Flip, 0,
+                shadow.Top, shadow.Opacity, shadow.Scale, shadow.GroundY, shadow.Right);
+    }
+}

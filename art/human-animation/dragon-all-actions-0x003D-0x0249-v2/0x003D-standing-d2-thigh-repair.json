@@ -1,0 +1,68 @@
+{
+  "graphic": "0x003D",
+  "group": 1,
+  "direction": 2,
+  "frame": 0,
+  "source": "dragon-unmounted/group-01/direction-2/frame-00.png",
+  "board": "boards/painted/0x003D-board-010-painted.png",
+  "candidate": "boards/repair-inputs/0x003D-board-010-thigh-imagegen.png",
+  "originalBoard": "boards/rejected/0x003D-board-010-v1.png",
+  "maskException": "mask-exceptions/0x003D-g01-d2-f00.png",
+  "polygon4x": [
+    [
+      250,
+      344
+    ],
+    [
+      273,
+      308
+    ],
+    [
+      328,
+      286
+    ],
+    [
+      387,
+      292
+    ],
+    [
+      435,
+      316
+    ],
+    [
+      449,
+      355
+    ],
+    [
+      440,
+      394
+    ],
+    [
+      405,
+      429
+    ],
+    [
+      359,
+      449
+    ],
+    [
+      295,
+      452
+    ],
+    [
+      265,
+      430
+    ]
+  ],
+  "added4xPixels": 2270,
+  "bounds4x": [
+    258,
+    290,
+    439,
+    450
+  ],
+  "sourceSha256": "05066b2a5491eb42d60d2a88f8033f06dba63a6b5933e4e6897e0f212f0be267",
+  "candidateSha256": "787e2fb00bb158515c8c968c72d2059e851a69756f7d9e444fae5830652d87a8",
+  "paintedBoardSha256": "e0bbe894bc08afdad1552c9e0d53907aea1009000f8088c803a35a9032476adc",
+  "maskSha256": "4f98f6eda818b4f5ec207085aa036caa796b08be2f8e822f38d1df1431579f20"
+}

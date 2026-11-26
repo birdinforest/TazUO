@@ -1,0 +1,645 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using ClassicUO.Configuration;
+using ClassicUO.Game.GameObjects;
+using ClassicUO.Renderer;
+using ClassicUO.Utility.Logging;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace ClassicUO.Game;
+
+internal sealed partial class SkaraHdMaterials : IDisposable
+{
+    private const int Scale = 4;
+    private const int DefaultTilePixels = 176;
+    private const int Period = 4;
+    private const string Folder = "Data/WorldMaterials/SkaraHD";
+    private readonly Dictionary<(string, ushort), Tile> _tiles = new();
+    private readonly Dictionary<string, Swatch> _materials = new();
+    private readonly Dictionary<(string Name, int Pixels, bool Far), Color[]> _landSwatches = new();
+    private readonly Dictionary<(string Name, int Width, int Height), Color[]> _pixels = new();
+    private readonly Dictionary<(string Material, int Graphic, bool Slope, int X, int Y, int Pixels, int GrassCorners), SpriteInfo> _sprites = new();
+    private readonly Dictionary<(string Material, int Graphic, bool Slope, int X, int Y, int Pixels, int GrassCorners), SpriteInfo> _tintedSprites = new();
+    private readonly Dictionary<(ushort Graphic, Point Position), int> _grassBlendCorners = new();
+    private readonly HashSet<Texture2D> _tintedTextures = new();
+    private TextureAtlas _tintedAtlas;
+    private string _tintMaterial;
+    private Vector3 _liveTint = Vector3.One;
+    private int _roadRelief;
+    private long _nextTintUpdate;
+
+    internal static readonly string[] TintMaterials =
+        ["road", "grass", "dirt", "stone", "plaster", "wood", "roof", "slate", "thatch", "water", "foliage"];
+    internal bool Enabled => _enabled;
+    internal bool DrawOriginal { get; set; }
+    private readonly HashSet<Texture2D> _textures = new();
+    private TextureAtlas _atlas;
+    private UltimaBatcher2D _batcher;
+    private Rectangle _bounds;
+    private string _directory;
+    private string _groundVariant;
+    private int[] _landLevels;
+    private int _landPixels = DefaultTilePixels;
+    private float _farBlend;
+
+    internal float FarBlend(SpriteInfo sprite) => sprite.HasFarVariant ? _farBlend : 0f;
+
+    internal static float FarBlendAtZoom(float zoom)
+    {
+        // Zoom is inverse camera scale. Fade by projected tile width,
+        // independently of the source resolution chosen for the atlas.
+        float progress = Math.Clamp((44f - 44f / zoom) / 20f, 0f, 1f);
+        return progress * progress * (3f - 2f * progress);
+    }
+
+    internal bool UsesLandLevels => Enabled && _landLevels != null;
+
+    private static readonly int[] LandResolutions = [44, 88, 176, 252];
+    internal static readonly string[] LandResolutionLabels = ["44 × 44", "88 × 88", "176 × 176", "252 × 252"];
+
+    internal static int LandResolutionIndex(int pixels) => Math.Max(0, Array.IndexOf(LandResolutions, pixels));
+
+    internal static int LandResolutionAtZoom(float zoom, int basePixels)
+    {
+        const float zoomStep = 1.45f;
+        int index = LandResolutionIndex(basePixels);
+        for (float threshold = 0.8f; index < LandResolutions.Length - 1 && zoom < threshold; threshold /= zoomStep)
+            index++;
+        for (float threshold = 1.25f; index > 0 && zoom > threshold; threshold *= zoomStep)
+            index--;
+        return LandResolutions[index];
+    }
+
+    internal static int LandResolutionForIndex(int index) => LandResolutions[index];
+
+    internal void SetLandZoom(float zoom, int basePixels)
+    {
+        _farBlend = FarBlendAtZoom(zoom);
+        _landPixels = DefaultTilePixels;
+        if (_landLevels == null) return;
+
+        int requested = LandResolutionAtZoom(zoom, basePixels);
+        if (Array.IndexOf(_landLevels, requested) >= 0)
+            _landPixels = requested;
+    }
+
+    private bool _loaded;
+    private bool _enabled;
+
+    internal void BeginFrame(World world, Profile profile, UltimaBatcher2D batcher, bool enabled)
+    {
+        if (enabled && !_loaded) Load();
+        _batcher = batcher;
+        _enabled = enabled && world.MapIndex == 0 && _bounds != Rectangle.Empty;
+        if (!_enabled || Environment.TickCount64 < _nextTintUpdate) return;
+
+        var tint = new Vector3(
+            Math.Clamp(profile.SkaraTintRed, 0, 150),
+            Math.Clamp(profile.SkaraTintGreen, 0, 150),
+            Math.Clamp(profile.SkaraTintBlue, 0, 150)) / 100f;
+        string material = tint == Vector3.One ? null :
+            TintMaterials[Math.Clamp(profile.SkaraTintMaterial, 0, TintMaterials.Length - 1)];
+        int relief = Math.Clamp(profile.SkaraRoadRelief, 0, 200);
+        if (_tintMaterial == material && _liveTint == tint && _roadRelief == relief) return;
+
+        _roadRelief = relief;
+
+        _tintMaterial = material;
+        _liveTint = tint;
+        _nextTintUpdate = Environment.TickCount64 + 80;
+        _landSwatches.Clear();
+        _landSurfaceSwatches.Clear();
+        ClearTintedAtlas();
+    }
+
+    internal SpriteInfo GetLand(SpriteInfo original, Land land, bool slope)
+    {
+        var position = new Point(land.X, land.Y);
+        if (original.Texture == null || !TryTile("land", land.Graphic, position, out var tile))
+            return original;
+        if (tile.Width != 44 || tile.Height != 44 ||
+            (slope ? land.TileData.TexID != tile.TexId || tile.TexId == 0
+                : original.UV.Width != tile.Width || original.UV.Height != tile.Height))
+            return original;
+
+        int corners = _grassBlendCorners.GetValueOrDefault((land.Graphic, position));
+        int px = land.X % Period, py = land.Y % Period;
+        SpriteInfo replacement = BuildLand(original, tile, px, py, slope, _landPixels, corners);
+        if (replacement.Texture == null && _landPixels != DefaultTilePixels)
+            replacement = BuildLand(original, tile, px, py, slope, DefaultTilePixels, corners);
+        return replacement.Texture == null ? original : replacement;
+    }
+
+    private SpriteInfo BuildLand(SpriteInfo original, Tile tile, int px, int py, bool slope, int tilePixels, int corners)
+    {
+        if (SafeFileName(tile.Albedo))
+            return BuildAuthoredLand(original, tile, slope, tilePixels, px, py, corners);
+
+        string maskName = slope ? tile.SlopeTransition : tile.Transition;
+        var key = (tile.Material, tile.Secondary == null ? -1 : tile.Graphic, slope, px, py, tilePixels, 0);
+        bool tinted = _tintMaterial != null && (tile.Material == _tintMaterial ||
+            tile.Secondary == _tintMaterial || tile.TransitionSoil == _tintMaterial);
+        tinted |= _roadRelief > 0 && (tile.Material == "road" || tile.Secondary == "road");
+        var sprites = tinted ? _tintedSprites : _sprites;
+        if (sprites.TryGetValue(key, out var cached)) return cached;
+
+        var first = ReadLandSwatch(tile.Material, tilePixels);
+        Color[] second = null;
+        Color[] mask = null;
+        Color[] soil = null;
+        if (tile.Secondary != null)
+        {
+            second = ReadLandSwatch(tile.Secondary, tilePixels);
+            mask = Read(LevelFile(maskName, tilePixels), tilePixels, tilePixels);
+            if (tile.TransitionSoil != null)
+                soil = ReadLandSwatch(tile.TransitionSoil, tilePixels);
+        }
+        if (first == null || (tile.Secondary != null &&
+            (second == null || mask == null || (tile.TransitionSoil != null && soil == null)))) return default;
+
+        var firstFar = ReadLandSwatch(tile.Material, tilePixels, far: true);
+        var secondFar = second == null ? null : ReadLandSwatch(tile.Secondary, tilePixels, far: true);
+        bool hasFar = firstFar != null || secondFar != null;
+        firstFar ??= first;
+        secondFar ??= second;
+
+        var pixels = new Color[tilePixels * tilePixels];
+        var maps = new Color[pixels.Length];
+        var far = hasFar ? new Color[pixels.Length] : null;
+        var firstMaps = ReadLandSurfaceSwatch(tile.Material, tilePixels);
+        var secondMaps = second == null ? null : ReadLandSurfaceSwatch(tile.Secondary, tilePixels);
+        var soilMaps = soil == null ? null : ReadLandSurfaceSwatch(tile.TransitionSoil, tilePixels);
+        int swatchSize = tilePixels * Period;
+        for (int y = 0; y < tilePixels; y++)
+        for (int x = 0; x < tilePixels; x++)
+        {
+            int u = slope ? x : x + y + 1 - tilePixels / 2;
+            int v = slope ? y : y - x + tilePixels / 2;
+            if ((uint)u >= tilePixels || (uint)v >= tilePixels) continue;
+            int index = (py * tilePixels + v) * swatchSize + px * tilePixels + u;
+            int target = y * tilePixels + x;
+            pixels[target] = BlendLandPixel(first, second, mask, soil, index, target);
+            maps[target] = BlendLandPixel(firstMaps, secondMaps, mask, soilMaps, index, target);
+            if (far != null)
+                far[target] = BlendLandPixel(firstFar, secondFar, mask, soil, index, target);
+        }
+
+        var replacement = Upload(original, pixels, tilePixels, tilePixels, tinted, far, maps, flatLand: !slope);
+        sprites.Add(key, replacement);
+        return replacement;
+    }
+
+    private SpriteInfo BuildAuthoredLand(SpriteInfo original, Tile tile, bool slope, int pixels, int px, int py, int corners)
+    {
+        var key = (tile.Material, (int)tile.Graphic, slope, corners == 0 ? -1 : px, corners == 0 ? -1 : py, pixels, corners);
+        bool tintBase = tile.Material == _tintMaterial;
+        bool tinted = tintBase || (corners != 0 && _tintMaterial == "grass");
+        var sprites = tinted ? _tintedSprites : _sprites;
+        if (sprites.TryGetValue(key, out var cached)) return cached;
+
+        string filename = slope ? tile.SlopeAlbedo : tile.Albedo;
+        var near = Read(LevelFile(filename, pixels), pixels, pixels);
+        if (near == null) return default;
+        string farFilename = slope ? tile.FarSlopeAlbedo : tile.FarAlbedo;
+        var far = Read(LevelFile(farFilename, pixels), pixels, pixels);
+        var maps = DeriveLandSurface(near, pixels, slope, MaterialRoughness(tile.Material));
+        if (tintBase)
+        {
+            near = ApplyTint(near, _liveTint, null);
+            if (far != null)
+                far = ApplyTint(far, _liveTint, null);
+        }
+
+        if (corners != 0 && _materials.ContainsKey("grass"))
+        {
+            string form = slope ? "slope" : "flat";
+            string maskPrefix = tile.Material == "dirt" ? "grass-bank-edge" : "grass-edge";
+            var mask = Read(LevelFile($"{maskPrefix}-{corners:X}-{form}.png", pixels), pixels, pixels);
+            var grass = ReadLandSwatch("grass", pixels);
+            if (mask != null && grass != null)
+            {
+                var farGrass = ReadLandSwatch("grass", pixels, far: true);
+                if (far != null || farGrass != null)
+                    far = BlendAuthoredGrass(far ?? near, farGrass ?? grass, mask, px, py, slope, pixels);
+                near = BlendAuthoredGrass(near, grass, mask, px, py, slope, pixels);
+                maps = BlendAuthoredGrass(maps, ReadLandSurfaceSwatch("grass", pixels), mask, px, py, slope, pixels,
+                    surfaceMaps: true);
+            }
+        }
+
+        var sprite = Upload(original, near, pixels, pixels, tinted, far, maps, flatLand: !slope);
+        sprites.Add(key, sprite);
+        return sprite;
+    }
+
+    private static Color[] BlendAuthoredGrass(Color[] albedo, Color[] grass, Color[] mask, int px, int py, bool slope,
+        int pixels, bool surfaceMaps = false)
+    {
+        var result = (Color[])albedo.Clone();
+        int swatchSize = pixels * Period;
+        for (int y = 0; y < pixels; y++)
+        for (int x = 0; x < pixels; x++)
+        {
+            int target = y * pixels + x;
+            if (result[target].A == 0 || mask[target].R == 0) continue;
+            int u = slope ? x : x + y + 1 - pixels / 2;
+            int v = slope ? y : y - x + pixels / 2;
+            if ((uint)u >= pixels || (uint)v >= pixels) continue;
+            int source = (py * pixels + v) * swatchSize + px * pixels + u;
+            byte alpha = result[target].A;
+            result[target] = Color.Lerp(result[target], grass[source], mask[target].R / 255f);
+            if (!surfaceMaps) result[target].A = alpha;
+        }
+        return result;
+    }
+
+    private static Color BlendLandPixel(Color[] first, Color[] second, Color[] mask, Color[] soil, int index, int target)
+    {
+        Color pixel = mask == null ? first[index] : Color.Lerp(first[index], second[index], mask[target].R / 255f);
+        return soil == null ? pixel : Color.Lerp(pixel, soil[index], mask[target].G / 255f);
+    }
+
+    private static string LevelFile(string fileName, int pixels) =>
+        pixels == DefaultTilePixels || !SafeFileName(fileName)
+            ? fileName
+            : $"{Path.GetFileNameWithoutExtension(fileName)}-{pixels}.png";
+
+    internal SpriteInfo GetStatic(SpriteInfo original, ushort graphic, Point position, int z = int.MinValue)
+    {
+        if (original.Texture == null || !TryTile("static", graphic, position, out var tile) ||
+            tile.Width != original.UV.Width || tile.Height != original.UV.Height)
+            return original;
+
+        int faceVariant = FindSurfacePlacement(tile, position, z);
+        var key = (tile.Material, (int)graphic, false, -1, -1, 0, faceVariant + 1);
+        bool tinted = tile.Material == _tintMaterial;
+        var sprites = tinted ? _tintedSprites : _sprites;
+        if (sprites.TryGetValue(key, out var cached)) return cached;
+        int width = tile.Width * Scale, height = tile.Height * Scale;
+        var pixels = Read(tile.Albedo, width, height);
+        if (pixels == null) return original;
+        var far = height <= 1022 && SafeFileName(tile.FarAlbedo) ? Read(tile.FarAlbedo, width, height) : null;
+        if (tinted)
+        {
+            pixels = ApplyTint(pixels, _liveTint, null);
+            if (far != null)
+                far = ApplyTint(far, _liveTint, null);
+        }
+        var maps = ReadStaticSurface(tile, faceVariant, width, height);
+        var replacement = Upload(original, pixels, width, height, tinted, far, maps);
+        sprites.Add(key, replacement);
+        // Static albedo is now held by the atlas. The source swatches and masks
+        // stay resident because land reuses them for each periodic world phase.
+        if (!tinted)
+        {
+            _pixels.Remove((tile.Albedo, width, height));
+            if (far != null)
+                _pixels.Remove((tile.FarAlbedo, width, height));
+        }
+        return replacement;
+    }
+
+    private bool TryTile(string kind, ushort graphic, Point point, out Tile tile)
+    {
+        tile = null;
+        return _enabled && !DrawOriginal && _bounds.Contains(point) && _tiles.TryGetValue((kind, graphic), out tile);
+    }
+
+    internal bool TryGetSurfaceNormal(ushort graphic, Point point, int z, out Vector3 normal)
+    {
+        normal = Vector3.Zero;
+        if (!_bounds.Contains(point) || !_tiles.TryGetValue(("static", graphic), out var tile))
+            return false;
+
+        float[][] faces = tile.FaceNormals;
+        if (tile.InstanceFaceOverrides != null)
+            foreach (var placement in tile.InstanceFaceOverrides)
+                if (placement != null && placement.X == point.X && placement.Y == point.Y && placement.Z == z)
+                {
+                    faces = placement.FaceNormals;
+                    break;
+                }
+
+        if (faces == null) return false;
+        foreach (float[] face in faces)
+            if (face is [var x, var y, var height] && float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(height))
+                normal += new Vector3(x, y, height);
+        if (normal.LengthSquared() < .001f) return false;
+        normal.Normalize();
+        return true;
+    }
+
+    private SpriteInfo Upload(SpriteInfo original, Color[] pixels, int width, int height, bool tinted, Color[] far,
+        Color[] maps, bool flatLand = false)
+    {
+        // Pack the two registered images together with independent borders.
+        // Their atlas-space vertical offset is exactly height + 2 texels.
+        int stride = width + 2;
+        int paddedHeight = (height + 2) * (far == null ? 1 : 2);
+        var padded = new uint[stride * paddedHeight];
+        var edgeSamples = flatLand ? FlatLandEdgeSamples(pixels, width, height) : null;
+        for (int row = 0; row < paddedHeight; row++)
+        {
+            var source = row <= height + 1 ? pixels : far;
+            int y = Math.Clamp(row % (height + 2) - 1, 0, height - 1);
+            for (int x = -1; x <= width; x++)
+            {
+                int index = y * width + Math.Clamp(x, 0, width - 1);
+                var color = source[edgeSamples == null ? index : edgeSamples[index]];
+                padded[row * stride + x + 1] = Color.FromNonPremultiplied(color.R, color.G, color.B, color.A).PackedValue;
+            }
+        }
+
+        ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
+        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, 2048, 2048, SurfaceFormat.Color);
+        var texture = atlas.AddSprite(padded, stride, paddedHeight, out var rect);
+        if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
+        if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
+        return new SpriteInfo
+        {
+            Texture = texture,
+            UV = new Rectangle(rect.X + 1, rect.Y + 1, width, height),
+            Center = original.Center,
+            HasFarVariant = far != null,
+            HasSurfaceMaps = maps != null
+        };
+    }
+
+    private static int[] FlatLandEdgeSamples(Color[] pixels, int width, int height)
+    {
+        // The mesh clips the diamond. Extend edge colors beyond it so linear
+        // filtering at a shared vertex never blends with transparent padding.
+        var rows = new (int Left, int Right)[height];
+        int first = height, last = -1;
+        for (int y = 0; y < height; y++)
+        {
+            int left = 0, right = width - 1;
+            while (left < width && pixels[y * width + left].A != 255) left++;
+            if (left == width) continue;
+            while (pixels[y * width + right].A != 255) right--;
+            rows[y] = (left, right);
+            first = Math.Min(first, y);
+            last = y;
+        }
+        if (last < 0) return null;
+
+        var samples = new int[pixels.Length];
+        for (int y = 0; y < height; y++)
+        {
+            int row = Math.Clamp(y, first, last);
+            var (left, right) = rows[row];
+            for (int x = 0; x < width; x++)
+                samples[y * width + x] = row * width + Math.Clamp(x, left, right);
+        }
+        return samples;
+    }
+
+    private Color[] ReadLandSwatch(string name, int tilePixels, bool far = false)
+    {
+        var swatch = _materials[name];
+        var key = (name, tilePixels, far);
+        if (_landSwatches.TryGetValue(key, out var cached)) return cached;
+
+        int size = tilePixels * Period;
+        var albedo = Read(LevelFile(far ? swatch.FarAlbedo : swatch.Albedo, tilePixels), size, size);
+        if (albedo == null) return null;
+
+        Vector3 tint = name == _tintMaterial ? _liveTint : Vector3.One;
+        if (_groundVariant != null && swatch.Variants != null &&
+            swatch.Variants.TryGetValue(_groundVariant, out var variant))
+        {
+            if (variant?.Length == 3 && Array.TrueForAll(variant, value => float.IsFinite(value) && value is >= 0 and <= 4))
+                tint *= new Vector3(variant[0], variant[1], variant[2]);
+            else
+                Log.Warn($"Skara HD: invalid ground tint for {name}");
+        }
+
+        var mask = tint == Vector3.One ? null : Read(LevelFile(swatch.TintMask, tilePixels), size, size);
+        var pixels = tint == Vector3.One || (swatch.TintMask != null && mask == null)
+            ? albedo : ApplyTint(albedo, tint, mask);
+        _landSwatches.Add(key, pixels);
+        return pixels;
+    }
+
+    private static Color[] ApplyTint(Color[] albedo, Vector3 tint, Color[] mask)
+    {
+        var tinted = new Color[albedo.Length];
+        Span<byte> red = stackalloc byte[256];
+        Span<byte> green = stackalloc byte[256];
+        Span<byte> blue = stackalloc byte[256];
+        for (int i = 0; i < 256; i++)
+        {
+            red[i] = TintChannel((byte)i, tint.X, 1);
+            green[i] = TintChannel((byte)i, tint.Y, 1);
+            blue[i] = TintChannel((byte)i, tint.Z, 1);
+        }
+
+        for (int i = 0; i < tinted.Length; i++)
+        {
+            Color pixel = albedo[i];
+            byte weight = mask == null ? byte.MaxValue : mask[i].R;
+            if (weight == byte.MaxValue)
+                tinted[i] = new Color(red[pixel.R], green[pixel.G], blue[pixel.B], pixel.A);
+            else if (weight == 0 || pixel.A == 0)
+                tinted[i] = pixel;
+            else
+                tinted[i] = new Color(TintChannel(pixel.R, tint.X, weight / 255f),
+                    TintChannel(pixel.G, tint.Y, weight / 255f),
+                    TintChannel(pixel.B, tint.Z, weight / 255f), pixel.A);
+        }
+
+        return tinted;
+    }
+
+    private static byte TintChannel(byte channel, float tint, float weight)
+    {
+        float srgb = channel / 255f;
+        float linear = srgb <= .04045f ? srgb / 12.92f : MathF.Pow((srgb + .055f) / 1.055f, 2.4f);
+        linear = Math.Clamp(linear * MathHelper.Lerp(1, tint, weight), 0, 1);
+        srgb = linear <= .0031308f ? 12.92f * linear : 1.055f * MathF.Pow(linear, 1f / 2.4f) - .055f;
+        return (byte)MathF.Round(srgb * 255f);
+    }
+
+    private Color[] Read(string fileName, int width, int height)
+    {
+        if (!SafeFileName(fileName)) return null;
+        var key = (fileName, width, height);
+        if (_pixels.TryGetValue(key, out var pixels)) return pixels;
+        string path = Path.Combine(_directory, fileName);
+        try
+        {
+            using var input = File.OpenRead(path);
+            using var texture = Texture2D.FromStream(_batcher.GraphicsDevice, input);
+            if (texture.Width != width || texture.Height != height)
+                throw new InvalidDataException($"Expected {width}x{height}");
+            pixels = new Color[width * height];
+            texture.GetData(pixels);
+        }
+        catch (Exception ex)
+        {
+            pixels = null;
+            Log.Warn($"Skara HD texture {path}: {ex.Message}");
+        }
+        _pixels.Add(key, pixels);
+        return pixels;
+    }
+
+    private static bool SafeFileName(string name) =>
+        !string.IsNullOrEmpty(name) && Path.GetFileName(name) == name && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+
+    private void Load()
+    {
+        _loaded = true;
+        _directory = Path.Combine(AppContext.BaseDirectory, Folder);
+#if DEBUG
+        string root = CUOEnviroment.ExecutablePath;
+        string source = Path.Combine(root, Folder);
+        if (File.Exists(Path.Combine(root, "ClassicUO.Client.csproj")) &&
+            File.Exists(Path.Combine(source, "manifest.json")))
+            _directory = source;
+#endif
+        string path = Path.Combine(_directory, "manifest.json");
+        try
+        {
+            using var input = File.OpenRead(path);
+            var manifest = JsonSerializer.Deserialize<Manifest>(input, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (manifest?.Version != 1 || manifest.Map != 0 || manifest.Period != Period ||
+                manifest.Bounds?.Length != 4 || manifest.Materials == null || manifest.Tiles == null)
+                throw new InvalidDataException("Unsupported Skara HD manifest");
+
+            _groundVariant = manifest.GroundVariant;
+            _landLevels = manifest.LandLevels;
+            foreach (var (key, material) in manifest.Materials)
+                if (material != null && SafeFileName(material.Albedo)) _materials.Add(key, material);
+            foreach (var tile in manifest.Tiles)
+            {
+                bool valid = tile != null && tile.Scale == Scale && tile.Width is > 0 and <= 500 &&
+                    tile.Height is > 0 and <= 500 && tile.Anchor?.Length == 2 && tile.Material != null &&
+                    _materials.ContainsKey(tile.Material);
+                if (valid)
+                    valid = tile.Kind switch
+                    {
+                        "land" => tile.Width == 44 && tile.Height == 44 && tile.Anchor[0] == 0 &&
+                            tile.Anchor[1] == 0 && (tile.Albedo == null || SafeFileName(tile.Albedo)) &&
+                            (tile.SlopeAlbedo == null || SafeFileName(tile.SlopeAlbedo)) && (tile.Secondary == null ||
+                                _materials.ContainsKey(tile.Secondary) && SafeFileName(tile.Transition) &&
+                                (tile.TransitionSoil == null || _materials.ContainsKey(tile.TransitionSoil))),
+                        "static" => SafeFileName(tile.Albedo) && tile.Anchor[0] == 22 - tile.Width / 2 &&
+                            tile.Anchor[1] == 44 - tile.Height,
+                        _ => false
+                    };
+                if (!valid || !_tiles.TryAdd((tile.Kind, tile.Graphic), tile))
+                {
+                    Log.Warn($"Skara HD manifest: invalid or duplicate tile {tile?.Graphic}");
+                    continue;
+                }
+
+                if (tile.Kind == "land" && tile.Albedo != null && tile.GrassBlendAt != null)
+                    foreach (var placement in tile.GrassBlendAt)
+                        if (placement != null && placement.Corners is > 0 and <= 15)
+                            _grassBlendCorners.TryAdd((tile.Graphic, new Point(placement.X, placement.Y)), placement.Corners);
+            }
+
+            var b = manifest.Bounds;
+            if (b[0] < 0 || b[1] < 0 || b[2] > ushort.MaxValue || b[3] > ushort.MaxValue ||
+                b[0] > b[2] || b[1] > b[3])
+                throw new InvalidDataException("Invalid demo bounds");
+            _bounds = new Rectangle(b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1);
+            Log.Trace($"Skara HD loaded {_tiles.Count} tile definitions from {path}");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Skara HD manifest {path}: {ex.Message}");
+            _bounds = Rectangle.Empty;
+        }
+    }
+
+    private void ClearTintedAtlas()
+    {
+        foreach (var texture in _tintedTextures) ReleaseAtlasPage(texture);
+        _tintedTextures.Clear();
+        _tintedAtlas?.Dispose();
+        _tintedAtlas = null;
+        _tintedSprites.Clear();
+    }
+
+    public void Dispose()
+    {
+        ClearTintedAtlas();
+        foreach (var texture in _textures) ReleaseAtlasPage(texture);
+        _textures.Clear();
+        _atlas?.Dispose();
+        _sprites.Clear();
+        _pixels.Clear();
+        _landSwatches.Clear();
+        _landSurfaceSwatches.Clear();
+    }
+
+    private sealed class Manifest
+    {
+        public int Version { get; set; }
+        public int Map { get; set; }
+        public int Period { get; set; }
+        public string GroundVariant { get; set; }
+        public int[] LandLevels { get; set; }
+        public int[] Bounds { get; set; }
+        public Dictionary<string, Swatch> Materials { get; set; }
+        public Tile[] Tiles { get; set; }
+    }
+
+    private sealed class Swatch
+    {
+        public string Albedo { get; set; }
+        public string FarAlbedo { get; set; }
+        public string Normal { get; set; }
+        public string Roughness { get; set; }
+        public string Occlusion { get; set; }
+        public string TintMask { get; set; }
+        public Dictionary<string, float[]> Variants { get; set; }
+    }
+
+    private sealed class Tile
+    {
+        public string Kind { get; set; }
+        public ushort Graphic { get; set; }
+        public string Material { get; set; }
+        public string Secondary { get; set; }
+        public string TransitionSoil { get; set; }
+        public ushort? TexId { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int Scale { get; set; }
+        public int[] Anchor { get; set; }
+        public string Albedo { get; set; }
+        public string FarAlbedo { get; set; }
+        public string SlopeAlbedo { get; set; }
+        public string FarSlopeAlbedo { get; set; }
+        public string Transition { get; set; }
+        public string SlopeTransition { get; set; }
+        public GrassBlendPlacement[] GrassBlendAt { get; set; }
+        public float[][] FaceNormals { get; set; }
+        public string Faces { get; set; }
+        public string Normal { get; set; }
+        public string Roughness { get; set; }
+        public string Occlusion { get; set; }
+        public SurfacePlacement[] InstanceFaceOverrides { get; set; }
+    }
+
+    private sealed class GrassBlendPlacement
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Corners { get; set; }
+    }
+
+    private sealed class SurfacePlacement
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Z { get; set; }
+        public float[][] FaceNormals { get; set; }
+    }
+}

@@ -1,0 +1,469 @@
+{
+  "generated_size": [
+    1983,
+    793
+  ],
+  "layout_size": [
+    2500,
+    1000
+  ],
+  "output_grid_normalization": [
+    5000,
+    2000
+  ],
+  "selected": 0.6,
+  "results": {
+    "baseline": {
+      "detail": {
+        "whole": [
+          6.3646,
+          7.8113
+        ],
+        "head_mouth": [
+          9.1321,
+          8.7071
+        ],
+        "neck": [
+          5.8999,
+          6.046
+        ],
+        "trunk_muscles": [
+          5.6854,
+          7.4046
+        ],
+        "legs_claws": [
+          7.1374,
+          8.1379
+        ],
+        "wings_tail": [
+          6.2672,
+          7.9635
+        ],
+        "tail_tip": [
+          6.6331,
+          8.787
+        ]
+      },
+      "whole_spot_hits": [
+        306,
+        425,
+        348,
+        553,
+        310,
+        425,
+        397,
+        441,
+        476,
+        335
+      ],
+      "near_leg_spot_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "aligned_transition_luma": [
+        7.7418,
+        9.8414,
+        10.9369,
+        9.6943,
+        6.8508,
+        7.5118,
+        10.7591,
+        11.4633,
+        10.9914,
+        6.5885
+      ]
+    },
+    "locked_cut": {
+      "detail": {
+        "whole": [
+          8.8077,
+          12.0621
+        ],
+        "head_mouth": [
+          12.6734,
+          13.056
+        ],
+        "neck": [
+          8.0822,
+          10.2055
+        ],
+        "trunk_muscles": [
+          7.3111,
+          10.6105
+        ],
+        "legs_claws": [
+          9.4198,
+          11.5179
+        ],
+        "wings_tail": [
+          9.0306,
+          12.8291
+        ],
+        "tail_tip": [
+          8.6323,
+          13.8678
+        ]
+      },
+      "whole_spot_hits": [
+        501,
+        358,
+        451,
+        494,
+        555,
+        528,
+        432,
+        446,
+        409,
+        518
+      ],
+      "near_leg_spot_hits": [
+        41,
+        14,
+        16,
+        10,
+        6,
+        27,
+        16,
+        43,
+        4,
+        14
+      ],
+      "aligned_transition_luma": [
+        20.5305,
+        21.0773,
+        18.6337,
+        17.4245,
+        16.6269,
+        20.1109,
+        18.5744,
+        15.1372,
+        14.6583,
+        15.7978
+      ]
+    },
+    "0.18": {
+      "detail": {
+        "whole": [
+          6.3647,
+          7.8255
+        ],
+        "head_mouth": [
+          9.1339,
+          8.7153
+        ],
+        "neck": [
+          5.8965,
+          6.0553
+        ],
+        "trunk_muscles": [
+          5.6864,
+          7.4283
+        ],
+        "legs_claws": [
+          7.1334,
+          8.1559
+        ],
+        "wings_tail": [
+          6.2677,
+          7.975
+        ],
+        "tail_tip": [
+          6.6223,
+          8.7921
+        ]
+      },
+      "whole_spot_hits": [
+        300,
+        419,
+        342,
+        545,
+        301,
+        418,
+        388,
+        434,
+        471,
+        329
+      ],
+      "near_leg_spot_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "aligned_transition_luma": [
+        7.7515,
+        9.8316,
+        10.9351,
+        9.6865,
+        6.8588,
+        7.5094,
+        10.7591,
+        11.4563,
+        10.9928,
+        6.5891
+      ]
+    },
+    "0.36": {
+      "detail": {
+        "whole": [
+          6.3673,
+          7.8391
+        ],
+        "head_mouth": [
+          9.1378,
+          8.7227
+        ],
+        "neck": [
+          5.8945,
+          6.0632
+        ],
+        "trunk_muscles": [
+          5.6915,
+          7.4518
+        ],
+        "legs_claws": [
+          7.1324,
+          8.1746
+        ],
+        "wings_tail": [
+          6.2703,
+          7.986
+        ],
+        "tail_tip": [
+          6.6126,
+          8.7959
+        ]
+      },
+      "whole_spot_hits": [
+        292,
+        417,
+        342,
+        543,
+        294,
+        414,
+        383,
+        432,
+        464,
+        326
+      ],
+      "near_leg_spot_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "aligned_transition_luma": [
+        7.7642,
+        9.8209,
+        10.9338,
+        9.6823,
+        6.8684,
+        7.5131,
+        10.7616,
+        11.4527,
+        10.9966,
+        6.5916
+      ]
+    },
+    "0.6": {
+      "detail": {
+        "whole": [
+          6.376,
+          7.8578
+        ],
+        "head_mouth": [
+          9.1431,
+          8.7302
+        ],
+        "neck": [
+          5.8946,
+          6.0734
+        ],
+        "trunk_muscles": [
+          5.7073,
+          7.4831
+        ],
+        "legs_claws": [
+          7.1395,
+          8.2007
+        ],
+        "wings_tail": [
+          6.2778,
+          8.0015
+        ],
+        "tail_tip": [
+          6.6071,
+          8.8031
+        ]
+      },
+      "whole_spot_hits": [
+        290,
+        404,
+        337,
+        539,
+        294,
+        408,
+        379,
+        427,
+        457,
+        326
+      ],
+      "near_leg_spot_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "aligned_transition_luma": [
+        7.7936,
+        9.8171,
+        10.9369,
+        9.6824,
+        6.8928,
+        7.5246,
+        10.7712,
+        11.4528,
+        10.9955,
+        6.603
+      ]
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "raw_iou": 0.910655506982462,
+      "raw_leg_iou": 0.8074828109652648,
+      "raw_centroid_offset_yx_at_4x": [
+        1.017,
+        -3.0
+      ],
+      "raw_paint_outside_source_fraction": 0.05781174778458631,
+      "mean_usable_paint": 0.09050848335027695
+    },
+    {
+      "frame": 1,
+      "raw_iou": 0.8932565650891728,
+      "raw_leg_iou": 0.8339814170521059,
+      "raw_centroid_offset_yx_at_4x": [
+        -4.399,
+        -2.331
+      ],
+      "raw_paint_outside_source_fraction": 0.06960607071185766,
+      "mean_usable_paint": 0.08566020429134369
+    },
+    {
+      "frame": 2,
+      "raw_iou": 0.9137306894166475,
+      "raw_leg_iou": 0.8519169257106817,
+      "raw_centroid_offset_yx_at_4x": [
+        -3.329,
+        -1.729
+      ],
+      "raw_paint_outside_source_fraction": 0.0541785505447689,
+      "mean_usable_paint": 0.08545441925525665
+    },
+    {
+      "frame": 3,
+      "raw_iou": 0.9209643593554488,
+      "raw_leg_iou": 0.8662811547426932,
+      "raw_centroid_offset_yx_at_4x": [
+        -3.087,
+        -1.989
+      ],
+      "raw_paint_outside_source_fraction": 0.04299335840210968,
+      "mean_usable_paint": 0.09515213966369629
+    },
+    {
+      "frame": 4,
+      "raw_iou": 0.9280259882715268,
+      "raw_leg_iou": 0.8525688432592334,
+      "raw_centroid_offset_yx_at_4x": [
+        -1.853,
+        -2.313
+      ],
+      "raw_paint_outside_source_fraction": 0.04010298481410368,
+      "mean_usable_paint": 0.10749241709709167
+    },
+    {
+      "frame": 5,
+      "raw_iou": 0.9211221581033164,
+      "raw_leg_iou": 0.8667408060743184,
+      "raw_centroid_offset_yx_at_4x": [
+        -2.57,
+        0.211
+      ],
+      "raw_paint_outside_source_fraction": 0.05616176488049299,
+      "mean_usable_paint": 0.09806055575609207
+    },
+    {
+      "frame": 6,
+      "raw_iou": 0.9261532983788068,
+      "raw_leg_iou": 0.8445242872474453,
+      "raw_centroid_offset_yx_at_4x": [
+        0.31,
+        -0.307
+      ],
+      "raw_paint_outside_source_fraction": 0.042572264801743025,
+      "mean_usable_paint": 0.10084432363510132
+    },
+    {
+      "frame": 7,
+      "raw_iou": 0.9290309338806627,
+      "raw_leg_iou": 0.8785200636767854,
+      "raw_centroid_offset_yx_at_4x": [
+        0.607,
+        -2.51
+      ],
+      "raw_paint_outside_source_fraction": 0.043454896751600046,
+      "mean_usable_paint": 0.08952425420284271
+    },
+    {
+      "frame": 8,
+      "raw_iou": 0.9254213000793453,
+      "raw_leg_iou": 0.8548462863406232,
+      "raw_centroid_offset_yx_at_4x": [
+        0.442,
+        -3.483
+      ],
+      "raw_paint_outside_source_fraction": 0.04768665492678825,
+      "mean_usable_paint": 0.1083151251077652
+    },
+    {
+      "frame": 9,
+      "raw_iou": 0.9191353176324396,
+      "raw_leg_iou": 0.8676529388244703,
+      "raw_centroid_offset_yx_at_4x": [
+        1.573,
+        -0.803
+      ],
+      "raw_paint_outside_source_fraction": 0.0517512457065454,
+      "mean_usable_paint": 0.1085137277841568
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "0x003D": {
+    "fresh_board": 435,
+    "frames": 455,
+    "legacy_alpha_exception": 10,
+    "approved_v1_reuse": 20,
+    "local_mask_exception_frames": 1,
+    "local_mask_exception_pixels_4x": 2270
+  },
+  "0x0249": {
+    "fresh_board": 234,
+    "frames": 255,
+    "approved_v1_reuse": 21
+  },
+  "boardAudit": {
+    "paintedBoards": 140,
+    "plannedBoards": 140,
+    "paintedCells": 435,
+    "plannedCells": 435,
+    "meanCoverage": 0.941578,
+    "below80": 0,
+    "below85": 0,
+    "below90": 20
+  }
+}

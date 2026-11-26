@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-2-Clause
+﻿// SPDX-License-Identifier: BSD-2-Clause
 
 using ClassicUO.Assets;
 using ClassicUO.Configuration;
@@ -191,12 +191,13 @@ namespace ClassicUO.Game.GameObjects
 
                     if (hasShadow)
                     {
+                        bool previewShadow = GameScene.Instance?.LightingPreview.OverrideTime == true;
                         DrawInternal(
                             batcher,
                             this,
                             null,
                             drawX,
-                            drawY + 10,
+                            drawY + (previewShadow ? mountOffsetY : 10),
                             hueVec,
                             IsFlipped,
                             animIndex,
@@ -211,7 +212,8 @@ namespace ClassicUO.Game.GameObjects
                             depth,
                             mountOffsetY,
                             overridenHue,
-                            charSitting
+                            charSitting,
+                            shadowAnchorY: drawY
                         );
 
                         DrawInternal(
@@ -234,7 +236,8 @@ namespace ClassicUO.Game.GameObjects
                             depth,
                             mountOffsetY,
                             overridenHue,
-                            charSitting
+                            charSitting,
+                            shadowAnchorY: drawY
                         );
                     }
 
@@ -331,6 +334,10 @@ namespace ClassicUO.Game.GameObjects
                     );
                 }
             }
+
+            if (isPlayer && PlayerAnimationCapture.IsActive)
+                PlayerAnimationCapture.Record(this, drawX, drawY, graphic, animGroup, animIndex,
+                    layerDir, dir, IsFlipped, mount != null, charSitting);
 
             DrawInternal(
                 batcher,
@@ -762,7 +769,8 @@ namespace ClassicUO.Game.GameObjects
             ushort overridedHue,
             bool charIsSitting,
             bool drawAsSingleLayer = false,
-            Color? outlineColor = null
+            Color? outlineColor = null,
+            float? shadowAnchorY = null
         )
         {
             if (id >= Client.Game.UO.Animations.MaxAnimationCount || owner == null)
@@ -785,22 +793,39 @@ namespace ClassicUO.Game.GameObjects
                 hueFromFile = overridedHue;
             }
 
-            if (frames.Length == 0)
+            SpriteInfo hdSprite = default;
+            bool testingMount = isMount && owner.IsPlayer && id == HdAnimationFrames.MountedDragon;
+            int density = testingMount ? HdAnimationFrames.MountedDensity : 2;
+            byte hdFrameIndex = frames.Length > 0
+                ? (byte)Math.Min(frameIndex, frames.Length - 1)
+                : frameIndex;
+            bool useHd = !hasShadow && !charIsSitting &&
+                         (owner.IsPlayer || HdAnimationFrames.WorldEnabled(id)) &&
+                         HdAnimationFrames.TryGet(batcher, id, animGroup, dir,
+                             hdFrameIndex, out hdSprite, density);
+
+            if (frames.Length == 0 && !useHd)
             {
                 if (entity != null && entity.ItemData.IsLight) GameScene.Instance?.AddLight(owner, entity, x, y);
                 return;
             }
 
-            if (frameIndex >= frames.Length)
+            if (!useHd && frameIndex >= frames.Length)
             {
                 frameIndex = (byte)(frames.Length - 1);
+            }
+            else if (useHd)
+            {
+                frameIndex = hdFrameIndex;
             }
             else if (frameIndex < 0)
             {
                 frameIndex = 0;
             }
 
-            ref SpriteInfo spriteInfo = ref frames[frameIndex % frames.Length];
+            var shadowAnchor = new Vector2(x, shadowAnchorY ?? y);
+            SpriteInfo spriteInfo = useHd ? hdSprite : frames[frameIndex % frames.Length];
+            float spriteScale = useHd ? owner.Scale / density : owner.Scale;
 
             if (spriteInfo.Texture == null)
             {
@@ -816,18 +841,44 @@ namespace ClassicUO.Game.GameObjects
                 // Position calculations only when texture exists
                 if (mirror)
                 {
-                    x -= (int)((spriteInfo.UV.Width - spriteInfo.Center.X) * owner.Scale);
+                    x -= (int)((spriteInfo.UV.Width - spriteInfo.Center.X) * spriteScale);
                 }
                 else
                 {
-                    x -= (int)(spriteInfo.Center.X * owner.Scale);
+                    x -= (int)(spriteInfo.Center.X * spriteScale);
                 }
 
-                y -= (int)((spriteInfo.UV.Height + spriteInfo.Center.Y) * owner.Scale);
+                y -= (int)((spriteInfo.UV.Height + spriteInfo.Center.Y) * spriteScale);
             }
 
             if (hasShadow)
             {
+                var scene = GameScene.Instance;
+                if (scene?.LightingPreview.OverrideTime == true)
+                {
+                    var preview = scene.LightingPreview;
+                    float height = spriteInfo.UV.Height * spriteScale;
+                    if (owner.IsFlying)
+                        shadowAnchor.Y += Math.Max(0, owner.Z - owner.World.Map.GetTileZ(owner.X, owner.Y)) * 4;
+
+                    Vector2 direction = preview.GetMobileShadowDirection();
+                    if (shadowAnchorY.HasValue)
+                    {
+                        var projection = LightingPreview.ProjectMountedShadow(
+                            shadowAnchor, new Vector2(x, y), spriteInfo.UV.Width * spriteScale, height, direction);
+                        scene.QueueProjectedShadow(spriteInfo.Texture, spriteInfo.UV, projection.Bottom, mirror,
+                            projection.Top, preview.MobileShadowOpacity, spriteScale, projection.Bottom.Y, projection.Right);
+                    }
+                    else
+                    {
+                        Vector2 bottom = new Vector2(x, shadowAnchor.Y)
+                            + direction * (shadowAnchor.Y - y - height);
+                        scene.QueueProjectedShadow(spriteInfo.Texture, spriteInfo.UV, bottom, mirror,
+                            direction * height, preview.MobileShadowOpacity, spriteScale, bottom.Y);
+                    }
+                    return;
+                }
+
                 batcher.DrawShadow(
                     spriteInfo.Texture,
                     new Vector2(x, y),
@@ -869,8 +920,13 @@ namespace ClassicUO.Game.GameObjects
 
                 if (spriteInfo.Texture != null)
                 {
+                    if (useHd) HdAnimationFrames.RecordDraw(id, animGroup, dir, frameIndex);
+                    if (testingMount) HdAnimationFrames.RecordMountedDraw(useHd ? density : 1, animGroup, dir, frameIndex);
                     var pos = new Vector2(x, y);
                     Rectangle rect = spriteInfo.UV;
+                    var surface = GameScene.Instance?.ActorLighting(owner,
+                        pos.Y + (rect.Height + spriteInfo.Center.Y) * spriteScale,
+                        entity is Item gear ? GameScene.DefaultRoughness(gear.ItemData) : .72f) ?? default;
 
                     if (charIsSitting)
                     {
@@ -883,7 +939,8 @@ namespace ClassicUO.Game.GameObjects
                             mod,
                             hueVec,
                             mirror,
-                            depth + 1f
+                            depth + 1f,
+                            surface
                         );
                     }
                     else
@@ -897,14 +954,15 @@ namespace ClassicUO.Game.GameObjects
                                 hueVec,
                                 0f,
                                 Vector2.Zero,
-                                owner.Scale,
+                                spriteScale,
                                 mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
-                                depth + 1f
+                                depth + 1f,
+                                surface
                             );
                         }
                         else
                         {
-                            int diffY = (spriteInfo.UV.Height + spriteInfo.Center.Y) - mountOffset;
+                            int diffY = (spriteInfo.UV.Height + spriteInfo.Center.Y) - (useHd ? mountOffset * density : mountOffset);
 
                             int value = Math.Max(1, diffY);
                             int count = Math.Max((spriteInfo.UV.Height / value) + 1, 2);
@@ -926,12 +984,13 @@ namespace ClassicUO.Game.GameObjects
                                     hueVec,
                                     0f,
                                     Vector2.Zero,
-                                    owner.Scale,
+                                    spriteScale,
                                     mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
-                                    depth + 1f + (i * tiles)
+                                    depth + 1f + (i * tiles),
+                                    surface
                                 );
 
-                                pos.Y += rect.Height * owner.Scale;
+                                pos.Y += rect.Height * spriteScale;
                                 rect.Y += rect.Height;
                                 rect.Height = remains;
                                 remains -= rect.Height;
@@ -952,19 +1011,20 @@ namespace ClassicUO.Game.GameObjects
                                 outlineNormal,
                                 0f,
                                 Vector2.Zero,
-                                owner.Scale,
+                                spriteScale,
                                 mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
                                 depth + 0.999f
                             );
                         }
                     }
 
-                    int xx = (int)(-spriteInfo.Center.X * owner.Scale);
-                    int yy = (int)(-(spriteInfo.UV.Height + spriteInfo.Center.Y + 3) * owner.Scale);
+                    int xx = (int)(-spriteInfo.Center.X * spriteScale);
+                    int bottomPadding = testingMount && useHd ? 3 * density : 3;
+                    int yy = (int)(-(spriteInfo.UV.Height + spriteInfo.Center.Y + bottomPadding) * spriteScale);
 
                     if (mirror)
                     {
-                        xx = (int)(-(spriteInfo.UV.Width - spriteInfo.Center.X) * owner.Scale);
+                        xx = (int)(-(spriteInfo.UV.Width - spriteInfo.Center.X) * spriteScale);
                     }
 
                     if (xx < owner.FrameInfo.X)
@@ -977,20 +1037,20 @@ namespace ClassicUO.Game.GameObjects
                         owner.FrameInfo.Y = yy;
                     }
 
-                    if (owner.FrameInfo.Width < xx + (int)(spriteInfo.UV.Width * owner.Scale))
+                    if (owner.FrameInfo.Width < xx + (int)(spriteInfo.UV.Width * spriteScale))
                     {
-                        owner.FrameInfo.Width = xx + (int)(spriteInfo.UV.Width * owner.Scale);
+                        owner.FrameInfo.Width = xx + (int)(spriteInfo.UV.Width * spriteScale);
                     }
 
-                    if (owner.FrameInfo.Height < yy + (int)(spriteInfo.UV.Height * owner.Scale))
+                    if (owner.FrameInfo.Height < yy + (int)(spriteInfo.UV.Height * spriteScale))
                     {
-                        owner.FrameInfo.Height = yy + (int)(spriteInfo.UV.Height * owner.Scale);
+                        owner.FrameInfo.Height = yy + (int)(spriteInfo.UV.Height * spriteScale);
                     }
                 }
 
                 if (entity != null && entity.ItemData.IsLight)
                 {
-                    GameScene.Instance?.AddLight(owner, entity, mirror ? x + spriteInfo.UV.Width : x, y);
+                    GameScene.Instance?.AddLight(owner, entity, mirror ? x + (int)(spriteInfo.UV.Width * spriteScale) : x, y);
                 }
             }
         }

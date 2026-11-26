@@ -1,0 +1,37 @@
+{
+  "graphic": "0x0E57",
+  "assetVersion": "0E57-grok-bot-test-01",
+  "tool": "Grok Bot desktop",
+  "modelVersion": null,
+  "botConversation": "TazUO \u00b7 Stump Art Test",
+  "generationRequests": 1,
+  "reportedTool": "Grok Imagine image generation/editing",
+  "requestedResolution": "lowest supported native resolution, 1k if selectable",
+  "verifiedDownloadedSize": [
+    864,
+    1152
+  ],
+  "botReportedSize": [
+    768,
+    1024
+  ],
+  "submittedAtLocal": "18:15:43",
+  "imageReceivedAtLocal": "18:16:25",
+  "timeToImageSeconds": 42,
+  "inputs": [
+    {
+      "path": "../skara-static-stump-review/source-enlarged.png",
+      "role": "source geometry and full canvas"
+    },
+    {
+      "path": "../skara-static-stump-bark-v2-review/fixed-canvas-master.png",
+      "role": "previous intact bark and material hierarchy"
+    }
+  ],
+  "sentPrompt": "Use the Grok Imagine image generation/editing tool to return one downloadable image using both attachments, in the given order. Request the lowest supported native resolution, 1k if selectable. If the tool is unavailable, report the limitation instead of drawing via SVG, code, or modifying workspace files.\n\nHigh-definition hand-painted 2D isometric weathered oak stump. Input 1 is the exact fixed full-canvas geometry of the game tile: in place, retain its narrow trunk, cut-face ellipse and front lip, root forks and diagonal pale exposed root, exactly nine distinct chips at their original positions and original transparent lower margin. Input 2 is the previous quiet intact-bark redraw; preserve its calm bark silhouette and the continuity of its planar surfaces, but add a clearly visible second tier of carefully painted texture and relief. The cut face shows several unevenly spaced, crisp thin wood growth lines alternating earlywood and latewood tones, tiny visible end-grain pores grouped selectively, and a single restrained drying check. On the side, paint a handful of distinct continuous shallow longitudinal furrows with narrower branching grain that hugs the trunk and roots, with medium-contrast subtle golden light on their ridges and a dark narrow edge on the opposite side. The oak bark remains intact and flush: no loose flakes, hanging strips, curlicues, projecting scales or extra chips. The pale diagonal root should show crisp long aligned wood fibers, a subtle color transition into the dark trunk and some tight contrast near the root fork. Sharpen each existing chip's cut face and directional fiber. Concentrate the strongest details on the cut face and exposed root, secondary texture on selected bark ridges with quiet intervening surfaces. The texture and groove details should be visible when viewed small. Preserve the exact full framing and aspect, same original geometry, broad shading and transparency. One isolated sprite, no floor, surrounding shadow, text or other objects.",
+  "usage": null,
+  "billedCost": null,
+  "usageNotes": "The desktop conversation provided neither billable usage nor a billing amount. No API key or API billing figures were used.",
+  "downloadedMaster": "grok-original.jpg",
+  "runtimeImported": false
+}

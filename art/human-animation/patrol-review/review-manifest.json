@@ -1,0 +1,1159 @@
+{
+  "scope": "Offline original outfit review, single facing. Not a TazUO runtime manifest.",
+  "reference": {
+    "legacyBody": 400,
+    "legacyEquipmentAnimationIdsInDrawOrder": [
+      476,
+      527,
+      643,
+      468,
+      582
+    ],
+    "sourceDirectionSlot": 2,
+    "displayDirection": 5,
+    "mirrored": false
+  },
+  "density": 2,
+  "cellSizeLogical": [
+    120,
+    92
+  ],
+  "pivotLogical": [
+    56,
+    75
+  ],
+  "atlasSizePixels": [
+    1680,
+    552
+  ],
+  "atlasSampling": "Review grid only. No per-cell extrusion mipmaps or runtime blending guarantees.",
+  "artwork": "Original patrol outfit. Composite and independent isolation renders generated from shared poses.",
+  "previewFrameHoldMs": {
+    "walk": 100,
+    "run": 70
+  },
+  "layers": {
+    "composite": "atlases/composite.png",
+    "body": "atlases/body.png",
+    "armor": "atlases/armor.png",
+    "boots": "atlases/boots.png",
+    "cloak": "atlases/cloak.png",
+    "sword": "atlases/sword.png",
+    "shield": "atlases/shield.png"
+  },
+  "frames": [
+    {
+      "referenceActionGroup": 4,
+      "frame": 0,
+      "action": "stand",
+      "atlasRect": [
+        0,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          52.53,
+          26.29
+        ],
+        "wrist_-1": [
+          42.88,
+          36.31
+        ],
+        "ankle_-1": [
+          54.85,
+          68.93
+        ],
+        "shoulder_1": [
+          58.97,
+          32.7
+        ],
+        "wrist_1": [
+          55.78,
+          44.26
+        ],
+        "ankle_1": [
+          56.65,
+          73.56
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        20,
+        18,
+        78,
+        79
+      ],
+      "authoredAlphaBounds2x": [
+        62,
+        34,
+        133,
+        156
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 0,
+      "action": "walk",
+      "atlasRect": [
+        240,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.26
+        ],
+        "wrist_-1": [
+          41.3,
+          36.29
+        ],
+        "ankle_-1": [
+          46.1,
+          70.83
+        ],
+        "shoulder_1": [
+          57.39,
+          32.68
+        ],
+        "wrist_1": [
+          54.2,
+          44.24
+        ],
+        "ankle_1": [
+          65.4,
+          71.66
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        16,
+        21,
+        81,
+        80
+      ],
+      "authoredAlphaBounds2x": [
+        63,
+        34,
+        136,
+        152
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 1,
+      "action": "walk",
+      "atlasRect": [
+        480,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.52
+        ],
+        "wrist_-1": [
+          41.69,
+          36.93
+        ],
+        "ankle_-1": [
+          47.7,
+          67.4
+        ],
+        "shoulder_1": [
+          57.39,
+          32.93
+        ],
+        "wrist_1": [
+          53.81,
+          44.11
+        ],
+        "ankle_1": [
+          63.95,
+          71.97
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        16,
+        19,
+        79,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        64,
+        34,
+        135,
+        153
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 2,
+      "action": "walk",
+      "atlasRect": [
+        720,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.93
+        ],
+        "wrist_-1": [
+          42.7,
+          37.41
+        ],
+        "ankle_-1": [
+          51.6,
+          64.66
+        ],
+        "shoulder_1": [
+          57.39,
+          33.35
+        ],
+        "wrist_1": [
+          52.8,
+          44.45
+        ],
+        "ankle_1": [
+          60.16,
+          72.8
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        17,
+        18,
+        75,
+        79
+      ],
+      "authoredAlphaBounds2x": [
+        66,
+        35,
+        135,
+        155
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 3,
+      "action": "walk",
+      "atlasRect": [
+        960,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.93
+        ],
+        "wrist_-1": [
+          43.95,
+          37.14
+        ],
+        "ankle_-1": [
+          56.28,
+          63.64
+        ],
+        "shoulder_1": [
+          57.39,
+          33.35
+        ],
+        "wrist_1": [
+          51.55,
+          44.72
+        ],
+        "ankle_1": [
+          55.47,
+          73.81
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        20,
+        19,
+        78,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        68,
+        35,
+        135,
+        157
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 4,
+      "action": "walk",
+      "atlasRect": [
+        1200,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.52
+        ],
+        "wrist_-1": [
+          44.96,
+          36.22
+        ],
+        "ankle_-1": [
+          59.98,
+          64.74
+        ],
+        "shoulder_1": [
+          57.39,
+          32.93
+        ],
+        "wrist_1": [
+          50.54,
+          44.82
+        ],
+        "ankle_1": [
+          51.68,
+          74.64
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        26,
+        20,
+        80,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        70,
+        34,
+        135,
+        158
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 5,
+      "action": "walk",
+      "atlasRect": [
+        1440,
+        0,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.26
+        ],
+        "wrist_-1": [
+          45.35,
+          35.41
+        ],
+        "ankle_-1": [
+          61.27,
+          67.54
+        ],
+        "shoulder_1": [
+          57.39,
+          32.68
+        ],
+        "wrist_1": [
+          50.15,
+          45.12
+        ],
+        "ankle_1": [
+          50.23,
+          74.95
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        30,
+        21,
+        83,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        71,
+        34,
+        134,
+        159
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 6,
+      "action": "walk",
+      "atlasRect": [
+        0,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.52
+        ],
+        "wrist_-1": [
+          44.96,
+          35.28
+        ],
+        "ankle_-1": [
+          59.82,
+          67.85
+        ],
+        "shoulder_1": [
+          57.39,
+          32.93
+        ],
+        "wrist_1": [
+          50.54,
+          45.76
+        ],
+        "ankle_1": [
+          51.83,
+          71.53
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        29,
+        19,
+        79,
+        77
+      ],
+      "authoredAlphaBounds2x": [
+        70,
+        34,
+        133,
+        152
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 7,
+      "action": "walk",
+      "atlasRect": [
+        240,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.93
+        ],
+        "wrist_-1": [
+          43.95,
+          35.62
+        ],
+        "ankle_-1": [
+          56.03,
+          68.68
+        ],
+        "shoulder_1": [
+          57.39,
+          33.35
+        ],
+        "wrist_1": [
+          51.55,
+          46.24
+        ],
+        "ankle_1": [
+          55.73,
+          68.78
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        23,
+        19,
+        74,
+        76
+      ],
+      "authoredAlphaBounds2x": [
+        68,
+        35,
+        133,
+        147
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 8,
+      "action": "walk",
+      "atlasRect": [
+        480,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.93
+        ],
+        "wrist_-1": [
+          42.7,
+          35.89
+        ],
+        "ankle_-1": [
+          51.34,
+          69.69
+        ],
+        "shoulder_1": [
+          57.39,
+          33.35
+        ],
+        "wrist_1": [
+          52.8,
+          45.97
+        ],
+        "ankle_1": [
+          60.42,
+          67.76
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        17,
+        19,
+        77,
+        77
+      ],
+      "authoredAlphaBounds2x": [
+        66,
+        35,
+        133,
+        148
+      ]
+    },
+    {
+      "referenceActionGroup": 1,
+      "frame": 9,
+      "action": "walk",
+      "atlasRect": [
+        720,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          50.95,
+          26.52
+        ],
+        "wrist_-1": [
+          41.69,
+          35.99
+        ],
+        "ankle_-1": [
+          47.55,
+          70.52
+        ],
+        "shoulder_1": [
+          57.39,
+          32.93
+        ],
+        "wrist_1": [
+          53.81,
+          45.05
+        ],
+        "ankle_1": [
+          64.11,
+          68.86
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        14,
+        20,
+        79,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        64,
+        34,
+        133,
+        150
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 0,
+      "action": "run",
+      "atlasRect": [
+        960,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.43
+        ],
+        "wrist_-1": [
+          37.7,
+          36.76
+        ],
+        "ankle_-1": [
+          42.69,
+          70.09
+        ],
+        "shoulder_1": [
+          55.17,
+          32.85
+        ],
+        "wrist_1": [
+          53.38,
+          44.11
+        ],
+        "ankle_1": [
+          68.96,
+          69.41
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        27,
+        12,
+        105,
+        75
+      ],
+      "authoredAlphaBounds2x": [
+        56,
+        34,
+        143,
+        149
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 1,
+      "action": "run",
+      "atlasRect": [
+        1200,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.9
+        ],
+        "wrist_-1": [
+          38.35,
+          38.1
+        ],
+        "ankle_-1": [
+          45.11,
+          63.77
+        ],
+        "shoulder_1": [
+          55.17,
+          33.32
+        ],
+        "wrist_1": [
+          52.73,
+          43.7
+        ],
+        "ankle_1": [
+          66.77,
+          71.36
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        22,
+        21,
+        105,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        57,
+        35,
+        140,
+        152
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 2,
+      "action": "run",
+      "atlasRect": [
+        1440,
+        184,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          27.66
+        ],
+        "wrist_-1": [
+          40.06,
+          39.12
+        ],
+        "ankle_-1": [
+          50.82,
+          58.95
+        ],
+        "shoulder_1": [
+          55.17,
+          34.08
+        ],
+        "wrist_1": [
+          51.02,
+          44.2
+        ],
+        "ankle_1": [
+          61.24,
+          72.56
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        24,
+        21,
+        105,
+        78
+      ],
+      "authoredAlphaBounds2x": [
+        60,
+        37,
+        140,
+        154
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 3,
+      "action": "run",
+      "atlasRect": [
+        0,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          27.66
+        ],
+        "wrist_-1": [
+          42.17,
+          38.66
+        ],
+        "ankle_-1": [
+          57.66,
+          57.46
+        ],
+        "shoulder_1": [
+          55.17,
+          34.08
+        ],
+        "wrist_1": [
+          48.91,
+          44.66
+        ],
+        "ankle_1": [
+          54.4,
+          74.05
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        25,
+        19,
+        105,
+        79
+      ],
+      "authoredAlphaBounds2x": [
+        65,
+        37,
+        140,
+        157
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 4,
+      "action": "run",
+      "atlasRect": [
+        240,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.9
+        ],
+        "wrist_-1": [
+          43.87,
+          36.9
+        ],
+        "ankle_-1": [
+          63.01,
+          59.88
+        ],
+        "shoulder_1": [
+          55.17,
+          33.32
+        ],
+        "wrist_1": [
+          47.2,
+          44.9
+        ],
+        "ankle_1": [
+          48.86,
+          75.25
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        26,
+        20,
+        104,
+        74
+      ],
+      "authoredAlphaBounds2x": [
+        68,
+        35,
+        139,
+        160
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 5,
+      "action": "run",
+      "atlasRect": [
+        480,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.43
+        ],
+        "wrist_-1": [
+          44.53,
+          35.28
+        ],
+        "ankle_-1": [
+          64.83,
+          65.29
+        ],
+        "shoulder_1": [
+          55.17,
+          32.85
+        ],
+        "wrist_1": [
+          46.55,
+          45.59
+        ],
+        "ankle_1": [
+          46.83,
+          74.21
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        27,
+        20,
+        104,
+        71
+      ],
+      "authoredAlphaBounds2x": [
+        69,
+        34,
+        139,
+        157
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 6,
+      "action": "run",
+      "atlasRect": [
+        720,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.9
+        ],
+        "wrist_-1": [
+          43.87,
+          34.87
+        ],
+        "ankle_-1": [
+          62.64,
+          67.24
+        ],
+        "shoulder_1": [
+          55.17,
+          33.32
+        ],
+        "wrist_1": [
+          47.2,
+          46.93
+        ],
+        "ankle_1": [
+          49.24,
+          67.89
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        27,
+        18,
+        105,
+        76
+      ],
+      "authoredAlphaBounds2x": [
+        68,
+        35,
+        138,
+        145
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 7,
+      "action": "run",
+      "atlasRect": [
+        960,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          27.66
+        ],
+        "wrist_-1": [
+          42.17,
+          35.37
+        ],
+        "ankle_-1": [
+          57.1,
+          68.44
+        ],
+        "shoulder_1": [
+          55.17,
+          34.08
+        ],
+        "wrist_1": [
+          48.91,
+          47.95
+        ],
+        "ankle_1": [
+          54.95,
+          63.07
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        32,
+        8,
+        104,
+        76
+      ],
+      "authoredAlphaBounds2x": [
+        65,
+        37,
+        138,
+        146
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 8,
+      "action": "run",
+      "atlasRect": [
+        1200,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          27.66
+        ],
+        "wrist_-1": [
+          40.06,
+          35.83
+        ],
+        "ankle_-1": [
+          50.26,
+          69.93
+        ],
+        "shoulder_1": [
+          55.17,
+          34.08
+        ],
+        "wrist_1": [
+          51.02,
+          47.49
+        ],
+        "ankle_1": [
+          61.79,
+          61.59
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        35,
+        3,
+        103,
+        76
+      ],
+      "authoredAlphaBounds2x": [
+        60,
+        37,
+        138,
+        149
+      ]
+    },
+    {
+      "referenceActionGroup": 3,
+      "frame": 9,
+      "action": "run",
+      "atlasRect": [
+        1440,
+        368,
+        240,
+        184
+      ],
+      "anchorsLogicalPixels": {
+        "root": [
+          56,
+          75
+        ],
+        "shoulder_-1": [
+          48.74,
+          26.9
+        ],
+        "wrist_-1": [
+          38.35,
+          36.07
+        ],
+        "ankle_-1": [
+          44.73,
+          71.13
+        ],
+        "shoulder_1": [
+          55.17,
+          33.32
+        ],
+        "wrist_1": [
+          52.73,
+          45.73
+        ],
+        "ankle_1": [
+          67.14,
+          64.01
+        ]
+      },
+      "legacyAlphaBoundsLogical": [
+        36,
+        2,
+        104,
+        76
+      ],
+      "authoredAlphaBounds2x": [
+        57,
+        35,
+        139,
+        151
+      ]
+    }
+  ]
+}

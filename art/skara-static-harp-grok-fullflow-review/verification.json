@@ -1,0 +1,66 @@
+{
+  "graphic": "0x0EB2",
+  "source_size": [
+    44,
+    37
+  ],
+  "target_size": [
+    176,
+    148
+  ],
+  "draw_offset": [
+    0,
+    7
+  ],
+  "opaque_bbox_logical": [
+    21,
+    1,
+    22,
+    29
+  ],
+  "master_file": "grok-v2-master.jpg",
+  "master_size": [
+    864,
+    1152
+  ],
+  "master_format": "JPEG",
+  "master_foreground_bbox": [
+    133,
+    27,
+    659,
+    1084
+  ],
+  "resample": "one Lanczos pass from matted master bbox onto the soft-alpha bounds",
+  "alpha": {
+    "kind": "soft",
+    "method": "identity",
+    "source_size": [
+      176,
+      148
+    ],
+    "target_size": [
+      176,
+      148
+    ],
+    "source_levels": 135,
+    "resolved_levels": 135
+  },
+  "alpha_matches_previous": true,
+  "string_landmark_pixels": 672,
+  "string_color_from_master": [
+    36,
+    29,
+    17
+  ],
+  "extended_pixels": 2100,
+  "extended_distance_max": 6.5906982421875,
+  "extended_distance_mean": 2.016063928604126,
+  "alpha_xor": 0,
+  "logical_silhouette_xor": 0,
+  "invisible_colored_pixels": 0,
+  "automatic_processing_seconds": 0.115,
+  "manual_paint_seconds": 0,
+  "generations": 2,
+  "selected_generation": "v3",
+  "runtime_imported": false
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "frames": [
+      0,
+      4,
+      5,
+      9
+    ],
+    "source": "contacts-source.png",
+    "output": "contacts-painted.png",
+    "reference": "../../dragon-walk-review/reference-master-square.png",
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "prompt": "Image 1 contains the exact four walk phases 00, 04, 05, 09, in a 2x2 grid, row major. Image 2 is the painted dragon identity and quality reference. Repaint each phase as a detailed red dragon animation key pose in its original grid cell, following Image 1 closely for proportions, angle, hind-leg overlap, wing positions, ground contact, head tilt, tail curve and silhouette. All four cells show the very same dragon with stable horn count, eyes, nostrils, jaw seam, neck plates, shoulder and thigh muscles, hand-painted scale clusters, claw shape and translucent amber membranes supported by the same hard wing bones of Image 2. Show all anatomy visible in each source phase and use detailed brushing on the parts newly exposed as the foot lifts or the wings shift. Preserve deep red occlusion shadows and chromatically clean red scales, no gray mottling, pastel flecks or edge matte. No extra anatomy, props, labels, scenery, floor or cast shadow. Four isolated full figures, substantial transparent space between cells and around perimeter. Transparent RGBA, two columns and two rows."
+  },
+  {
+    "frames": [
+      1,
+      3,
+      6,
+      8
+    ],
+    "source": "passing-source.png",
+    "output": "passing-painted.png",
+    "reference": "../../dragon-walk-review/reference-master-square.png",
+    "tool": "ImageGen",
+    "transparentBackground": true,
+    "prompt": "Image 1 contains the exact four walk phases 01, 03, 06, 08, in a 2x2 grid, row major. Image 2 is the painted dragon identity and quality reference. Repaint each phase as a detailed red dragon animation key pose in its original grid cell, following Image 1 closely for proportions, angle, hind-leg overlap, wing positions, ground contact, head tilt, tail curve and silhouette. All four cells show the very same dragon with stable horn count, eyes, nostrils, jaw seam, neck plates, shoulder and thigh muscles, hand-painted scale clusters, claw shape and translucent amber membranes supported by the same hard wing bones of Image 2. Show all anatomy visible in each source phase and use detailed brushing on the parts newly exposed as the foot lifts or the wings shift. Preserve deep red occlusion shadows and chromatically clean red scales, no gray mottling, pastel flecks or edge matte. No extra anatomy, props, labels, scenery, floor or cast shadow. Four isolated full figures, substantial transparent space between cells and around perimeter. Transparent RGBA, two columns and two rows."
+  }
+]

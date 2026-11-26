@@ -1,0 +1,16 @@
+{
+  "queue": 9,
+  "graphic": 2659,
+  "hex": "0A63",
+  "name": "bed",
+  "width": 44,
+  "height": 64,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 3281,
+  "alphaLevels": 74,
+  "partialPixels": 2737,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A63/master.jpg"
+}

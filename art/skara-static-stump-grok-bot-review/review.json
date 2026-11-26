@@ -1,0 +1,176 @@
+{
+  "graphic": "0x0E57",
+  "method": "master-rgb-local-edge-repair-v1 with JPEG matte and component alignment",
+  "downloaded_master_size": [
+    864,
+    1152
+  ],
+  "downloaded_format": "JPEG",
+  "texture_size": [
+    188,
+    240
+  ],
+  "original_draw_offset": [
+    -1,
+    -16
+  ],
+  "matte_threshold_min_rgb": 200,
+  "candidate_alpha_matches_baseline": true,
+  "logical_silhouette_xor": 0,
+  "source_and_matte_components_used": 10,
+  "body_and_chip_adjustments": [
+    {
+      "donor_box": [
+        159,
+        16,
+        651,
+        724
+      ],
+      "target_box": [
+        34,
+        2,
+        140,
+        153
+      ],
+      "extended_pixels": 1354
+    },
+    {
+      "donor_box": [
+        737,
+        715,
+        47,
+        98
+      ],
+      "target_box": [
+        154,
+        146,
+        16,
+        24
+      ],
+      "extended_pixels": 63
+    },
+    {
+      "donor_box": [
+        316,
+        632,
+        43,
+        102
+      ],
+      "target_box": [
+        66,
+        130,
+        16,
+        24
+      ],
+      "extended_pixels": 63
+    },
+    {
+      "donor_box": [
+        162,
+        616,
+        89,
+        80
+      ],
+      "target_box": [
+        34,
+        126,
+        24,
+        20
+      ],
+      "extended_pixels": 107
+    },
+    {
+      "donor_box": [
+        543,
+        867,
+        50,
+        62
+      ],
+      "target_box": [
+        114,
+        178,
+        16,
+        16
+      ],
+      "extended_pixels": 66
+    },
+    {
+      "donor_box": [
+        69,
+        399,
+        79,
+        81
+      ],
+      "target_box": [
+        14,
+        82,
+        24,
+        20
+      ],
+      "extended_pixels": 99
+    },
+    {
+      "donor_box": [
+        69,
+        515,
+        64,
+        101
+      ],
+      "target_box": [
+        14,
+        106,
+        20,
+        24
+      ],
+      "extended_pixels": 99
+    },
+    {
+      "donor_box": [
+        606,
+        714,
+        62,
+        94
+      ],
+      "target_box": [
+        126,
+        146,
+        20,
+        24
+      ],
+      "extended_pixels": 90
+    },
+    {
+      "donor_box": [
+        430,
+        751,
+        85,
+        76
+      ],
+      "target_box": [
+        90,
+        153,
+        24,
+        21
+      ],
+      "extended_pixels": 99
+    },
+    {
+      "donor_box": [
+        769,
+        579,
+        82,
+        77
+      ],
+      "target_box": [
+        162,
+        118,
+        24,
+        20
+      ],
+      "extended_pixels": 117
+    }
+  ],
+  "automatic_processing_seconds": 0.149,
+  "inpaint_or_manual_brush_seconds": 0,
+  "runtime_imported": false
+}

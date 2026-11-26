@@ -123,7 +123,7 @@ namespace ClassicUO.Game.GameObjects
             graphic = GetDisplayGraphic(graphic);
             bool isTree = graphic == Constants.TREE_REPLACE_GRAPHIC;
 
-            int material = !isTree && _profile.EnhancedWorldRendering
+            int material = !isTree && Scenes.GameScene.Instance.UseWorldMaterials
                 ? ApplyWorldMaterial(graphic, ItemData.Name, ItemData.IsWet, ItemData.IsFoliage || StaticFilters.IsTree(graphic, out _), ref hueVec)
                 : 0;
             DrawStaticAnimated(
@@ -137,7 +137,9 @@ namespace ClassicUO.Game.GameObjects
                     && (isTree || ItemData.IsFoliage || StaticFilters.IsRock(graphic)),
                 depth,
                 material != WorldMaterials.Water && _profile.AnimatedWaterEffect && ItemData.IsWet,
-                OutlineColor
+                OutlineColor,
+                hue == Hue ? new Point(X, Y) : null,
+                sunObject: this
             );
 
             if (_isLight && GameScene.Instance != null)

@@ -1,0 +1,72 @@
+[
+  {
+    "pose": "rest",
+    "mode": "built-in ImageGen",
+    "transparent_background": true,
+    "sourceGroup": 2,
+    "sourceFrame": 0,
+    "inputs": [
+      "rest-source.png",
+      "../../dragon-walk-review/reference-master.png"
+    ],
+    "output": "rest-board.png",
+    "originalOutput": "exec-6be1fc00-9cbe-4fe3-b857-284fd981b9a8.png",
+    "prompt": "Use case: stylized-concept. Paint a production reference sheet for the same red-orange dragon from the supplied approved painted side master (second image), in the five mounted-animation poses in the first input image (steady glide, wings fully extended; this is the mounted gameplay silhouette). First image defines the isometric projection and the exact screen-space pose, proportions, wing rib layout and membrane silhouettes, visible limbs, negative spaces and tail for each cell. Keep full top-down foreshortening, angle, tilt, overlap and original pose in every cell, including when a body part is concealed. Second image defines only the paint, facial identity, red overlapping scale clusters and amber wing membranes with fine veins, horn and claw material and detail. Keep the real rust red and amber palette and source lighting with dark definition between anatomy. Create five separate cutouts, each centered at its original cell location in the same 3-column by 2-row layout: top row left to right directions 0, 1, 2; bottom row left to right directions 3, 4, empty. Preserve each outline and leave a clear transparent gap around each cell. No rider, saddle, harness, scene, labels, shadows, lettering or outlines beyond the original dragon. True transparent background. Crisp but hand-painted detailed 2D sprite material reference intended to be registered to the animation source."
+  },
+  {
+    "pose": "cruise",
+    "mode": "built-in ImageGen",
+    "transparent_background": true,
+    "sourceGroup": 0,
+    "sourceFrame": 0,
+    "inputs": [
+      "cruise-source.png",
+      "../../dragon-walk-review/reference-master.png"
+    ],
+    "output": "cruise-board.png",
+    "originalOutput": "exec-ce73ef5a-ee53-4fa1-a4d0-a3141bac51a2.png",
+    "prompt": "Use case: stylized-concept. Paint a production reference sheet for the same red-orange dragon from the supplied approved painted side master (second image), in the five mounted-animation poses in the first input image (first phase of flying with strong wing lift). First image defines the isometric projection and the exact screen-space pose, proportions, wing rib layout and membrane silhouettes, visible limbs, negative spaces and tail for each cell. Keep full top-down foreshortening, angle, tilt, overlap and original pose in every cell, including when a body part is concealed. Second image defines only the paint, facial identity, red overlapping scale clusters and amber wing membranes with fine veins, horn and claw material and detail. Keep the real rust red and amber palette and source lighting with dark definition between anatomy. Create five separate cutouts, each centered at its original cell location in the same 3-column by 2-row layout: top row left to right directions 0, 1, 2; bottom row left to right directions 3, 4, empty. Preserve each outline and leave a clear transparent gap around each cell. No rider, saddle, harness, scene, labels, shadows, lettering or outlines beyond the original dragon. True transparent background. Crisp but hand-painted detailed 2D sprite material reference intended to be registered to the animation source."
+  },
+  {
+    "pose": "wings-raised",
+    "mode": "built-in ImageGen",
+    "transparent_background": true,
+    "sourceGroup": 1,
+    "sourceFrame": 4,
+    "inputs": [
+      "wings-raised-source.png",
+      "../../dragon-walk-review/reference-master.png"
+    ],
+    "output": "wings-raised-board.png",
+    "originalOutput": "exec-f36852e9-2730-4fee-9619-0538980ef1ca.png",
+    "prompt": "Use case: stylized-concept. Paint a production reference sheet for the same red-orange dragon from the supplied approved painted side master (second image), in the five mounted-animation poses in the first input image (another wing stroke phase taken from the faster flying sequence). First image defines the isometric projection and the exact screen-space pose, proportions, wing rib layout and membrane silhouettes, visible limbs, negative spaces and tail for each cell. Keep full top-down foreshortening, angle, tilt, overlap and original pose in every cell, including when a body part is concealed. Second image defines only the paint, facial identity, red overlapping scale clusters and amber wing membranes with fine veins, horn and claw material and detail. Keep the real rust red and amber palette and source lighting with dark definition between anatomy. Create five separate cutouts, each centered at its original cell location in the same 3-column by 2-row layout: top row left to right directions 0, 1, 2; bottom row left to right directions 3, 4, empty. Preserve each outline and leave a clear transparent gap around each cell. No rider, saddle, harness, scene, labels, shadows, lettering or outlines beyond the original dragon. True transparent background. Crisp but hand-painted detailed 2D sprite material reference intended to be registered to the animation source."
+  },
+  {
+    "pose": "upright",
+    "mode": "built-in ImageGen",
+    "transparent_background": true,
+    "sourceGroup": 7,
+    "sourceFrame": 2,
+    "inputs": [
+      "upright-source.png",
+      "../../dragon-walk-review/reference-master.png"
+    ],
+    "output": "upright-board.png",
+    "originalOutput": "exec-6fa6b1a9-a851-41a4-bc5b-5c138729541b.png",
+    "prompt": "Use case: stylized-concept. Create a five-view hand-painted material reference for the red-orange dragon mount, upright action with a raised near wing and separate four-legged anatomy. Input 1: five exact poses to repaint. Input 2: approved dragon master for the appearance of the scales, reddish amber wing membranes, horn and claw material, light and finely painted detail. Transfer the master appearance closely while preserving the pose, anatomy, silhouette, projection, negative spaces and overlaps of each original mounted-animation figure in input 1. Keep each painted pose centered in the same original 3-column by 2-row grid, bottom right empty. Five whole subjects separated by ample transparent gaps with the complete wings, claws and tail visible. Keep the rusty red body and amber wings. True transparent background with no shading behind the subject. No rider, saddle, scene, shadow, labels or lettering."
+  },
+  {
+    "pose": "fallen",
+    "mode": "built-in ImageGen",
+    "transparent_background": true,
+    "sourceGroup": 8,
+    "sourceFrame": 3,
+    "inputs": [
+      "fallen-source.png",
+      "../../dragon-walk-review/reference-master.png"
+    ],
+    "output": "fallen-board.png",
+    "originalOutput": "exec-6f1cf326-2f41-4297-9340-ff4b1c36c915.png",
+    "prompt": "Use case: stylized-concept. Create a five-view hand-painted material reference for the red-orange dragon mount, collapsed and tilted action with obscured limbs and folded wings. Input 1: five exact poses to repaint. Input 2: approved dragon master for the appearance of the scales, reddish amber wing membranes, horn and claw material, light and finely painted detail. Transfer the master appearance closely while preserving the pose, anatomy, silhouette, projection, negative spaces and overlaps of each original mounted-animation figure in input 1. Keep each painted pose centered in the same original 3-column by 2-row grid, bottom right empty. Five whole subjects separated by ample transparent gaps with the complete wings, claws and tail visible. Keep the rusty red body and amber wings. True transparent background with no shading behind the subject. No rider, saddle, scene, shadow, labels or lettering."
+  }
+]

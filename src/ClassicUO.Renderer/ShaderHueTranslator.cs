@@ -19,6 +19,7 @@ namespace ClassicUO.Renderer
         public const byte SHADER_LIGHTS = 9;
         public const byte SHADER_EFFECT_HUED = 10;
         public const byte SHADER_OUTLINE = 11;
+        public const byte SHADER_PROJECTED_SHADOW = 19;
 
         private const byte GUMP_OFFSET = 20;
 

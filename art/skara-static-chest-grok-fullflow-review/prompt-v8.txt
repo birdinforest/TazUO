@@ -1,0 +1,5 @@
+Paint 0x0E43 as a flat 2D hand-painted game sprite on white. Use the attached chest for the silhouette and camera only. Do not copy its pixels and do not stretch it into a long capsule. Not a 3D render.
+
+Keep a low dome seen from above, running down toward the lower right, with a short dark base under the dome and the near corner at the bottom. No tall front door.
+
+Upper-left daylight. Paint fine pebbled wear across the whole black dome, and several short pale scuffs on the lit upper-left that are clearly lighter than the black around them, with about the same contrast as woven cloth. The wear follows the dome, not wooden planks. The gold bands are hammered from many small facets, each with a bright top and a dark lower edge. The near-corner clasp is a stack of several engraved gold pieces. No keyhole, no coins, no feet, no floor, no shadow, no text.

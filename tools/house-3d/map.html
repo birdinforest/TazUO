@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Skara 地图建筑 · 三维对照</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./map.css">
+  <script type="importmap">
+    {"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span>TazUO</span><span class="divider"></span><span>Skara 地图建筑</span></div>
+    <a class="back" href="./">返回构件预览</a>
+  </header>
+  <main class="compare">
+    <div class="compare-heading">
+      <div>
+        <h1>同视角建筑对照</h1>
+        <p id="map-info">地图 0 · Skara</p>
+      </div>
+      <div class="compare-controls" role="group" aria-label="同步视图">
+        <button id="roof" type="button" aria-pressed="true" disabled>屋顶</button>
+        <button id="anchors" type="button" aria-pressed="false" disabled>地图锚点</button>
+        <button id="fit" type="button" disabled>重置视图</button>
+      </div>
+    </div>
+    <div class="compare-grid">
+      <section aria-labelledby="legacy-title">
+        <div class="pane-head"><h2 id="legacy-title">原版精灵</h2><span>原始 Graphic、Hue 与绘制锚点</span></div>
+        <div class="map-stage" id="legacy"></div>
+      </section>
+      <section aria-labelledby="model-title">
+        <div class="pane-head"><h2 id="model-title">3D 构件重建</h2><span>逐条读取地图静态实例</span></div>
+        <div class="map-stage" id="model"></div>
+      </section>
+    </div>
+    <div class="compare-footer">
+      <span>拖动平移 · 滚轮缩放 · 两侧同步</span>
+      <span id="zoom" aria-label="当前缩放"></span>
+    </div>
+    <p id="map-status" role="status">正在从地图实例构建房屋…</p>
+  </main>
+  <script type="module" src="./map-preview.mjs"></script>
+</body>
+</html>

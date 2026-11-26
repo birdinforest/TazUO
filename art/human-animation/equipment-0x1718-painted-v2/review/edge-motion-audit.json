@@ -1,0 +1,14 @@
+{
+  "graphic": "0x1718",
+  "sequence": "group-00/direction-2",
+  "frameCount": 1050,
+  "method": "4x edge band within four pixels: grayscale below 45; 2x anchored walk: mean adjacent-frame Laplacian difference within union silhouette bounding box plus three pixels",
+  "before": {
+    "edgeDarkFraction": 0.17452803100101622,
+    "walkTemporalHighpass": 33.70086669921875
+  },
+  "after": {
+    "edgeDarkFraction": 0.008535516587890727,
+    "walkTemporalHighpass": 23.144786834716797
+  }
+}

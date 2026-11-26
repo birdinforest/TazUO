@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "assetId": "dragon-unmounted-003d",
+  "assetVersion": "4.0.0-review.1",
+  "versionDate": "2026-11-24",
+  "revision": 4,
+  "status": "local-client-test",
+  "review": {
+    "approvedSample": {
+      "group": 0,
+      "direction": 2,
+      "frames": 10,
+      "manifest": "../dragon-walk-review/review-manifest.json"
+    },
+    "fullPackApproval": "pending",
+    "viewer": "review.html",
+    "previewHue": 2944,
+    "previewFrameMilliseconds": 100
+  },
+  "runtime": {
+    "imported": true,
+    "currentPack": "../hd-2x",
+    "currentDragonRevision": 4,
+    "currentDragonVersion": "4.0.0-review.1"
+  },
+  "source": {
+    "graphic": "0x003D",
+    "animationId": "0x003D",
+    "container": "anim.mul",
+    "layout": "high",
+    "frameManifest": "../source/source-manifest.json"
+  },
+  "baseline": {
+    "revision": 3,
+    "manifest": "../versions/v3-material-detail/hd-2x/manifest.json"
+  },
+  "coverage": {
+    "logicalFrames": 455,
+    "approvedSampleFrames": 10,
+    "newFrames": 445,
+    "pngFiles": 910,
+    "actionGroups": 17,
+    "storedDirections": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sequences": 85,
+    "actions": [
+      {
+        "group": 0,
+        "name": "步行",
+        "framesByDirection": {
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10,
+          "4": 10
+        }
+      },
+      {
+        "group": 1,
+        "name": "站立",
+        "framesByDirection": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      {
+        "group": 2,
+        "name": "倒地一",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 3,
+        "name": "倒地二",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 4,
+        "name": "攻击一",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 5,
+        "name": "攻击二",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 6,
+        "name": "攻击三",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 10,
+        "name": "踉跄",
+        "framesByDirection": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4
+        }
+      },
+      {
+        "group": 11,
+        "name": "拍击地面",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 12,
+        "name": "施法",
+        "framesByDirection": {
+          "0": 15,
+          "1": 15,
+          "2": 15,
+          "3": 15,
+          "4": 15
+        }
+      },
+      {
+        "group": 15,
+        "name": "受击二",
+        "framesByDirection": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3
+        }
+      },
+      {
+        "group": 16,
+        "name": "受击三",
+        "framesByDirection": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3
+        }
+      },
+      {
+        "group": 17,
+        "name": "待机动作一",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 18,
+        "name": "待机动作二",
+        "framesByDirection": {
+          "0": 5,
+          "1": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5
+        }
+      },
+      {
+        "group": 19,
+        "name": "飞行",
+        "framesByDirection": {
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10,
+          "4": 10
+        }
+      },
+      {
+        "group": 20,
+        "name": "降落",
+        "framesByDirection": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3
+        }
+      },
+      {
+        "group": 21,
+        "name": "空中倒地",
+        "framesByDirection": {
+          "0": 7,
+          "1": 7,
+          "2": 7,
+          "3": 7,
+          "4": 7
+        }
+      }
+    ]
+  },
+  "densities": [
+    {
+      "scale": 4,
+      "directory": "frames-4x",
+      "role": "master"
+    },
+    {
+      "scale": 2,
+      "directory": "frames-2x",
+      "role": "client-candidate"
+    }
+  ],
+  "frameFormat": {
+    "imageFormat": "PNG",
+    "channels": "RGBA",
+    "alpha": "straight",
+    "transparentRgb": [
+      0,
+      0,
+      0
+    ],
+    "frameKey": [
+      "group",
+      "direction",
+      "frame"
+    ],
+    "dimensionsAndCenterUnits": "texture pixels at the declared density",
+    "logicalSilhouetteAlphaThreshold": 128
+  },
+  "improvements": [
+    {
+      "id": "painted-view-masters",
+      "description": "按方向和关键姿势配准高清母图，细化龙鳞、翼骨、翼膜、角与爪。"
+    },
+    {
+      "id": "motion-registration",
+      "description": "以源帧锚点对齐各姿势，使用双向光流传播材质，保留透明孔洞与帧序。"
+    },
+    {
+      "id": "difficult-action-keyframes",
+      "groups": [
+        6,
+        12,
+        19,
+        21
+      ],
+      "description": "为挥翼攻击、施法、侧向飞行与空中倒地补做关键姿势母图。"
+    },
+    {
+      "id": "alpha-coverage",
+      "description": "沿用源轮廓生成透明覆盖率，清除全透明像素的 RGB。"
+    },
+    {
+      "id": "synchronized-review",
+      "description": "原版、第三版和新版同步播放，支持逐帧、调色与背景切换。"
+    }
+  ],
+  "provenance": {
+    "approvedMaster": "../dragon-walk-review/reference-master.png",
+    "masterBoardPrompts": "masters/prompts.json",
+    "sideFlightPrompt": "masters/flight-side-prompt.txt",
+    "generator": "../../../../tools/human-animation/bake-dragon-full-review.py",
+    "productionGuide": "../../../../docs/hd-animation-frame-production.md"
+  },
+  "qualityNotes": [
+    "全量结构与轮廓核对、批准样片逐字节检查和浏览器检查的记录见 README.md。",
+    "挥翼攻击和空中倒地的个别中间帧混用第三版明暗与母图局部纹理。"
+  ],
+  "frameManifest": {
+    "path": "manifest.json",
+    "sha256": "18daf2d75ef811b83de0bbf393bdc7a26a3b9aff38e068a345c44ddb149ae510"
+  },
+  "reviewNotes": "README.md"
+}

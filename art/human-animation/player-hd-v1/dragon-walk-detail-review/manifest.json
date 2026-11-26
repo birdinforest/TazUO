@@ -1,0 +1,277 @@
+{
+  "graphic": "0x003D",
+  "assetVersion": "5.0.0-walk-review.4",
+  "runtimeImported": false,
+  "frames": [
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 0,
+      "4x": {
+        "file": "frames-4x/frame-00.png",
+        "size": [
+          764,
+          568
+        ],
+        "center": [
+          232,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-00.png",
+        "size": [
+          382,
+          284
+        ],
+        "center": [
+          116,
+          2
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 1,
+      "4x": {
+        "file": "frames-4x/frame-01.png",
+        "size": [
+          752,
+          560
+        ],
+        "center": [
+          220,
+          12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-01.png",
+        "size": [
+          376,
+          280
+        ],
+        "center": [
+          110,
+          6
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 2,
+      "4x": {
+        "file": "frames-4x/frame-02.png",
+        "size": [
+          748,
+          548
+        ],
+        "center": [
+          212,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-02.png",
+        "size": [
+          374,
+          274
+        ],
+        "center": [
+          106,
+          8
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 3,
+      "4x": {
+        "file": "frames-4x/frame-03.png",
+        "size": [
+          780,
+          544
+        ],
+        "center": [
+          228,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-03.png",
+        "size": [
+          390,
+          272
+        ],
+        "center": [
+          114,
+          8
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 4,
+      "4x": {
+        "file": "frames-4x/frame-04.png",
+        "size": [
+          800,
+          540
+        ],
+        "center": [
+          248,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-04.png",
+        "size": [
+          400,
+          270
+        ],
+        "center": [
+          124,
+          8
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 5,
+      "4x": {
+        "file": "frames-4x/frame-05.png",
+        "size": [
+          800,
+          544
+        ],
+        "center": [
+          244,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-05.png",
+        "size": [
+          400,
+          272
+        ],
+        "center": [
+          122,
+          8
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 6,
+      "4x": {
+        "file": "frames-4x/frame-06.png",
+        "size": [
+          804,
+          572
+        ],
+        "center": [
+          244,
+          -8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-06.png",
+        "size": [
+          402,
+          286
+        ],
+        "center": [
+          122,
+          -4
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 7,
+      "4x": {
+        "file": "frames-4x/frame-07.png",
+        "size": [
+          776,
+          580
+        ],
+        "center": [
+          248,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-07.png",
+        "size": [
+          388,
+          290
+        ],
+        "center": [
+          124,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 8,
+      "4x": {
+        "file": "frames-4x/frame-08.png",
+        "size": [
+          780,
+          580
+        ],
+        "center": [
+          248,
+          -8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-08.png",
+        "size": [
+          390,
+          290
+        ],
+        "center": [
+          124,
+          -4
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 9,
+      "4x": {
+        "file": "frames-4x/frame-09.png",
+        "size": [
+          784,
+          572
+        ],
+        "center": [
+          240,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/frame-09.png",
+        "size": [
+          392,
+          286
+        ],
+        "center": [
+          120,
+          0
+        ]
+      }
+    }
+  ]
+}

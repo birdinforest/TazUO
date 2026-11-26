@@ -137,6 +137,28 @@ namespace ClassicUO.Game.Managers
             });
 
             Register("version", s => { UIManager.Add(new VersionHistory(_world)); });
+            Register("surfacepreview", s =>
+            {
+                if (Scenes.GameScene.Instance is { } scene)
+                    GameActions.Print(_world, scene.SetSurfacePreview(s.Length == 2 ? s[1].ToLowerInvariant() : ""));
+            });
+            Register("lightingpreview", args =>
+            {
+                if (Scenes.GameScene.Instance is not { } scene) return;
+                var existing = UIManager.GetGump<LightingPreviewGump>();
+                if (args.Length == 2 && TimeOnly.TryParseExact(args[1], "HH:mm", out var time))
+                {
+                    var panel = existing ?? new LightingPreviewGump(_world, scene);
+                    panel.SetMinute(time.Hour * 60 + time.Minute);
+                    if (existing == null) UIManager.Add(panel);
+                }
+                else if (args.Length != 1)
+                    GameActions.Print(_world, "Usage: -lightingpreview [HH:mm]");
+                else if (existing != null)
+                    existing.Dispose();
+                else
+                    UIManager.Add(new LightingPreviewGump(_world, scene));
+            });
             Register("rain", s => { _world.Weather.Generate(WeatherType.WT_RAIN, 30, 75); });
 
             Register("marktile", s =>
@@ -269,6 +291,44 @@ namespace ClassicUO.Game.Managers
             });
 
             Register("animbrowser", (s) => { UIManager.Add(new AnimBrowser(_world)); });
+
+            Register("playeranimcapture", _ =>
+            {
+                if (PlayerAnimationCapture.IsActive)
+                    GameActions.Print(_world, $"Player animation capture saved: {PlayerAnimationCapture.Stop()}");
+                else
+                    GameActions.Print(_world, $"Player animation capture started (30 seconds): {PlayerAnimationCapture.Start()}");
+            });
+
+            Register("hdanim", args =>
+            {
+                if (args.Length > 2)
+                {
+                    GameActions.Print(_world, "Usage: -hdanim [on|off|status|toggle|test]");
+                    return;
+                }
+
+                string mode = args.Length == 2 ? args[1].ToLowerInvariant() : "status";
+                switch (mode)
+                {
+                    case "on": HdAnimationFrames.Enabled = true; break;
+                    case "off": HdAnimationFrames.Enabled = false; break;
+                    case "toggle": HdAnimationFrames.Enabled = !HdAnimationFrames.Enabled; break;
+                    case "status": break;
+                    case "test":
+                        var panel = UIManager.GetGump<MountedDragonAnimationGump>();
+                        if (panel == null)
+                            UIManager.Add(new MountedDragonAnimationGump(_world) { X = 70, Y = 110 });
+                        else
+                            panel.Dispose();
+                        return;
+                    default:
+                        GameActions.Print(_world, "Usage: -hdanim [on|off|status|toggle|test]");
+                        return;
+                }
+
+                GameActions.Print(_world, $"HD animation pack: {(HdAnimationFrames.Enabled ? "on" : "off")}; {HdAnimationFrames.AvailableFrameCount} available; {HdAnimationFrames.LoadedFrameCount} cached; {HdAnimationFrames.DrawStatus}; 0x003D {HdAnimationFrames.DragonVersion}; 0x0249 {HdAnimationFrames.MountedDragonVersion}");
+            });
 
             Register("syncfps", (_) =>
             {

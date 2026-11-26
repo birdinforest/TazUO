@@ -1,0 +1,5 @@
+Repaint Image 1 in place. It is a 1024 by 1024 board of 34 already-positioned Ultima Online robe sprites, graphic 0x201D, walk group 0. The top row is ten FRONT views. The second row is ten THREE-QUARTER views. The third row begins the SIDE views. The fourth row continues side and three-quarter views. Empty white at the bottom stays empty. Do not add, delete, move, resize, or merge any robe.
+
+Each painted robe must keep the camera angle and silhouette of the sprite already in that cell. A three-quarter cell stays three-quarter. A side cell stays side, facing the same way as the source, with the same sleeve and skirt profile. Do not turn those cells into a symmetrical front view, and do not mirror them.
+
+Cloth is silver-gray and woven, with soft folds. The waist is only the plain band already visible in that cell. No gem, no metal buckle, no embroidered placket, no open front slit, no hands, no person, no text, no floor, no shadow. Leave the white gaps and the empty bottom white. Return the same 1024 by 1024 layout.

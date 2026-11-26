@@ -1287,6 +1287,30 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.BlankLine();
 
+            content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_night_materials", "Skara HD materials (demo area)"), isChecked: profile.SkaraNightMaterials, valueChanged: b => profile.SkaraNightMaterials = b), true, page);
+            content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_night_lighting", "Skara night sample: brazier lighting"), isChecked: profile.SkaraNightLighting, valueChanged: b => profile.SkaraNightLighting = b), true, page);
+            content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_compare_materials", "Skara comparison: original left / HD right"),
+                isChecked: profile.SkaraCompareMaterials, valueChanged: b => profile.SkaraCompareMaterials = b), true, page);
+            content.AddToRight(new ComboBoxWithLabel(World, TazLang.Get("skara_land_base_resolution", "Skara terrain at zoom 1"), 150,
+                ThemeSettings.COMBO_BOX_WIDTH, SkaraHdMaterials.LandResolutionLabels,
+                SkaraHdMaterials.LandResolutionIndex(profile.SkaraLandResolutionAtZoomOne),
+                (i, _) => profile.SkaraLandResolutionAtZoomOne = SkaraHdMaterials.LandResolutionForIndex(i), autoSortComboboxItems: false), true, page);
+            content.AddToRight(new SliderWithLabel(TazLang.Get("skara_road_relief", "Skara road stone relief (%)"), 0,
+                ThemeSettings.SLIDER_WIDTH, 0, 200, profile.SkaraRoadRelief,
+                i => profile.SkaraRoadRelief = i), true, page);
+            content.AddToRight(new ComboBoxWithLabel(World, TazLang.Get("skara_tint_material", "Skara tint material"), 150,
+                ThemeSettings.COMBO_BOX_WIDTH, SkaraHdMaterials.TintMaterials,
+                Math.Clamp(profile.SkaraTintMaterial, 0, SkaraHdMaterials.TintMaterials.Length - 1),
+                (i, _) => profile.SkaraTintMaterial = i, autoSortComboboxItems: false), true, page);
+            content.AddToRight(new SliderWithLabel(TazLang.Get("skara_tint_red", "Skara red (%)"), 0,
+                ThemeSettings.SLIDER_WIDTH, 0, 150, profile.SkaraTintRed,
+                i => profile.SkaraTintRed = i), true, page);
+            content.AddToRight(new SliderWithLabel(TazLang.Get("skara_tint_green", "Skara green (%)"), 0,
+                ThemeSettings.SLIDER_WIDTH, 0, 150, profile.SkaraTintGreen,
+                i => profile.SkaraTintGreen = i), true, page);
+            content.AddToRight(new SliderWithLabel(TazLang.Get("skara_tint_blue", "Skara blue (%)"), 0,
+                ThemeSettings.SLIDER_WIDTH, 0, 150, profile.SkaraTintBlue,
+                i => profile.SkaraTintBlue = i), true, page);
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("enhanced_world_rendering"), isChecked: profile.EnhancedWorldRendering, valueChanged: b => profile.EnhancedWorldRendering = b), true, page);
             content.AddToRight
             (new CheckboxWithLabel(TazLang.Get("mog_video_animwater"), isChecked: profile.AnimatedWaterEffect, valueChanged: (b) => { profile.AnimatedWaterEffect = b; }),

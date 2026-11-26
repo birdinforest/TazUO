@@ -1,0 +1,686 @@
+{
+  "method": "画格动画帧",
+  "appearanceMaster": "masters/0x1718-hat.png",
+  "appearanceMasterSha256": "ad258849ce3c2ff514589b2943ce13ce41dd8126cfcb93637c85b86669c08f4a",
+  "transparentBackgroundRequested": true,
+  "promptFamilies": {
+    "sample-0": "Image 1 is the EDIT TARGET: a transparent 4 by 4 animation board with 16 separate wizard hat sprite poses, in strict row-major order. Image 2 is the APPEARANCE MASTER only. Repaint EVERY occupied cell of Image 1 as a high-resolution hand-painted 2D Ultima Online equipment sprite. Keep the 4 by 4 cell grid, exact pose, orientation, position, size and transparent margins of each individual hat; do not merge, omit, duplicate, move or resize any hat. Each cell must remain a distinct animation frame. Preserve the soft bent crown, broad floppy brim and open center in its own source pose. Use Image 2's silver-gray woven felt, dark brown stitched leather band, small warm brass buckle, realistic cloth folds and fine material detail. Keep fine shading and texture across adjacent frames. No person, no face, no scenery, no added objects, no labels, no text. Return one transparent RGBA board at the same 1024 by 1024 dimensions and layout.",
+    "sample-1-2": "Image 1 is the edit target: a source-locked 4 by 4 board of 16 DISTINCT wizard-hat animation poses. Image 2 is an appearance master only. Repaint all 16 hats in the exact row-major cells, each at its original location and approximate size. Preserve each source pose's view direction, brim geometry, bent crown, open center, overlap, occlusion and transparent margins, including top-down and foreshortened poses; do not substitute the same side view across cells. Use gray woven felt with subtle cloth seams, soft folds, dark brown leather band and small brass buckle from Image 2. Detail each visible surface. Maintain the source's frame-to-frame motion and same material identity. One transparent RGBA board, fixed 4x4 layout, no people, text, extra objects, scenery or background.",
+    "batch-3-10": "Image 1 is the EDIT TARGET: a transparent 4 by 4 animation board containing distinct poses of the SAME 0x1718 wizard's hat. Image 2 is an APPEARANCE MASTER only. Repaint EVERY occupied cell in the exact existing row-major grid, keeping each pose's direction, brim shape, bent crown, openings, occlusion, placement, size and transparent margins. Preserve subtle changes between neighboring animation frames; do not repeat a generic hat pose in all cells. Render rich silver-gray woven felt, natural cloth folds and stitched seams, dark brown leather band with restrained brass buckle, matching the master. Keep colors and material features attached to the hat as it turns. Transparent RGBA output, same grid, no other objects, people, scenery, labels or text.",
+    "batch-11-26": "Image 1 is the EDIT TARGET: a transparent 4 by 4 animation board of 16 distinct original 0x1718 wizard-hat poses. Image 2 is the APPEARANCE MASTER only. Paint EVERY occupied cell as its own detailed animation frame. Preserve each cell's direction, perspective, brim shape, bent crown, openings, overlap, relative size, position and transparent margin. Some cells are top views, back views, foreshortened or bent; follow the particular source pose, not a repeated generic view. Use refined gray woven felt with moving folds and stitching, dark brown leather band, small warm brass buckle, and consistent lighting and material identity from the master. Keep adjacent poses visually continuous. Fixed 4 by 4 grid, transparent RGBA, no people, scenery, extra objects, text or labels.",
+    "batch-27-42": "Image 1 is the edit target, a source-locked 4x4 grid of 16 wizard-hat animation poses. Image 2 is the appearance master. Repaint all 16 occupied cells individually. Preserve each pose's actual camera direction, foreshortening, bent crown, brim outline, openings, position, size and transparent margin. Follow source changes between adjacent frames and do not repeat one generic pose. Paint rich gray woven felt with soft moving folds, fine stitched seams, dark brown leather band and small brass buckle, consistent with Image 2. Keep material features attached to the hat across the animation. Output a transparent RGBA grid with the same cell order, no person, scenery, text, labels or added objects.",
+    "batch-43-58": "Image 1 is the edit target: a 4-by-4 source-locked animation board of 16 DISTINCT wizard-hat poses. Image 2 is a style reference only. Paint a detailed gray felt, brown leather and brass wizard hat in EVERY occupied cell. Precisely preserve each cell's source pose, view direction, foreshortening, open brim, bent crown, overlapping parts, placement and size; follow neighboring motion, never duplicate one generic pose. Match the material master: woven silver-gray fabric, small seams, natural folds, brown stitched band and modest brass buckle. The moving hat remains the same object across all cells. Return one transparent RGBA 4-by-4 board with no extra objects, background, person, text or labels.",
+    "batch-59-65": "Image 1 is the EDIT TARGET: a 4-by-4 source-locked board of wizard-hat animation poses; some last cells may be empty. Image 2 is the appearance master. Repaint EACH OCCUPIED cell as a distinct detailed frame. Keep every source pose's direction, perspective, bent crown, brim, hole, overlap, scale and position. Keep empty cells empty. Use consistent silvery gray woven felt, cloth folds and seams, brown leather band and restrained brass buckle from Image 2. Textures move with the hat from frame to frame. One transparent RGBA board in the unchanged 4x4 cell layout. No people, scenery, extra objects, text or labels.",
+    "temporal-retouch-001": {
+      "prompt": "Retouch the existing 4x4 painted board with the source-pose board and appearance master; reduce narrow diagonal light/dark felt streaks across adjacent walk frames while preserving broad folds, silver-gray felt, leather band, brass buckle, pose, silhouette and transparency.",
+      "references": [
+        "boards/candidates/0x1718-paint-001-temporal-retouch.png",
+        "boards/source/0x1718-paint-001.png",
+        "masters/0x1718-hat.png"
+      ],
+      "purpose": "walk direction 2 temporal texture repair"
+    }
+  },
+  "boards": [
+    {
+      "boardId": "0x1718-paint-000",
+      "sourceBoard": "boards/source/0x1718-paint-000.png",
+      "sourceSha256": "50f5b645df7d64098bbdc665d6711e340e238285f921eb73bc48535f25684831",
+      "paintedBoard": "boards/painted/0x1718-paint-000.png",
+      "paintedSha256": "0c57cee17aeec6cfe253c0832606e4753cb93b98d9363abb4a27f7bdb6ffe27a",
+      "originalGeneratedFile": "exec-0269655b-283a-4d06-b38c-2ca37920dd17.png",
+      "promptFamily": "sample-0",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-001",
+      "sourceBoard": "boards/source/0x1718-paint-001.png",
+      "sourceSha256": "aa18ae7368ec35b573d9b280c71072cc8a989948ba39bfccea789b8cb537e8d4",
+      "paintedBoard": "boards/painted/0x1718-paint-001.png",
+      "paintedSha256": "7d7db97ee77c121814be55112923965ff0436083308383abe41c662db677d1ad",
+      "originalGeneratedFile": "exec-9afe591b-bc9d-4f25-b0d0-ed9ec44d79ce.png",
+      "promptFamily": "temporal-retouch-001",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-002",
+      "sourceBoard": "boards/source/0x1718-paint-002.png",
+      "sourceSha256": "15bbdcd733b3205373d20d09d623055c62c48a1015b7a57895733975a212699c",
+      "paintedBoard": "boards/painted/0x1718-paint-002.png",
+      "paintedSha256": "5f20201d891ba950f0a2bb1eb21cd52bc7eb10adaa7834e71f22199f790091de",
+      "originalGeneratedFile": "exec-1c08e4da-bee3-4e52-8240-106196064c84.png",
+      "promptFamily": "sample-1-2",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-003",
+      "sourceBoard": "boards/source/0x1718-paint-003.png",
+      "sourceSha256": "1f0ef49c21749ca80475344aedccf1f8495b32da850edafb2e2bcca3d7953525",
+      "paintedBoard": "boards/painted/0x1718-paint-003.png",
+      "paintedSha256": "3192b2bccfe2ab019ac540dfbe59355e199ba17fb6349de2b713cc7df6b97d5a",
+      "originalGeneratedFile": "exec-b5bd0cd0-4f5d-4ca6-b76f-15398438bceb.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-004",
+      "sourceBoard": "boards/source/0x1718-paint-004.png",
+      "sourceSha256": "47a07a9b656ae2d479e47f80338dace6d1e9eb38682b47fe343110c19ce66ec9",
+      "paintedBoard": "boards/painted/0x1718-paint-004.png",
+      "paintedSha256": "f1fb5946342f4a03730f25ffc2833929e9d70ae9a44073562983665cdf076a20",
+      "originalGeneratedFile": "exec-df21303c-735e-4eb9-92e9-56c158c9b2d0.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-005",
+      "sourceBoard": "boards/source/0x1718-paint-005.png",
+      "sourceSha256": "bf61bcc7078710535065e05f6874686aefdefe70cf3b45c3a468ae515ceb0cf0",
+      "paintedBoard": "boards/painted/0x1718-paint-005.png",
+      "paintedSha256": "2c64f5f62f7b7f167fb91c02dbb9f4ebdece7cdac90b50b2db4ef84fad1c8e64",
+      "originalGeneratedFile": "exec-036c8487-2009-4f09-bd2f-e6394417ab10.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-006",
+      "sourceBoard": "boards/source/0x1718-paint-006.png",
+      "sourceSha256": "11f1cb5efc0c10eb4b850dec00a1da2b18e63785ecf0d494248fafce948faf66",
+      "paintedBoard": "boards/painted/0x1718-paint-006.png",
+      "paintedSha256": "61cc7944758c4ea1a8749720d3153fe647fca20eb65d2fffd1f0bfafb75a9591",
+      "originalGeneratedFile": "exec-86823fe1-4a16-4bb1-b955-8a07bd797209.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-007",
+      "sourceBoard": "boards/source/0x1718-paint-007.png",
+      "sourceSha256": "0c45dde1361558f62f1bff739ef52a53a61149015e1550dfa9e7a04e885ecad6",
+      "paintedBoard": "boards/painted/0x1718-paint-007.png",
+      "paintedSha256": "11ce55b49e2170889bfab50924970870b2efef9341e1b747c7335f982df119c5",
+      "originalGeneratedFile": "exec-21816dfa-d9a5-4c37-af27-020746d86e28.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-008",
+      "sourceBoard": "boards/source/0x1718-paint-008.png",
+      "sourceSha256": "00b333fd606173aea8a96b21fb9976cc9ed6ac10a8d4e6148bc74bb089355c7f",
+      "paintedBoard": "boards/painted/0x1718-paint-008.png",
+      "paintedSha256": "a24d0040d3d6f4ae9d021d21272020f7127af3c21aa0f6113791783becbe21bd",
+      "originalGeneratedFile": "exec-1aeafcb0-29a5-472a-a825-d10ecae5c857.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-009",
+      "sourceBoard": "boards/source/0x1718-paint-009.png",
+      "sourceSha256": "bba5886dbb78265559f2c111bf6233b536da0452a2ec14848f066ca4277c1fb7",
+      "paintedBoard": "boards/painted/0x1718-paint-009.png",
+      "paintedSha256": "fe826fdd3ed217c6de6504810053c4eb430ce3de97416a10d736f152e57b4c84",
+      "originalGeneratedFile": "exec-1e6a9657-884b-4079-b550-f2361a122f1a.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-010",
+      "sourceBoard": "boards/source/0x1718-paint-010.png",
+      "sourceSha256": "1280824cd31ee123fca131416b502d698a018ca261343aa745c63e21143dc072",
+      "paintedBoard": "boards/painted/0x1718-paint-010.png",
+      "paintedSha256": "4a5161ccbac5eb2ba153f2e69ebb5576d8c3cd1d32091b1e4cb671a2d3fd3dd1",
+      "originalGeneratedFile": "exec-8eb59651-3ec1-4f8b-801c-977b472e25c7.png",
+      "promptFamily": "batch-3-10",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-011",
+      "sourceBoard": "boards/source/0x1718-paint-011.png",
+      "sourceSha256": "da9b5e502774f093ec16db0159a0244810ac4bffee45e0cef67382e6828fc950",
+      "paintedBoard": "boards/painted/0x1718-paint-011.png",
+      "paintedSha256": "b04e9ca0ee3a208c740f96b9ea78da1094d1a7c5d1c36b1503a47237b09032f2",
+      "originalGeneratedFile": "exec-3325cd65-2286-4edb-b027-17af48bf7b30.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-012",
+      "sourceBoard": "boards/source/0x1718-paint-012.png",
+      "sourceSha256": "d737a68b86c939156e4a26bd1cc9c03a3244f74765614d83f7aac1935de3b8f2",
+      "paintedBoard": "boards/painted/0x1718-paint-012.png",
+      "paintedSha256": "30ae4aa32e8207f863fe73aeb6ab24f54913d8baef17baf82c52ed6c87ff03b5",
+      "originalGeneratedFile": "exec-5db4fb38-b82b-41b9-8cb7-ab9638446815.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-013",
+      "sourceBoard": "boards/source/0x1718-paint-013.png",
+      "sourceSha256": "971f6b4ae3436a587cf57cbd94b1fb8dfe536bc549fc2e16799410e8c3c73071",
+      "paintedBoard": "boards/painted/0x1718-paint-013.png",
+      "paintedSha256": "50a7e1636442a485a6720c560dfd52a1ecd3eba1af6c4e99a662fcd9eee712c1",
+      "originalGeneratedFile": "exec-29a48f91-3992-4940-bfa1-9c1306339e67.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-014",
+      "sourceBoard": "boards/source/0x1718-paint-014.png",
+      "sourceSha256": "96de75fdd465ff7c1e317cdd84ddf95c40e78b8aad92d40b38c7668e9ab8320d",
+      "paintedBoard": "boards/painted/0x1718-paint-014.png",
+      "paintedSha256": "35f05d6f4166f11b941cbf39952624f740951cbf03fc89ffb4c444623b3899bc",
+      "originalGeneratedFile": "exec-11717e66-5c96-4d7e-afed-a5e023ee8824.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-015",
+      "sourceBoard": "boards/source/0x1718-paint-015.png",
+      "sourceSha256": "71721637037f8d1aef59b42c5e5b6ca795812ff07164fccbac15d3812f905dac",
+      "paintedBoard": "boards/painted/0x1718-paint-015.png",
+      "paintedSha256": "729a0de693e340b87457ef9adb14cbe85398607d34120f7b3d2d062e2a9219f0",
+      "originalGeneratedFile": "exec-674c2e47-815b-43e6-8828-1817e269cffc.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-016",
+      "sourceBoard": "boards/source/0x1718-paint-016.png",
+      "sourceSha256": "df43591d3d7c10f10a24944b85e0800f86223bd5e80ee4f16ea55d3d4b819623",
+      "paintedBoard": "boards/painted/0x1718-paint-016.png",
+      "paintedSha256": "cf63e2fd56da878a0c2cb650023e2d28d04db1983f8ef86edc4de2609faf55cf",
+      "originalGeneratedFile": "exec-0970e61f-244e-405d-97b7-80e741aec934.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-017",
+      "sourceBoard": "boards/source/0x1718-paint-017.png",
+      "sourceSha256": "c5972dd468ceb772282f2a3eab688c2b1efbf7721dd47fd069604dfc7962adbe",
+      "paintedBoard": "boards/painted/0x1718-paint-017.png",
+      "paintedSha256": "4524e6f57d2ca03426a7924c6074bae912ff22088a1a028d52e48d3b355e90f3",
+      "originalGeneratedFile": "exec-662f3360-772d-4540-b33a-13590a2f87a3.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-018",
+      "sourceBoard": "boards/source/0x1718-paint-018.png",
+      "sourceSha256": "2ae331b7afe192c980a9cffd4f8cb4c4291c0815a38d8f746db595fcf4cee240",
+      "paintedBoard": "boards/painted/0x1718-paint-018.png",
+      "paintedSha256": "b4217e662f6c0ec57b8d032b1c7a1b06cbc7ad6cdd91879a6a6a9f0df7c68e2e",
+      "originalGeneratedFile": "exec-521a211a-968d-45e5-8184-79443d70cb5d.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-019",
+      "sourceBoard": "boards/source/0x1718-paint-019.png",
+      "sourceSha256": "7e6a60f499f73034f86d442f665c3318ab3ffec6b317db650fd56b44622016f4",
+      "paintedBoard": "boards/painted/0x1718-paint-019.png",
+      "paintedSha256": "1f9a4c8b1d02a7ebd2804e9e2f329606deaaafa607c0f68b894179b93e2f0934",
+      "originalGeneratedFile": "exec-c25666e3-911d-48f4-b7f5-2d0e9a0584e4.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-020",
+      "sourceBoard": "boards/source/0x1718-paint-020.png",
+      "sourceSha256": "58159c1bc74835247608b90ea57206ba1b8e9c42c6b999585cc9c3c966c1d7a2",
+      "paintedBoard": "boards/painted/0x1718-paint-020.png",
+      "paintedSha256": "4499644fc30dca3d67f8faa6ce5783efb48ed84c32297a44e1f39d847a5a016f",
+      "originalGeneratedFile": "exec-e4dbaad0-5a18-4a7c-a85c-7f1cf3aad43e.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-021",
+      "sourceBoard": "boards/source/0x1718-paint-021.png",
+      "sourceSha256": "e9f92a5b932aea9af7820d2584574c8a517f0270f2cf80ae49a4ee0745a5f7ea",
+      "paintedBoard": "boards/painted/0x1718-paint-021.png",
+      "paintedSha256": "efb59d9b5a6d34f6f01751e15f145ed34cadf8e9da7c085fb4cc94ada488b2a8",
+      "originalGeneratedFile": "exec-c45404e5-8f0b-4814-ac5c-0c7a7d9de289.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-022",
+      "sourceBoard": "boards/source/0x1718-paint-022.png",
+      "sourceSha256": "5598a1d807b0a80e544b7b2503bb3e94676ea83eee88d43ee686691b55957a27",
+      "paintedBoard": "boards/painted/0x1718-paint-022.png",
+      "paintedSha256": "8b5562e156f068861e38214b4d0f1183011e269fbc025d227afc183069f4e079",
+      "originalGeneratedFile": "exec-148c5075-adf9-4f3f-9493-4444ed51867e.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-023",
+      "sourceBoard": "boards/source/0x1718-paint-023.png",
+      "sourceSha256": "88309de3fdbb89e8b87ea19d772ff732a1993916346f398680d8e7549c211d8b",
+      "paintedBoard": "boards/painted/0x1718-paint-023.png",
+      "paintedSha256": "f77d532426dd4c662a1ce0d7d30598860dcc0094f0d7209f1a07bfd3861a244c",
+      "originalGeneratedFile": "exec-1b74ecd9-41c6-4696-b19b-22965c7328ad.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-024",
+      "sourceBoard": "boards/source/0x1718-paint-024.png",
+      "sourceSha256": "a1bcd9140d577950359aced23f25a6732e291b45e2e8c3771130fc540634beae",
+      "paintedBoard": "boards/painted/0x1718-paint-024.png",
+      "paintedSha256": "c845f6e05f3ad8a8974ddfd0ac6a1055aaae6391a02fe0cf0cac5930cfb68c31",
+      "originalGeneratedFile": "exec-f67fb363-bb5c-4317-8159-20129561567b.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-025",
+      "sourceBoard": "boards/source/0x1718-paint-025.png",
+      "sourceSha256": "b67b8b4c9f8b6a2aaf0eec815c0eac3ece7f834ac328622f4883c9f3cdee0759",
+      "paintedBoard": "boards/painted/0x1718-paint-025.png",
+      "paintedSha256": "4209e5543b70ee7cb4aca5c6cf2c3c8762cc32c1b9812fcd91b11dee586af4df",
+      "originalGeneratedFile": "exec-de424dce-0395-4024-86e1-d24d34b75330.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-026",
+      "sourceBoard": "boards/source/0x1718-paint-026.png",
+      "sourceSha256": "acd12789dafe6930b91f67dcbd24ccbc1e1720d8a6f80c4f319f8ac483ca81bf",
+      "paintedBoard": "boards/painted/0x1718-paint-026.png",
+      "paintedSha256": "bb56224a021409f9dbaa6249e34eaea85ca15baf0694b1bf4fed4eb2aba391e1",
+      "originalGeneratedFile": "exec-e8fafc58-a2c5-4f5c-85f4-8611209f6ab7.png",
+      "promptFamily": "batch-11-26",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-027",
+      "sourceBoard": "boards/source/0x1718-paint-027.png",
+      "sourceSha256": "21d32df8ded10004632a166bd3d8c7dd80b2252759111eaf6d7c8df4df32bb9a",
+      "paintedBoard": "boards/painted/0x1718-paint-027.png",
+      "paintedSha256": "27ca4052db28074f65a893810d0e899038facfba11541177f3f7b22cd948600a",
+      "originalGeneratedFile": "exec-70510f12-9ba2-4fbc-8eb8-f3fc37b905f8.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-028",
+      "sourceBoard": "boards/source/0x1718-paint-028.png",
+      "sourceSha256": "1c2b3dd02d6b9cc88052253894324d95df05e928c52788fe9b9e9943b37824dd",
+      "paintedBoard": "boards/painted/0x1718-paint-028.png",
+      "paintedSha256": "24519a5b2abf5c2a2c3feea01ba0c1c6c56ce6b120e9f9bec3e80e92296258ba",
+      "originalGeneratedFile": "exec-3a2b3797-3baa-4064-a254-04522267c01b.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-029",
+      "sourceBoard": "boards/source/0x1718-paint-029.png",
+      "sourceSha256": "42e06959cddd9b64d9aba00c0d15547f8c1ac004e4284893f04fb69548bc162e",
+      "paintedBoard": "boards/painted/0x1718-paint-029.png",
+      "paintedSha256": "2429728af21d6392ae0552238167a36505f5d2012d33f5d7d30237969a3469c6",
+      "originalGeneratedFile": "exec-e6e2c5d6-45d4-49ce-96cc-056fe438e112.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-030",
+      "sourceBoard": "boards/source/0x1718-paint-030.png",
+      "sourceSha256": "694371a031b17459ffea6bd557fe349c82be2a0334bff8ffff0b5ea6a9e7e093",
+      "paintedBoard": "boards/painted/0x1718-paint-030.png",
+      "paintedSha256": "db34908604e631451035c512d330b4daaa20cc9bddeac6d6652e63be4587b1cf",
+      "originalGeneratedFile": "exec-580adcb3-2a83-409b-acb2-92caa81c690f.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-031",
+      "sourceBoard": "boards/source/0x1718-paint-031.png",
+      "sourceSha256": "30036ee8fb4c615ce1a72ab6358989ca8c26255f3f2daeff8c302be9b7e6c37a",
+      "paintedBoard": "boards/painted/0x1718-paint-031.png",
+      "paintedSha256": "e8f0cab69e378abf0f31dbf297f0d48efbb3eaef6599c9dba3d648768e9dc8a7",
+      "originalGeneratedFile": "exec-2132cca4-90ea-40cd-a6cc-dbb032005a30.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-032",
+      "sourceBoard": "boards/source/0x1718-paint-032.png",
+      "sourceSha256": "5d3df846aecd21a59f540a4a66bf9f2c0064ccac3eaf9f75363499ae10d5d3d6",
+      "paintedBoard": "boards/painted/0x1718-paint-032.png",
+      "paintedSha256": "eb12459fdd79af23c3b39681cf19d619af8593020157bbe30b6879bdcba0b1c6",
+      "originalGeneratedFile": "exec-05ea3242-59c0-4390-a3d1-51da42aa52c1.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-033",
+      "sourceBoard": "boards/source/0x1718-paint-033.png",
+      "sourceSha256": "932dafbb9a2bcea5868080e995938306d818de67adfd6693cfef7d43965601f4",
+      "paintedBoard": "boards/painted/0x1718-paint-033.png",
+      "paintedSha256": "3e6c303bb28e8da93515af7da95667ed97453caf88a1db33a181363460953016",
+      "originalGeneratedFile": "exec-4a8199e9-d5c1-419f-bae3-cc4e8fc41cdf.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-034",
+      "sourceBoard": "boards/source/0x1718-paint-034.png",
+      "sourceSha256": "b92cc66043e4a351f7f8c87552061bd3f4184d959ed31a686abd0945e30cdc09",
+      "paintedBoard": "boards/painted/0x1718-paint-034.png",
+      "paintedSha256": "b03b1c7df305c42bf12f6347cdc80eb9454870939cfab57024d16496c703cbae",
+      "originalGeneratedFile": "exec-69153c2f-f30f-494f-8090-7ab3496b6826.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-035",
+      "sourceBoard": "boards/source/0x1718-paint-035.png",
+      "sourceSha256": "636fc6921ba5c42c17e60f175ce9837529d5f2f00f49c778e966520c7e18f84e",
+      "paintedBoard": "boards/painted/0x1718-paint-035.png",
+      "paintedSha256": "444017ea06c3492ffc552f3b44715f55b7b8bed615f377cf1d6d25c01884ecb9",
+      "originalGeneratedFile": "exec-6d8c170d-ca16-4119-9a69-e74188d8dea2.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-036",
+      "sourceBoard": "boards/source/0x1718-paint-036.png",
+      "sourceSha256": "202928e9ae7d6a27947d2fed9cfaffb8aa3687da427714366a907c7b340bcc64",
+      "paintedBoard": "boards/painted/0x1718-paint-036.png",
+      "paintedSha256": "2e8790a25a6b968297e8cae229c9be163286701917c54eaeff4c6eba04c20af2",
+      "originalGeneratedFile": "exec-6ab43baf-dce3-464e-abc9-cadbef13980b.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-037",
+      "sourceBoard": "boards/source/0x1718-paint-037.png",
+      "sourceSha256": "ac9da00788035d7fca8644253e496a7cb0ac96bc4eb00ee1bad17a0ac98cc587",
+      "paintedBoard": "boards/painted/0x1718-paint-037.png",
+      "paintedSha256": "bb50fafbd85d2db23ccb6f7289ef28f64d3766192bfa902efbca64a03f2fe5ed",
+      "originalGeneratedFile": "exec-0d3ca433-9d18-420e-b84f-73c1603a30b5.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-038",
+      "sourceBoard": "boards/source/0x1718-paint-038.png",
+      "sourceSha256": "dcc567c9cb22b70dc42a6d06908a758754c7e79b9339cf3f28fd1b90a010f6ea",
+      "paintedBoard": "boards/painted/0x1718-paint-038.png",
+      "paintedSha256": "4e506045c6d47ed142f8e82b5711971d90c3c9fdc522078a629b4363450e1be0",
+      "originalGeneratedFile": "exec-774a9228-041e-4489-94e3-397ca6185d77.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-039",
+      "sourceBoard": "boards/source/0x1718-paint-039.png",
+      "sourceSha256": "8eefddfa70a8ed7db426b737dd66722cf6e8b6db026920ccee353dfa5154fb6f",
+      "paintedBoard": "boards/painted/0x1718-paint-039.png",
+      "paintedSha256": "fd90ce7cbc0085f2a2a38db2f483cdae3aca30de61321779e9258f5c53542c8d",
+      "originalGeneratedFile": "exec-2e326738-4124-4509-b057-3e85d06fe4f2.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-040",
+      "sourceBoard": "boards/source/0x1718-paint-040.png",
+      "sourceSha256": "a2e5f003f3994c099d8da7ac9f1106a946c414a99a759cb6b110977827602f23",
+      "paintedBoard": "boards/painted/0x1718-paint-040.png",
+      "paintedSha256": "edcb513af54427e1dca804e1fe21fcedbf595885137b015f2e62e96cc1c8df67",
+      "originalGeneratedFile": "exec-a544de4e-9f18-4d6a-9828-5219c52787b8.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-041",
+      "sourceBoard": "boards/source/0x1718-paint-041.png",
+      "sourceSha256": "10d65d21c071be85ca9c762be1a6254727a1e1d6b9f829fa24e52e01bbce83d1",
+      "paintedBoard": "boards/painted/0x1718-paint-041.png",
+      "paintedSha256": "e417c97b91a29c6a70ce3292124ab942aabbfc79ab19299f0c93c086f8749bd8",
+      "originalGeneratedFile": "exec-470e593c-033b-44dd-9df7-7e5770065d37.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-042",
+      "sourceBoard": "boards/source/0x1718-paint-042.png",
+      "sourceSha256": "5abce6923ed97c392a087d7c078b067b03b8ddb84e04bfc7f25afc900389e8ea",
+      "paintedBoard": "boards/painted/0x1718-paint-042.png",
+      "paintedSha256": "f2ef4a7789c00a43ec259ba02c88b5be07f5aaac7e2c10dabc4ad13d004fb580",
+      "originalGeneratedFile": "exec-e2b4b850-e657-47c6-82a6-4ac13587e7a3.png",
+      "promptFamily": "batch-27-42",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-043",
+      "sourceBoard": "boards/source/0x1718-paint-043.png",
+      "sourceSha256": "517019b5fc48c8525cb02475a2d96e511c24d01426c4df413dbc673be344efd1",
+      "paintedBoard": "boards/painted/0x1718-paint-043.png",
+      "paintedSha256": "2f5300d70892f083713a2a78ef38b29b739f23b5deaca4690147f959dcb1d227",
+      "originalGeneratedFile": "exec-3f3efb03-3c84-4c41-a74d-fc7957e313d0.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-044",
+      "sourceBoard": "boards/source/0x1718-paint-044.png",
+      "sourceSha256": "015462d82212043be26cd37a21dded5a9623be59de4ce8fe300c5668f1dfdc57",
+      "paintedBoard": "boards/painted/0x1718-paint-044.png",
+      "paintedSha256": "68231bcad79e6f57feafe1c988ce0138476ddcb745927046df9bb5e03a149d43",
+      "originalGeneratedFile": "exec-0c530190-835f-41ee-b187-6de0aa689a55.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-045",
+      "sourceBoard": "boards/source/0x1718-paint-045.png",
+      "sourceSha256": "e2d09d6fa74627797a9dd23a40430b6179cabbaff942f982d53cd8d35223c731",
+      "paintedBoard": "boards/painted/0x1718-paint-045.png",
+      "paintedSha256": "022fea578debf682d45938bcdb3e0ae8e9c05763b4091d76b649e6017dcf83be",
+      "originalGeneratedFile": "exec-e0ff5a28-3550-4d07-ab30-74a3af7a3708.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-046",
+      "sourceBoard": "boards/source/0x1718-paint-046.png",
+      "sourceSha256": "9ca1a63ecc81956a056f15259763d7f265715716566f454452f0338428e11b82",
+      "paintedBoard": "boards/painted/0x1718-paint-046.png",
+      "paintedSha256": "aeca450642238fafe97466f2b633e3e2263d2ba9b55a27bd7e5775acc272e9fa",
+      "originalGeneratedFile": "exec-629fd905-91d9-4ddb-918b-9d0450fc18b0.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-047",
+      "sourceBoard": "boards/source/0x1718-paint-047.png",
+      "sourceSha256": "7f61c11bde2806c1237b5a10a80b9c9d180a42075f32354b6d2efe525110c48f",
+      "paintedBoard": "boards/painted/0x1718-paint-047.png",
+      "paintedSha256": "87c74d80331663607a04e721604110ab334898bb8092201193311ae2f488654a",
+      "originalGeneratedFile": "exec-75af136b-589b-4896-b61e-68de56b81dd3.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-048",
+      "sourceBoard": "boards/source/0x1718-paint-048.png",
+      "sourceSha256": "3d66050bc7018311aefd1475e1857dad951ddd699cab24430e74b8333a099837",
+      "paintedBoard": "boards/painted/0x1718-paint-048.png",
+      "paintedSha256": "1dee29f8c0f6b31ebd8cecf807c0f3c7ebf998835c1f01ac957cc02dbb50c696",
+      "originalGeneratedFile": "exec-2d508031-be3b-4a46-a72a-c9da03a51474.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-049",
+      "sourceBoard": "boards/source/0x1718-paint-049.png",
+      "sourceSha256": "625f591fb0c3a57aeaa8a5e384dde45fa36951b46fbb9b50782309bcc66f28c9",
+      "paintedBoard": "boards/painted/0x1718-paint-049.png",
+      "paintedSha256": "5bf212197a46846a76e5f4bf3f78e34484452a84006dcf9390b80a430a48a5fa",
+      "originalGeneratedFile": "exec-bb4f1305-57c0-465c-87dc-3c2824e475db.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-050",
+      "sourceBoard": "boards/source/0x1718-paint-050.png",
+      "sourceSha256": "da7b07e232483412dcf685b7ea71d8d6ef7c2993ce18706d43346976862c7143",
+      "paintedBoard": "boards/painted/0x1718-paint-050.png",
+      "paintedSha256": "073310121ec19b5ab3044ba830438cff0cad195b1ee93e0e8227f40e335af1c9",
+      "originalGeneratedFile": "exec-097450a9-43b0-4d74-8822-fef8ba578f56.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-051",
+      "sourceBoard": "boards/source/0x1718-paint-051.png",
+      "sourceSha256": "42fa1e51761ff45e7b913160bfbb0350c924f791fdb4a087f768da834a4dde38",
+      "paintedBoard": "boards/painted/0x1718-paint-051.png",
+      "paintedSha256": "43bdacf7a48441b258592ecd51db9fb3a8995b1f2560eae6e930588f1d2b1bd3",
+      "originalGeneratedFile": "exec-f2c34ece-0ce2-4829-bdc2-7f0c077f9eb2.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-052",
+      "sourceBoard": "boards/source/0x1718-paint-052.png",
+      "sourceSha256": "c1b6ab2d08ced53d523d3609f647c6f027f3581112ee73e263e2f4f392262630",
+      "paintedBoard": "boards/painted/0x1718-paint-052.png",
+      "paintedSha256": "07c4804aff39e0d13285067fa0c261f8c11cc881cfd786e9323dde138dc76042",
+      "originalGeneratedFile": "exec-1f134af9-b03b-479e-9d39-e77c6eef000d.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-053",
+      "sourceBoard": "boards/source/0x1718-paint-053.png",
+      "sourceSha256": "71bdd8222ced8ecea69aead066d47f589a38293839c648217ec6d3cd4a609e6e",
+      "paintedBoard": "boards/painted/0x1718-paint-053.png",
+      "paintedSha256": "ea7cd55b9f37c9001cdfda309c7ab86cf09a1f4aa35d2b1142837292335c2f83",
+      "originalGeneratedFile": "exec-82e8cb8a-b899-4160-8d72-f72b6925ef7d.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-054",
+      "sourceBoard": "boards/source/0x1718-paint-054.png",
+      "sourceSha256": "86533bf31dcb80ad34c9614ceeab05a7744d79021260503ed9258ce63a2fe346",
+      "paintedBoard": "boards/painted/0x1718-paint-054.png",
+      "paintedSha256": "717c5abad0264f3b6f49411b8c279377e701a1a4bb63fd05c174ca0f6b33d4d6",
+      "originalGeneratedFile": "exec-a79e0690-8f48-4299-be47-b8451b5cdf60.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-055",
+      "sourceBoard": "boards/source/0x1718-paint-055.png",
+      "sourceSha256": "c440eab78bab2cf9e00fe35bb7fcdc7916587300cf1c88744ae1a3a689a9e14e",
+      "paintedBoard": "boards/painted/0x1718-paint-055.png",
+      "paintedSha256": "12f0ab1b6a7f161d3f537bc6a8e7f052dc018e1b263112dd324bf836b0375ce2",
+      "originalGeneratedFile": "exec-0781146e-6a9d-4bb0-a750-ee237346b24a.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-056",
+      "sourceBoard": "boards/source/0x1718-paint-056.png",
+      "sourceSha256": "9b37623e350752065b1393a61dcbb1fc2e82764d2e086a13c8c02abd12cb179f",
+      "paintedBoard": "boards/painted/0x1718-paint-056.png",
+      "paintedSha256": "1eef40ad68ae1834722465473dda81f8da2bc7c2742fea3df25a39161180a750",
+      "originalGeneratedFile": "exec-662bd976-c6b0-49e3-a7f4-a86ccdf114fb.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-057",
+      "sourceBoard": "boards/source/0x1718-paint-057.png",
+      "sourceSha256": "e8ab338a189942202aeb4061bace33ce2d29a139eb2efbe32ed61d58b09f4044",
+      "paintedBoard": "boards/painted/0x1718-paint-057.png",
+      "paintedSha256": "a76b3019b4bbfa3792c0084251ee84cc307f5befd8dd99f7fb03c038de82e819",
+      "originalGeneratedFile": "exec-2a1f6203-3197-4b56-8b9e-7cc4a3792101.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-058",
+      "sourceBoard": "boards/source/0x1718-paint-058.png",
+      "sourceSha256": "569e1597a3e428b96b9d25d4458ff1ef7b7c8e060c6c47dee2c0c59259ee7c7a",
+      "paintedBoard": "boards/painted/0x1718-paint-058.png",
+      "paintedSha256": "c1016f90ef0575210f93e8c5290781379a6673fc810f97d495c71bf34a91811c",
+      "originalGeneratedFile": "exec-1c898adc-4a51-48f0-afac-b0b40027d8ef.png",
+      "promptFamily": "batch-43-58",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-059",
+      "sourceBoard": "boards/source/0x1718-paint-059.png",
+      "sourceSha256": "b5e84aee0e16eadd3241139eafe004728c67d507f92d9e27e554a2410a106aeb",
+      "paintedBoard": "boards/painted/0x1718-paint-059.png",
+      "paintedSha256": "dd4937bbced0c935534549eb1aa128182a3eb2689b97035fb8b1e61a922df7ef",
+      "originalGeneratedFile": "exec-309740b8-75cb-45a0-b7a2-4d6a85b3cae3.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-060",
+      "sourceBoard": "boards/source/0x1718-paint-060.png",
+      "sourceSha256": "f32b18cb17ea11ce201b0b1c84c6dd56446a10ba4ca21fdeb570dec8e6440e4c",
+      "paintedBoard": "boards/painted/0x1718-paint-060.png",
+      "paintedSha256": "de9775dc09b13f0b0cb3b2eac66e93b106b5e504c558a1fab5bfa49983e3a4ce",
+      "originalGeneratedFile": "exec-c9e418be-20eb-4664-880a-c0b39c9ee937.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-061",
+      "sourceBoard": "boards/source/0x1718-paint-061.png",
+      "sourceSha256": "4632780e765aadb0f83ce8642ad1c2edc1a4c75276a11151413166441ab9cfc4",
+      "paintedBoard": "boards/painted/0x1718-paint-061.png",
+      "paintedSha256": "53f28aaf3b2e31420952e21c62995904118b833375c48f41c305b682a1f8b619",
+      "originalGeneratedFile": "exec-51ceef70-b0ce-4ee7-8f0a-b82eb209a977.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-062",
+      "sourceBoard": "boards/source/0x1718-paint-062.png",
+      "sourceSha256": "593500a84261edc0eb55c5357f8565791fa4d440d11ff297bfec10767600014f",
+      "paintedBoard": "boards/painted/0x1718-paint-062.png",
+      "paintedSha256": "f5873df1b5a8238df85d5b4168b883187e76b6973a5d89d2a3a062bf2e2cbcee",
+      "originalGeneratedFile": "exec-cf1eb93c-d27d-479a-aacb-b961e4226168.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-063",
+      "sourceBoard": "boards/source/0x1718-paint-063.png",
+      "sourceSha256": "335d9b3e31986476f294fb001b631b105c05efc95e07e06cf01012c61638fdad",
+      "paintedBoard": "boards/painted/0x1718-paint-063.png",
+      "paintedSha256": "5c0d1f368f02bda029c2bee7c4218d7ace0cd7be626d0ec9097dbbcb5b066072",
+      "originalGeneratedFile": "exec-95b762ea-fd55-4120-a43e-a42314290caf.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-064",
+      "sourceBoard": "boards/source/0x1718-paint-064.png",
+      "sourceSha256": "e3ea4fbe97dbaff2f47b7039140d4b0810419a5812019e40c9481ac8995426b6",
+      "paintedBoard": "boards/painted/0x1718-paint-064.png",
+      "paintedSha256": "4ed727336d2d9b112078f24102558b8da623acc86579a4414ad81333b66c228b",
+      "originalGeneratedFile": "exec-294c0fcf-4f14-4d35-bcce-c0ce601fd98c.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 16
+    },
+    {
+      "boardId": "0x1718-paint-065",
+      "sourceBoard": "boards/source/0x1718-paint-065.png",
+      "sourceSha256": "bbc21f8de7e4525fde9d2c954f74e38dfdeb8ebc740333c39c84e75fb4da2d84",
+      "paintedBoard": "boards/painted/0x1718-paint-065.png",
+      "paintedSha256": "a56fd86e9fd7130acb62fcb658afc0439c7a45d49dbec19f80f492674c9df190",
+      "originalGeneratedFile": "exec-2599ba14-7bd8-4385-9c8c-fb284a798642.png",
+      "promptFamily": "batch-59-65",
+      "cellCount": 10
+    }
+  ]
+}

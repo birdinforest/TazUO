@@ -1,0 +1,16 @@
+{
+  "queue": 3,
+  "graphic": 2429,
+  "hex": "097D",
+  "name": "wedge of cheese",
+  "width": 44,
+  "height": 37,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 2224,
+  "alphaLevels": 157,
+  "partialPixels": 584,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/097D/master.jpg"
+}

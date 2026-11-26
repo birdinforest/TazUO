@@ -1,0 +1,16 @@
+{
+  "queue": 9,
+  "graphic": 2507,
+  "hex": "09CB",
+  "name": "goblet",
+  "width": 44,
+  "height": 44,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 737,
+  "alphaLevels": 152,
+  "partialPixels": 515,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09CB/master.jpg"
+}

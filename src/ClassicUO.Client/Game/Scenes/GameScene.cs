@@ -191,13 +191,99 @@ namespace ClassicUO.Game.Scenes
                 : _world.Light.RealPersonal < _world.Light.RealOverall;
 
         private bool UseAltLights =>
-            ProfileManager.CurrentProfile != null
+            !LightingPreview.OverrideLight && ProfileManager.CurrentProfile != null
             && ProfileManager.CurrentProfile.UseAlternativeLights;
+
+        private static readonly DepthStencilState _markShadowGround = new()
+        {
+            StencilEnable = true, ReferenceStencil = 1, StencilPass = StencilOperation.Replace
+        };
+        private static readonly DepthStencilState _maskShadowObjects = new()
+        {
+            StencilEnable = true, StencilPass = StencilOperation.Zero
+        };
+        private static readonly DepthStencilState _maskTransparentShadowObjects = new()
+        {
+            DepthBufferWriteEnable = false, StencilEnable = true, StencilPass = StencilOperation.Zero
+        };
+        private static readonly DepthStencilState _drawGroundShadow = new()
+        {
+            DepthBufferEnable = false, DepthBufferWriteEnable = false, StencilEnable = true,
+            ReferenceStencil = 1, StencilFunction = CompareFunction.Equal, StencilPass = StencilOperation.Zero
+        };
+
+        private readonly record struct ProjectedShadow(Texture2D Texture, Rectangle Source, Vector2 Position,
+            bool Flip, Vector2 Top, float Opacity, float Scale, float GroundY, Vector2? Right);
+
+        private readonly List<ProjectedShadow> _projectedShadows = new();
+
+        internal void QueueProjectedShadow(Texture2D texture, Rectangle source, Vector2 position,
+            bool flip, Vector2 top, float opacity, float scale, float groundY, Vector2? right = null)
+        {
+            if (_collectSunShadows && opacity > 0)
+                _projectedShadows.Add(new(texture, source, position, flip, top, opacity, scale, groundY, right));
+        }
+
+        internal LightingPreview LightingPreview { get; } = new();
+        private WeatherBase _previewWeather;
+        internal bool UseWorldMaterials => ProfileManager.CurrentProfile.EnhancedWorldRendering
+            || LightingPreview.Wetness.HasValue || LightingPreview.Weather != PreviewWeather.Server;
+
+        private void UpdateLightingPreview()
+        {
+            LightingPreview.Update(_world.Light.IsometricLevel, _world.Weather.CurrentWeather);
+            if (LightingPreview.Weather is PreviewWeather.Rain or PreviewWeather.Snow)
+            {
+                bool enhanced = _world.Weather is EnhancedWeather;
+                if (_previewWeather == null || enhanced != (_previewWeather is EnhancedWeather))
+                {
+                    _previewWeather?.Reset();
+                    _previewWeather = enhanced ? new EnhancedWeather(_world, preview: true) : new Weather(_world, preview: true);
+                }
+                _previewWeather.Generate(
+                    LightingPreview.Weather == PreviewWeather.Rain ? WeatherType.WT_RAIN : WeatherType.WT_SNOW,
+                    (byte)LightingPreview.Precipitation, 75);
+            }
+            else
+            {
+                _previewWeather?.Reset();
+                _previewWeather = null;
+            }
+        }
 
         private uint _lastResync = Time.Ticks;
         private readonly WorldMaterials _materials = new();
         internal WorldMaterials Materials => _materials;
+        internal SkaraNightSample SkaraSample { get; } = new();
+        private float _skaraDivider = .5f;
+        private bool _draggingSkaraDivider;
+        private bool _skipSkaraLightCollection;
+        private bool SkaraCompareActive => SkaraSample.Hd.Enabled && ProfileManager.CurrentProfile.SkaraCompareMaterials;
+        private int SkaraDividerX => Math.Clamp((int)MathF.Round(Camera.Bounds.Width * _skaraDivider), 0, Math.Max(0, Camera.Bounds.Width - 1));
+
+        private bool IsOverSkaraDivider() =>
+            SkaraCompareActive && Math.Abs(Mouse.Position.X - Camera.Bounds.X - SkaraDividerX) <= 7;
+
+        private void DrawSkaraDivider(UltimaBatcher2D batcher)
+        {
+            int x = Camera.Bounds.X + SkaraDividerX;
+            int y = Camera.Bounds.Y;
+            int height = Camera.Bounds.Height;
+            var hue = new Vector3(0, 0, 1);
+            var dark = SolidColorTextureCache.GetTexture(Color.Black);
+            var light = SolidColorTextureCache.GetTexture(Color.White);
+
+            batcher.Begin();
+            batcher.Draw(dark, new Rectangle(x - 1, y, 3, height), hue);
+            batcher.Draw(light, new Rectangle(x, y, 1, height), hue);
+            batcher.Draw(dark, new Rectangle(x - 7, y + height / 2 - 15, 15, 30), hue);
+            batcher.Draw(light, new Rectangle(x - 3, y + height / 2 - 7, 2, 14), hue);
+            batcher.Draw(light, new Rectangle(x + 2, y + height / 2 - 7, 2, 14), hue);
+            batcher.End();
+        }
+
         private Matrix _worldRtMatrix;
+        private float _worldRasterScale = 1f;
 
         /// <summary>The crop of <see cref="_worldRenderTarget"/> that fills the viewport this frame.
         /// Varies with the camera zoom.</summary>
@@ -475,6 +561,7 @@ namespace ClassicUO.Game.Scenes
 
             AsyncNetClient.Socket.Disconnected -= SocketOnDisconnected;
             _ = AsyncNetClient.Socket.Disconnect();
+            SkaraSample.Dispose();
             _lightRenderTarget?.Dispose();
             _worldRenderTarget?.Dispose();
             _xbr?.Dispose();
@@ -568,8 +655,9 @@ namespace ClassicUO.Game.Scenes
         public void AddLight(GameObject obj, GameObject lightObject, int x, int y)
         {
             if (
-                _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
-                || !UseLights && !UseAltLights
+                _skipSkaraLightCollection
+                || _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
+                || !UseLights && !UseAltLights && !LightingPreview.OverrideLight
                 || obj == null
             )
             {
@@ -674,6 +762,7 @@ namespace ClassicUO.Game.Scenes
                     }
                 }
 
+                light.SkaraBrazier = SkaraSample.UsesBrazierLight(lightObject);
                 light.Color = 0;
                 light.IsHue = false;
 
@@ -711,6 +800,7 @@ namespace ClassicUO.Game.Scenes
                 light.WorldX = obj.X;
                 light.WorldY = obj.Y;
                 light.WorldZ = obj.Z;
+                RecordSurfaceEmitter(obj, lightObject, x, y, light.SkaraBrazier);
                 _lightCount++;
             }
         }
@@ -938,6 +1028,13 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("GameSceneUpdate");
 
             Profile currentProfile = ProfileManager.CurrentProfile;
+
+            if (_draggingSkaraDivider)
+            {
+                _draggingSkaraDivider = Mouse.LButtonPressed && SkaraCompareActive;
+                if (_draggingSkaraDivider && Camera.Bounds.Width > 0)
+                    _skaraDivider = Math.Clamp((Mouse.Position.X - Camera.Bounds.X) / (float)Camera.Bounds.Width, 0, 1);
+            }
 
             Point cameraMouse = Camera.MousePosition;
             Rectangle cameraBounds = Camera.Bounds;
@@ -1272,6 +1369,17 @@ namespace ClassicUO.Game.Scenes
 
             var hue = new Vector3(0, 0, 1);
 
+            UpdateLightingPreview();
+            SkaraSample.BeginFrame(_world, ProfileManager.CurrentProfile, batcher);
+            float zoom = GetActiveScale();
+            // HD animation frames must reach the screen at their authored density.
+            // At close zoom the legacy low-resolution world target discards their
+            // extra pixels before the final viewport upscale can display them.
+            bool hasHdSprites = HdAnimationFrames.Enabled && HdAnimationFrames.AvailableFrameCount > 0;
+            _worldRasterScale = SkaraSample.Hd.UsesLandLevels || hasHdSprites
+                ? Math.Max(1f, 1f / zoom) : 1f;
+            SkaraSample.Hd.SetLandZoom(zoom, ProfileManager.CurrentProfile.SkaraLandResolutionAtZoomOne);
+
             Profiler.EnterContext("EnsureRenderTargets");
             EnsureRenderTargets(gd);
             Profiler.ExitContext("EnsureRenderTargets");
@@ -1299,7 +1407,7 @@ namespace ClassicUO.Game.Scenes
                 batcher.Draw(
                     _lightRenderTarget,
                     new Rectangle(0, 0, Camera.Bounds.Width, Camera.Bounds.Height),
-                    ProfileManager.CurrentProfile.EnhancedWorldRendering ? _worldSrcRect : (Rectangle?)null,
+                    ProfileManager.CurrentProfile.EnhancedWorldRendering || LightingPreview.OverrideLight || _worldRasterScale > 1f ? _worldSrcRect : (Rectangle?)null,
                     hue
                 );
 
@@ -1346,6 +1454,8 @@ namespace ClassicUO.Game.Scenes
 
             var scene = new ScreenOverlaySource(_worldRenderTarget, _worldSrcRect);
             ScreenOverlayManager.DrawViewportOverlays(batcher, Camera.Bounds, scene);
+            if (SkaraCompareActive)
+                DrawSkaraDivider(batcher);
 
             Profiler.ExitContext("ScreenDecorations");
 
@@ -1367,24 +1477,8 @@ namespace ClassicUO.Game.Scenes
             EnsureWorldMatrix(rtW, rtH, vpW, vpH);
             Profiler.ExitContext("EnsureWorldMatrix");
 
-            Profiler.EnterContext("RenderWorld");
-            DrawWorld(batcher, ref _worldRtMatrix);
-            Profiler.ExitContext("RenderWorld");
-
-            Profiler.EnterContext("PrepareLights");
-            bool canDrawLights = PrepareLightsRendering(batcher, ref _worldRtMatrix);
-            Profiler.ExitContext("PrepareLights");
-
-            // The world/light render-target swaps above rebind (and discard) the screen target,
-            // wiping any background drawn before the scene. Redraw it now - behind the world
-            // composite below and all gumps drawn afterwards.
-            Client.Game.DrawWindowBackground(batcher);
-
-            gd.Viewport = cameraViewport;
-
-            Profiler.EnterContext("PostProcess");
-            int srcW = (int)Math.Floor(vpW * scale);
-            int srcH = (int)Math.Floor(vpH * scale);
+            int srcW = WorldCropSize(vpW, scale);
+            int srcH = WorldCropSize(vpH, scale);
 
             // Viewport-scoped shake moves the crop taken from the render target rather than where
             // that crop is drawn: destRect stays pinned to the viewport, so the shake reveals real
@@ -1406,6 +1500,22 @@ namespace ClassicUO.Game.Scenes
             // back onto the world target, and the zoom that determines it is recomputed here.
             _worldSrcRect = srcRect;
 
+            Profiler.EnterContext("RenderWorld");
+            DrawWorld(batcher, ref _worldRtMatrix, srcRect);
+            Profiler.ExitContext("RenderWorld");
+
+            Profiler.EnterContext("PrepareLights");
+            bool canDrawLights = PrepareLightsRendering(batcher, ref _worldRtMatrix);
+            Profiler.ExitContext("PrepareLights");
+
+            // The world/light render-target swaps above rebind (and discard) the screen target,
+            // wiping any background drawn before the scene. Redraw it now - behind the world
+            // composite below and all gumps drawn afterwards.
+            Client.Game.DrawWindowBackground(batcher);
+
+            gd.Viewport = cameraViewport;
+
+            Profiler.EnterContext("PostProcess");
             UpdatePostProcessState(gd);
 
             if (_postFx == _xbr && _xbr != null)
@@ -1428,32 +1538,115 @@ namespace ClassicUO.Game.Scenes
             return canDrawLights;
         }
 
-        private void DrawWorld(UltimaBatcher2D batcher, ref Matrix matrix)
+        private void DrawWorld(UltimaBatcher2D batcher, ref Matrix matrix, Rectangle crop)
         {
             Profiler.EnterContext("WorldSelection");
             FillGameObjectList();
-            if (ProfileManager.CurrentProfile.EnhancedWorldRendering)
-                _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather);
+            BeginSurfaceLighting(batcher);
+            if (UseWorldMaterials)
+                _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather,
+                    LightingPreview.Weather == PreviewWeather.Server ? null : LightingPreview.Weather == PreviewWeather.Rain,
+                    LightingPreview.Wetness);
             Profiler.ExitContext("WorldSelection");
 
             // Always use render target for consistent scaling
             RenderTargetBinding[] previousRenderTargets = batcher.GraphicsDevice.GetRenderTargets();
             batcher.GraphicsDevice.SetRenderTarget(_worldRenderTarget);
-            batcher.GraphicsDevice.Clear(ClearOptions.Target, Color.Black, 1f, 0);
+            batcher.GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, Color.Black, 1f, 0);
 
             batcher.SetSampler(SamplerState.PointClamp);
 
             batcher.Begin(null, matrix);
-            batcher.SetBrightlight(ProfileManager.CurrentProfile.TerrainShadowsLevel * 0.1f);
-            batcher.SetStencil(DepthStencilState.Default);
+            batcher.SetBrightlight(LightingPreview.OverrideTime
+                ? LightingPreview.TerrainLightStrength
+                : ProfileManager.CurrentProfile.TerrainShadowsLevel * 0.1f);
 
             // Map world depth [0, FarPlane] across the entire depth buffer so tile depth values use
             // the full 24-bit precision instead of only a fraction of it. Higher depth = nearer.
             batcher.SetProjectionDepthRange(-GameObjects.RenderDepth.FarPlane, 0f);
 
             RenderedObjectsCount = 0;
+            if (SkaraCompareActive)
+            {
+                int width = _worldRenderTarget.Width;
+                int height = _worldRenderTarget.Height;
+                int split = Math.Clamp(crop.X + (int)MathF.Round(crop.Width * _skaraDivider), 0, width);
+                DrawSkaraWorldHalf(batcher, new Rectangle(0, 0, split, height), original: true);
+                _skipSkaraLightCollection = split > 0;
+                try
+                {
+                    DrawSkaraWorldHalf(batcher, new Rectangle(split, 0, width - split, height), original: false);
+                }
+                finally
+                {
+                    _skipSkaraLightCollection = false;
+                }
+            }
+            else
+            {
+                DrawWorldObjects(batcher);
+            }
+
+            batcher.SetSampler(null);
+            batcher.SetStencil(null);
+
+            // draw weather (DisableWeather also checked inside Weather.Draw)
+            if (LightingPreview.Weather != PreviewWeather.Server || ProfileManager.CurrentProfile?.DisableWeather != true)
+            {
+                Profiler.EnterContext("Weather");
+                (LightingPreview.Weather == PreviewWeather.Server ? _world.Weather : _previewWeather)
+                    ?.Draw(batcher, 0, 0, MAX_LAYER_DEPTH - 1);
+                Profiler.ExitContext("Weather");
+            }
+
+            //GameController.DrawFlushCounts(batcher, 200, 200);
+
+            // Restore the default projection depth range for all other (non-world) batcher passes.
+            batcher.ResetProjectionDepthRange();
+
+            batcher.End();
+            _surfaceLighting = false;
+
+            // Restore previous render target
+            if (previousRenderTargets != null && previousRenderTargets.Length > 0)
+            {
+                batcher.GraphicsDevice.SetRenderTargets(previousRenderTargets);
+            }
+            else
+            {
+                batcher.GraphicsDevice.SetRenderTarget(null);
+            }
+        }
+
+        private void DrawSkaraWorldHalf(UltimaBatcher2D batcher, Rectangle bounds, bool original)
+        {
+            if (!batcher.ClipBeginViewport(bounds)) return;
+
+            SkaraSample.Hd.DrawOriginal = original;
+            try
+            {
+                DrawWorldObjects(batcher);
+            }
+            finally
+            {
+                SkaraSample.Hd.DrawOriginal = false;
+                batcher.ClipEnd();
+            }
+        }
+
+        private void DrawWorldObjects(UltimaBatcher2D batcher)
+        {
+            bool projectedShadows = LightingPreview.OverrideTime && ProfileManager.CurrentProfile.ShadowsEnabled;
+            _collectSunShadows = projectedShadows;
+            if (projectedShadows)
+            {
+                batcher.SetStencil(_markShadowGround);
+                RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, landOnly: true);
+            }
+
+            batcher.SetStencil(projectedShadows ? _maskShadowObjects : DepthStencilState.Default);
             Profiler.EnterContext("Statics");
-            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics);
+            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, landOnly: projectedShadows ? false : null);
             Profiler.ExitContext("Statics");
             Profiler.EnterContext("Animation");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListAnimations);
@@ -1464,9 +1657,13 @@ namespace ClassicUO.Game.Scenes
 
             if (_renderListTransparentObjects.Count > 0)
             {
-                batcher.SetStencil(DepthStencilState.DepthRead);
+                batcher.SetStencil(projectedShadows ? _maskTransparentShadowObjects : DepthStencilState.DepthRead);
                 RenderedObjectsCount += DrawRenderList(batcher, _renderListTransparentObjects);
             }
+
+            _collectSunShadows = false;
+            if (projectedShadows)
+                DrawSunShadows(batcher);
 
             batcher.SetStencil(null);
 
@@ -1486,41 +1683,17 @@ namespace ClassicUO.Game.Scenes
 
             DrawDragItemPreview(batcher);
 
-            batcher.SetSampler(null);
-            batcher.SetStencil(null);
-
-            // draw weather (DisableWeather also checked inside Weather.Draw)
-            if (ProfileManager.CurrentProfile?.DisableWeather != true)
-            {
-                Profiler.EnterContext("Weather");
-                _world.Weather.Draw(batcher, 0, 0, MAX_LAYER_DEPTH - 1);
-                Profiler.ExitContext("Weather");
-            }
-
-            //GameController.DrawFlushCounts(batcher, 200, 200);
-
-            // Restore the default projection depth range for all other (non-world) batcher passes.
-            batcher.ResetProjectionDepthRange();
-
-            batcher.End();
-
-            // Restore previous render target
-            if (previousRenderTargets != null && previousRenderTargets.Length > 0)
-            {
-                batcher.GraphicsDevice.SetRenderTargets(previousRenderTargets);
-            }
-            else
-            {
-                batcher.GraphicsDevice.SetRenderTarget(null);
-            }
         }
 
-        private int DrawRenderList(UltimaBatcher2D batcher, List<GameObject> renderList)
+        private int DrawRenderList(UltimaBatcher2D batcher, List<GameObject> renderList, bool? landOnly = null)
         {
             int done = 0;
 
             foreach (GameObject obj in renderList)
             {
+                if (landOnly.HasValue && landOnly.Value != (obj is Land))
+                    continue;
+
                 if (obj.Z <= _maxGroundZ)
                 {
                     float depth = obj.CalculateDepthZ();
@@ -1536,7 +1709,7 @@ namespace ClassicUO.Game.Scenes
 
         private bool PrepareLightsRendering(UltimaBatcher2D batcher, ref Matrix matrix)
         {
-            if (!UseLights && !UseAltLights) return false;
+            if (!UseLights && !UseAltLights && !LightingPreview.OverrideLight) return false;
             if (_world.Player.IsDead && ProfileManager.CurrentProfile.EnableBlackWhiteEffect) return false;
             if (_lightRenderTarget == null) return false;
 
@@ -1556,7 +1729,9 @@ namespace ClassicUO.Game.Scenes
 
                 batcher.GraphicsDevice.Clear(
                     ClearOptions.Target,
-                    ProfileManager.CurrentProfile.EnhancedWorldRendering
+                    LightingPreview.OverrideLight
+                        ? new Vector4(LightingPreview.LightColor, 1)
+                        : ProfileManager.CurrentProfile.EnhancedWorldRendering
                         ? new Vector4(lightColor * (.85f + .15f * lightColor), lightColor, Math.Min(1f, lightColor * (1.24f - .24f * lightColor)), 1)
                         : new Vector4(lightColor, lightColor, lightColor, 1),
                     0f,
@@ -1580,7 +1755,7 @@ namespace ClassicUO.Game.Scenes
                 ref LightData l = ref _lights[i];
                 ref readonly SpriteInfo lightInfo = ref Client.Game.UO.Lights.GetLight(l.Id);
 
-                if (lightInfo.Texture == null)
+                if (lightInfo.Texture == null && !l.SkaraBrazier)
                 {
                     continue;
                 }
@@ -1602,6 +1777,22 @@ namespace ClassicUO.Game.Scenes
                 else
                 {
                     hue.Z = 1f;
+                }
+
+                if (LightingPreview.OverrideTime)
+                    hue.Z *= LightingPreview.LocalLightStrength;
+
+                if (l.SkaraBrazier)
+                {
+                    // Apply the custom stamp in the ordinary lightmap. The base
+                    // sprite keeps its Hue, alpha and material shading.
+                    Texture2D stamp = SkaraSample.GetBrazierLight(batcher.GraphicsDevice);
+                    hue.X = 0;
+                    hue.Y = ShaderHueTranslator.SHADER_NONE;
+                    batcher.Draw(stamp, new Vector2(
+                        l.DrawX - 13 - stamp.Width * .5f,
+                        l.DrawY - 6 - stamp.Height * .5f), stamp.Bounds, hue);
+                    continue;
                 }
 
                 hue.X = l.Color;
@@ -1713,8 +1904,8 @@ namespace ClassicUO.Game.Scenes
             // dereference chain per frame for a value that almost never moves.
             int shakeMargin = ScreenOverlayManager.Instance.ViewportShakeMarginPixels;
 
-            int rtWidth = Math.Min((int)Math.Floor(vw * scale) + shakeMargin, MAX_TEXTURE_SIZE);
-            int rtHeight = Math.Min((int)Math.Floor(vh * scale) + shakeMargin, MAX_TEXTURE_SIZE);
+            int rtWidth = Math.Min(WorldCropSize(vw, scale) + shakeMargin, MAX_TEXTURE_SIZE);
+            int rtHeight = Math.Min(WorldCropSize(vh, scale) + shakeMargin, MAX_TEXTURE_SIZE);
 
             // Create/recreate world render target if needed
             if (_worldRenderTarget == null
@@ -1741,6 +1932,10 @@ namespace ClassicUO.Game.Scenes
             }
         }
 
+        private int WorldCropSize(int viewportSize, float zoom) =>
+            _worldRasterScale > 1f ? Math.Clamp(viewportSize, 1, MAX_TEXTURE_SIZE) :
+                Math.Clamp((int)Math.Floor(viewportSize * zoom), 1, MAX_TEXTURE_SIZE);
+
         private void EnsureWorldMatrix(int rtW, int rtH, int vpW, int vpH)
         {
             var vpCenter = new Vector2(vpW * 0.5f, vpH * 0.5f);
@@ -1751,6 +1946,8 @@ namespace ClassicUO.Game.Scenes
             Matrix.CreateTranslation(-camOffset.X, -camOffset.Y, 0f, out Matrix matTrans2);
             Matrix.CreateTranslation(rtCenter.X, rtCenter.Y, 0f, out Matrix matTrans3);
             Matrix.Multiply(ref matTrans1, ref matTrans2, out Matrix temp1);
+            if (_worldRasterScale > 1f)
+                temp1 *= Matrix.CreateScale(_worldRasterScale, _worldRasterScale, 1f);
             Matrix.Multiply(ref temp1, ref matTrans3, out _worldRtMatrix);
         }
 
@@ -1929,7 +2126,7 @@ namespace ClassicUO.Game.Scenes
         {
             public byte Id;
             public ushort Color;
-            public bool IsHue;
+            public bool IsHue, SkaraBrazier;
             public int DrawX,
                 DrawY;
             public ushort WorldX,

@@ -1,0 +1,16 @@
+{
+  "queue": 15,
+  "graphic": 2546,
+  "hex": "09F2",
+  "name": "cut of ribs",
+  "width": 44,
+  "height": 32,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 2265,
+  "alphaLevels": 167,
+  "partialPixels": 714,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09F2/master.jpg"
+}

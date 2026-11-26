@@ -1,0 +1,16 @@
+{
+  "queue": 8,
+  "graphic": 2612,
+  "hex": "0A34",
+  "name": "chest of drawers",
+  "width": 45,
+  "height": 75,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 5382,
+  "alphaLevels": 182,
+  "partialPixels": 1511,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A34/master.jpg"
+}

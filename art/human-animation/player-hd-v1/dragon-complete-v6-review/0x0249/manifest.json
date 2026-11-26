@@ -1,0 +1,8572 @@
+{
+  "graphic": "0x0249",
+  "assetVersion": "6.0.0-dragon-batch-review.1",
+  "runtimeImported": false,
+  "frameCount": 255,
+  "frames": [
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-00.png",
+        "size": [
+          1436,
+          524
+        ],
+        "center": [
+          716,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-00.png",
+        "size": [
+          718,
+          262
+        ],
+        "center": [
+          358,
+          10
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-01.png",
+        "size": [
+          1612,
+          368
+        ],
+        "center": [
+          804,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-01.png",
+        "size": [
+          806,
+          184
+        ],
+        "center": [
+          402,
+          10
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-02.png",
+        "size": [
+          1428,
+          564
+        ],
+        "center": [
+          716,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-02.png",
+        "size": [
+          714,
+          282
+        ],
+        "center": [
+          358,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-03.png",
+        "size": [
+          1092,
+          768
+        ],
+        "center": [
+          544,
+          -352
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-03.png",
+        "size": [
+          546,
+          384
+        ],
+        "center": [
+          272,
+          -176
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-04.png",
+        "size": [
+          868,
+          808
+        ],
+        "center": [
+          432,
+          -380
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-04.png",
+        "size": [
+          434,
+          404
+        ],
+        "center": [
+          216,
+          -190
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-05.png",
+        "size": [
+          948,
+          628
+        ],
+        "center": [
+          472,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-05.png",
+        "size": [
+          474,
+          314
+        ],
+        "center": [
+          236,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-06.png",
+        "size": [
+          1220,
+          416
+        ],
+        "center": [
+          608,
+          28
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-06.png",
+        "size": [
+          610,
+          208
+        ],
+        "center": [
+          304,
+          14
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-07.png",
+        "size": [
+          840,
+          728
+        ],
+        "center": [
+          420,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-07.png",
+        "size": [
+          420,
+          364
+        ],
+        "center": [
+          210,
+          12
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-08.png",
+        "size": [
+          1000,
+          728
+        ],
+        "center": [
+          500,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-08.png",
+        "size": [
+          500,
+          364
+        ],
+        "center": [
+          250,
+          12
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 0,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-0/frame-09.png",
+        "size": [
+          1348,
+          580
+        ],
+        "center": [
+          672,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-0/frame-09.png",
+        "size": [
+          674,
+          290
+        ],
+        "center": [
+          336,
+          12
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-00.png",
+        "size": [
+          1044,
+          720
+        ],
+        "center": [
+          468,
+          72
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-00.png",
+        "size": [
+          522,
+          360
+        ],
+        "center": [
+          234,
+          36
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-01.png",
+        "size": [
+          1152,
+          556
+        ],
+        "center": [
+          604,
+          -48
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-01.png",
+        "size": [
+          576,
+          278
+        ],
+        "center": [
+          302,
+          -24
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-02.png",
+        "size": [
+          1172,
+          712
+        ],
+        "center": [
+          660,
+          -352
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-02.png",
+        "size": [
+          586,
+          356
+        ],
+        "center": [
+          330,
+          -176
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-03.png",
+        "size": [
+          1112,
+          812
+        ],
+        "center": [
+          608,
+          -480
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-03.png",
+        "size": [
+          556,
+          406
+        ],
+        "center": [
+          304,
+          -240
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-04.png",
+        "size": [
+          892,
+          852
+        ],
+        "center": [
+          400,
+          -516
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-04.png",
+        "size": [
+          446,
+          426
+        ],
+        "center": [
+          200,
+          -258
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-05.png",
+        "size": [
+          752,
+          740
+        ],
+        "center": [
+          276,
+          -392
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-05.png",
+        "size": [
+          376,
+          370
+        ],
+        "center": [
+          138,
+          -196
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-06.png",
+        "size": [
+          988,
+          436
+        ],
+        "center": [
+          212,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-06.png",
+        "size": [
+          494,
+          218
+        ],
+        "center": [
+          106,
+          12
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-07.png",
+        "size": [
+          948,
+          740
+        ],
+        "center": [
+          200,
+          64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-07.png",
+        "size": [
+          474,
+          370
+        ],
+        "center": [
+          100,
+          32
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-08.png",
+        "size": [
+          932,
+          792
+        ],
+        "center": [
+          196,
+          64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-08.png",
+        "size": [
+          466,
+          396
+        ],
+        "center": [
+          98,
+          32
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 1,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-1/frame-09.png",
+        "size": [
+          1000,
+          728
+        ],
+        "center": [
+          292,
+          76
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-1/frame-09.png",
+        "size": [
+          500,
+          364
+        ],
+        "center": [
+          146,
+          38
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-00.png",
+        "size": [
+          904,
+          860
+        ],
+        "center": [
+          248,
+          12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-00.png",
+        "size": [
+          452,
+          430
+        ],
+        "center": [
+          124,
+          6
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-01.png",
+        "size": [
+          940,
+          788
+        ],
+        "center": [
+          252,
+          -156
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-01.png",
+        "size": [
+          470,
+          394
+        ],
+        "center": [
+          126,
+          -78
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-02.png",
+        "size": [
+          968,
+          744
+        ],
+        "center": [
+          264,
+          -380
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-02.png",
+        "size": [
+          484,
+          372
+        ],
+        "center": [
+          132,
+          -190
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-03.png",
+        "size": [
+          1052,
+          752
+        ],
+        "center": [
+          348,
+          -444
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-03.png",
+        "size": [
+          526,
+          376
+        ],
+        "center": [
+          174,
+          -222
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-04.png",
+        "size": [
+          952,
+          812
+        ],
+        "center": [
+          260,
+          -520
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-04.png",
+        "size": [
+          476,
+          406
+        ],
+        "center": [
+          130,
+          -260
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-05.png",
+        "size": [
+          944,
+          820
+        ],
+        "center": [
+          260,
+          -504
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-05.png",
+        "size": [
+          472,
+          410
+        ],
+        "center": [
+          130,
+          -252
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-06.png",
+        "size": [
+          956,
+          636
+        ],
+        "center": [
+          260,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-06.png",
+        "size": [
+          478,
+          318
+        ],
+        "center": [
+          130,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-07.png",
+        "size": [
+          972,
+          656
+        ],
+        "center": [
+          256,
+          -8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-07.png",
+        "size": [
+          486,
+          328
+        ],
+        "center": [
+          128,
+          -4
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-08.png",
+        "size": [
+          972,
+          752
+        ],
+        "center": [
+          256,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-08.png",
+        "size": [
+          486,
+          376
+        ],
+        "center": [
+          128,
+          0
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 2,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-00/direction-2/frame-09.png",
+        "size": [
+          952,
+          792
+        ],
+        "center": [
+          248,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-2/frame-09.png",
+        "size": [
+          476,
+          396
+        ],
+        "center": [
+          124,
+          2
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-00.png",
+        "size": [
+          996,
+          924
+        ],
+        "center": [
+          492,
+          -164
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-00.png",
+        "size": [
+          498,
+          462
+        ],
+        "center": [
+          246,
+          -82
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-01.png",
+        "size": [
+          1128,
+          708
+        ],
+        "center": [
+          656,
+          -160
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-01.png",
+        "size": [
+          564,
+          354
+        ],
+        "center": [
+          328,
+          -80
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-02.png",
+        "size": [
+          1156,
+          548
+        ],
+        "center": [
+          708,
+          -164
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-02.png",
+        "size": [
+          578,
+          274
+        ],
+        "center": [
+          354,
+          -82
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-03.png",
+        "size": [
+          1108,
+          552
+        ],
+        "center": [
+          660,
+          -220
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-03.png",
+        "size": [
+          554,
+          276
+        ],
+        "center": [
+          330,
+          -110
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-04.png",
+        "size": [
+          916,
+          660
+        ],
+        "center": [
+          476,
+          -368
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-04.png",
+        "size": [
+          458,
+          330
+        ],
+        "center": [
+          238,
+          -184
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-05.png",
+        "size": [
+          764,
+          748
+        ],
+        "center": [
+          328,
+          -468
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-05.png",
+        "size": [
+          382,
+          374
+        ],
+        "center": [
+          164,
+          -234
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-06.png",
+        "size": [
+          976,
+          628
+        ],
+        "center": [
+          244,
+          -316
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-06.png",
+        "size": [
+          488,
+          314
+        ],
+        "center": [
+          122,
+          -158
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-07.png",
+        "size": [
+          952,
+          544
+        ],
+        "center": [
+          228,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-07.png",
+        "size": [
+          476,
+          272
+        ],
+        "center": [
+          114,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-08.png",
+        "size": [
+          932,
+          660
+        ],
+        "center": [
+          224,
+          -140
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-08.png",
+        "size": [
+          466,
+          330
+        ],
+        "center": [
+          112,
+          -70
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 3,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-3/frame-09.png",
+        "size": [
+          968,
+          756
+        ],
+        "center": [
+          320,
+          -140
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-3/frame-09.png",
+        "size": [
+          484,
+          378
+        ],
+        "center": [
+          160,
+          -70
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-00.png",
+        "size": [
+          1436,
+          744
+        ],
+        "center": [
+          708,
+          -248
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-00.png",
+        "size": [
+          718,
+          372
+        ],
+        "center": [
+          354,
+          -124
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-01.png",
+        "size": [
+          1596,
+          596
+        ],
+        "center": [
+          796,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-01.png",
+        "size": [
+          798,
+          298
+        ],
+        "center": [
+          398,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-02.png",
+        "size": [
+          1392,
+          588
+        ],
+        "center": [
+          692,
+          -256
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-02.png",
+        "size": [
+          696,
+          294
+        ],
+        "center": [
+          346,
+          -128
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-03.png",
+        "size": [
+          1052,
+          584
+        ],
+        "center": [
+          524,
+          -260
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-03.png",
+        "size": [
+          526,
+          292
+        ],
+        "center": [
+          262,
+          -130
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-04.png",
+        "size": [
+          852,
+          564
+        ],
+        "center": [
+          432,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-04.png",
+        "size": [
+          426,
+          282
+        ],
+        "center": [
+          216,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-05.png",
+        "size": [
+          948,
+          628
+        ],
+        "center": [
+          472,
+          -324
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-05.png",
+        "size": [
+          474,
+          314
+        ],
+        "center": [
+          236,
+          -162
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-06.png",
+        "size": [
+          1260,
+          552
+        ],
+        "center": [
+          628,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-06.png",
+        "size": [
+          630,
+          276
+        ],
+        "center": [
+          314,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-07.png",
+        "size": [
+          876,
+          564
+        ],
+        "center": [
+          428,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-07.png",
+        "size": [
+          438,
+          282
+        ],
+        "center": [
+          214,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-08.png",
+        "size": [
+          1040,
+          564
+        ],
+        "center": [
+          504,
+          -236
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-08.png",
+        "size": [
+          520,
+          282
+        ],
+        "center": [
+          252,
+          -118
+        ]
+      }
+    },
+    {
+      "group": 0,
+      "direction": 4,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-00/direction-4/frame-09.png",
+        "size": [
+          1372,
+          584
+        ],
+        "center": [
+          672,
+          -224
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-00/direction-4/frame-09.png",
+        "size": [
+          686,
+          292
+        ],
+        "center": [
+          336,
+          -112
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-00.png",
+        "size": [
+          1436,
+          524
+        ],
+        "center": [
+          716,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-00.png",
+        "size": [
+          718,
+          262
+        ],
+        "center": [
+          358,
+          10
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-01.png",
+        "size": [
+          1612,
+          368
+        ],
+        "center": [
+          804,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-01.png",
+        "size": [
+          806,
+          184
+        ],
+        "center": [
+          402,
+          10
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-02.png",
+        "size": [
+          1428,
+          564
+        ],
+        "center": [
+          716,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-02.png",
+        "size": [
+          714,
+          282
+        ],
+        "center": [
+          358,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-03.png",
+        "size": [
+          1092,
+          768
+        ],
+        "center": [
+          544,
+          -352
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-03.png",
+        "size": [
+          546,
+          384
+        ],
+        "center": [
+          272,
+          -176
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-04.png",
+        "size": [
+          868,
+          808
+        ],
+        "center": [
+          432,
+          -380
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-04.png",
+        "size": [
+          434,
+          404
+        ],
+        "center": [
+          216,
+          -190
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-05.png",
+        "size": [
+          948,
+          628
+        ],
+        "center": [
+          472,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-05.png",
+        "size": [
+          474,
+          314
+        ],
+        "center": [
+          236,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-06.png",
+        "size": [
+          1220,
+          416
+        ],
+        "center": [
+          608,
+          28
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-06.png",
+        "size": [
+          610,
+          208
+        ],
+        "center": [
+          304,
+          14
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-07.png",
+        "size": [
+          840,
+          728
+        ],
+        "center": [
+          420,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-07.png",
+        "size": [
+          420,
+          364
+        ],
+        "center": [
+          210,
+          12
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-08.png",
+        "size": [
+          1000,
+          728
+        ],
+        "center": [
+          500,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-08.png",
+        "size": [
+          500,
+          364
+        ],
+        "center": [
+          250,
+          12
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 0,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-0/frame-09.png",
+        "size": [
+          1348,
+          580
+        ],
+        "center": [
+          672,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-0/frame-09.png",
+        "size": [
+          674,
+          290
+        ],
+        "center": [
+          336,
+          12
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-00.png",
+        "size": [
+          1044,
+          720
+        ],
+        "center": [
+          468,
+          72
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-00.png",
+        "size": [
+          522,
+          360
+        ],
+        "center": [
+          234,
+          36
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-01.png",
+        "size": [
+          1152,
+          556
+        ],
+        "center": [
+          604,
+          -48
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-01.png",
+        "size": [
+          576,
+          278
+        ],
+        "center": [
+          302,
+          -24
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-02.png",
+        "size": [
+          1172,
+          712
+        ],
+        "center": [
+          660,
+          -352
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-02.png",
+        "size": [
+          586,
+          356
+        ],
+        "center": [
+          330,
+          -176
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-03.png",
+        "size": [
+          1112,
+          812
+        ],
+        "center": [
+          608,
+          -480
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-03.png",
+        "size": [
+          556,
+          406
+        ],
+        "center": [
+          304,
+          -240
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-04.png",
+        "size": [
+          892,
+          852
+        ],
+        "center": [
+          400,
+          -516
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-04.png",
+        "size": [
+          446,
+          426
+        ],
+        "center": [
+          200,
+          -258
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-05.png",
+        "size": [
+          752,
+          740
+        ],
+        "center": [
+          276,
+          -392
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-05.png",
+        "size": [
+          376,
+          370
+        ],
+        "center": [
+          138,
+          -196
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-06.png",
+        "size": [
+          988,
+          436
+        ],
+        "center": [
+          212,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-06.png",
+        "size": [
+          494,
+          218
+        ],
+        "center": [
+          106,
+          12
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-07.png",
+        "size": [
+          948,
+          740
+        ],
+        "center": [
+          200,
+          64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-07.png",
+        "size": [
+          474,
+          370
+        ],
+        "center": [
+          100,
+          32
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-08.png",
+        "size": [
+          932,
+          792
+        ],
+        "center": [
+          196,
+          64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-08.png",
+        "size": [
+          466,
+          396
+        ],
+        "center": [
+          98,
+          32
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 1,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-1/frame-09.png",
+        "size": [
+          1000,
+          728
+        ],
+        "center": [
+          292,
+          76
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-1/frame-09.png",
+        "size": [
+          500,
+          364
+        ],
+        "center": [
+          146,
+          38
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-00.png",
+        "size": [
+          904,
+          860
+        ],
+        "center": [
+          248,
+          12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-00.png",
+        "size": [
+          452,
+          430
+        ],
+        "center": [
+          124,
+          6
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-01.png",
+        "size": [
+          940,
+          788
+        ],
+        "center": [
+          252,
+          -156
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-01.png",
+        "size": [
+          470,
+          394
+        ],
+        "center": [
+          126,
+          -78
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-02.png",
+        "size": [
+          968,
+          744
+        ],
+        "center": [
+          264,
+          -380
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-02.png",
+        "size": [
+          484,
+          372
+        ],
+        "center": [
+          132,
+          -190
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-03.png",
+        "size": [
+          1052,
+          752
+        ],
+        "center": [
+          348,
+          -444
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-03.png",
+        "size": [
+          526,
+          376
+        ],
+        "center": [
+          174,
+          -222
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-04.png",
+        "size": [
+          952,
+          812
+        ],
+        "center": [
+          260,
+          -520
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-04.png",
+        "size": [
+          476,
+          406
+        ],
+        "center": [
+          130,
+          -260
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-05.png",
+        "size": [
+          944,
+          820
+        ],
+        "center": [
+          260,
+          -504
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-05.png",
+        "size": [
+          472,
+          410
+        ],
+        "center": [
+          130,
+          -252
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-06.png",
+        "size": [
+          956,
+          636
+        ],
+        "center": [
+          260,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-06.png",
+        "size": [
+          478,
+          318
+        ],
+        "center": [
+          130,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-07.png",
+        "size": [
+          972,
+          656
+        ],
+        "center": [
+          256,
+          -8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-07.png",
+        "size": [
+          486,
+          328
+        ],
+        "center": [
+          128,
+          -4
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-08.png",
+        "size": [
+          972,
+          752
+        ],
+        "center": [
+          256,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-08.png",
+        "size": [
+          486,
+          376
+        ],
+        "center": [
+          128,
+          0
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 2,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [
+        0,
+        2,
+        5,
+        8
+      ],
+      "4x": {
+        "file": "frames-4x/group-01/direction-2/frame-09.png",
+        "size": [
+          952,
+          792
+        ],
+        "center": [
+          248,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-2/frame-09.png",
+        "size": [
+          476,
+          396
+        ],
+        "center": [
+          124,
+          2
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-00.png",
+        "size": [
+          996,
+          924
+        ],
+        "center": [
+          492,
+          -164
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-00.png",
+        "size": [
+          498,
+          462
+        ],
+        "center": [
+          246,
+          -82
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-01.png",
+        "size": [
+          1128,
+          708
+        ],
+        "center": [
+          656,
+          -160
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-01.png",
+        "size": [
+          564,
+          354
+        ],
+        "center": [
+          328,
+          -80
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-02.png",
+        "size": [
+          1156,
+          548
+        ],
+        "center": [
+          708,
+          -164
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-02.png",
+        "size": [
+          578,
+          274
+        ],
+        "center": [
+          354,
+          -82
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-03.png",
+        "size": [
+          1108,
+          552
+        ],
+        "center": [
+          660,
+          -220
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-03.png",
+        "size": [
+          554,
+          276
+        ],
+        "center": [
+          330,
+          -110
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-04.png",
+        "size": [
+          916,
+          660
+        ],
+        "center": [
+          476,
+          -368
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-04.png",
+        "size": [
+          458,
+          330
+        ],
+        "center": [
+          238,
+          -184
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-05.png",
+        "size": [
+          764,
+          748
+        ],
+        "center": [
+          328,
+          -468
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-05.png",
+        "size": [
+          382,
+          374
+        ],
+        "center": [
+          164,
+          -234
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-06.png",
+        "size": [
+          976,
+          628
+        ],
+        "center": [
+          244,
+          -316
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-06.png",
+        "size": [
+          488,
+          314
+        ],
+        "center": [
+          122,
+          -158
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-07.png",
+        "size": [
+          952,
+          544
+        ],
+        "center": [
+          228,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-07.png",
+        "size": [
+          476,
+          272
+        ],
+        "center": [
+          114,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-08.png",
+        "size": [
+          932,
+          660
+        ],
+        "center": [
+          224,
+          -140
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-08.png",
+        "size": [
+          466,
+          330
+        ],
+        "center": [
+          112,
+          -70
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 3,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-3/frame-09.png",
+        "size": [
+          968,
+          756
+        ],
+        "center": [
+          320,
+          -140
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-3/frame-09.png",
+        "size": [
+          484,
+          378
+        ],
+        "center": [
+          160,
+          -70
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-00.png",
+        "size": [
+          1436,
+          744
+        ],
+        "center": [
+          708,
+          -248
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-00.png",
+        "size": [
+          718,
+          372
+        ],
+        "center": [
+          354,
+          -124
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "cruise",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-01.png",
+        "size": [
+          1596,
+          596
+        ],
+        "center": [
+          796,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-01.png",
+        "size": [
+          798,
+          298
+        ],
+        "center": [
+          398,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-02.png",
+        "size": [
+          1392,
+          588
+        ],
+        "center": [
+          692,
+          -256
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-02.png",
+        "size": [
+          696,
+          294
+        ],
+        "center": [
+          346,
+          -128
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-03.png",
+        "size": [
+          1052,
+          584
+        ],
+        "center": [
+          524,
+          -260
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-03.png",
+        "size": [
+          526,
+          292
+        ],
+        "center": [
+          262,
+          -130
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-04.png",
+        "size": [
+          852,
+          564
+        ],
+        "center": [
+          432,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-04.png",
+        "size": [
+          426,
+          282
+        ],
+        "center": [
+          216,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-05.png",
+        "size": [
+          948,
+          628
+        ],
+        "center": [
+          472,
+          -324
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-05.png",
+        "size": [
+          474,
+          314
+        ],
+        "center": [
+          236,
+          -162
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 6,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-06.png",
+        "size": [
+          1260,
+          552
+        ],
+        "center": [
+          628,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-06.png",
+        "size": [
+          630,
+          276
+        ],
+        "center": [
+          314,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 7,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-07.png",
+        "size": [
+          876,
+          564
+        ],
+        "center": [
+          428,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-07.png",
+        "size": [
+          438,
+          282
+        ],
+        "center": [
+          214,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 8,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-08.png",
+        "size": [
+          1040,
+          564
+        ],
+        "center": [
+          504,
+          -236
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-08.png",
+        "size": [
+          520,
+          282
+        ],
+        "center": [
+          252,
+          -118
+        ]
+      }
+    },
+    {
+      "group": 1,
+      "direction": 4,
+      "frame": 9,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "cruise"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-01/direction-4/frame-09.png",
+        "size": [
+          1372,
+          584
+        ],
+        "center": [
+          672,
+          -224
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-01/direction-4/frame-09.png",
+        "size": [
+          686,
+          292
+        ],
+        "center": [
+          336,
+          -112
+        ]
+      }
+    },
+    {
+      "group": 2,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-02/direction-0/frame-00.png",
+        "size": [
+          1220,
+          416
+        ],
+        "center": [
+          608,
+          28
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-02/direction-0/frame-00.png",
+        "size": [
+          610,
+          208
+        ],
+        "center": [
+          304,
+          14
+        ]
+      }
+    },
+    {
+      "group": 2,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-02/direction-1/frame-00.png",
+        "size": [
+          988,
+          436
+        ],
+        "center": [
+          212,
+          24
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-02/direction-1/frame-00.png",
+        "size": [
+          494,
+          218
+        ],
+        "center": [
+          106,
+          12
+        ]
+      }
+    },
+    {
+      "group": 2,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-02/direction-2/frame-00.png",
+        "size": [
+          956,
+          636
+        ],
+        "center": [
+          260,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-02/direction-2/frame-00.png",
+        "size": [
+          478,
+          318
+        ],
+        "center": [
+          130,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 2,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-02/direction-3/frame-00.png",
+        "size": [
+          976,
+          628
+        ],
+        "center": [
+          244,
+          -316
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-02/direction-3/frame-00.png",
+        "size": [
+          488,
+          314
+        ],
+        "center": [
+          122,
+          -158
+        ]
+      }
+    },
+    {
+      "group": 2,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-02/direction-4/frame-00.png",
+        "size": [
+          1260,
+          552
+        ],
+        "center": [
+          628,
+          -244
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-02/direction-4/frame-00.png",
+        "size": [
+          630,
+          276
+        ],
+        "center": [
+          314,
+          -122
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-0/frame-00.png",
+        "size": [
+          436,
+          552
+        ],
+        "center": [
+          240,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-0/frame-00.png",
+        "size": [
+          218,
+          276
+        ],
+        "center": [
+          120,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-0/frame-01.png",
+        "size": [
+          600,
+          600
+        ],
+        "center": [
+          300,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-0/frame-01.png",
+        "size": [
+          300,
+          300
+        ],
+        "center": [
+          150,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-0/frame-02.png",
+        "size": [
+          516,
+          548
+        ],
+        "center": [
+          252,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-0/frame-02.png",
+        "size": [
+          258,
+          274
+        ],
+        "center": [
+          126,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-0/frame-03.png",
+        "size": [
+          436,
+          536
+        ],
+        "center": [
+          228,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-0/frame-03.png",
+        "size": [
+          218,
+          268
+        ],
+        "center": [
+          114,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-0/frame-04.png",
+        "size": [
+          364,
+          532
+        ],
+        "center": [
+          204,
+          -32
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-0/frame-04.png",
+        "size": [
+          182,
+          266
+        ],
+        "center": [
+          102,
+          -16
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-1/frame-00.png",
+        "size": [
+          692,
+          560
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-1/frame-00.png",
+        "size": [
+          346,
+          280
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-1/frame-01.png",
+        "size": [
+          760,
+          620
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-1/frame-01.png",
+        "size": [
+          380,
+          310
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-1/frame-02.png",
+        "size": [
+          724,
+          564
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-1/frame-02.png",
+        "size": [
+          362,
+          282
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-1/frame-03.png",
+        "size": [
+          692,
+          552
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-1/frame-03.png",
+        "size": [
+          346,
+          276
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-1/frame-04.png",
+        "size": [
+          644,
+          548
+        ],
+        "center": [
+          232,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-1/frame-04.png",
+        "size": [
+          322,
+          274
+        ],
+        "center": [
+          116,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-2/frame-00.png",
+        "size": [
+          772,
+          556
+        ],
+        "center": [
+          212,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-2/frame-00.png",
+        "size": [
+          386,
+          278
+        ],
+        "center": [
+          106,
+          2
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-2/frame-01.png",
+        "size": [
+          740,
+          564
+        ],
+        "center": [
+          204,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-2/frame-01.png",
+        "size": [
+          370,
+          282
+        ],
+        "center": [
+          102,
+          2
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-2/frame-02.png",
+        "size": [
+          684,
+          552
+        ],
+        "center": [
+          192,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-2/frame-02.png",
+        "size": [
+          342,
+          276
+        ],
+        "center": [
+          96,
+          2
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-2/frame-03.png",
+        "size": [
+          740,
+          556
+        ],
+        "center": [
+          204,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-2/frame-03.png",
+        "size": [
+          370,
+          278
+        ],
+        "center": [
+          102,
+          2
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-2/frame-04.png",
+        "size": [
+          772,
+          556
+        ],
+        "center": [
+          212,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-2/frame-04.png",
+        "size": [
+          386,
+          278
+        ],
+        "center": [
+          106,
+          2
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-3/frame-00.png",
+        "size": [
+          628,
+          644
+        ],
+        "center": [
+          152,
+          -80
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-3/frame-00.png",
+        "size": [
+          314,
+          322
+        ],
+        "center": [
+          76,
+          -40
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-3/frame-01.png",
+        "size": [
+          680,
+          652
+        ],
+        "center": [
+          148,
+          -88
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-3/frame-01.png",
+        "size": [
+          340,
+          326
+        ],
+        "center": [
+          74,
+          -44
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-3/frame-02.png",
+        "size": [
+          648,
+          644
+        ],
+        "center": [
+          148,
+          -88
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-3/frame-02.png",
+        "size": [
+          324,
+          322
+        ],
+        "center": [
+          74,
+          -44
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-3/frame-03.png",
+        "size": [
+          616,
+          648
+        ],
+        "center": [
+          148,
+          -88
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-3/frame-03.png",
+        "size": [
+          308,
+          324
+        ],
+        "center": [
+          74,
+          -44
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-3/frame-04.png",
+        "size": [
+          604,
+          644
+        ],
+        "center": [
+          152,
+          -80
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-3/frame-04.png",
+        "size": [
+          302,
+          322
+        ],
+        "center": [
+          76,
+          -40
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-4/frame-00.png",
+        "size": [
+          452,
+          720
+        ],
+        "center": [
+          196,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-4/frame-00.png",
+        "size": [
+          226,
+          360
+        ],
+        "center": [
+          98,
+          -92
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-4/frame-01.png",
+        "size": [
+          624,
+          720
+        ],
+        "center": [
+          304,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-4/frame-01.png",
+        "size": [
+          312,
+          360
+        ],
+        "center": [
+          152,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-4/frame-02.png",
+        "size": [
+          540,
+          692
+        ],
+        "center": [
+          268,
+          -176
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-4/frame-02.png",
+        "size": [
+          270,
+          346
+        ],
+        "center": [
+          134,
+          -88
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-4/frame-03.png",
+        "size": [
+          452,
+          712
+        ],
+        "center": [
+          208,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-4/frame-03.png",
+        "size": [
+          226,
+          356
+        ],
+        "center": [
+          104,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 3,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-03/direction-4/frame-04.png",
+        "size": [
+          376,
+          716
+        ],
+        "center": [
+          156,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-03/direction-4/frame-04.png",
+        "size": [
+          188,
+          358
+        ],
+        "center": [
+          78,
+          -92
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-0/frame-00.png",
+        "size": [
+          316,
+          500
+        ],
+        "center": [
+          172,
+          28
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-0/frame-00.png",
+        "size": [
+          158,
+          250
+        ],
+        "center": [
+          86,
+          14
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-0/frame-01.png",
+        "size": [
+          940,
+          428
+        ],
+        "center": [
+          480,
+          76
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-0/frame-01.png",
+        "size": [
+          470,
+          214
+        ],
+        "center": [
+          240,
+          38
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-0/frame-02.png",
+        "size": [
+          924,
+          504
+        ],
+        "center": [
+          452,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-0/frame-02.png",
+        "size": [
+          462,
+          252
+        ],
+        "center": [
+          226,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-0/frame-03.png",
+        "size": [
+          372,
+          524
+        ],
+        "center": [
+          192,
+          -76
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-0/frame-03.png",
+        "size": [
+          186,
+          262
+        ],
+        "center": [
+          96,
+          -38
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-1/frame-00.png",
+        "size": [
+          628,
+          528
+        ],
+        "center": [
+          216,
+          32
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-1/frame-00.png",
+        "size": [
+          314,
+          264
+        ],
+        "center": [
+          108,
+          16
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-1/frame-01.png",
+        "size": [
+          728,
+          512
+        ],
+        "center": [
+          188,
+          52
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-1/frame-01.png",
+        "size": [
+          364,
+          256
+        ],
+        "center": [
+          94,
+          26
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-1/frame-02.png",
+        "size": [
+          880,
+          672
+        ],
+        "center": [
+          464,
+          -124
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-1/frame-02.png",
+        "size": [
+          440,
+          336
+        ],
+        "center": [
+          232,
+          -62
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-1/frame-03.png",
+        "size": [
+          688,
+          512
+        ],
+        "center": [
+          320,
+          -4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-1/frame-03.png",
+        "size": [
+          344,
+          256
+        ],
+        "center": [
+          160,
+          -2
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-2/frame-00.png",
+        "size": [
+          776,
+          560
+        ],
+        "center": [
+          176,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-2/frame-00.png",
+        "size": [
+          388,
+          280
+        ],
+        "center": [
+          88,
+          8
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-2/frame-01.png",
+        "size": [
+          796,
+          684
+        ],
+        "center": [
+          176,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-2/frame-01.png",
+        "size": [
+          398,
+          342
+        ],
+        "center": [
+          88,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-2/frame-02.png",
+        "size": [
+          808,
+          708
+        ],
+        "center": [
+          204,
+          -132
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-2/frame-02.png",
+        "size": [
+          404,
+          354
+        ],
+        "center": [
+          102,
+          -66
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-2/frame-03.png",
+        "size": [
+          976,
+          524
+        ],
+        "center": [
+          424,
+          16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-2/frame-03.png",
+        "size": [
+          488,
+          262
+        ],
+        "center": [
+          212,
+          8
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-3/frame-00.png",
+        "size": [
+          588,
+          692
+        ],
+        "center": [
+          140,
+          -128
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-3/frame-00.png",
+        "size": [
+          294,
+          346
+        ],
+        "center": [
+          70,
+          -64
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-3/frame-01.png",
+        "size": [
+          672,
+          720
+        ],
+        "center": [
+          152,
+          -160
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-3/frame-01.png",
+        "size": [
+          336,
+          360
+        ],
+        "center": [
+          76,
+          -80
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-3/frame-02.png",
+        "size": [
+          900,
+          704
+        ],
+        "center": [
+          456,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-3/frame-02.png",
+        "size": [
+          450,
+          352
+        ],
+        "center": [
+          228,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-3/frame-03.png",
+        "size": [
+          704,
+          640
+        ],
+        "center": [
+          288,
+          -116
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-3/frame-03.png",
+        "size": [
+          352,
+          320
+        ],
+        "center": [
+          144,
+          -58
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-4/frame-00.png",
+        "size": [
+          324,
+          748
+        ],
+        "center": [
+          140,
+          -220
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-4/frame-00.png",
+        "size": [
+          162,
+          374
+        ],
+        "center": [
+          70,
+          -110
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-4/frame-01.png",
+        "size": [
+          956,
+          748
+        ],
+        "center": [
+          460,
+          -252
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-4/frame-01.png",
+        "size": [
+          478,
+          374
+        ],
+        "center": [
+          230,
+          -126
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-4/frame-02.png",
+        "size": [
+          912,
+          740
+        ],
+        "center": [
+          460,
+          -248
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-4/frame-02.png",
+        "size": [
+          456,
+          370
+        ],
+        "center": [
+          230,
+          -124
+        ]
+      }
+    },
+    {
+      "group": 4,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-04/direction-4/frame-03.png",
+        "size": [
+          368,
+          680
+        ],
+        "center": [
+          172,
+          -208
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-04/direction-4/frame-03.png",
+        "size": [
+          184,
+          340
+        ],
+        "center": [
+          86,
+          -104
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-0/frame-00.png",
+        "size": [
+          1276,
+          544
+        ],
+        "center": [
+          712,
+          -44
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-0/frame-00.png",
+        "size": [
+          638,
+          272
+        ],
+        "center": [
+          356,
+          -22
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-0/frame-01.png",
+        "size": [
+          948,
+          612
+        ],
+        "center": [
+          640,
+          -108
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-0/frame-01.png",
+        "size": [
+          474,
+          306
+        ],
+        "center": [
+          320,
+          -54
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-0/frame-02.png",
+        "size": [
+          596,
+          576
+        ],
+        "center": [
+          468,
+          -168
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-0/frame-02.png",
+        "size": [
+          298,
+          288
+        ],
+        "center": [
+          234,
+          -84
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-0/frame-03.png",
+        "size": [
+          700,
+          540
+        ],
+        "center": [
+          284,
+          -120
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-0/frame-03.png",
+        "size": [
+          350,
+          270
+        ],
+        "center": [
+          142,
+          -60
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-0/frame-04.png",
+        "size": [
+          904,
+          520
+        ],
+        "center": [
+          332,
+          -72
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-0/frame-04.png",
+        "size": [
+          452,
+          260
+        ],
+        "center": [
+          166,
+          -36
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-1/frame-00.png",
+        "size": [
+          1080,
+          604
+        ],
+        "center": [
+          628,
+          -32
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-1/frame-00.png",
+        "size": [
+          540,
+          302
+        ],
+        "center": [
+          314,
+          -16
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-1/frame-01.png",
+        "size": [
+          960,
+          688
+        ],
+        "center": [
+          640,
+          -88
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-1/frame-01.png",
+        "size": [
+          480,
+          344
+        ],
+        "center": [
+          320,
+          -44
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-1/frame-02.png",
+        "size": [
+          816,
+          684
+        ],
+        "center": [
+          556,
+          -172
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-1/frame-02.png",
+        "size": [
+          408,
+          342
+        ],
+        "center": [
+          278,
+          -86
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-1/frame-03.png",
+        "size": [
+          792,
+          684
+        ],
+        "center": [
+          444,
+          -160
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-1/frame-03.png",
+        "size": [
+          396,
+          342
+        ],
+        "center": [
+          222,
+          -80
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-1/frame-04.png",
+        "size": [
+          744,
+          636
+        ],
+        "center": [
+          452,
+          -152
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-1/frame-04.png",
+        "size": [
+          372,
+          318
+        ],
+        "center": [
+          226,
+          -76
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-2/frame-00.png",
+        "size": [
+          1016,
+          696
+        ],
+        "center": [
+          404,
+          -16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-2/frame-00.png",
+        "size": [
+          508,
+          348
+        ],
+        "center": [
+          202,
+          -8
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-2/frame-01.png",
+        "size": [
+          1044,
+          704
+        ],
+        "center": [
+          472,
+          -84
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-2/frame-01.png",
+        "size": [
+          522,
+          352
+        ],
+        "center": [
+          236,
+          -42
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-2/frame-02.png",
+        "size": [
+          1004,
+          652
+        ],
+        "center": [
+          528,
+          -136
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-2/frame-02.png",
+        "size": [
+          502,
+          326
+        ],
+        "center": [
+          264,
+          -68
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-2/frame-03.png",
+        "size": [
+          980,
+          676
+        ],
+        "center": [
+          484,
+          -84
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-2/frame-03.png",
+        "size": [
+          490,
+          338
+        ],
+        "center": [
+          242,
+          -42
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-2/frame-04.png",
+        "size": [
+          872,
+          728
+        ],
+        "center": [
+          448,
+          -104
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-2/frame-04.png",
+        "size": [
+          436,
+          364
+        ],
+        "center": [
+          224,
+          -52
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-3/frame-00.png",
+        "size": [
+          964,
+          756
+        ],
+        "center": [
+          644,
+          -144
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-3/frame-00.png",
+        "size": [
+          482,
+          378
+        ],
+        "center": [
+          322,
+          -72
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-3/frame-01.png",
+        "size": [
+          872,
+          704
+        ],
+        "center": [
+          632,
+          -136
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-3/frame-01.png",
+        "size": [
+          436,
+          352
+        ],
+        "center": [
+          316,
+          -68
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-3/frame-02.png",
+        "size": [
+          820,
+          688
+        ],
+        "center": [
+          540,
+          -132
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-3/frame-02.png",
+        "size": [
+          410,
+          344
+        ],
+        "center": [
+          270,
+          -66
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "rest",
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-3/frame-03.png",
+        "size": [
+          868,
+          660
+        ],
+        "center": [
+          452,
+          -124
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-3/frame-03.png",
+        "size": [
+          434,
+          330
+        ],
+        "center": [
+          226,
+          -62
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-3/frame-04.png",
+        "size": [
+          752,
+          652
+        ],
+        "center": [
+          448,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-3/frame-04.png",
+        "size": [
+          376,
+          326
+        ],
+        "center": [
+          224,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-4/frame-00.png",
+        "size": [
+          1248,
+          720
+        ],
+        "center": [
+          692,
+          -180
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-4/frame-00.png",
+        "size": [
+          624,
+          360
+        ],
+        "center": [
+          346,
+          -90
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "wings-raised",
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-4/frame-01.png",
+        "size": [
+          924,
+          712
+        ],
+        "center": [
+          616,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-4/frame-01.png",
+        "size": [
+          462,
+          356
+        ],
+        "center": [
+          308,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-4/frame-02.png",
+        "size": [
+          580,
+          712
+        ],
+        "center": [
+          460,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-4/frame-02.png",
+        "size": [
+          290,
+          356
+        ],
+        "center": [
+          230,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-4/frame-03.png",
+        "size": [
+          684,
+          704
+        ],
+        "center": [
+          296,
+          -196
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-4/frame-03.png",
+        "size": [
+          342,
+          352
+        ],
+        "center": [
+          148,
+          -98
+        ]
+      }
+    },
+    {
+      "group": 5,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-05/direction-4/frame-04.png",
+        "size": [
+          904,
+          700
+        ],
+        "center": [
+          352,
+          -192
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-05/direction-4/frame-04.png",
+        "size": [
+          452,
+          350
+        ],
+        "center": [
+          176,
+          -96
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-0/frame-00.png",
+        "size": [
+          404,
+          588
+        ],
+        "center": [
+          244,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-0/frame-00.png",
+        "size": [
+          202,
+          294
+        ],
+        "center": [
+          122,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-0/frame-01.png",
+        "size": [
+          472,
+          752
+        ],
+        "center": [
+          300,
+          -56
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-0/frame-01.png",
+        "size": [
+          236,
+          376
+        ],
+        "center": [
+          150,
+          -28
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-0/frame-02.png",
+        "size": [
+          444,
+          692
+        ],
+        "center": [
+          284,
+          -64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-0/frame-02.png",
+        "size": [
+          222,
+          346
+        ],
+        "center": [
+          142,
+          -32
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-0/frame-03.png",
+        "size": [
+          400,
+          620
+        ],
+        "center": [
+          256,
+          -64
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-0/frame-03.png",
+        "size": [
+          200,
+          310
+        ],
+        "center": [
+          128,
+          -32
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-0/frame-04.png",
+        "size": [
+          352,
+          540
+        ],
+        "center": [
+          212,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-0/frame-04.png",
+        "size": [
+          176,
+          270
+        ],
+        "center": [
+          106,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-1/frame-00.png",
+        "size": [
+          688,
+          560
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-1/frame-00.png",
+        "size": [
+          344,
+          280
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-1/frame-01.png",
+        "size": [
+          732,
+          660
+        ],
+        "center": [
+          252,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-1/frame-01.png",
+        "size": [
+          366,
+          330
+        ],
+        "center": [
+          126,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-1/frame-02.png",
+        "size": [
+          716,
+          604
+        ],
+        "center": [
+          260,
+          -16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-1/frame-02.png",
+        "size": [
+          358,
+          302
+        ],
+        "center": [
+          130,
+          -8
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-1/frame-03.png",
+        "size": [
+          688,
+          552
+        ],
+        "center": [
+          268,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-1/frame-03.png",
+        "size": [
+          344,
+          276
+        ],
+        "center": [
+          134,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-1/frame-04.png",
+        "size": [
+          640,
+          532
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-1/frame-04.png",
+        "size": [
+          320,
+          266
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-2/frame-00.png",
+        "size": [
+          844,
+          536
+        ],
+        "center": [
+          288,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-2/frame-00.png",
+        "size": [
+          422,
+          268
+        ],
+        "center": [
+          144,
+          2
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-2/frame-01.png",
+        "size": [
+          876,
+          560
+        ],
+        "center": [
+          344,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-2/frame-01.png",
+        "size": [
+          438,
+          280
+        ],
+        "center": [
+          172,
+          2
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-2/frame-02.png",
+        "size": [
+          888,
+          532
+        ],
+        "center": [
+          352,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-2/frame-02.png",
+        "size": [
+          444,
+          266
+        ],
+        "center": [
+          176,
+          2
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-2/frame-03.png",
+        "size": [
+          896,
+          524
+        ],
+        "center": [
+          360,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-2/frame-03.png",
+        "size": [
+          448,
+          262
+        ],
+        "center": [
+          180,
+          2
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-2/frame-04.png",
+        "size": [
+          848,
+          540
+        ],
+        "center": [
+          300,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-2/frame-04.png",
+        "size": [
+          424,
+          270
+        ],
+        "center": [
+          150,
+          2
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-3/frame-00.png",
+        "size": [
+          704,
+          648
+        ],
+        "center": [
+          204,
+          -112
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-3/frame-00.png",
+        "size": [
+          352,
+          324
+        ],
+        "center": [
+          102,
+          -56
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-3/frame-01.png",
+        "size": [
+          812,
+          604
+        ],
+        "center": [
+          244,
+          -92
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-3/frame-01.png",
+        "size": [
+          406,
+          302
+        ],
+        "center": [
+          122,
+          -46
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-3/frame-02.png",
+        "size": [
+          780,
+          624
+        ],
+        "center": [
+          248,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-3/frame-02.png",
+        "size": [
+          390,
+          312
+        ],
+        "center": [
+          124,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-3/frame-03.png",
+        "size": [
+          740,
+          636
+        ],
+        "center": [
+          252,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-3/frame-03.png",
+        "size": [
+          370,
+          318
+        ],
+        "center": [
+          126,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-3/frame-04.png",
+        "size": [
+          656,
+          660
+        ],
+        "center": [
+          212,
+          -108
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-3/frame-04.png",
+        "size": [
+          328,
+          330
+        ],
+        "center": [
+          106,
+          -54
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-4/frame-00.png",
+        "size": [
+          416,
+          704
+        ],
+        "center": [
+          156,
+          -200
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-4/frame-00.png",
+        "size": [
+          208,
+          352
+        ],
+        "center": [
+          78,
+          -100
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-4/frame-01.png",
+        "size": [
+          492,
+          672
+        ],
+        "center": [
+          172,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-4/frame-01.png",
+        "size": [
+          246,
+          336
+        ],
+        "center": [
+          86,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-4/frame-02.png",
+        "size": [
+          456,
+          684
+        ],
+        "center": [
+          156,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-4/frame-02.png",
+        "size": [
+          228,
+          342
+        ],
+        "center": [
+          78,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-4/frame-03.png",
+        "size": [
+          412,
+          696
+        ],
+        "center": [
+          136,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-4/frame-03.png",
+        "size": [
+          206,
+          348
+        ],
+        "center": [
+          68,
+          -92
+        ]
+      }
+    },
+    {
+      "group": 6,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-06/direction-4/frame-04.png",
+        "size": [
+          364,
+          712
+        ],
+        "center": [
+          136,
+          -192
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-06/direction-4/frame-04.png",
+        "size": [
+          182,
+          356
+        ],
+        "center": [
+          68,
+          -96
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-0/frame-00.png",
+        "size": [
+          368,
+          544
+        ],
+        "center": [
+          212,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-0/frame-00.png",
+        "size": [
+          184,
+          272
+        ],
+        "center": [
+          106,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-0/frame-01.png",
+        "size": [
+          432,
+          572
+        ],
+        "center": [
+          248,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-0/frame-01.png",
+        "size": [
+          216,
+          286
+        ],
+        "center": [
+          124,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-0/frame-02.png",
+        "size": [
+          496,
+          620
+        ],
+        "center": [
+          276,
+          -36
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-0/frame-02.png",
+        "size": [
+          248,
+          310
+        ],
+        "center": [
+          138,
+          -18
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-0/frame-03.png",
+        "size": [
+          432,
+          568
+        ],
+        "center": [
+          248,
+          -32
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-0/frame-03.png",
+        "size": [
+          216,
+          284
+        ],
+        "center": [
+          124,
+          -16
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-0/frame-04.png",
+        "size": [
+          364,
+          540
+        ],
+        "center": [
+          212,
+          -32
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-0/frame-04.png",
+        "size": [
+          182,
+          270
+        ],
+        "center": [
+          106,
+          -16
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-1/frame-00.png",
+        "size": [
+          656,
+          552
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-1/frame-00.png",
+        "size": [
+          328,
+          276
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-1/frame-01.png",
+        "size": [
+          708,
+          576
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-1/frame-01.png",
+        "size": [
+          354,
+          288
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-1/frame-02.png",
+        "size": [
+          744,
+          628
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-1/frame-02.png",
+        "size": [
+          372,
+          314
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-1/frame-03.png",
+        "size": [
+          704,
+          576
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-1/frame-03.png",
+        "size": [
+          352,
+          288
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-1/frame-04.png",
+        "size": [
+          656,
+          552
+        ],
+        "center": [
+          236,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-1/frame-04.png",
+        "size": [
+          328,
+          276
+        ],
+        "center": [
+          118,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-2/frame-00.png",
+        "size": [
+          764,
+          556
+        ],
+        "center": [
+          208,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-2/frame-00.png",
+        "size": [
+          382,
+          278
+        ],
+        "center": [
+          104,
+          2
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-2/frame-01.png",
+        "size": [
+          748,
+          552
+        ],
+        "center": [
+          204,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-2/frame-01.png",
+        "size": [
+          374,
+          276
+        ],
+        "center": [
+          102,
+          2
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-2/frame-02.png",
+        "size": [
+          712,
+          556
+        ],
+        "center": [
+          200,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-2/frame-02.png",
+        "size": [
+          356,
+          278
+        ],
+        "center": [
+          100,
+          2
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-2/frame-03.png",
+        "size": [
+          748,
+          552
+        ],
+        "center": [
+          204,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-2/frame-03.png",
+        "size": [
+          374,
+          276
+        ],
+        "center": [
+          102,
+          2
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-2/frame-04.png",
+        "size": [
+          764,
+          556
+        ],
+        "center": [
+          208,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-2/frame-04.png",
+        "size": [
+          382,
+          278
+        ],
+        "center": [
+          104,
+          2
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-3/frame-00.png",
+        "size": [
+          600,
+          676
+        ],
+        "center": [
+          148,
+          -116
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-3/frame-00.png",
+        "size": [
+          300,
+          338
+        ],
+        "center": [
+          74,
+          -58
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-3/frame-01.png",
+        "size": [
+          648,
+          676
+        ],
+        "center": [
+          148,
+          -120
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-3/frame-01.png",
+        "size": [
+          324,
+          338
+        ],
+        "center": [
+          74,
+          -60
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-3/frame-02.png",
+        "size": [
+          680,
+          672
+        ],
+        "center": [
+          148,
+          -120
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-3/frame-02.png",
+        "size": [
+          340,
+          336
+        ],
+        "center": [
+          74,
+          -60
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-3/frame-03.png",
+        "size": [
+          648,
+          676
+        ],
+        "center": [
+          148,
+          -120
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-3/frame-03.png",
+        "size": [
+          324,
+          338
+        ],
+        "center": [
+          74,
+          -60
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-3/frame-04.png",
+        "size": [
+          600,
+          676
+        ],
+        "center": [
+          148,
+          -116
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-3/frame-04.png",
+        "size": [
+          300,
+          338
+        ],
+        "center": [
+          74,
+          -58
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-4/frame-00.png",
+        "size": [
+          380,
+          728
+        ],
+        "center": [
+          152,
+          -200
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-4/frame-00.png",
+        "size": [
+          190,
+          364
+        ],
+        "center": [
+          76,
+          -100
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-4/frame-01.png",
+        "size": [
+          448,
+          732
+        ],
+        "center": [
+          184,
+          -204
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-4/frame-01.png",
+        "size": [
+          224,
+          366
+        ],
+        "center": [
+          92,
+          -102
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-4/frame-02.png",
+        "size": [
+          512,
+          724
+        ],
+        "center": [
+          220,
+          -196
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-4/frame-02.png",
+        "size": [
+          256,
+          362
+        ],
+        "center": [
+          110,
+          -98
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-4/frame-03.png",
+        "size": [
+          452,
+          736
+        ],
+        "center": [
+          184,
+          -204
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-4/frame-03.png",
+        "size": [
+          226,
+          368
+        ],
+        "center": [
+          92,
+          -102
+        ]
+      }
+    },
+    {
+      "group": 7,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-07/direction-4/frame-04.png",
+        "size": [
+          380,
+          728
+        ],
+        "center": [
+          152,
+          -200
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-07/direction-4/frame-04.png",
+        "size": [
+          190,
+          364
+        ],
+        "center": [
+          76,
+          -100
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-00.png",
+        "size": [
+          348,
+          568
+        ],
+        "center": [
+          216,
+          -40
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-00.png",
+        "size": [
+          174,
+          284
+        ],
+        "center": [
+          108,
+          -20
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-01.png",
+        "size": [
+          504,
+          496
+        ],
+        "center": [
+          368,
+          -20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-01.png",
+        "size": [
+          252,
+          248
+        ],
+        "center": [
+          184,
+          -10
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-02.png",
+        "size": [
+          532,
+          376
+        ],
+        "center": [
+          448,
+          -8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-02.png",
+        "size": [
+          266,
+          188
+        ],
+        "center": [
+          224,
+          -4
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-03.png",
+        "size": [
+          544,
+          348
+        ],
+        "center": [
+          464,
+          -16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-03.png",
+        "size": [
+          272,
+          174
+        ],
+        "center": [
+          232,
+          -8
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-04.png",
+        "size": [
+          544,
+          348
+        ],
+        "center": [
+          464,
+          -16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-04.png",
+        "size": [
+          272,
+          174
+        ],
+        "center": [
+          232,
+          -8
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 0,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-0/frame-05.png",
+        "size": [
+          544,
+          348
+        ],
+        "center": [
+          464,
+          -16
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-0/frame-05.png",
+        "size": [
+          272,
+          174
+        ],
+        "center": [
+          232,
+          -8
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-00.png",
+        "size": [
+          560,
+          560
+        ],
+        "center": [
+          204,
+          -12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-00.png",
+        "size": [
+          280,
+          280
+        ],
+        "center": [
+          102,
+          -6
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-01.png",
+        "size": [
+          584,
+          520
+        ],
+        "center": [
+          260,
+          4
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-01.png",
+        "size": [
+          292,
+          260
+        ],
+        "center": [
+          130,
+          2
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-02.png",
+        "size": [
+          620,
+          468
+        ],
+        "center": [
+          332,
+          8
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-02.png",
+        "size": [
+          310,
+          234
+        ],
+        "center": [
+          166,
+          4
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-03.png",
+        "size": [
+          632,
+          424
+        ],
+        "center": [
+          328,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-03.png",
+        "size": [
+          316,
+          212
+        ],
+        "center": [
+          164,
+          0
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-04.png",
+        "size": [
+          632,
+          424
+        ],
+        "center": [
+          328,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-04.png",
+        "size": [
+          316,
+          212
+        ],
+        "center": [
+          164,
+          0
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 1,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-1/frame-05.png",
+        "size": [
+          632,
+          424
+        ],
+        "center": [
+          328,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-1/frame-05.png",
+        "size": [
+          316,
+          212
+        ],
+        "center": [
+          164,
+          0
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-00.png",
+        "size": [
+          716,
+          572
+        ],
+        "center": [
+          176,
+          0
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-00.png",
+        "size": [
+          358,
+          286
+        ],
+        "center": [
+          88,
+          0
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-01.png",
+        "size": [
+          676,
+          520
+        ],
+        "center": [
+          152,
+          12
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-01.png",
+        "size": [
+          338,
+          260
+        ],
+        "center": [
+          76,
+          6
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-02.png",
+        "size": [
+          644,
+          496
+        ],
+        "center": [
+          160,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-02.png",
+        "size": [
+          322,
+          248
+        ],
+        "center": [
+          80,
+          10
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-03.png",
+        "size": [
+          648,
+          436
+        ],
+        "center": [
+          140,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-03.png",
+        "size": [
+          324,
+          218
+        ],
+        "center": [
+          70,
+          10
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-04.png",
+        "size": [
+          648,
+          436
+        ],
+        "center": [
+          140,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-04.png",
+        "size": [
+          324,
+          218
+        ],
+        "center": [
+          70,
+          10
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 2,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-2/frame-05.png",
+        "size": [
+          648,
+          436
+        ],
+        "center": [
+          140,
+          20
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-2/frame-05.png",
+        "size": [
+          324,
+          218
+        ],
+        "center": [
+          70,
+          10
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-00.png",
+        "size": [
+          576,
+          632
+        ],
+        "center": [
+          148,
+          -92
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-00.png",
+        "size": [
+          288,
+          316
+        ],
+        "center": [
+          74,
+          -46
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-01.png",
+        "size": [
+          640,
+          584
+        ],
+        "center": [
+          140,
+          -72
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-01.png",
+        "size": [
+          320,
+          292
+        ],
+        "center": [
+          70,
+          -36
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-02.png",
+        "size": [
+          636,
+          540
+        ],
+        "center": [
+          96,
+          -84
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-02.png",
+        "size": [
+          318,
+          270
+        ],
+        "center": [
+          48,
+          -42
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-03.png",
+        "size": [
+          652,
+          456
+        ],
+        "center": [
+          112,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-03.png",
+        "size": [
+          326,
+          228
+        ],
+        "center": [
+          56,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-04.png",
+        "size": [
+          652,
+          456
+        ],
+        "center": [
+          112,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-04.png",
+        "size": [
+          326,
+          228
+        ],
+        "center": [
+          56,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 3,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-3/frame-05.png",
+        "size": [
+          652,
+          456
+        ],
+        "center": [
+          112,
+          -96
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-3/frame-05.png",
+        "size": [
+          326,
+          228
+        ],
+        "center": [
+          56,
+          -48
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 0,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-00.png",
+        "size": [
+          352,
+          652
+        ],
+        "center": [
+          124,
+          -172
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-00.png",
+        "size": [
+          176,
+          326
+        ],
+        "center": [
+          62,
+          -86
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 1,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-01.png",
+        "size": [
+          456,
+          632
+        ],
+        "center": [
+          124,
+          -172
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-01.png",
+        "size": [
+          228,
+          316
+        ],
+        "center": [
+          62,
+          -86
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 2,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "upright",
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-02.png",
+        "size": [
+          524,
+          564
+        ],
+        "center": [
+          76,
+          -188
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-02.png",
+        "size": [
+          262,
+          282
+        ],
+        "center": [
+          38,
+          -94
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 3,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-03.png",
+        "size": [
+          544,
+          376
+        ],
+        "center": [
+          72,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-03.png",
+        "size": [
+          272,
+          188
+        ],
+        "center": [
+          36,
+          -92
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 4,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-04.png",
+        "size": [
+          544,
+          376
+        ],
+        "center": [
+          72,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-04.png",
+        "size": [
+          272,
+          188
+        ],
+        "center": [
+          36,
+          -92
+        ]
+      }
+    },
+    {
+      "group": 8,
+      "direction": 4,
+      "frame": 5,
+      "strength": 0.66,
+      "baseline": "dragon-0249-mounted-review",
+      "prior_masters": [
+        "fallen"
+      ],
+      "supplemental_frames": [],
+      "4x": {
+        "file": "frames-4x/group-08/direction-4/frame-05.png",
+        "size": [
+          544,
+          376
+        ],
+        "center": [
+          72,
+          -184
+        ]
+      },
+      "2x": {
+        "file": "frames-2x/group-08/direction-4/frame-05.png",
+        "size": [
+          272,
+          188
+        ],
+        "center": [
+          36,
+          -92
+        ]
+      }
+    }
+  ]
+}

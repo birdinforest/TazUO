@@ -1,0 +1,16 @@
+{
+  "queue": 13,
+  "graphic": 2523,
+  "hex": "09DB",
+  "name": "plate of food",
+  "width": 44,
+  "height": 32,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 1998,
+  "alphaLevels": 246,
+  "partialPixels": 1480,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09DB/master.jpg"
+}

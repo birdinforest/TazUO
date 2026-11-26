@@ -156,6 +156,11 @@ namespace ClassicUO.Game.GameObjects
                     break;
             }
 
+            // Opaque moving art (such as arrows) receives light. Translucent
+            // and special blend effects keep their existing emissive path.
+            var surface = Blend == GraphicEffectBlendMode.Normal && !IsLight && !IsTranslucent
+                ? GameScene.Instance?.ActorLighting(this, posY + 44) ?? default
+                : default;
             DrawStaticRotated
             (
                 batcher,
@@ -164,7 +169,8 @@ namespace ClassicUO.Game.GameObjects
                 posY,
                 AngleToTarget,
                 hueVec,
-                depth
+                depth,
+                surface
             );
 
             if(blendStateStarted)

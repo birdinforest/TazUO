@@ -1,0 +1,16 @@
+{
+  "queue": 18,
+  "graphic": 2580,
+  "hex": "0A14",
+  "name": "torch",
+  "width": 44,
+  "height": 41,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 1631,
+  "alphaLevels": 193,
+  "partialPixels": 1000,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A14/master.jpg"
+}

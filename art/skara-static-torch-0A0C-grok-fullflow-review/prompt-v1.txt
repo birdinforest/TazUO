@@ -1,0 +1,7 @@
+Paint one closed frame of a wall torch as a flat 2D hand-painted game sprite on white. The reference is only the silhouette, camera, and where the light and dark masses sit. Paint new colors. Do not trace the source pixel stairs.
+
+The wall is the back. A dark iron wall plate stands vertical on the right. A short iron arm comes off its left side and holds a wooden torch. The torch is one stick: the burning end rises toward the upper left, and the bare wooden butt continues down past the holder toward the lower right. A small iron cup wraps the stick just under the flame.
+
+The flame has a pale yellow core, an orange body, and darker red tips, with several separate tongues. The stick shows wood grain running along its length, lighter on the upper edge and darker underneath, with a few pale worn streaks. The iron plate and cup are hammered, with small facets; the edge toward the flame is lighter and the far edge is near black. The flame lights the nearby wood and the near iron edge.
+
+No floor, no cast shadow, no second torch, no text.

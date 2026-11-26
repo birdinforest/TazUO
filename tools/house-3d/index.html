@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>斯卡拉木瓦屋 · TazUO</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span>TazUO</span><span class="divider"></span><span>3D 建筑试验</span></div>
+    <div class="downloads">
+      <a class="map-link" href="./map.html">地图对照</a>
+      <button id="export-kit" class="export secondary" type="button" disabled>导出构件库</button>
+      <button id="export" class="export" type="button" disabled>导出整屋 GLB <span aria-hidden="true">↓</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>斯卡拉木瓦屋</h1>
+      <p>从 Skara 精灵提取材质，以木梁、窗棂、石块和逐片屋瓦拼装。</p>
+    </div>
+    <div class="workspace">
+      <section class="viewport" aria-label="Three.js 房屋预览">
+        <div id="stage"></div>
+        <div class="viewbar" role="group" aria-label="模型形态">
+          <button type="button" data-view="assembled" aria-pressed="true">整屋</button>
+          <button type="button" data-view="exploded" aria-pressed="false">拆解</button>
+          <button type="button" data-view="interior" aria-pressed="false">室内</button>
+          <button type="button" data-view="component" aria-pressed="false">单件</button>
+        </div>
+        <p id="status" role="status">正在载入房屋…</p>
+        <div class="stagefooter">
+          <span>拖动旋转 · 滚动缩放</span>
+          <button type="button" id="reset" aria-label="重置相机">↺ <span>重置视角</span></button>
+        </div>
+      </section>
+      <section class="inspector" aria-labelledby="materials-title">
+        <h2 id="materials-title">构件与材质</h2>
+        <label for="surface">建筑部件</label>
+        <select id="surface"></select>
+        <div class="source-pair">
+          <figure><div class="swatch sprite"><img id="original" alt=""></div><figcaption>原版 Sprite</figcaption></figure>
+          <figure><div class="swatch sprite"><img id="hd" alt=""></div><figcaption>SkaraHD 4×</figcaption></figure>
+        </div>
+        <figure class="rectified"><div class="swatch"><img id="unwrapped" alt=""></div><figcaption><span>重绘后的 UV 底色</span><span id="dimensions"></span></figcaption></figure>
+        <p id="surface-description"></p>
+        <button id="export-part" class="export secondary part-export" type="button" disabled>导出当前构件 GLB</button>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./preview.mjs"></script>
+</body>
+</html>

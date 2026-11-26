@@ -1,0 +1,16 @@
+{
+  "queue": 23,
+  "graphic": 2714,
+  "hex": "0A9A",
+  "name": "bookcase",
+  "width": 44,
+  "height": 96,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 27716,
+  "alphaLevels": 216,
+  "partialPixels": 2469,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A9A/master.jpg"
+}

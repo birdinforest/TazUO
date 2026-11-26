@@ -1,0 +1,75 @@
+{
+  "graphic": "0x0E76",
+  "source_size": [
+    44,
+    30
+  ],
+  "target_size": [
+    176,
+    120
+  ],
+  "draw_offset": [
+    0,
+    14
+  ],
+  "opaque_bbox_logical": [
+    15,
+    1,
+    14,
+    17
+  ],
+  "master_file": "grok-v3-master.jpg",
+  "master_size": [
+    864,
+    1152
+  ],
+  "master_format": "JPEG",
+  "master_foreground_bbox": [
+    65,
+    75,
+    743,
+    970
+  ],
+  "resample": "one Lanczos pass from matted master bbox onto the soft-alpha bounds",
+  "alpha": {
+    "kind": "soft",
+    "method": "identity",
+    "source_size": [
+      176,
+      120
+    ],
+    "target_size": [
+      176,
+      120
+    ],
+    "source_levels": 119,
+    "resolved_levels": 119
+  },
+  "alpha_matches_previous": true,
+  "gold_landmark_pixels": 304,
+  "gold_light_from_master": [
+    237,
+    203,
+    106
+  ],
+  "gold_shadow_from_master": [
+    174,
+    137,
+    50
+  ],
+  "extended_pixels": 230,
+  "extended_distance_max": 6.0,
+  "extended_distance_mean": 1.631632924079895,
+  "alpha_xor": 0,
+  "logical_silhouette_xor": 0,
+  "invisible_colored_pixels": 0,
+  "automatic_processing_seconds": 0.08,
+  "manual_paint_seconds": 0,
+  "generations": 3,
+  "selected_generation": "v4",
+  "rejected": [
+    "v1 open mouth and hanging rope",
+    "v2 open mouth"
+  ],
+  "runtime_imported": false
+}

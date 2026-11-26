@@ -78,10 +78,11 @@ namespace ClassicUO.Game.GameObjects
                     : ShaderHueTranslator.SHADER_NONE;
             }
 
+            var scene = Scenes.GameScene.Instance;
             bool enhancedWater = false;
-            if (_profile.EnhancedWorldRendering && hue == 0 && !World.Player.IsDead)
+            if (scene.UseWorldMaterials && hue == 0 && !World.Player.IsDead)
             {
-                var materials = Scenes.GameScene.Instance.Materials;
+                var materials = scene.Materials;
                 int mode = materials.Resolve(this, Graphic, TileData.Name, TileData.IsWet, false);
                 if (mode != 0)
                 {
@@ -90,27 +91,53 @@ namespace ClassicUO.Game.GameObjects
                     hueVec.Y = mode + (IsStretched ? WorldMaterials.SlopeOffset : 0);
                 }
             }
+            var sample = scene.SkaraSample;
             if (IsStretched)
             {
                 posY += Z * Z_TO_PIXEL_MULTIPLIER;
 
-                ref readonly SpriteInfo texmapInfo = ref Client.Game.UO.Texmaps.GetTexmap(
+                SpriteInfo texmapInfo = Client.Game.UO.Texmaps.GetTexmap(
                     Client.Game.UO.FileManager.TileData.LandData[Graphic].TexID
                 );
 
                 if (texmapInfo.Texture != null)
                 {
+                    if (hue == 0)
+                        texmapInfo = sample.Hd.GetLand(texmapInfo, this, true);
+                    var preview = scene.LightingPreview;
+                    var top = NormalTop;
+                    var right = NormalRight;
+                    var left = NormalLeft;
+                    var bottom = NormalBottom;
+                    var surface = scene.LandLighting(this, texmapInfo, true);
+                    if (surface.Roughness > 0)
+                    {
+                        top = ToMapNormal(top);
+                        right = ToMapNormal(right);
+                        left = ToMapNormal(left);
+                        bottom = ToMapNormal(bottom);
+                    }
+                    else if (preview.OverrideTime)
+                    {
+                        top = Vector3.Transform(top, preview.TerrainNormalRotation);
+                        right = Vector3.Transform(right, preview.TerrainNormalRotation);
+                        left = Vector3.Transform(left, preview.TerrainNormalRotation);
+                        bottom = Vector3.Transform(bottom, preview.TerrainNormalRotation);
+                    }
+
                     batcher.DrawStretchedLand(
                         texmapInfo.Texture,
                         new Vector2(posX, posY),
                         texmapInfo.UV,
                         ref YOffsets,
-                        ref NormalTop,
-                        ref NormalRight,
-                        ref NormalLeft,
-                        ref NormalBottom,
+                        ref top,
+                        ref right,
+                        ref left,
+                        ref bottom,
                         hueVec,
-                        depth + LAND_DEPTH_OFFSET
+                        depth + LAND_DEPTH_OFFSET,
+                        sample.Hd.FarBlend(texmapInfo),
+                        surface
                     );
                 }
                 else
@@ -122,33 +149,28 @@ namespace ClassicUO.Game.GameObjects
                         posY,
                         hueVec,
                         depth,
-                        !enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet
+                        !enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet,
+                        surface: scene.LandLighting(this, default, false)
                     );
                 }
             }
             else
             {
-                ref readonly SpriteInfo artInfo = ref Client.Game.UO.Arts.GetLand(Graphic);
+                SpriteInfo original = Client.Game.UO.Arts.GetLand(Graphic);
+                SpriteInfo artInfo = hue == 0 ? sample.Hd.GetLand(original, this, false) : original;
 
                 if (artInfo.Texture != null)
                 {
+                    var surface = scene.LandLighting(this, artInfo, false);
                     var pos = new Vector2(posX, posY);
                     Vector2 scale = Vector2.One;
+                    float renderDepth = depth + LAND_DEPTH_OFFSET;
+                    float farBlend = sample.Hd.FarBlend(artInfo);
 
                     if (!enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet)
                     {
                         // Draw base water layer for depth effect
-                        batcher.Draw(
-                            artInfo.Texture,
-                            pos,
-                            artInfo.UV,
-                            hueVec,
-                            0f,
-                            Vector2.Zero,
-                            scale,
-                            SpriteEffects.None,
-                            depth + LAND_DEPTH_OFFSET
-                        );
+                        DrawFlatLand();
 
                         // Cache trig calculations per frame to avoid repeated expensive operations
                         if (_lastWaterAnimTicks != Time.Ticks)
@@ -159,27 +181,34 @@ namespace ClassicUO.Game.GameObjects
                         }
 
                         // Calculate animated scale for water surface layer
-                        scale = new Vector2(1.1f + _cachedWaterSin * 0.1f, 1.1f + _cachedWaterCos * 0.5f * 0.1f);
+                        scale *= new Vector2(1.1f + _cachedWaterSin * 0.1f, 1.1f + _cachedWaterCos * 0.5f * 0.1f);
                     }
 
-                    // Draw land tile (or animated water surface layer)
-                    batcher.Draw(
-                        artInfo.Texture,
-                        pos,
-                        artInfo.UV,
-                        hueVec,
-                        0f,
-                        Vector2.Zero,
-                        scale,
-                        SpriteEffects.None,
-                        depth + LAND_DEPTH_OFFSET
-                    );
+                    DrawFlatLand();
 
+                    void DrawFlatLand()
+                    {
+                        if (artInfo.Texture != original.Texture)
+                        {
+                            var offsets = default(UltimaBatcher2D.YOffsets);
+                            var up = Vector3.UnitZ;
+                            batcher.DrawStretchedLand(artInfo.Texture, pos, artInfo.UV, ref offsets,
+                                ref up, ref up, ref up, ref up, hueVec, renderDepth, farBlend, surface, scale);
+                        }
+                        else
+                        {
+                            batcher.Draw(artInfo.Texture, pos, artInfo.UV, hueVec, 0f, Vector2.Zero, scale,
+                                SpriteEffects.None, renderDepth, farBlend, surface);
+                        }
+                    }
                 }
             }
 
             return true;
         }
+
+        private static Vector3 ToMapNormal(Vector3 n) =>
+            new((n.X + n.Y) * .70710678f, (n.Y - n.X) * .70710678f, n.Z);
 
         public override bool CheckMouseSelection()
         {

@@ -96,7 +96,9 @@ namespace ClassicUO.Game.GameObjects
             if (currentProfile.EnhancedWorldRendering && !IsHousePreview && State == 0)
                 ApplyWorldMaterial(graphic, ItemData.Name, ItemData.IsWet, ItemData.IsFoliage, ref hueVec);
 
-            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth, outlineColor: OutlineColor);
+            Point? sampleTile = !IsHousePreview && State == 0 && hue == Hue ? new Point(X, Y) : null;
+            DrawStaticAnimated(batcher, graphic, posX, posY, hueVec, false, depth,
+                outlineColor: OutlineColor, sampleTile: sampleTile, sunObject: !IsHousePreview && State == 0 ? this : null);
 
             if (ItemData.IsLight)
             {

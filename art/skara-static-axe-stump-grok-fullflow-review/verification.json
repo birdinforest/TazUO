@@ -1,0 +1,42 @@
+{
+  "graphic": "0x0E56",
+  "source_size": [
+    47,
+    63
+  ],
+  "target_size": [
+    188,
+    252
+  ],
+  "draw_offset": [
+    -1,
+    -19
+  ],
+  "components": 10,
+  "chips": 9,
+  "master_file": "grok-v1-master.jpg",
+  "master_size": [
+    864,
+    1152
+  ],
+  "master_format": "JPEG",
+  "resample": "one Lanczos pass per component from the matted master onto that component's 4x box",
+  "alpha": "exact 4x nearest-neighbor of static-0E56.png; transparent RGB zero",
+  "metal_landmark_pixels": 432,
+  "metal_color_from_master": [
+    123,
+    119,
+    114
+  ],
+  "extended_pixels": 1314,
+  "extended_distance_max": 6.0,
+  "extended_distance_mean": 1.496902346611023,
+  "alpha_xor": 0,
+  "logical_silhouette_xor": 0,
+  "invisible_colored_pixels": 0,
+  "automatic_processing_seconds": 0.112,
+  "manual_paint_seconds": 0,
+  "generations": 1,
+  "selected_generation": "v1",
+  "runtime_imported": false
+}

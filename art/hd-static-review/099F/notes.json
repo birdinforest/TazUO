@@ -1,0 +1,16 @@
+{
+  "queue": 5,
+  "graphic": 2463,
+  "hex": "099F",
+  "name": "bottle of ale",
+  "width": 44,
+  "height": 33,
+  "material": "detail",
+  "bucket": "object",
+  "bucketLabel": "物体",
+  "batch": 1,
+  "colors": 1136,
+  "alphaLevels": 114,
+  "partialPixels": 422,
+  "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/099F/master.jpg"
+}

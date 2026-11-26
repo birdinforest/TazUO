@@ -32,22 +32,34 @@ internal sealed class WorldMaterials
     }
     private bool _loaded;
     private uint _previousTick;
-    private float _wetness;
+    private float _wetness, _naturalWetness;
+    private float? _weatherPreviewWetness;
     private int _map = -1;
 
-    internal void BeginFrame(World world, UltimaBatcher2D batcher, Point offset, bool disableWeather)
+    internal void BeginFrame(World world, UltimaBatcher2D batcher, Point offset, bool disableWeather, bool? previewRain, float? previewWetness)
     {
         if (!_loaded) Load();
         uint tick = Time.Ticks;
         float dt = Math.Min(1, unchecked(tick - _previousTick) * .001f);
         _previousTick = tick;
-        if (_map != world.MapIndex || disableWeather) _wetness = 0;
+        if (_map != world.MapIndex)
+        {
+            _naturalWetness = 0;
+            _weatherPreviewWetness = null;
+        }
         (_lamps, _collecting) = (_collecting, _lamps);
         _collecting.Clear();
         if (_map != world.MapIndex || disableWeather) _lamps.Clear();
         _map = world.MapIndex;
-        bool raining = !disableWeather && world.Weather?.CurrentWeather == WeatherType.WT_RAIN;
-        _wetness = MathHelper.Clamp(_wetness + dt * (raining ? .22f : -.035f), 0, 1);
+        bool raining = world.Weather.CurrentWeather == WeatherType.WT_RAIN;
+        _naturalWetness = disableWeather ? 0 : AdvanceWetness(_naturalWetness, raining);
+        _weatherPreviewWetness = previewRain is bool rain
+            ? AdvanceWetness(_weatherPreviewWetness ?? _naturalWetness, rain)
+            : null;
+        _wetness = previewWetness ?? _weatherPreviewWetness ?? _naturalWetness;
+
+        float AdvanceWetness(float value, bool rain) =>
+            Math.Clamp(value + dt * (rain ? .22f : -.035f), 0, 1);
         batcher.SetWorldMaterialFrame(new Vector4(offset.X, offset.Y, tick * .001f, _wetness));
     }
 
