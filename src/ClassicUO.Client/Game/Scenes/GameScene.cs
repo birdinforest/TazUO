@@ -196,20 +196,21 @@ namespace ClassicUO.Game.Scenes
 
         private static readonly DepthStencilState _markShadowGround = new()
         {
-            StencilEnable = true, ReferenceStencil = 1, StencilPass = StencilOperation.Replace
+            StencilEnable = true, ReferenceStencil = 1, StencilWriteMask = 1, StencilPass = StencilOperation.Replace
         };
         private static readonly DepthStencilState _maskShadowObjects = new()
         {
-            StencilEnable = true, StencilPass = StencilOperation.Zero
+            StencilEnable = true, StencilWriteMask = 1, StencilPass = StencilOperation.Zero
         };
         private static readonly DepthStencilState _maskTransparentShadowObjects = new()
         {
-            DepthBufferWriteEnable = false, StencilEnable = true, StencilPass = StencilOperation.Zero
+            DepthBufferWriteEnable = false, StencilEnable = true, StencilWriteMask = 1, StencilPass = StencilOperation.Zero
         };
         private static readonly DepthStencilState _drawGroundShadow = new()
         {
             DepthBufferEnable = false, DepthBufferWriteEnable = false, StencilEnable = true,
-            ReferenceStencil = 1, StencilFunction = CompareFunction.Equal, StencilPass = StencilOperation.Zero
+            ReferenceStencil = 1, StencilMask = 1, StencilWriteMask = 1,
+            StencilFunction = CompareFunction.Equal, StencilPass = StencilOperation.Zero
         };
 
         private readonly record struct ProjectedShadow(Texture2D Texture, Rectangle Source, Vector2 Position,
@@ -255,32 +256,7 @@ namespace ClassicUO.Game.Scenes
         private readonly WorldMaterials _materials = new();
         internal WorldMaterials Materials => _materials;
         internal SkaraNightSample SkaraSample { get; } = new();
-        private float _skaraDivider = .5f;
-        private bool _draggingSkaraDivider;
-        private bool _skipSkaraLightCollection;
-        private bool SkaraCompareActive => SkaraSample.Hd.Enabled && ProfileManager.CurrentProfile.SkaraCompareMaterials;
-        private int SkaraDividerX => Math.Clamp((int)MathF.Round(Camera.Bounds.Width * _skaraDivider), 0, Math.Max(0, Camera.Bounds.Width - 1));
-
-        private bool IsOverSkaraDivider() =>
-            SkaraCompareActive && Math.Abs(Mouse.Position.X - Camera.Bounds.X - SkaraDividerX) <= 7;
-
-        private void DrawSkaraDivider(UltimaBatcher2D batcher)
-        {
-            int x = Camera.Bounds.X + SkaraDividerX;
-            int y = Camera.Bounds.Y;
-            int height = Camera.Bounds.Height;
-            var hue = new Vector3(0, 0, 1);
-            var dark = SolidColorTextureCache.GetTexture(Color.Black);
-            var light = SolidColorTextureCache.GetTexture(Color.White);
-
-            batcher.Begin();
-            batcher.Draw(dark, new Rectangle(x - 1, y, 3, height), hue);
-            batcher.Draw(light, new Rectangle(x, y, 1, height), hue);
-            batcher.Draw(dark, new Rectangle(x - 7, y + height / 2 - 15, 15, 30), hue);
-            batcher.Draw(light, new Rectangle(x - 3, y + height / 2 - 7, 2, 14), hue);
-            batcher.Draw(light, new Rectangle(x + 2, y + height / 2 - 7, 2, 14), hue);
-            batcher.End();
-        }
+        internal bool DrawOriginalAnimation => SkaraSample.Hd.DrawOriginal;
 
         private Matrix _worldRtMatrix;
         private float _worldRasterScale = 1f;
@@ -562,6 +538,8 @@ namespace ClassicUO.Game.Scenes
             AsyncNetClient.Socket.Disconnected -= SocketOnDisconnected;
             _ = AsyncNetClient.Socket.Disconnect();
             SkaraSample.Dispose();
+            DisposeSkaraHouseToggle();
+            DisposeSkaraExhibit();
             _lightRenderTarget?.Dispose();
             _worldRenderTarget?.Dispose();
             _xbr?.Dispose();
@@ -655,8 +633,7 @@ namespace ClassicUO.Game.Scenes
         public void AddLight(GameObject obj, GameObject lightObject, int x, int y)
         {
             if (
-                _skipSkaraLightCollection
-                || _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
+                _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
                 || !UseLights && !UseAltLights && !LightingPreview.OverrideLight
                 || obj == null
             )
@@ -1029,13 +1006,6 @@ namespace ClassicUO.Game.Scenes
 
             Profile currentProfile = ProfileManager.CurrentProfile;
 
-            if (_draggingSkaraDivider)
-            {
-                _draggingSkaraDivider = Mouse.LButtonPressed && SkaraCompareActive;
-                if (_draggingSkaraDivider && Camera.Bounds.Width > 0)
-                    _skaraDivider = Math.Clamp((Mouse.Position.X - Camera.Bounds.X) / (float)Camera.Bounds.Width, 0, 1);
-            }
-
             Point cameraMouse = Camera.MousePosition;
             Rectangle cameraBounds = Camera.Bounds;
             ulong cameraVersion = Camera.TransformVersion;
@@ -1138,6 +1108,7 @@ namespace ClassicUO.Game.Scenes
 
             Profiler.EnterContext("WorldUpdate");
             _world.Update();
+            UpdateSkaraExhibit();
             _world.Weather.UpdateAudio();
             _animatedStaticsManager.Process();
             _world.BoatMovingManager.Update();
@@ -1177,7 +1148,7 @@ namespace ClassicUO.Game.Scenes
 
                 if (_world.InGame && !_world.Player.Pathfinder.AutoWalking && dir != Direction.NONE)
                 {
-                    _world.Player.Walk(dir, currentProfile.AlwaysRun);
+                    _world.Player.Walk((Direction)(((int)dir - SkaraCameraDirectionOffset) & 7), currentProfile.AlwaysRun);
                 }
             }
 
@@ -1407,7 +1378,8 @@ namespace ClassicUO.Game.Scenes
                 batcher.Draw(
                     _lightRenderTarget,
                     new Rectangle(0, 0, Camera.Bounds.Width, Camera.Bounds.Height),
-                    ProfileManager.CurrentProfile.EnhancedWorldRendering || LightingPreview.OverrideLight || _worldRasterScale > 1f ? _worldSrcRect : (Rectangle?)null,
+                    SkaraCameraRotated || ProfileManager.CurrentProfile.EnhancedWorldRendering ||
+                        LightingPreview.OverrideLight || _worldRasterScale > 1f ? _worldSrcRect : (Rectangle?)null,
                     hue
                 );
 
@@ -1429,14 +1401,20 @@ namespace ClassicUO.Game.Scenes
             // other (global) game scaling.
             bool overheadsScaleWithZoom = ProfileManager.CurrentProfile?.OverheadsScaleWithZoom ?? true;
 
-            batcher.Begin(null, overheadsScaleWithZoom ? Camera.ViewTransformMatrix : Matrix.Identity);
-            DrawOverheads(batcher);
-            batcher.End();
+            if (!SkaraCameraRotated && !SkaraGroundOnly)
+            {
+                batcher.Begin(null, overheadsScaleWithZoom ? Camera.ViewTransformMatrix : Matrix.Identity);
+                DrawOverheads(batcher);
+                batcher.End();
 
-            // The selection rectangle always tracks the world, so keep it under the camera transform.
-            batcher.Begin(null, Camera.ViewTransformMatrix);
-            DrawSelection(batcher);
-            batcher.End();
+                batcher.Begin(null, Camera.ViewTransformMatrix);
+                DrawSelection(batcher);
+                batcher.End();
+            }
+            else
+            {
+                _world.WorldTextManager.ProcessWorldText(true);
+            }
 
             gd.Viewport = rViewport;
 
@@ -1454,9 +1432,6 @@ namespace ClassicUO.Game.Scenes
 
             var scene = new ScreenOverlaySource(_worldRenderTarget, _worldSrcRect);
             ScreenOverlayManager.DrawViewportOverlays(batcher, Camera.Bounds, scene);
-            if (SkaraCompareActive)
-                DrawSkaraDivider(batcher);
-
             Profiler.ExitContext("ScreenDecorations");
 
             Profiler.ExitContext("GameSceneDraw");
@@ -1505,7 +1480,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.ExitContext("RenderWorld");
 
             Profiler.EnterContext("PrepareLights");
-            bool canDrawLights = PrepareLightsRendering(batcher, ref _worldRtMatrix);
+            var lightMatrix = SkaraCameraRotated ? Matrix.CreateScale(_worldRasterScale, _worldRasterScale, 1f) : _worldRtMatrix;
+            bool canDrawLights = PrepareLightsRendering(batcher, ref lightMatrix);
             Profiler.ExitContext("PrepareLights");
 
             // The world/light render-target swaps above rebind (and discard) the screen target,
@@ -1541,12 +1517,16 @@ namespace ClassicUO.Game.Scenes
         private void DrawWorld(UltimaBatcher2D batcher, ref Matrix matrix, Rectangle crop)
         {
             Profiler.EnterContext("WorldSelection");
+            var lastSelection = SkaraCameraRotated ? SelectedObject.Object : null;
             FillGameObjectList();
             BeginSurfaceLighting(batcher);
             if (UseWorldMaterials)
                 _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather,
                     LightingPreview.Weather == PreviewWeather.Server ? null : LightingPreview.Weather == PreviewWeather.Rain,
                     LightingPreview.Wetness);
+            PrepareSkaraExhibit(batcher);
+            _skaraSpriteLamp = Vector4.Zero;
+            _skaraLamp?.BeginWorldFrame();
             Profiler.ExitContext("WorldSelection");
 
             // Always use render target for consistent scaling
@@ -1556,7 +1536,8 @@ namespace ClassicUO.Game.Scenes
 
             batcher.SetSampler(SamplerState.PointClamp);
 
-            batcher.Begin(null, matrix);
+            bool rotated = SkaraCameraRotated;
+            batcher.Begin(null, rotated ? Matrix.CreateScale(_worldRasterScale, _worldRasterScale, 1f) : matrix);
             batcher.SetBrightlight(LightingPreview.OverrideTime
                 ? LightingPreview.TerrainLightStrength
                 : ProfileManager.CurrentProfile.TerrainShadowsLevel * 0.1f);
@@ -1566,32 +1547,41 @@ namespace ClassicUO.Game.Scenes
             batcher.SetProjectionDepthRange(-GameObjects.RenderDepth.FarPlane, 0f);
 
             RenderedObjectsCount = 0;
-            if (SkaraCompareActive)
+            if (rotated)
             {
-                int width = _worldRenderTarget.Width;
-                int height = _worldRenderTarget.Height;
-                int split = Math.Clamp(crop.X + (int)MathF.Round(crop.Width * _skaraDivider), 0, width);
-                DrawSkaraWorldHalf(batcher, new Rectangle(0, 0, split, height), original: true);
-                _skipSkaraLightCollection = split > 0;
+                SelectedObject.Object = lastSelection;
                 try
                 {
-                    DrawSkaraWorldHalf(batcher, new Rectangle(split, 0, width - split, height), original: false);
+                    DrawRotatedSkaraWorld(batcher);
                 }
-                finally
+                catch (Exception error)
                 {
-                    _skipSkaraLightCollection = false;
+                    batcher.End();
+                    DisableSkaraExhibit(error);
+                    _skaraSpriteLamp = Vector4.Zero;
+                    rotated = false;
+                    batcher.GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, Color.Black, 1f, 0);
+                    batcher.Begin(null, matrix);
+                    batcher.SetProjectionDepthRange(-GameObjects.RenderDepth.FarPlane, 0f);
                 }
-            }
-            else
-            {
-                DrawWorldObjects(batcher);
             }
 
+            if (!rotated)
+            {
+                PrepareSkaraOrbitLight(batcher, matrix, rotated: false);
+                DrawWorldObjects(batcher);
+                DrawSkaraNativeOrbitShadow(batcher);
+            }
+
+            if (!rotated)
+                DrawSkaraExhibit(batcher, matrix);
+            DrawSkaraCharacterLight(batcher);
             batcher.SetSampler(null);
             batcher.SetStencil(null);
 
             // draw weather (DisableWeather also checked inside Weather.Draw)
-            if (LightingPreview.Weather != PreviewWeather.Server || ProfileManager.CurrentProfile?.DisableWeather != true)
+            if (!SkaraGroundOnly && (LightingPreview.Weather != PreviewWeather.Server ||
+                ProfileManager.CurrentProfile?.DisableWeather != true))
             {
                 Profiler.EnterContext("Weather");
                 (LightingPreview.Weather == PreviewWeather.Server ? _world.Weather : _previewWeather)
@@ -1618,54 +1608,43 @@ namespace ClassicUO.Game.Scenes
             }
         }
 
-        private void DrawSkaraWorldHalf(UltimaBatcher2D batcher, Rectangle bounds, bool original)
-        {
-            if (!batcher.ClipBeginViewport(bounds)) return;
-
-            SkaraSample.Hd.DrawOriginal = original;
-            try
-            {
-                DrawWorldObjects(batcher);
-            }
-            finally
-            {
-                SkaraSample.Hd.DrawOriginal = false;
-                batcher.ClipEnd();
-            }
-        }
-
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
             bool projectedShadows = LightingPreview.OverrideTime && ProfileManager.CurrentProfile.ShadowsEnabled;
             _collectSunShadows = projectedShadows;
             if (projectedShadows)
             {
-                batcher.SetStencil(_markShadowGround);
-                RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, landOnly: true);
+                RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, _markShadowGround, landOnly: true);
             }
 
-            batcher.SetStencil(projectedShadows ? _maskShadowObjects : DepthStencilState.Default);
+            var opaqueStencil = projectedShadows ? _maskShadowObjects : DepthStencilState.Default;
             Profiler.EnterContext("Statics");
-            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, landOnly: projectedShadows ? false : null);
+            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, opaqueStencil, landOnly: projectedShadows ? false : null);
             Profiler.ExitContext("Statics");
             Profiler.EnterContext("Animation");
-            RenderedObjectsCount += DrawRenderList(batcher, _renderListAnimations);
+            RenderedObjectsCount += DrawRenderList(batcher, _renderListAnimations, opaqueStencil);
             Profiler.ExitContext("Animation");
             Profiler.EnterContext("Effects");
-            RenderedObjectsCount += DrawRenderList(batcher, _renderListEffects);
+            RenderedObjectsCount += DrawRenderList(batcher, _renderListEffects, opaqueStencil);
             Profiler.ExitContext("Effects");
 
             if (_renderListTransparentObjects.Count > 0)
             {
-                batcher.SetStencil(projectedShadows ? _maskTransparentShadowObjects : DepthStencilState.DepthRead);
-                RenderedObjectsCount += DrawRenderList(batcher, _renderListTransparentObjects);
+                var stencil = projectedShadows ? _maskTransparentShadowObjects : DepthStencilState.DepthRead;
+                RenderedObjectsCount += DrawRenderList(batcher, _renderListTransparentObjects, stencil);
             }
 
             _collectSunShadows = false;
             if (projectedShadows)
+            {
+                QueueSkaraExhibitGroundShadow();
                 DrawSunShadows(batcher);
+            }
 
             batcher.SetStencil(null);
+
+            if (SkaraGroundOnly)
+                return;
 
             if (
                 _multi != null
@@ -1685,18 +1664,30 @@ namespace ClassicUO.Game.Scenes
 
         }
 
-        private int DrawRenderList(UltimaBatcher2D batcher, List<GameObject> renderList, bool? landOnly = null)
+        private int DrawRenderList(UltimaBatcher2D batcher, List<GameObject> renderList, DepthStencilState stencil,
+            bool? landOnly = null)
         {
             int done = 0;
+            batcher.SetStencil(stencil);
+            var currentStencil = stencil;
+            bool markOrbit = MarkSkaraShadowReceivers;
 
             foreach (GameObject obj in renderList)
             {
                 if (landOnly.HasValue && landOnly.Value != (obj is Land))
                     continue;
+                if (HideSkaraWorldSprite(obj))
+                    continue;
 
-                if (obj.Z <= _maxGroundZ)
+                if (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj))
                 {
+                    if (markOrbit)
+                        SetSkaraReceiverStencil(batcher, stencil, obj, ref currentStencil);
                     float depth = obj.CalculateDepthZ();
+                    // The lake mesh supplies the surface. Retain edge art behind
+                    // it to fill gaps where the wet sprites extend past the mesh.
+                    if (_skaraExhibit?.IsLakeUnderlay(obj) == true)
+                        depth -= 2f;
                     if (obj.Draw(batcher, obj.RealScreenPosition.X, obj.RealScreenPosition.Y, depth))
                     {
                         ++done;

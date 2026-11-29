@@ -255,7 +255,6 @@ namespace ClassicUO
             LoadPlugins();
 
             UIManager.World = UO.World;
-
             SetScene(new LoginScene(UO.World));
 #endif
         }
@@ -289,6 +288,8 @@ namespace ClassicUO
             Log.Trace("Done!");
         }
 
+        internal void SetSpriteHuePalettes(Texture2D hues, Texture2D lights) => _uoSpriteBatch.SetHuePalettes(hues, lights);
+
         protected override void UnloadContent()
         {
             ItemDatabaseManager.Instance.Dispose();
@@ -304,6 +305,7 @@ namespace ClassicUO
             _screenRenderTarget?.Dispose();
             _screenRenderTarget = null;
 
+            _uoSpriteBatch?.SetHuePalettes(null, null);
             UO.Unload();
             base.UnloadContent();
         }
@@ -1096,7 +1098,8 @@ namespace ClassicUO
 
                         uint ticks = Time.Ticks;
 
-                        if (lastClickTime + Mouse.MOUSE_DELAY_DOUBLE_CLICK >= ticks)
+                        bool orbitPress = buttonType == MouseButtonType.Left && Scene is GameScene { WantsSkaraOrbit: true };
+                        if (!orbitPress && lastClickTime + Mouse.MOUSE_DELAY_DOUBLE_CLICK >= ticks)
                         {
                             lastClickTime = 0;
 

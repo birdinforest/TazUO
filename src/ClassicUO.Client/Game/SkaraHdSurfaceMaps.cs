@@ -9,6 +9,7 @@ namespace ClassicUO.Game;
 internal sealed partial class SkaraHdMaterials
 {
     private readonly Dictionary<Texture2D, Texture2D> _surfacePages = new();
+    internal Texture2D GetSurfacePage(Texture2D albedo) => _surfacePages.GetValueOrDefault(albedo);
     private readonly Dictionary<(string, int), Color[]> _landSurfaceSwatches = new();
 
     internal static float MaterialRoughness(string name) => name switch

@@ -58,7 +58,7 @@ namespace ClassicUO.Game.GameObjects
             FrameInfo.Width = 0;
             FrameInfo.Height = 0;
 
-            posY -= 3;
+            posY -= 3 + (IsPlayer ? Scenes.GameScene.Instance?.SkaraExhibitVisualLift ?? 0 : 0);
             int drawX = posX + (int)Offset.X + 22;
             int drawY = posY + (int)(Offset.Y - Offset.Z) + 22;
 
@@ -66,7 +66,8 @@ namespace ClassicUO.Game.GameObjects
             bool isDead = IsDead;
             bool isHidden = IsHidden;
             bool isPlayer = IsPlayer;
-            bool hasShadow = !isDead && !isHidden && profile.ShadowsEnabled;
+            bool hasShadow = !isDead && !isHidden && profile.ShadowsEnabled &&
+                Scenes.GameScene.Instance?.SkaraCameraRotated != true;
             bool inParty = InParty;
             bool isHuman = IsHuman;
             bool isGargoyle = IsGargoyle;
@@ -149,6 +150,9 @@ namespace ClassicUO.Game.GameObjects
             }
 
             ProcessSteps(out byte dir);
+            byte worldFacing = (byte)(dir & 7);
+            if (Scenes.GameScene.Instance?.SkaraCameraDirectionOffset is int angleOffset && angleOffset != 0)
+                dir = (byte)((dir + angleOffset) & 7);
             byte layerDir = dir;
 
             Client.Game.UO.Animations.GetAnimDirection(ref dir, ref IsFlipped);
@@ -156,6 +160,12 @@ namespace ClassicUO.Game.GameObjects
             ushort graphic = GetGraphicForAnimation();
             byte animGroup = GetGroupForAnimation(this, graphic, true);
             byte animIndex = AnimIndex;
+            if (isPlayer && Scenes.GameScene.Instance?.TryGetSkaraSwingAnimation(this, graphic, dir,
+                    out byte previewGroup, out byte previewFrame) == true)
+            {
+                animGroup = previewGroup;
+                animIndex = previewFrame;
+            }
 
             Item mount = Mount;
             if (mount != null)
@@ -168,6 +178,7 @@ namespace ClassicUO.Game.GameObjects
             }
 
             sbyte mountOffsetY = 0;
+            bool castUnmountedShadow = false;
 
             if (isHuman && !isDead && mount != null && mount.Graphic != 0x3E96)
             {
@@ -308,37 +319,42 @@ namespace ClassicUO.Game.GameObjects
                         charSitting = true;
                     }
                 }
-                else if (hasShadow)
-                {
-                    DrawInternal(
-                        batcher,
-                        this,
-                        null,
-                        drawX,
-                        drawY,
-                        hueVec,
-                        IsFlipped,
-                        animIndex,
-                        true,
-                        graphic,
-                        animGroup,
-                        dir,
-                        isHuman,
-                        false,
-                        false,
-                        false,
-                        depth,
-                        mountOffsetY,
-                        overridenHue,
-                        charSitting
-                    );
-                }
+                else
+                    castUnmountedShadow = hasShadow;
             }
 
             if (isPlayer && PlayerAnimationCapture.IsActive)
                 PlayerAnimationCapture.Record(this, drawX, drawY, graphic, animGroup, animIndex,
                     layerDir, dir, IsFlipped, mount != null, charSitting);
 
+            if (isPlayer && finalAlpha == 1f && !charSitting)
+                GameScene.Instance?.CaptureSkaraOrbitShadow(this, worldFacing, animGroup, animIndex);
+
+            if (castUnmountedShadow && GameScene.Instance?.HasSkaraPlayerShadow(this) != true)
+            {
+                DrawInternal(
+                    batcher,
+                    this,
+                    null,
+                    drawX,
+                    drawY,
+                    hueVec,
+                    IsFlipped,
+                    animIndex,
+                    true,
+                    graphic,
+                    animGroup,
+                    dir,
+                    isHuman,
+                    false,
+                    false,
+                    false,
+                    depth,
+                    mountOffsetY,
+                    overridenHue,
+                    charSitting
+                );
+            }
             DrawInternal(
                 batcher,
                 this,
@@ -794,15 +810,23 @@ namespace ClassicUO.Game.GameObjects
             }
 
             SpriteInfo hdSprite = default;
+            bool drawOriginalAnimation = GameScene.Instance?.DrawOriginalAnimation ?? false;
             bool testingMount = isMount && owner.IsPlayer && id == HdAnimationFrames.MountedDragon;
-            int density = testingMount ? HdAnimationFrames.MountedDensity : 2;
+            int density = testingMount ? HdAnimationFrames.MountedDensity : HdAnimationFrames.PreferredDensity(id);
             byte hdFrameIndex = frames.Length > 0
                 ? (byte)Math.Min(frameIndex, frames.Length - 1)
                 : frameIndex;
-            bool useHd = !hasShadow && !charIsSitting &&
+            bool useHd = !drawOriginalAnimation && !hasShadow && !charIsSitting &&
                          (owner.IsPlayer || HdAnimationFrames.WorldEnabled(id)) &&
                          HdAnimationFrames.TryGet(batcher, id, animGroup, dir,
                              hdFrameIndex, out hdSprite, density);
+            if (!useHd && !drawOriginalAnimation && density == 4 && !testingMount && !hasShadow && !charIsSitting &&
+                (owner.IsPlayer || HdAnimationFrames.WorldEnabled(id)))
+            {
+                density = 2;
+                useHd = HdAnimationFrames.TryGet(batcher, id, animGroup, dir,
+                    hdFrameIndex, out hdSprite, density);
+            }
 
             if (frames.Length == 0 && !useHd)
             {
@@ -920,6 +944,8 @@ namespace ClassicUO.Game.GameObjects
 
                 if (spriteInfo.Texture != null)
                 {
+                    if (isEquip && owner.IsPlayer)
+                        GameScene.Instance?.AddSkaraEquipmentShadow(owner, id, animGroup);
                     if (useHd) HdAnimationFrames.RecordDraw(id, animGroup, dir, frameIndex);
                     if (testingMount) HdAnimationFrames.RecordMountedDraw(useHd ? density : 1, animGroup, dir, frameIndex);
                     var pos = new Vector2(x, y);
@@ -927,7 +953,6 @@ namespace ClassicUO.Game.GameObjects
                     var surface = GameScene.Instance?.ActorLighting(owner,
                         pos.Y + (rect.Height + spriteInfo.Center.Y) * spriteScale,
                         entity is Item gear ? GameScene.DefaultRoughness(gear.ItemData) : .72f) ?? default;
-
                     if (charIsSitting)
                     {
                         Vector3 mod = owner.CalculateSitAnimation(y, entity, isHuman, ref spriteInfo);
@@ -1171,8 +1196,11 @@ namespace ClassicUO.Game.GameObjects
 
         public override bool CheckMouseSelection()
         {
+            if (GameScene.Instance?.SkaraGroundOnly == true)
+                return false;
+
             Point position = RealScreenPosition;
-            position.Y -= 3;
+            position.Y -= 3 + (IsPlayer ? Scenes.GameScene.Instance?.SkaraExhibitVisualLift ?? 0 : 0);
             position.X += (int)Offset.X + 22;
             position.Y += (int)(Offset.Y - Offset.Z) + 22;
 
@@ -1193,6 +1221,8 @@ namespace ClassicUO.Game.GameObjects
             Renderer.Animations.Animations animations = Client.Game.UO.Animations;
 
             ProcessSteps(out byte dir);
+            if (Scenes.GameScene.Instance?.SkaraCameraDirectionOffset is int angleOffset && angleOffset != 0)
+                dir = (byte)((dir + angleOffset) & 7);
             byte layerDir = dir;
             bool isFlipped = IsFlipped;
             animations.GetAnimDirection(ref dir, ref isFlipped);

@@ -75,7 +75,7 @@ function beam(parent, name, start, end, width, depth, material) {
   return member;
 }
 
-export function wallBay(parent, kind, m, x = 0, stud = 'middle') {
+export function wallBay(parent, kind, m, x = 0, stud = 'middle', windowProfile = {}) {
   const wall = group(parent, kind, [x, 0, 0]);
   const paneled = kind !== 'door-wall';
   const hasWindow = kind === 'window-wall';
@@ -88,18 +88,25 @@ export function wallBay(parent, kind, m, x = 0, stud = 'middle') {
     block(wall, 'Vertical bay edge', [frame / 2, wallHeight, stud === 'middle' ? .212 : .154],
       [side * (half - frame / 4), wallHeight / 2, 0], postMaterial, stud === 'middle');
   }
-  block(wall, 'Upper oak rail', [midWidth, .16, .206], [0, wallHeight - .08, 0], oak, true);
-  if (paneled) block(wall, 'Lower oak rail', [midWidth, .15, .206], [0, .075, 0], oak, true);
+  const railWidth = stud === 'middle' ? midWidth : bayWidth;
+  block(wall, 'Upper oak rail', [railWidth, .16, .206], [0, wallHeight - .08, 0], oak, true);
+  if (paneled) block(wall, 'Lower oak rail', [railWidth, .15, .206], [0, .075, 0], oak, true);
 
   function infill(width, height, x, y) {
     return block(wall, 'Solid lime plaster', [width, height, .154], [x, y, 0], m.plaster);
   }
   if (hasWindow) {
-    const border = (midWidth - openingWidth) / 2;
-    for (const side of [-1, 1]) infill(border, head - sill, side * (openingWidth / 2 + border / 2), (head + sill) / 2);
-    infill(midWidth, sill - .15, 0, (sill + .15) / 2);
-    infill(midWidth, wallHeight - .16 - head, 0, (wallHeight - .16 + head) / 2);
-    windowUnit(wall, m, [0, sill, 0]);
+    const { opening = openingWidth, bottom = sill, top = head, offset = 0 } = windowProfile;
+    const leftEdge = offset - opening / 2;
+    const rightEdge = offset + opening / 2;
+    const between = (bottom + top) / 2;
+    infill(leftEdge + midWidth / 2, top - bottom, (leftEdge - midWidth / 2) / 2, between);
+    infill(midWidth / 2 - rightEdge, top - bottom, (rightEdge + midWidth / 2) / 2, between);
+    infill(midWidth, bottom - .15, 0, (bottom + .15) / 2);
+    infill(midWidth, wallHeight - .16 - top, 0, (wallHeight - .16 + top) / 2);
+    windowUnit(wall, m, [offset, bottom, 0], {
+      ...windowProfile, width: opening + .08, height: top - bottom,
+    });
   } else if (paneled) {
     infill(midWidth, wallHeight - .31, 0, (wallHeight - .01) / 2);
     if (kind === 'brace-left' || kind === 'brace-right') {
@@ -123,35 +130,38 @@ export function wallBay(parent, kind, m, x = 0, stud = 'middle') {
   return wall;
 }
 
-export function windowUnit(parent, m, position = [0, 0, 0]) {
+export function windowUnit(parent, m, position = [0, 0, 0], profile = {}) {
   const part = group(parent, 'Timber casement', position);
-  const width = openingWidth + .08;
-  const height = head - sill;
-  const frame = .082;
+  const { width = openingWidth + .08, height = head - sill, columns = 3, rows = 4,
+    frame = .082, bar = .036, barDepth = .105, barZ = .020, paneDepth = 0,
+    sillWidth = width + .11, sillDepth = .30, sillHeight = .091, sillZ = .028,
+    headRail = frame, bottomRail = frame,
+    frameMaterial = m.oak } = profile;
   for (const side of [-1, 1]) {
-    block(part, 'Jamb', [frame, height, .22], [side * (width - frame) / 2, height / 2, 0], m.oak, true);
+    block(part, 'Jamb', [frame, height, .22], [side * (width - frame) / 2, height / 2, 0], frameMaterial, true);
   }
-  block(part, 'Window sill', [width + .11, .091, .30], [0, .032, .028], m.oak, true);
-  block(part, 'Window head', [width, frame, .225], [0, height - frame / 2, 0], m.oak, true);
+  block(part, 'Window sill', [sillWidth, sillHeight, sillDepth], [0, .032, sillZ], profile.sillMaterial ?? m.oak, true);
+  block(part, 'Window head', [width, headRail, .225], [0, height - headRail / 2, 0], frameMaterial, true);
   const clearWidth = width - 2 * frame;
-  const clearHeight = height - 2 * frame;
-  for (const x of [-1, 1]) {
-    block(part, 'Vertical mullion', [.036, clearHeight, .105], [x * clearWidth / 6, height / 2, .020], m.oak, true);
+  const clearHeight = height - headRail - bottomRail;
+  for (let col = 1; col < columns; col++) {
+    block(part, 'Vertical mullion', [bar, clearHeight, barDepth],
+      [(col / columns - .5) * clearWidth, bottomRail + clearHeight / 2, barZ], m.oak, true);
   }
-  for (const y of [-1, 0, 1]) {
-    block(part, 'Horizontal crossbar', [clearWidth, .035, .105],
-      [0, height / 2 + y * clearHeight / 4, .020], m.oak, true);
+  for (let row = 1; row < rows; row++) {
+    block(part, 'Horizontal crossbar', [clearWidth, bar, barDepth],
+      [0, bottomRail + row * clearHeight / rows, barZ], m.oak, true);
   }
-  for (let row = 0; row < 4; row++) {
-    for (let column = 0; column < 3; column++) {
-      block(part, 'Glazed pane', [clearWidth / 3 - .027, clearHeight / 4 - .027, .018],
-        [(column - 1) * clearWidth / 3, frame + (row + .5) * clearHeight / 4, 0], m.glass);
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < columns; col++) {
+      block(part, 'Glazed pane', [clearWidth / columns - .027, clearHeight / rows - .027, .018],
+        [((col + .5) / columns - .5) * clearWidth, bottomRail + (row + .5) * clearHeight / rows, paneDepth], m.glass);
     }
   }
   return part;
 }
 
-export function doorUnit(parent, m) {
+export function doorUnit(parent, m, { exterior = false } = {}) {
   const part = group(parent, 'Planked oak door');
   const height = 2.02;
   const frameWidth = bayWidth - .112;
@@ -163,19 +173,48 @@ export function doorUnit(parent, m) {
   block(part, 'Stone threshold', [frameWidth, .063, .26], [0, .0315, .014], m.stone, true);
   const width = frameWidth - 2 * jamb - .018;
   const hinge = group(part, 'Door leaf hinge', [-width / 2, .065, 0]);
-  for (let i = 0; i < 5; i++) {
-    block(hinge, `Door board ${i + 1}`, [width / 5 - .004, 1.818, .078],
-      [(i + .5) * width / 5, .909, 0], m.oakTones[i % 4], true);
+  const boards = exterior ? [.19, .22, .17, .22, .20] : Array(5).fill(.2);
+  if (exterior) {
+    block(hinge, 'Recessed dark backing behind door joints', [width - .009, 1.815, .042],
+      [width / 2, .907, -.024], m.oak, true);
+  }
+  let edge = 0;
+  for (const [i, fraction] of boards.entries()) {
+    const span = fraction * width;
+    const panel = block(hinge, `Door board ${i + 1}`, [span - (exterior ? .012 : .004), 1.818 - (exterior ? (i % 3) * .004 : 0), .078],
+      [edge + span / 2, .909, 0], m.oakTones[i % 4], true);
+    if (exterior) panel.userData.wornFurniture = true;
+    edge += span;
   }
   for (const y of [.39, 1.43]) {
     block(hinge, 'Rear cross rail', [width - .05, .135, .045], [width / 2, y, -.049], m.oak, true);
-    block(hinge, 'Forged hinge strap', [.42, .055, .028], [.20, y, .046], m.iron, true);
+    if (exterior) {
+      const strap = new THREE.Shape();
+      strap.moveTo(-.035, -.034);
+      strap.lineTo(.33, -.022);
+      strap.lineTo(.41, 0);
+      strap.lineTo(.33, .022);
+      strap.lineTo(-.035, .034);
+      strap.closePath();
+      mesh(hinge, 'Tapered forged hinge strap',
+        new THREE.ExtrudeGeometry(strap, { depth: .026, bevelEnabled: false }), m.iron, [0, y, .043]);
+      mesh(hinge, 'Rolled iron hinge knuckle',
+        new THREE.CylinderGeometry(.026, .026, .105, 12), m.iron, [-.028, y, .06]);
+    } else {
+      block(hinge, 'Forged hinge strap', [.42, .055, .028], [.20, y, .046], m.iron, true);
+    }
     for (const x of [.05, .22, .38]) {
       block(hinge, 'Rivet head', [.025, .025, .020], [x, y, .064], m.iron, true);
     }
   }
   block(hinge, 'Lock plate', [.097, .157, .024], [width - .115, .95, .049], m.iron, true);
-  mesh(hinge, 'Ring pull', ring, m.iron, [width - .115, .934, .076]);
+  if (exterior) {
+    block(hinge, 'Round lug of forged pull', [.040, .040, .035], [width - .115, .984, .076], m.iron, true);
+    mesh(hinge, 'Raised iron ring pull', new THREE.TorusGeometry(.048, .009, 8, 20),
+      m.iron, [width - .115, .927, .101]);
+  } else {
+    mesh(hinge, 'Ring pull', ring, m.iron, [width - .115, .934, .076]);
+  }
   return part;
 }
 
@@ -267,10 +306,10 @@ export function shingle(parent, m, direction, position, width = .425, length = .
   return object;
 }
 
-export function roofSlope(parent, m, direction, width = bayWidth + .10, length = 1.24, framing = true) {
+export function roofSlope(parent, m, direction, width = bayWidth + .10, length = 1.24, options = {}) {
   const part = group(parent, direction === 'south' ? 'South shingle assembly' : 'North shingle assembly');
-  const rows = Math.ceil(length / .38);
-  const columns = Math.ceil(width / .43);
+  const { rows = Math.ceil(length / .38), columns = Math.ceil(width / .43),
+    framing = true, phase = 0, staggerStart = 0 } = options;
   const rowStep = length / rows;
   const columnStep = width / columns;
   block(part, 'Roof decking', [width, length, .07], [0, 0, -.057], m.oak);
@@ -284,12 +323,12 @@ export function roofSlope(parent, m, direction, width = bayWidth + .10, length =
   for (let row = 0; row < rows; row++) {
     const run = group(part, `Shingle course ${row + 1}`);
     const y = -length / 2 + (row + .58) * rowStep;
-    const stagger = row % 2 ? columnStep / 2 : 0;
+    const stagger = (row + staggerStart) % 2 ? columnStep / 2 : 0;
     for (let col = -1; col < columns; col++) {
       const left = Math.max(-width / 2, -width / 2 + col * columnStep + stagger);
       const right = Math.min(width / 2, -width / 2 + (col + 1) * columnStep + stagger);
       if (right - left < .08) continue;
-      const seed = ((row + 1) * 737 + (col + 2) * 367) % 19;
+      const seed = ((row + 1) * 737 + (col + 2) * 367 + phase) % 19;
       shingle(run, m, direction, [(left + right) / 2, y + (seed % 3 - 1) * .011, .020 + (seed % 3) * .003],
         right - left - .017, rowStep * 1.27, seed);
     }

@@ -132,6 +132,37 @@ namespace ClassicUO.Renderer
             height = packed >> 16;
         }
 
+        internal void OverlayMask(ulong textureId, bool mirror, Span<uint> destination, int stride, int x, int y)
+        {
+            if (_ids.Get(textureId) is not int index)
+                return;
+
+            int width = ReadIntegerFromData(ref index);
+            int height = ReadIntegerFromData(ref index);
+            int pixel = 0;
+            bool transparent = true;
+            while (pixel < width * height)
+            {
+                int end = pixel + ReadIntegerFromData(ref index);
+                if (transparent)
+                {
+                    pixel = end;
+                }
+                else
+                {
+                    while (pixel < end)
+                    {
+                        int col = pixel % width;
+                        int count = Math.Min(end - pixel, width - col);
+                        int start = mirror ? width - col - count : col;
+                        destination.Slice((y + pixel / width) * stride + x + start, count).Fill(uint.MaxValue);
+                        pixel += count;
+                    }
+                }
+                transparent = !transparent;
+            }
+        }
+
         public void Set(ulong textureId, int width, int height, ReadOnlySpan<uint> pixels)
         {
             if (_ids.Get(textureId).HasValue)

@@ -1,0 +1,82 @@
+{
+  "plaster": {
+    "asset": "grey_plaster_03",
+    "files": {
+      "color": {
+        "size": 2284426,
+        "md5": "480d2125eae0feb027ceddab7e314ac0",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_03/grey_plaster_03_diff_2k.jpg"
+      },
+      "normal": {
+        "size": 24140268,
+        "md5": "cf68996b49cad1c9fae54cc584551490",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grey_plaster_03/grey_plaster_03_nor_gl_2k.png"
+      },
+      "orm": {
+        "size": 18510800,
+        "md5": "61ee2e98855a3e16a1b294103372aa6d",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grey_plaster_03/grey_plaster_03_arm_2k.png"
+      }
+    }
+  },
+  "oak": {
+    "asset": "fine_grained_wood",
+    "files": {
+      "color": {
+        "size": 1327517,
+        "md5": "cfbfbf2cc0e0633af9b959a0e6e17182",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg"
+      },
+      "normal": {
+        "size": 3210822,
+        "md5": "c29616d3509274d1ba7c3fa7a111045f",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/fine_grained_wood/fine_grained_wood_nor_gl_2k.png"
+      },
+      "orm": {
+        "size": 6602081,
+        "md5": "070170aff109c93d9442b908843a8f0e",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/fine_grained_wood/fine_grained_wood_arm_2k.png"
+      }
+    }
+  },
+  "stone": {
+    "asset": "rock_01",
+    "files": {
+      "color": {
+        "size": 3020379,
+        "md5": "fd84a894b55e56b17bdfdeec99277f92",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_01/rock_01_diff_2k.jpg"
+      },
+      "normal": {
+        "size": 7379889,
+        "md5": "54248364773ad198e43f6bab4c176371",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_01/rock_01_nor_gl_2k.png"
+      },
+      "orm": {
+        "size": 6419601,
+        "md5": "e6f7084584aa54bf8801c126b3bb5f0c",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_01/rock_01_arm_2k.png"
+      }
+    }
+  },
+  "quoin": {
+    "asset": "sandstone_cracks",
+    "files": {
+      "color": {
+        "size": 2870078,
+        "md5": "bc08fe111536bf9b12fa89b43ae90561",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandstone_cracks/sandstone_cracks_diff_2k.jpg"
+      },
+      "normal": {
+        "size": 8801869,
+        "md5": "90999a9752e0871d9df8a069058b61a5",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_cracks/sandstone_cracks_nor_gl_2k.png"
+      },
+      "orm": {
+        "size": 6549168,
+        "md5": "9d3b652592989636e8bfffb573a8dc86",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_cracks/sandstone_cracks_arm_2k.png"
+      }
+    }
+  }
+}

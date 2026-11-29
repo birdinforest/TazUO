@@ -31,6 +31,7 @@ namespace ClassicUO
         public ClientFlags Protocol { get; set; }
         public string ClientPath { get; private set; }
         public UOFileManager FileManager { get; private set; }
+        private Texture2D _huePalette, _lightPalette;
 
 
         public UltimaOnline()
@@ -47,9 +48,8 @@ namespace ClassicUO
             const int LIGHTS_TEXTURE_WIDTH = 32;
             const int LIGHTS_TEXTURE_HEIGHT = 63;
 
-            var hueSamplers = new Texture2D[2];
-            hueSamplers[0] = new Texture2D(game.GraphicsDevice, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-            hueSamplers[1] = new Texture2D(game.GraphicsDevice, LIGHTS_TEXTURE_WIDTH, LIGHTS_TEXTURE_HEIGHT);
+            _huePalette = new Texture2D(game.GraphicsDevice, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            _lightPalette = new Texture2D(game.GraphicsDevice, LIGHTS_TEXTURE_WIDTH, LIGHTS_TEXTURE_HEIGHT);
 
             uint[] buffer = new uint[Math.Max(
                 LIGHTS_TEXTURE_WIDTH * LIGHTS_TEXTURE_HEIGHT,
@@ -60,7 +60,7 @@ namespace ClassicUO
             {
                 FileManager.Hues.CreateShaderColors(buffer);
 
-                hueSamplers[0].SetDataPointerEXT(
+                _huePalette.SetDataPointerEXT(
                     0,
                     null,
                     (IntPtr)ptr,
@@ -68,7 +68,7 @@ namespace ClassicUO
                 );
 
                 LightColors.CreateLightTextures(buffer, LIGHTS_TEXTURE_HEIGHT);
-                hueSamplers[1].SetDataPointerEXT(
+                _lightPalette.SetDataPointerEXT(
                     0,
                     null,
                     (IntPtr)ptr,
@@ -76,8 +76,7 @@ namespace ClassicUO
                 );
             }
 
-            game.GraphicsDevice.Textures[1] = hueSamplers[0];
-            game.GraphicsDevice.Textures[2] = hueSamplers[1];
+            game.SetSpriteHuePalettes(_huePalette, _lightPalette);
 
             Animations = new Renderer.Animations.Animations(FileManager.Animations, game.GraphicsDevice);
             Arts = new Renderer.Arts.Art(FileManager.Arts, FileManager.Hues, game.GraphicsDevice);
@@ -95,6 +94,8 @@ namespace ClassicUO
 
         public void Unload()
         {
+            _huePalette?.Dispose();
+            _lightPalette?.Dispose();
             Sounds?.DisposeAll();
             FileManager.Dispose();
             World?.Map?.Destroy();

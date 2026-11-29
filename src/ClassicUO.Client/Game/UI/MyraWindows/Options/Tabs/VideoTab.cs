@@ -482,7 +482,6 @@ public static class VideoTab
             ),
             Option.Checkbox(TazLang.Get("skara_night_materials", "Skara HD materials (demo area)"), new Accessor<bool>(() => profile.SkaraNightMaterials)),
             Option.Checkbox(TazLang.Get("skara_night_lighting", "Skara night sample: brazier lighting"), new Accessor<bool>(() => profile.SkaraNightLighting)),
-            Option.Checkbox(TazLang.Get("skara_compare_materials", "Skara comparison: original left / HD right"), new Accessor<bool>(() => profile.SkaraCompareMaterials)),
             Option.ComboBox(TazLang.Get("skara_land_base_resolution", "Skara terrain at zoom 1"),
                 SkaraHdMaterials.LandResolutionIndex(profile.SkaraLandResolutionAtZoomOne),
                 SkaraHdMaterials.LandResolutionLabels, i => profile.SkaraLandResolutionAtZoomOne = SkaraHdMaterials.LandResolutionForIndex(i)),

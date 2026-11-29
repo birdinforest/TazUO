@@ -7,6 +7,7 @@ using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Map;
+using ClassicUO.Input;
 using ClassicUO.Renderer;
 using ClassicUO.Utility;
 using Microsoft.Xna.Framework;
@@ -367,6 +368,11 @@ namespace ClassicUO.Game.Scenes
         )
         {
             allowSelection = true;
+            if (ForceSkaraHouseSprite(obj))
+            {
+                obj.AlphaHue = byte.MaxValue;
+                return true;
+            }
             if (ProfileManager.GlobalSettings.UseCircleOfTransparency && ProfileManager.GlobalSettings.CircleOfTransparencyType == 2)
             {
                 if (Vector2.Distance(new Vector2(obj.RealScreenPosition.X, obj.RealScreenPosition.Y), playerPos) < ProfileManager.GlobalSettings.CircleOfTransparencyRadius)
@@ -657,12 +663,15 @@ namespace ClassicUO.Game.Scenes
                 return;
             }
 
+            if (HideSkaraWorldSprite(obj))
+                return;
+
             RecordLightOccluder(obj);
 
             if (
                 _runWorldSelection
                 && allowSelection
-                && obj.Z <= _maxGroundZ
+                && (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj))
                 && obj.AllowedToDraw
                 && obj.CheckMouseSelection()
             )

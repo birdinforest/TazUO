@@ -1289,8 +1289,6 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_night_materials", "Skara HD materials (demo area)"), isChecked: profile.SkaraNightMaterials, valueChanged: b => profile.SkaraNightMaterials = b), true, page);
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_night_lighting", "Skara night sample: brazier lighting"), isChecked: profile.SkaraNightLighting, valueChanged: b => profile.SkaraNightLighting = b), true, page);
-            content.AddToRight(new CheckboxWithLabel(TazLang.Get("skara_compare_materials", "Skara comparison: original left / HD right"),
-                isChecked: profile.SkaraCompareMaterials, valueChanged: b => profile.SkaraCompareMaterials = b), true, page);
             content.AddToRight(new ComboBoxWithLabel(World, TazLang.Get("skara_land_base_resolution", "Skara terrain at zoom 1"), 150,
                 ThemeSettings.COMBO_BOX_WIDTH, SkaraHdMaterials.LandResolutionLabels,
                 SkaraHdMaterials.LandResolutionIndex(profile.SkaraLandResolutionAtZoomOne),

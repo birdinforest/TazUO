@@ -22,6 +22,7 @@ internal static class HdAnimationFrames
     private static readonly Dictionary<ulong, SpriteInfo> _cache = new();
     private static readonly HashSet<ulong> _failed = new();
     private static readonly HashSet<ushort> _worldGraphics = new();
+    private static readonly Dictionary<ushort, int> _preferredDensities = new();
     private static readonly HashSet<Texture2D> _filteredTextures = new();
     private static TextureAtlas _atlas;
     private static bool _initialized;
@@ -92,6 +93,12 @@ internal static class HdAnimationFrames
     {
         Initialize();
         return graphic == 0x003D || _worldGraphics.Contains(graphic);
+    }
+
+    internal static int PreferredDensity(ushort graphic)
+    {
+        Initialize();
+        return _preferredDensities.TryGetValue(graphic, out int density) ? density : 2;
     }
 
     internal static void RecordMountedDraw(int density, byte group, byte direction, byte frame)
@@ -186,12 +193,18 @@ internal static class HdAnimationFrames
             string directory = Path.GetDirectoryName(manifest);
             var entries = new Dictionary<ulong, FrameMeta>();
             var worldGraphics = new HashSet<ushort>();
+            var preferredDensities = new Dictionary<ushort, int>();
             string dragonVersion = null;
             string mountedVersion = null;
             using var json = JsonDocument.Parse(File.ReadAllText(manifest));
             foreach (JsonElement target in json.RootElement.GetProperty("targets").EnumerateArray())
             {
                 if (!TryGetRuntimeGraphic(target, out ushort id)) continue;
+                int preferredDensity = target.TryGetProperty("preferredDensity", out var preferred)
+                    ? preferred.GetInt32() : 2;
+                if (preferredDensity is not (2 or 4))
+                    throw new InvalidDataException($"Invalid preferred density for 0x{id:X4}");
+                preferredDensities[id] = preferredDensity;
                 if (target.TryGetProperty("worldEnabled", out var world) &&
                     world.ValueKind == JsonValueKind.True)
                     worldGraphics.Add(id);
@@ -216,9 +229,7 @@ internal static class HdAnimationFrames
                         throw new InvalidDataException($"Duplicate frame for 0x{id:X4}");
                     if (frame.TryGetProperty("4x", out var variant))
                     {
-                        if (!TryReadFrame(variant, directory, out FrameMeta high) ||
-                            high.Width != standard.Width * 2 || high.Height != standard.Height * 2 ||
-                            high.CenterX != standard.CenterX * 2 || high.CenterY != standard.CenterY * 2)
+                        if (!TryReadFrame(variant, directory, out FrameMeta high))
                             throw new InvalidDataException($"Invalid 4x frame for 0x{id:X4}");
                         if (!entries.TryAdd(Key(id, action, direction, number, 4), high))
                             throw new InvalidDataException($"Duplicate 4x frame for 0x{id:X4}");
@@ -227,6 +238,7 @@ internal static class HdAnimationFrames
             }
             foreach (var entry in entries) _index[entry.Key] = entry.Value;
             _worldGraphics.UnionWith(worldGraphics);
+            foreach (var entry in preferredDensities) _preferredDensities[entry.Key] = entry.Value;
             if (dragonVersion != null) _dragonVersion = dragonVersion;
             if (mountedVersion != null) _mountedDragonVersion = mountedVersion;
         }

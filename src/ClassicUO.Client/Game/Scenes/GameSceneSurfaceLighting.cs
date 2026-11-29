@@ -95,6 +95,9 @@ public partial class GameScene
 
     private Vector4 SurfaceLocalLight(GameObject obj)
     {
+        if (HasSkaraSpriteLight(obj))
+            return SkaraSpriteLight(obj);
+
         if (!_surfaceEmitters.TryGetValue(new Point(obj.X, obj.Y), out var light) ||
             Math.Abs(light.WorldProjection.Z - obj.Z * 4) > 100f)
             return Vector4.Zero;
@@ -104,14 +107,14 @@ public partial class GameScene
 
     internal SurfaceLighting LandLighting(Land land, SpriteInfo art, bool slope)
     {
-        if (!_surfaceLighting) return default;
+        if (!_surfaceLighting && !HasSkaraSpriteLight(land)) return default;
         return new SurfaceLighting(slope ? Vector3.Zero : Vector3.UnitZ, land.TileData.IsWet ? .18f : .82f,
             land.Z * 4f, SurfaceLocalLight(land), art.HasSurfaceMaps, Terrain: true);
     }
 
     internal SurfaceLighting SpriteLighting(GameObject obj, ushort graphic, in StaticTiles data, SpriteInfo art, float groundY)
     {
-        if (!_surfaceLighting || data.IsInternal) return default;
+        if (data.IsInternal || !_surfaceLighting && !HasSkaraSpriteLight(obj)) return default;
         var point = new Point(obj.X, obj.Y);
         if (!SkaraSample.Hd.TryGetSurfaceNormal(graphic, point, obj.Z, out var normal))
             normal = data.IsWall ? new(.707107f, .707107f, 0)
@@ -120,7 +123,7 @@ public partial class GameScene
         // Lamps still emit through the legacy colored lightmap; an emitting
         // sprite does not receive the specular boost from its own light.
         return new SurfaceLighting(normal, DefaultRoughness(data),
-            obj.Z * 4f, data.IsLight ? Vector4.Zero : SurfaceLocalLight(obj), art.HasSurfaceMaps,
+            obj.Z * 4f, data.IsLight && !HasSkaraSpriteLight(obj) ? Vector4.Zero : SurfaceLocalLight(obj), art.HasSurfaceMaps,
             GroundY: data.IsWet || data.IsSurface && !data.IsRoof ? float.NaN : groundY);
     }
 
@@ -138,7 +141,7 @@ public partial class GameScene
 
     internal SurfaceLighting ActorLighting(GameObject obj, float groundY, float roughness = .72f)
     {
-        if (!_surfaceLighting) return default;
+        if (!_surfaceLighting && !HasSkaraSpriteLight(obj)) return default;
         return new SurfaceLighting(new Vector3(.46f, .46f, .76f), roughness, obj.Z * 4f,
             SurfaceLocalLight(obj), GroundY: groundY);
     }

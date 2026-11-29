@@ -71,6 +71,9 @@ namespace ClassicUO.Game.Scenes
                 }
 
                 bool run = mouseRange >= 190;
+                Direction walkDirection = SkaraMouseWalkDirection() ?? (facing - 1);
+                if (walkDirection == Direction.NONE)
+                    return false;
 
                 if (_world.Player.IsDrivingBoat && UIManager.GetGump<BoatControl>() == null)
                 {
@@ -85,7 +88,7 @@ namespace ClassicUO.Game.Scenes
                 }
                 else
                 {
-                    _world.Player.Walk(facing - 1, run);
+                    _world.Player.Walk(walkDirection, run);
                 }
 
                 return true;
@@ -437,11 +440,8 @@ namespace ClassicUO.Game.Scenes
                 return false;
             }
 
-            if (IsOverSkaraDivider() && !Client.Game.UO.GameCursor.ItemHold.Enabled)
-            {
-                _draggingSkaraDivider = true;
+            if (BeginSkaraOrbit())
                 return true;
-            }
 
             // Drop focus from other inputs the instant the world is pressed, not just on release,
             // so a press-and-hold (e.g. hold-to-walk) also releases the previously focused field.
@@ -455,7 +455,7 @@ namespace ClassicUO.Game.Scenes
 
             SelectedObject.LastLeftDownObject = SelectedObject.Object;
 
-            if (ProfileManager.CurrentProfile.EnableDragSelect && DragSelectModifierActive())
+            if (!SkaraCameraRotated && ProfileManager.CurrentProfile.EnableDragSelect && DragSelectModifierActive())
             {
                 if (CanDragSelectOnObject(SelectedObject.Object as GameObject))
                 {
@@ -517,9 +517,11 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseUp()
         {
-            if (_draggingSkaraDivider)
+            if (_skaraOrbitPressed)
             {
-                _draggingSkaraDivider = false;
+                _skaraOrbitPressed = false;
+                if (SkaraCameraRotated)
+                    _skaraFocusOffset = _skaraOrbitPivot - _skaraExhibit.CameraFocus;
                 return true;
             }
 
@@ -531,6 +533,7 @@ namespace ClassicUO.Game.Scenes
                 UIManager.ShowGamePopup(null);
             }
 
+            bool hadWorldPress = _isMouseLeftDown;
             if (_isMouseLeftDown)
             {
                 _isMouseLeftDown = false;
@@ -841,6 +844,12 @@ namespace ClassicUO.Game.Scenes
             {
                 var obj = lastObj as GameObject;
 
+                if ((lastObj == null || obj is Land) && hadWorldPress &&
+                    Math.Abs(Mouse.Position.X - Mouse.LClickPosition.X) <= 4 &&
+                    Math.Abs(Mouse.Position.Y - Mouse.LClickPosition.Y) <= 4 &&
+                    TryWalkToSkaraGround(obj as Land))
+                    return true;
+
                 switch (obj)
                 {
                     case Static st:
@@ -931,9 +940,6 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseDoubleClick()
         {
-            if (_draggingSkaraDivider || (UIManager.IsMouseOverWorld && IsOverSkaraDivider()))
-                return true;
-
             bool result = false;
 
             if (!UIManager.IsMouseOverWorld)
@@ -1273,7 +1279,7 @@ namespace ClassicUO.Game.Scenes
 
         internal override bool OnMouseDragging()
         {
-            if (_draggingSkaraDivider)
+            if (DragSkaraOrbit())
                 return true;
 
             if (!UIManager.IsMouseOverWorld)

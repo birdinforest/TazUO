@@ -159,10 +159,22 @@ namespace ClassicUO.Renderer.Animations
             out bool useUOP,
             bool isEquip = false,
             bool isCorpse = false
+        ) => GetAnimationFrames(id, action, dir, out hue, out useUOP, out _, isEquip, isCorpse);
+
+        public Span<SpriteInfo> GetAnimationFrames(
+            ushort id,
+            byte action,
+            byte dir,
+            out ushort hue,
+            out bool useUOP,
+            out ulong maskKey,
+            bool isEquip = false,
+            bool isCorpse = false
         )
         {
             hue = 0;
             useUOP = false;
+            maskKey = 0;
 
             if (action >= AnimationsLoader.MAX_ACTIONS || dir >= AnimationsLoader.MAX_DIRECTIONS || id >= ushort.MaxValue)
             {
@@ -307,6 +319,7 @@ namespace ClassicUO.Renderer.Animations
                 return Span<SpriteInfo>.Empty;
             }
 
+            maskKey = id | ((ulong)(action | (dir << 8) | ((useUOP ? 1 : 0) << 16)) << 32);
             ref AnimationDirection animDir = ref groupObj.Direction[dir];
 
             if (animDir.Address == uint.MaxValue)
@@ -406,11 +419,7 @@ namespace ClassicUO.Renderer.Animations
                         continue;
                     }
 
-                    uint keyUpper = (uint)((action | (dir << 8) | ((useUOP ? 1 : 0) << 16)));
-                    uint keyLower = (uint)((id | (frame.Num << 16)));
-                    ulong key = (keyLower | ((ulong)keyUpper << 32));
-
-                    _picker.Set(key, frame.Width, frame.Height, frame.Pixels);
+                    _picker.Set(maskKey | ((ulong)frame.Num << 16), frame.Width, frame.Height, frame.Pixels);
 
                     spriteInfo.Center.X = frame.CenterX;
                     spriteInfo.Center.Y = frame.CenterY;
@@ -430,6 +439,12 @@ namespace ClassicUO.Renderer.Animations
             }
 
             return animDir.SpriteInfos.AsSpan(0, animDir.FrameCount);
+        }
+
+        public void OverlayFrameMask(ulong maskKey, byte frame, bool mirror, Span<uint> destination,
+            int stride, int x, int y)
+        {
+            _picker.OverlayMask(maskKey | ((ulong)frame << 16), mirror, destination, stride, x, y);
         }
 
         public void UpdateAnimationTable(BodyConvFlags flags) => _animationLoader.ProcessBodyConvDef(flags);//if (flags != _lastFlags)//{//    if (_lastFlags != (BodyConvFlags)(-1))//    {//        /* This happens when you log out of an account then into another//         * one with different expansions activated. Just reload the anim//         * files from scratch. *///        Array.Clear(_dataIndex, 0, _dataIndex.Length);//        LoadInternal();//    }//    ProcessBodyConvDef(flags);//}//_lastFlags = flags;

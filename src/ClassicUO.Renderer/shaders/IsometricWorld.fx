@@ -164,22 +164,33 @@ float3 surface_lighting(PS_INPUT input, float4 color, float wet, bool water, flo
         float skySpec = pow(saturate(dot(n, normalize(sky + view))), lerp(5, 21, gloss));
         specular += SurfaceHorizonReflection.w * gloss * skySpec * incidence * .30;
     }
-    if (input.PointLight.w > 0)
+    float3 orbitLight = 0;
+    if (input.PointLight.w != 0)
     {
+        // Skara's moving lamp has a wider, warm pool. Existing map lights use positive strength.
+        bool orbit = input.PointLight.w < 0;
         float2 projected = input.PointLight.xy - input.DrawPosition;
         float height = input.PointLight.z - input.Surface.w;
         float along = projected.y + height;
         float3 delta = float3((along + projected.x) * .5, (along - projected.x) * .5, height);
         float3 localDir = normalize(delta + float3(0,0,.0001));
-        float falloff = saturate(1 - dot(delta, delta) / (110.0 * 110.0));
-        float local = falloff * falloff * input.PointLight.w;
+        float radius = orbit ? 300.0 : 110.0;
+        float falloff = saturate(1 - dot(delta, delta) / (radius * radius));
+        float local = falloff * falloff * abs(input.PointLight.w);
         float localDiffuse = saturate(dot(n, localDir));
         float localSpec = pow(saturate(dot(n, normalize(localDir + view + float3(0,0,.0001)))), exponent);
         float localVisibility = lerp(1, ao, .64 * (1 - localDiffuse));
-        light += local * localDiffuse * localVisibility * .32;
-        specular += local * localDiffuse * localVisibility * localSpec * gloss * (water ? .62 : .4);
+        float diffuseAmount = local * localDiffuse * localVisibility;
+        float specularAmount = diffuseAmount * localSpec * gloss * (water ? .62 : .4);
+        if (orbit)
+            orbitLight = (color.rgb * (diffuseAmount * .32) + specularAmount * color.a * strength.x) * float3(1, .6, .25);
+        else
+        {
+            light += diffuseAmount * .32;
+            specular += specularAmount;
+        }
     }
-    return color.rgb * light + specular * color.a * strength.x;
+    return color.rgb * light + specular * color.a * strength.x + orbitLight;
 }
 
 float3 surface_lighting(PS_INPUT input, float4 color, float wet)

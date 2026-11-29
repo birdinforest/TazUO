@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using ClassicUO.Game.Managers.SpellVisualRange;
+using ClassicUO.Game.SkaraHybridLab;
 
 namespace ClassicUO.Game.GameObjects
 {
@@ -79,6 +80,7 @@ namespace ClassicUO.Game.GameObjects
             }
 
             var scene = Scenes.GameScene.Instance;
+            bool geometricDepth = scene.UsesSkaraTerrainDepth(this);
             bool enhancedWater = false;
             if (scene.UseWorldMaterials && hue == 0 && !World.Player.IsDead)
             {
@@ -137,7 +139,14 @@ namespace ClassicUO.Game.GameObjects
                         hueVec,
                         depth + LAND_DEPTH_OFFSET,
                         sample.Hd.FarBlend(texmapInfo),
-                        surface
+                        surface,
+                        flatArtScale: null,
+                        vertexDepths: geometricDepth
+                            ? LabLayout.TerrainCornerDepths(X, Y, Z,
+                                YOffsets.Right / (float)Z_TO_PIXEL_MULTIPLIER,
+                                YOffsets.Left / (float)Z_TO_PIXEL_MULTIPLIER,
+                                YOffsets.Bottom / (float)Z_TO_PIXEL_MULTIPLIER)
+                            : null
                     );
                 }
                 else
@@ -166,6 +175,7 @@ namespace ClassicUO.Game.GameObjects
                     Vector2 scale = Vector2.One;
                     float renderDepth = depth + LAND_DEPTH_OFFSET;
                     float farBlend = sample.Hd.FarBlend(artInfo);
+                    Vector4? depths = geometricDepth ? LabLayout.TerrainCornerDepths(X, Y, Z, Z, Z, Z) : null;
 
                     if (!enhancedWater && _profile.AnimatedWaterEffect && TileData.IsWet)
                     {
@@ -193,12 +203,13 @@ namespace ClassicUO.Game.GameObjects
                             var offsets = default(UltimaBatcher2D.YOffsets);
                             var up = Vector3.UnitZ;
                             batcher.DrawStretchedLand(artInfo.Texture, pos, artInfo.UV, ref offsets,
-                                ref up, ref up, ref up, ref up, hueVec, renderDepth, farBlend, surface, scale);
+                                ref up, ref up, ref up, ref up, hueVec, renderDepth, farBlend, surface, scale, depths);
                         }
                         else
                         {
                             batcher.Draw(artInfo.Texture, pos, artInfo.UV, hueVec, 0f, Vector2.Zero, scale,
-                                SpriteEffects.None, renderDepth, farBlend, surface);
+                                SpriteEffects.None, renderDepth, farBlend, surface,
+                                depths is Vector4 diamond ? new Vector4(diamond.X, diamond.X, diamond.W, diamond.W) : null);
                         }
                     }
                 }

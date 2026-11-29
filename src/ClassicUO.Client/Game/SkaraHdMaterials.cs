@@ -90,10 +90,13 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     private bool _enabled;
 
     internal void BeginFrame(World world, Profile profile, UltimaBatcher2D batcher, bool enabled)
+        => BeginFrame(world.MapIndex, profile, batcher, enabled);
+
+    internal void BeginFrame(int map, Profile profile, UltimaBatcher2D batcher, bool enabled)
     {
         if (enabled && !_loaded) Load();
         _batcher = batcher;
-        _enabled = enabled && world.MapIndex == 0 && _bounds != Rectangle.Empty;
+        _enabled = enabled && map == 0 && _bounds != Rectangle.Empty;
         if (!_enabled || Environment.TickCount64 < _nextTintUpdate) return;
 
         var tint = new Vector3(
@@ -116,17 +119,19 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     }
 
     internal SpriteInfo GetLand(SpriteInfo original, Land land, bool slope)
+        => GetLand(original, land.Graphic, new Point(land.X, land.Y), land.TileData.TexID, slope);
+
+    internal SpriteInfo GetLand(SpriteInfo original, ushort graphic, Point position, ushort texId, bool slope)
     {
-        var position = new Point(land.X, land.Y);
-        if (original.Texture == null || !TryTile("land", land.Graphic, position, out var tile))
+        if (original.Texture == null || !TryTile("land", graphic, position, out var tile))
             return original;
         if (tile.Width != 44 || tile.Height != 44 ||
-            (slope ? land.TileData.TexID != tile.TexId || tile.TexId == 0
+            (slope ? texId != tile.TexId || tile.TexId == 0
                 : original.UV.Width != tile.Width || original.UV.Height != tile.Height))
             return original;
 
-        int corners = _grassBlendCorners.GetValueOrDefault((land.Graphic, position));
-        int px = land.X % Period, py = land.Y % Period;
+        int corners = _grassBlendCorners.GetValueOrDefault((graphic, position));
+        int px = position.X % Period, py = position.Y % Period;
         SpriteInfo replacement = BuildLand(original, tile, px, py, slope, _landPixels, corners);
         if (replacement.Texture == null && _landPixels != DefaultTilePixels)
             replacement = BuildLand(original, tile, px, py, slope, DefaultTilePixels, corners);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bayWidth, block, floorBay, group, roofSlope, wallBay, wallHeight } from './components.mjs';
+import { archedBay, mapCasement, stoneStairs, wallQuoins } from './map-details.mjs';
 
 const heightUnit = wallHeight / 20;
 const roofRise = 3 * heightUnit;
@@ -91,73 +92,55 @@ function shade(source, name, color) {
   return material;
 }
 
-function archedWall(parent, material, height) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-half, 0);
-  shape.lineTo(half, 0);
-  shape.lineTo(half, height);
-  shape.lineTo(-half, height);
-  shape.closePath();
-  const opening = new THREE.Path();
-  const radius = .158;
-  const spring = height * .65;
-  const bottom = height * .35;
-  opening.moveTo(-radius, bottom);
-  opening.lineTo(-radius, spring);
-  opening.absarc(0, spring, radius, Math.PI, 0, true);
-  opening.lineTo(radius, bottom);
-  opening.closePath();
-  shape.holes.push(opening);
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .21, bevelEnabled: false, curveSegments: 8 });
-  geometry.translate(0, 0, -.105);
-  const uv = geometry.getAttribute('uv');
-  for (let i = 0; i < uv.count; ++i) uv.setXY(i, uv.getX(i) / bayWidth + .5, uv.getY(i) / height);
-  parent.add(new THREE.Mesh(geometry, material));
-  block(parent, 'Stone window sill', [.37, .062, .30], [0, bottom - .016, .017], material, true);
-}
-
-function masonry(parent, kind, m, height) {
+function masonry(parent, kind, materials, height, axis, graphic, flush) {
   if (kind === 'masonry-window') {
-    archedWall(parent, m.lime, height);
+    archedBay(parent, materials, height, axis, flush);
     return;
   }
-  block(parent, 'Lower lime plaster', [bayWidth, height, .21], [0, height / 2, 0], m.lime);
+  const panel = block(parent, 'Lower lime plaster', [bayWidth, height, .21], [0, height / 2, 0], materials.lime);
+  panel.userData.flushWall = flush;
   if (kind === 'masonry-left' || kind === 'masonry-right') {
-    const x = (kind === 'masonry-left' ? -1 : 1) * (half - .13);
-    for (let i = 0; i < 6; i++) {
-      block(parent, 'Bonded sandstone quoin', [.21 + (i % 2) * .08, height / 6 - .009, .256],
-        [x, height * (i + .5) / 6, .02], m.sandstone, true);
-    }
+    wallQuoins(parent, kind, materials, height, graphic, flush);
   }
 }
 
-function pitchedModule(parent, m, faceSign, depth, lowElevation) {
+function pitchedModule(parent, m, faceSign, depth, lowElevation, p) {
   const material = faceSign === 1 ? 'south' : 'north';
   const length = depth / Math.cos(roofAngle);
-  const row = roofSlope(parent, m, material, bayWidth, length, false);
+  const row = roofSlope(parent, m, material, bayWidth, length, {
+    framing: false,
+    rows: depth === half ? 2 : 3,
+    columns: 2,
+    phase: (p.x * 13 + p.y * 7) % 19,
+    staggerStart: p.y % 2,
+  });
   row.position.y = (lowElevation + 3 * depth / bayWidth / 2) * heightUnit - .044;
   row.rotation.set(-Math.PI / 2 + roofAngle, faceSign === 1 ? 0 : Math.PI, 0, 'YXZ');
   return row;
 }
 
-function instantiate(parent, p, spec, m, origin) {
+function instantiate(parent, p, spec, m, origin, wallTiles) {
   const point = mapPoint(p.x, p.y, p.z, origin);
   const part = group(parent, `0x${p.graphic} · ${p.x}, ${p.y}, ${p.z}`, point.toArray());
   part.userData = { ...p, facing: spec.axis, height: spec.height };
 
   const { kind, axis } = spec;
   const h = spec.height * heightUnit;
+  const isMasonry = kind.startsWith('masonry');
+  if (wallTiles && (isMasonry || kind.startsWith('timber') || kind.startsWith('brace') || kind === 'casement')) {
+    part.userData.wallTile = true;
+  }
   if (roofKinds.has(kind)) {
     if (kind === 'ridge') {
       for (const face of [-1, 1]) {
-        pitchedModule(part, m, face, half, roofLowOffset).position.z = face * half / 2;
+        pitchedModule(part, m, face, half, roofLowOffset, p).position.z = face * half / 2;
         const cap = block(part, 'Overlapping ridge shingle', [bayWidth - .016, .042, .145],
           [0, (roofLowOffset + 1.5) * heightUnit + .008, face * .065],
           (face === 1 ? m.southTones : m.northTones)[2], true);
         cap.rotation.x = face * roofAngle;
       }
     } else {
-      pitchedModule(part, m, kind === 'roof-south' ? 1 : -1, bayWidth, roofLowOffset);
+      pitchedModule(part, m, kind === 'roof-south' ? 1 : -1, bayWidth, roofLowOffset, p);
     }
     return;
   }
@@ -174,20 +157,27 @@ function instantiate(parent, p, spec, m, origin) {
     return;
   }
   if (kind === 'stairs') {
-    part.rotation.y = Math.PI / 2;
-    const mtl = p.hue ? m.huedStone : m.stone;
-    for (let i = 0; i < 3; i++) {
-      const stepW = p.graphic === '0752' ? bayWidth : bayWidth * (1 - i * .16);
-      const stepH = h * (3 - i) / 3;
-      const offset = (bayWidth - stepW) * (p.graphic === '0756' ? -.5 : .5);
-      block(part, 'Shaped stone tread', [stepW - .008, stepH, bayWidth / 3 - .008],
-        [offset, stepH / 2, (i - 1) * bayWidth / 3], mtl, true);
-    }
+    stoneStairs(part, p, m, h);
     return;
   }
   if (axis === 'point') {
-    block(part, kind, [.16, h, .16], [half, h / 2, half], kind === 'timber-post' ? m.oak : m.sandstone, true);
+    if (wallTiles && isMasonry) {
+      const core = block(part, 'Flush corner tile plaster core', [.21, h, .21], [half, h / 2, half], m.lime);
+      core.userData.flushWall = true;
+      for (let i = 0; i < 6; i++) {
+        const size = i % 2 === 0 ? .294 : .251;
+        block(part, 'Alternating wrapped corner stone', [size, h / 6 - .014, size],
+          [half, (i + .5) * h / 6, half], m.quoinTones[i % 3], true);
+      }
+    } else {
+      block(part, kind, [.16, h, .16], [half, h / 2, half], kind === 'timber-post' ? m.oak : m.sandstone, true);
+    }
     return;
+  }
+  if (wallTiles && kind === 'masonry-corner') {
+    const core = block(part, 'Square joint between return walls', [.105, h, .105],
+      [half + .0525, h / 2, half + .0525], m.lime);
+    core.userData.flushWall = true;
   }
   const sides = axis === 'xy' ? ['x', 'y'] : [axis];
   for (const side of sides) {
@@ -201,10 +191,11 @@ function instantiate(parent, p, spec, m, origin) {
         block(wall, 'Baluster', [.060, h, .060], [x, h / 2, 0], m.oak, true);
       }
     } else if (kind.startsWith('masonry')) {
-      masonry(wall, kind === 'masonry-corner' ? (side === 'x' ? 'masonry-right' : 'masonry-left') : kind, m, h);
+      masonry(wall, kind === 'masonry-corner' ? (side === 'x' ? 'masonry-right' : 'masonry-left') : kind, m, h, side, p.graphic, wallTiles);
+    } else if (kind === 'casement') {
+      mapCasement(wall, side, m).scale.y = h / wallHeight;
     } else {
       const variant = {
-        casement: 'window-wall',
         'brace-up': 'brace-left',
         'brace-down': 'brace-right',
         'timber-corner': side === 'x' ? 'brace-left' : 'brace-right',
@@ -216,18 +207,34 @@ function instantiate(parent, p, spec, m, origin) {
   }
 }
 
-function batch(source) {
+function batch(source, mapGeometry, wallTiles) {
   const buckets = new Map();
   source.updateMatrixWorld(true);
-  source.traverse(node => {
-    if (!node.isMesh) return;
-    const material = node.material;
-    if (!buckets.has(material)) buckets.set(material, []);
-    const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
-    geometry.applyMatrix4(node.matrixWorld);
-    buckets.get(material).push(geometry);
-  });
   const result = group(null, source.name);
+  const origin = new THREE.Vector3();
+  if (source.userData.wallTile) {
+    result.userData = { ...source.userData };
+    source.getWorldPosition(origin);
+    result.position.copy(origin);
+  }
+  function gather(node) {
+    if (wallTiles && node !== source && node.userData.wallTile) {
+      const tile = batch(node, mapGeometry, wallTiles);
+      if (tile.children.length) result.add(tile);
+      return;
+    }
+    if (node.isMesh) {
+      const material = node.material;
+      if (!buckets.has(material)) buckets.set(material, []);
+      const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
+      geometry.applyMatrix4(node.matrixWorld);
+      mapGeometry?.(geometry, node);
+      geometry.translate(-origin.x, -origin.y, -origin.z);
+      buckets.get(material).push(geometry);
+    }
+    node.children.forEach(gather);
+  }
+  gather(source);
   for (const [material, geometries] of buckets) {
     const combined = mergeGeometries(geometries);
     const mesh = new THREE.Mesh(combined, material);
@@ -238,18 +245,30 @@ function batch(source) {
   return result;
 }
 
-export function buildMapModel(data, materials) {
+export function buildMapModel(data, materials, { prepare, mapGeometry, wallTiles = false } = {}) {
   const m = {
     ...materials,
     lime: shade(materials.plaster, 'Pale lime plaster', '#fff9eb'),
-    sandstone: shade(materials.stone, 'Sandstone quoins', '#d5bd98'),
-    huedStone: shade(materials.stone, 'Map hue 2915 tint', '#ccd4df'),
+    sandstone: materials.quoin,
+    sashWood: shade(materials.oak, 'Dark Skara window oak', '#e4cab5'),
+    mouldingOak: shade(materials.oak, 'Warm oak moulding', new THREE.Color('#fff2da').multiplyScalar(1.48)),
+    windowApron: shade(materials.plaster, 'Pale bevel in timber window casing', new THREE.Color('#fff1ce').multiplyScalar(1.19)),
+    paleSill: shade(materials.plaster, 'Pale cut stone sill', new THREE.Color('#fff9e9').multiplyScalar(1.25)),
+    revealStone: shade(materials.plaster, 'Shaded cut stone reveals', '#b19c7d'),
+    quoinTones: ['#f1dfc6', '#fff4dc', '#e1ceb2'].map((color, i) =>
+      shade(materials.quoin, `Map sandstone course ${i + 1}`, color)),
+    tread: ['#fff9ef', '#edebe7', '#dedcd7'].map((color, i) =>
+      shade(materials.stair, `Map natural stair tread ${i + 1}`, color)),
+    huedTread: ['#fff9f2', '#e6e1da', '#d5d2cc'].map((color, i) =>
+      shade(materials['stair-hue'], `Map Hue 2915 stair tread ${i + 1}`, color)),
+    riser: shade(materials.stair, 'Shaded stair riser', new THREE.Color().setScalar(.38)),
+    huedRiser: shade(materials['stair-hue'], 'Shaded Hue 2915 stair riser', new THREE.Color().setScalar(.24)),
     southTones: materials.southTones.map((material, i) => {
-      const tint = new THREE.Color('#bac4d2').multiply(material.color);
+      const tint = new THREE.Color('#dadce1').multiply(material.color);
       return shade(material, `Map south shingle ${i + 1}`, tint);
     }),
     northTones: materials.northTones.map((material, i) => {
-      const tint = new THREE.Color('#b3b9c5').multiply(material.color);
+      const tint = new THREE.Color('#c6c8ce').multiply(material.color);
       return shade(material, `Map north shingle ${i + 1}`, tint);
     }),
   };
@@ -257,7 +276,9 @@ export function buildMapModel(data, materials) {
   const roof = group(null, 'Map roof statics');
   for (const p of data.instances) {
     const graphic = data.graphics[p.graphic];
-    instantiate(roofKinds.has(graphic.kind) ? roof : structure, p, graphic, m, data.origin);
+    instantiate(roofKinds.has(graphic.kind) ? roof : structure, p, graphic, m, data.origin, wallTiles);
   }
-  return { model: group(null, 'Skara map building').add(batch(structure), batch(roof)), source: [structure, roof] };
+  const parts = prepare?.({ data, structure, roof, materials: m }) ?? [structure, roof];
+  const model = group(null, 'Skara map building').add(...parts.map(part => batch(part, mapGeometry, wallTiles)));
+  return { model, source: [structure, roof], parts };
 }

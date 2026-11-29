@@ -25,8 +25,6 @@ namespace ClassicUO.Game.GameObjects
         private const int TILE_CENTER_OFFSET = 22;
         private const int TILE_HEIGHT_OFFSET = 44;
         private const int ART_STATIC_OFFSET = 0x4000;
-        private const float DEPTH_Z_SCALE = 0.01f;
-        private const int DEPTH_Z_OFFSET = 127;
         // Sub-tile depth bands live in RenderDepth. Aliases kept for readability at the call sites below.
         private const float DEPTH_RENDER_OFFSET = RenderDepth.Surface;
         private const float DEPTH_WET_BASE_OFFSET = RenderDepth.SurfaceWetBase;
@@ -96,7 +94,7 @@ namespace ClassicUO.Game.GameObjects
             //     // Northwest
             // }
 
-            return (x + y) + (DEPTH_Z_OFFSET + z) * DEPTH_Z_SCALE;
+            return RenderDepth.At(x + y, z);
         }
 
         public Rectangle GetOnScreenRectangle()

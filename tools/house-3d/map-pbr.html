@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Skara · 室内与建筑</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./map-pbr.css">
+  <script type="importmap">
+    {"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span>TazUO</span><span class="divider"></span><span>Skara 地图建筑</span></div>
+    <div class="pbr-links">
+      <a class="version-link" href="./map.html">保留版对照 ↗</a>
+      <button type="button" id="export-house" class="export" disabled>导出 GLB</button>
+    </div>
+  </header>
+  <main class="pbr-page">
+    <div class="pbr-heading">
+      <div>
+        <h1>Skara 室内重建</h1>
+        <p>查看 G 层书店和第 1 层的书房与卧室。</p>
+      </div>
+      <div class="floor-controls" role="group" aria-label="楼层">
+        <button type="button" data-floor="whole" aria-pressed="false" disabled>整栋</button>
+        <button type="button" data-floor="upper" aria-pressed="true" disabled>第 1 层</button>
+        <button type="button" data-floor="ground" aria-pressed="false" disabled>G 层</button>
+      </div>
+    </div>
+    <div class="workspace pbr-workspace">
+      <section class="viewport pbr-viewport" aria-label="建筑三维预览">
+        <div id="stage"></div>
+        <div class="viewbar" role="group" aria-label="视图操作">
+          <button type="button" id="camera-mode" aria-pressed="true" disabled>旋转相机</button>
+          <button type="button" id="light-mode" aria-pressed="false" disabled>移动光源</button>
+          <button type="button" id="entry-view" disabled>入口近景</button>
+        </div>
+        <p id="status" role="status">正在载入高清材质…</p>
+        <div class="stagefooter">
+          <span id="gesture">拖动旋转 · 滚轮缩放</span>
+          <button type="button" id="roof" aria-pressed="true" disabled>屋顶</button>
+          <button type="button" id="front-view" disabled>正面</button>
+          <button type="button" id="camera-reset" disabled>复位视角</button>
+        </div>
+      </section>
+      <aside class="inspector pbr-inspector" aria-label="光照与材质">
+        <section aria-labelledby="light-title">
+          <div class="panel-title">
+            <h2 id="light-title">光源</h2>
+            <button type="button" id="animate" aria-pressed="false" disabled>环绕</button>
+          </div>
+          <div class="range-row">
+            <label for="azimuth">方位</label><output id="azimuth-value" for="azimuth">108°</output>
+            <input id="azimuth" type="range" min="0" max="360" value="108" disabled>
+          </div>
+          <div class="range-row">
+            <label for="elevation">高度</label><output id="elevation-value" for="elevation">46°</output>
+            <input id="elevation" type="range" min="10" max="85" value="46" disabled>
+          </div>
+          <div class="range-row">
+            <label for="intensity">强度</label><output id="intensity-value" for="intensity">100%</output>
+            <input id="intensity" type="range" min="0" max="220" value="100" disabled>
+          </div>
+          <div class="lighting-actions">
+            <button type="button" id="light-reset" disabled>复位光源</button>
+            <button type="button" id="raking-light" disabled>侧光检查</button>
+          </div>
+        </section>
+        <section class="material-panel" aria-labelledby="material-title">
+          <div class="panel-title">
+            <h2 id="material-title">表面贴图</h2>
+            <span id="texture-resolution"></span>
+          </div>
+          <select id="material" aria-label="建筑材质"></select>
+          <div class="texture-tabs" role="group" aria-label="贴图类型">
+            <button type="button" data-channel="color" aria-pressed="true">底色</button>
+            <button type="button" data-channel="normal" aria-pressed="false">法线</button>
+            <button type="button" data-channel="orm" aria-pressed="false">ORM</button>
+          </div>
+          <figure>
+            <div class="texture-preview"><img id="texture" alt=""></div>
+            <figcaption id="texture-caption"></figcaption>
+          </figure>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./map-pbr.mjs"></script>
+</body>
+</html>

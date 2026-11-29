@@ -1,0 +1,316 @@
+{
+  "Map": 0,
+  "Bounds": [
+    6937,
+    246,
+    6957,
+    265
+  ],
+  "ExperimentBounds": [6888, 180, 6959, 265],
+  "Origin": [
+    6941,
+    257,
+    0
+  ],
+  "LakeBounds": [
+    6940,
+    246,
+    6957,
+    257
+  ],
+  "LakeZ": -5,
+  "Objects": [
+    {
+      "Id": "wall-west",
+      "Graphic": 52,
+      "Position": [
+        -1,
+        0,
+        1
+      ],
+      "Axis": "x",
+      "Size": [
+        1,
+        2.55,
+        0.14
+      ]
+    },
+    {
+      "Id": "arch-west",
+      "Graphic": 71,
+      "Position": [
+        0,
+        0,
+        1
+      ],
+      "Axis": "x",
+      "Size": [
+        1,
+        2.55,
+        0.14
+      ],
+      "Arched": true
+    },
+    {
+      "Id": "arch-east",
+      "Graphic": 72,
+      "Position": [
+        1,
+        0,
+        1
+      ],
+      "Axis": "x",
+      "Size": [
+        1,
+        2.55,
+        0.14
+      ],
+      "Arched": true
+    },
+    {
+      "Id": "corner",
+      "Graphic": 51,
+      "Position": [
+        2,
+        0,
+        1
+      ],
+      "Axis": "corner",
+      "Size": [
+        1,
+        2.55,
+        0.14
+      ]
+    },
+    {
+      "Id": "return",
+      "Graphic": 53,
+      "Position": [
+        2,
+        0,
+        0
+      ],
+      "Axis": "z",
+      "Size": [
+        1,
+        2.55,
+        0.14
+      ]
+    },
+    {
+      "Id": "roof-west",
+      "Graphic": 1395,
+      "Position": [
+        -1.5,
+        2.5,
+        0.5
+      ],
+      "Axis": "roof",
+      "Size": [
+        1,
+        0.08,
+        1
+      ]
+    },
+    {
+      "Id": "roof-door-west",
+      "Graphic": 1395,
+      "Position": [
+        -0.5,
+        2.5,
+        0.5
+      ],
+      "Axis": "roof",
+      "Size": [
+        1,
+        0.08,
+        1
+      ]
+    },
+    {
+      "Id": "roof-door-east",
+      "Graphic": 1395,
+      "Position": [
+        0.5,
+        2.5,
+        0.5
+      ],
+      "Axis": "roof",
+      "Size": [
+        1,
+        0.08,
+        1
+      ]
+    },
+    {
+      "Id": "roof-corner",
+      "Graphic": 1395,
+      "Position": [
+        1.5,
+        2.5,
+        0.5
+      ],
+      "Axis": "roof",
+      "Size": [
+        1,
+        0.08,
+        1
+      ]
+    },
+    {
+      "Id": "roof-return",
+      "Graphic": 1395,
+      "Position": [
+        1.5,
+        2.5,
+        -0.5
+      ],
+      "Axis": "roof",
+      "Size": [
+        1,
+        0.08,
+        1
+      ]
+    },
+    {
+      "Id": "pillar",
+      "Mesh": "cylinder",
+      "Material": "stone",
+      "Position": [
+        1.65,
+        1.05,
+        2.35
+      ],
+      "Size": [
+        0.52,
+        2.1,
+        0.52
+      ]
+    },
+    {
+      "Id": "step-1",
+      "Mesh": "box",
+      "Material": "stone",
+      "Position": [
+        3,
+        0.16,
+        2.4
+      ],
+      "Size": [
+        1.35,
+        0.32,
+        0.4
+      ]
+    },
+    {
+      "Id": "step-2",
+      "Mesh": "box",
+      "Material": "stone",
+      "Position": [
+        3,
+        0.24,
+        2.0
+      ],
+      "Size": [
+        1.35,
+        0.48,
+        0.4
+      ]
+    },
+    {
+      "Id": "step-3",
+      "Mesh": "box",
+      "Material": "stone",
+      "Position": [
+        3,
+        0.36,
+        1.6
+      ],
+      "Size": [
+        1.35,
+        0.72,
+        0.4
+      ]
+    },
+    {
+      "Id": "ramp",
+      "Mesh": "ramp",
+      "Material": "wood",
+      "Position": [
+        3,
+        -0.55,
+        -1.375
+      ],
+      "Size": [
+        4.25,
+        1.24,
+        1.35
+      ],
+      "Yaw": 90
+    },
+    {
+      "Id": "barrel-a",
+      "Mesh": "barrel",
+      "Material": "wood",
+      "Position": [
+        3,
+        1.016,
+        0.95
+      ],
+      "Size": [
+        0.58,
+        0.72,
+        0.58
+      ],
+      "Dynamic": true,
+      "Yaw": 90
+    },
+    {
+      "Id": "barrel-b",
+      "Mesh": "barrel",
+      "Material": "wood",
+      "Position": [
+        3.12,
+        -0.54,
+        -4.55
+      ],
+      "Size": [
+        0.58,
+        0.72,
+        0.58
+      ],
+      "Dynamic": true,
+      "Yaw": 90
+    },
+    {
+      "Id": "launch-pad",
+      "Mesh": "box",
+      "Material": "stone",
+      "Position": [
+        3,
+        0.36,
+        1.0
+      ],
+      "Size": [
+        1.35,
+        0.72,
+        0.8
+      ]
+    },
+    {
+      "Id": "shadow-slope",
+      "Mesh": "ramp",
+      "Material": "grass",
+      "Position": [
+        -1.55,
+        0.26,
+        1.52
+      ],
+      "Size": [
+        1.2,
+        0.22,
+        0.92
+      ]
+    }
+  ]
+}

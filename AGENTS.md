@@ -13,5 +13,6 @@
 - [世界材质和照明](docs/world-materials.md)。世界材质着色器、环境照明和实机性能的参考。
 
 - [世界物体动态表面光照](docs/world-surface-lighting.md)。记录 normal、AO、roughness 的数据约定，shader/客户端接入、局部灯光、旧素材回退、素材制作要求和验收流程。新增或修改世界材质光照须先遵循此文档。
+- [高清资源本地存放与运行时约定](docs/local-art-assets-and-runtime-layout.md)。今后所有高清静态素材、动画帧、3D 建筑模型及实验资源的制作、修改、替换和接入都必须遵循本文的目录、命名、清单与运行时路径规则；大型资源二进制不得提交到 Git，提交代码前核对忽略规则和 `git status`，并确保资源通过标准相对路径、清单及构建步骤供客户端运行。任何路径或格式调整须同步更新加载器、构建/安装/验证脚本及文档。
 - [Parallels Windows 11 编译 Shader](docs/shader-compilation-parallels.md)。修改世界 Shader 后按此流程用 Windows `fxc.exe` 生成并核对 `.fxc`，再构建客户端和实机验收。
 - [Skara HD 素材中的法线与材质参数](docs/hd-world-art.md#高度法线和材质参数)。从素材侧查看法线制作、AO/roughness、坡地及过渡地块约定。

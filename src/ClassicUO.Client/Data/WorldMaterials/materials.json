@@ -1,6 +1,707 @@
 {
   "version": 1,
   "entries": [
-    { "category": "land", "graphic": 513, "material": "stone", "strength": 0.85 }
+    {
+      "category": "land",
+      "graphic": 513,
+      "material": "stone",
+      "strength": 0.85
+    },
+    {
+      "category": "static",
+      "graphic": 3215,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3223,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3287,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3289,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3799,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 4554,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 4555,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 4556,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 12281,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3127,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3128,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3143,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3146,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3147,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3148,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3150,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3207,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 27,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 28,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 31,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 32,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 33,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 34,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 35,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 38,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 96,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 105,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 128,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 219,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 221,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 344,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 345,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 346,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 347,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 348,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 349,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 350,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 351,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 352,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 353,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 354,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 355,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 357,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 358,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 360,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 361,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 362,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 363,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 404,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 433,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 434,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 514,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1007,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1009,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1010,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1011,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1014,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1182,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1283,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1301,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1317,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1321,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1395,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1822,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1827,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1831,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1832,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1846,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1867,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1868,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1872,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1874,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1878,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1879,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1901,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1902,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1903,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1904,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1905,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1906,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1907,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 1908,
+      "material": "stone",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3244,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3245,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3246,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3247,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3248,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3249,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3253,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3254,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3278,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3281,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3284,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3291,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3294,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3297,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3300,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3303,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3477,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3481,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 3493,
+      "material": "foliage",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6039,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6046,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6047,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6048,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6049,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6050,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6051,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6052,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6057,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6058,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6059,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6060,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6063,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6064,
+      "material": "water",
+      "strength": 1
+    },
+    {
+      "category": "static",
+      "graphic": 6066,
+      "material": "water",
+      "strength": 1
+    }
   ]
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loadMaterials } from './components.mjs';
+import { loadMapMaterials } from './map-style.mjs';
 import { buildMapModel, buildSpriteScene, mapPixel, modelCamera } from './map-building.mjs';
 
 const status = document.querySelector('#map-status');
@@ -58,7 +58,7 @@ try {
       return response.json();
     }),
     new THREE.TextureLoader().loadAsync('./assets/map-building/sprites.png'),
-    loadMaterials(renderers[1].capabilities.getMaxAnisotropy()),
+    loadMapMaterials(renderers[1].capabilities.getMaxAnisotropy()),
   ]);
   const [west, north, east, south] = data.bounds;
   document.querySelector('#map-info').textContent =

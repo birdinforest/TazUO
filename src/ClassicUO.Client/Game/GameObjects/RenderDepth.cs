@@ -36,6 +36,10 @@ namespace ClassicUO.Game.GameObjects
         /// </summary>
         public const float FarPlane = 0x8000; // 32768
 
+        internal const float ElevationScale = .01f;
+
+        internal static float At(float diagonal, float elevation) => diagonal + (127 + elevation) * ElevationScale;
+
         /// <summary>
         /// Depth used by things that must always draw over the entire world (e.g. weather).
         /// </summary>

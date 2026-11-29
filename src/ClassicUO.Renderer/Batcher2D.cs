@@ -69,13 +69,15 @@ namespace ClassicUO.Renderer
         private Matrix _transformMatrix;
         private readonly DynamicVertexBuffer _vertexBuffer;
         private readonly BasicUOEffect _basicUOEffect;
+        private Texture2D _huePalette, _lightPalette;
+        private Vector2 _spritePlaneAnchor;
+        private float _spriteDepthSlope, _spritePlaneScale = 1f;
         private Texture2D[] _textureInfo;
         private PositionNormalTextureColor4[] _vertexInfo;
 
         /// <summary>
-        /// The one texture slot no built-in shader binds. Slot 0 is the sprite being drawn and slots
-        /// 1 and 2 hold the hue lookup tables, bound once at startup and never rebound - taking
-        /// either of those for scratch use breaks hueing for the rest of the session.
+        /// The slot available to custom effects. Slot 0 is the sprite being drawn and slots
+        /// 1 and 2 hold the sprite and light palettes for the built-in effect.
         /// </summary>
         public const int SpareTextureSlot = 3;
         private const int SurfaceTextureSlot = 4;
@@ -128,6 +130,19 @@ namespace ClassicUO.Renderer
 
         public int TextureSwitches, FlushesDone;
 
+        public void SetHuePalettes(Texture2D hues, Texture2D lights)
+        {
+            _huePalette = hues;
+            _lightPalette = lights;
+        }
+
+        // An upright sprite plane is closer to a pitched camera at its top.
+        public void SetSpritePlane(Vector2 anchor, float slope, float scale = 1f)
+        {
+            _spritePlaneAnchor = anchor;
+            _spriteDepthSlope = slope;
+            _spritePlaneScale = scale;
+        }
 
 
         public void Dispose()
@@ -376,6 +391,14 @@ namespace ClassicUO.Renderer
             public int Bottom;
         }
 
+        private static void SetVertexDepths(ref PositionNormalTextureColor4 sprite, Vector4 depths)
+        {
+            sprite.Position0.Z = depths.X;
+            sprite.Position1.Z = depths.Y;
+            sprite.Position2.Z = depths.Z;
+            sprite.Position3.Z = depths.W;
+        }
+
         private static void SetFarVariant(ref PositionNormalTextureColor4 sprite, int height, float blend)
         {
             // Integer part: atlas texel offset. Half the fractional range stores the weight.
@@ -423,6 +446,25 @@ namespace ClassicUO.Renderer
             float farBlend = 0f,
             SurfaceLighting surface = default,
             Vector2? flatArtScale = null
+        ) => DrawStretchedLand(texture, position, sourceRect, ref yOffsets, ref normalTop, ref normalRight, ref normalLeft,
+            ref normalBottom, hue, depth, farBlend, surface, flatArtScale, null);
+
+        public void DrawStretchedLand
+        (
+            Texture2D texture,
+            Vector2 position,
+            Rectangle sourceRect,
+            ref YOffsets yOffsets,
+            ref Vector3 normalTop,
+            ref Vector3 normalRight,
+            ref Vector3 normalLeft,
+            ref Vector3 normalBottom,
+            Vector3 hue,
+            float depth,
+            float farBlend,
+            SurfaceLighting surface,
+            Vector2? flatArtScale,
+            Vector4? vertexDepths
         )
         {
             // Skip if texture is null or disposed
@@ -475,10 +517,7 @@ namespace ClassicUO.Renderer
             vertex.Position3.Y = position.Y + 44 * scale.Y - yOffsets.Bottom;
 
 
-            vertex.Position0.Z = depth;
-            vertex.Position1.Z = depth;
-            vertex.Position2.Z = depth;
-            vertex.Position3.Z = depth;
+            SetVertexDepths(ref vertex, vertexDepths ?? new Vector4(depth));
 
             vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
@@ -1155,6 +1194,22 @@ namespace ClassicUO.Renderer
             float layerDepth,
             float farBlend = 0f,
             SurfaceLighting surface = default
+        ) => Draw(texture, position, sourceRectangle, color, rotation, origin, scale, effects, layerDepth, farBlend, surface, null);
+
+        public void Draw
+        (
+            Texture2D texture,
+            Vector2 position,
+            Rectangle? sourceRectangle,
+            Vector3 color,
+            float rotation,
+            Vector2 origin,
+            Vector2 scale,
+            SpriteEffects effects,
+            float layerDepth,
+            float farBlend,
+            SurfaceLighting surface,
+            Vector4? vertexDepths
         )
         {
             float sourceX, sourceY, sourceW, sourceH;
@@ -1202,6 +1257,8 @@ namespace ClassicUO.Renderer
                 SetSurface(ref _vertexInfo[vertexIndex], surface);
                 if (farBlend > 0f && sourceRectangle.HasValue)
                     SetFarVariant(ref _vertexInfo[vertexIndex], sourceRectangle.Value.Height, farBlend);
+                if (vertexDepths.HasValue)
+                    SetVertexDepths(ref _vertexInfo[vertexIndex], vertexDepths.Value);
             }
         }
 
@@ -1647,9 +1704,27 @@ namespace ClassicUO.Renderer
 
             EnsureSize();
             if (!surfaceSet) SetSurface(ref _vertexInfo[_numSprites], default);
+            if (_spriteDepthSlope != 0 || _spritePlaneScale != 1f)
+            {
+                ref var sprite = ref _vertexInfo[_numSprites];
+                ConfigureSpriteVertex(ref sprite.Position0);
+                ConfigureSpriteVertex(ref sprite.Position1);
+                ConfigureSpriteVertex(ref sprite.Position2);
+                ConfigureSpriteVertex(ref sprite.Position3);
+            }
             _textureInfo[_numSprites++] = texture;
 
             return true;
+        }
+
+        private void ConfigureSpriteVertex(ref Vector3 position)
+        {
+            if (_spritePlaneScale != 1f)
+            {
+                position.X = _spritePlaneAnchor.X + (position.X - _spritePlaneAnchor.X) * _spritePlaneScale;
+                position.Y = _spritePlaneAnchor.Y + (position.Y - _spritePlaneAnchor.Y) * _spritePlaneScale;
+            }
+            position.Z += (position.Y - _spritePlaneAnchor.Y) * _spriteDepthSlope;
         }
 
         private void ApplyStates()
@@ -1661,6 +1736,12 @@ namespace ClassicUO.Renderer
             GraphicsDevice.SamplerStates[1] = SamplerState.PointClamp;
             GraphicsDevice.SamplerStates[2] = SamplerState.PointClamp;
             GraphicsDevice.SamplerStates[SpareTextureSlot] = _spareSampler;
+
+            // Other effects can reuse these units between sprite batches.
+            if (_huePalette != null && GraphicsDevice.Textures[1] != _huePalette)
+                GraphicsDevice.Textures[1] = _huePalette;
+            if (_lightPalette != null && GraphicsDevice.Textures[2] != _lightPalette)
+                GraphicsDevice.Textures[2] = _lightPalette;
 
             GraphicsDevice.Indices = _indexBuffer;
             GraphicsDevice.SetVertexBuffer(_vertexBuffer);

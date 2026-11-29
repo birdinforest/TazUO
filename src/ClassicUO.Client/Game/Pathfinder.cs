@@ -8,6 +8,7 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Game.Managers;
+using ClassicUO.Game.Scenes;
 using ClassicUO.Assets;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
@@ -700,13 +701,20 @@ namespace ClassicUO.Game
 
         public bool CanWalk(ref Direction direction, ref int x, ref int y, ref sbyte z, bool dontChangeXY = false)
         {
+            int fromX = x, fromY = y;
+            sbyte fromZ = z;
+            bool CheckStep(int toX, int toY, ref sbyte toZ, byte stepDirection) =>
+                CalculateNewZ(toX, toY, ref toZ, stepDirection) &&
+                (!Bootstrap.EnableSkaraHybridExhibit || dontChangeXY ||
+                    GameScene.Instance?.SkaraExhibitBlocksStep(fromX, fromY, fromZ, toX, toY, toZ) != true);
+
             int newX = x;
             int newY = y;
             sbyte newZ = z;
             byte newDirection = (byte)direction;
             if(!dontChangeXY) // if we dont want to change the xy, we can just use the current xy and direction
                 GetNewXY((byte)direction, ref newX, ref newY);
-            bool passed = CalculateNewZ(newX, newY, ref newZ, (byte)direction);
+            bool passed = CheckStep(newX, newY, ref newZ, (byte)direction);
 
             if ((sbyte)direction % 2 != 0)
             {
@@ -719,7 +727,7 @@ namespace ClassicUO.Game
                         sbyte testZ = z;
                         byte testDir = (byte)(((byte)direction + _dirOffset[i]) % 8);
                         GetNewXY(testDir, ref testX, ref testY);
-                        passed = CalculateNewZ(testX, testY, ref testZ, testDir);
+                        passed = CheckStep(testX, testY, ref testZ, testDir);
                     }
                 }
 
@@ -732,7 +740,7 @@ namespace ClassicUO.Game
                         newZ = z;
                         newDirection = (byte)(((byte)direction + _dirOffset[i]) % 8);
                         GetNewXY(newDirection, ref newX, ref newY);
-                        passed = CalculateNewZ(newX, newY, ref newZ, newDirection);
+                        passed = CheckStep(newX, newY, ref newZ, newDirection);
                     }
                 }
             }
