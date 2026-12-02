@@ -671,7 +671,7 @@ namespace ClassicUO.Game.Scenes
             if (
                 _runWorldSelection
                 && allowSelection
-                && (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj))
+                && (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj) || IsFlyingDragon(obj))
                 && obj.AllowedToDraw
                 && obj.CheckMouseSelection()
             )
@@ -727,19 +727,9 @@ namespace ClassicUO.Game.Scenes
 
                     return true;
 
-                case Mobile:
-                {
-                    Point position = obj.RealScreenPosition;
-                    position.Y -= 3;
-                    position.X += (int)obj.Offset.X + 22;
-                    position.Y += (int)(obj.Offset.Y - obj.Offset.Z) + 22;
-
-                    Rectangle r = obj.FrameInfo;
-                    r.X = position.X - r.X;
-                    r.Y = position.Y - r.Y;
-
-                    return r.Contains(mouse);
-                }
+                case Mobile mobile:
+                    // A rendered world model has no native sprite bounds to retain the hover.
+                    return HitWorldDragon(mobile, mouse) || mobile.GetSpriteSelectionBounds(out _).Contains(DragonSpriteSelectionPointer(mobile, mouse));
 
                 case Item item:
                     // Corpses don't move; only the liveness check above applies.
@@ -1262,7 +1252,7 @@ namespace ClassicUO.Game.Scenes
             int oldDrawOffsetY = _offset.Y;
             Point old_scaled_offset = _last_scaled_offset;
 
-            float zoom = Camera.Zoom;
+            float zoom = Camera.EffectiveZoom;
 
             int winGamePosX = 0;
             int winGamePosY = 0;
@@ -1273,6 +1263,10 @@ namespace ClassicUO.Game.Scenes
             int winGameCenterY = winGamePosY + (winGameHeight >> 1) + (_world.Player.Z << 2);
             winGameCenterX -= (int)_world.Player.Offset.X;
             winGameCenterY -= (int)(_world.Player.Offset.Y - _world.Player.Offset.Z);
+
+            Vector2 flightDelta = DragonFlightScreenDelta(_world.Player);
+            winGameCenterX -= (int)MathF.Round(flightDelta.X);
+            winGameCenterY -= (int)MathF.Round(flightDelta.Y);
 
             int tileOffX = _world.Player.X - ProfileManager.CurrentProfile.PlayerOffset.X;
             int tileOffY = _world.Player.Y - ProfileManager.CurrentProfile.PlayerOffset.Y;

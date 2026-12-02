@@ -272,3 +272,6 @@ external/MP3Sharp
 .claude/settings.local.json
 .DS_Store
 art/
+
+# Local skeletal world-model binaries
+/src/ClassicUO.Client/Data/WorldModels/**/*.glb

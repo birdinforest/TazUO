@@ -22,6 +22,8 @@ namespace ClassicUO.Game.GameObjects
         private int _startCharacterWaistY;
         private int _startCharacterKneesY;
         private TextBox _nameText;
+        private Point _dragonRiderDrawOffset;
+        private bool _dragonRiderModelDrawn;
 
         // Extra vertical space to reserve above the overhead name/title so speech and
         // damage text drawn by other systems (Mobile.UpdateTextCoordsV, OverheadDamage)
@@ -62,11 +64,22 @@ namespace ClassicUO.Game.GameObjects
             int drawX = posX + (int)Offset.X + 22;
             int drawY = posY + (int)(Offset.Y - Offset.Z) + 22;
 
+            var scene = GameScene.Instance;
+            var flightDelta = scene?.DragonFlightScreenDelta(this) ?? Vector2.Zero;
+            drawX += (int)MathF.Round(flightDelta.X);
+            drawY += (int)MathF.Round(flightDelta.Y);
+            _dragonRiderDrawOffset = new Point((int)MathF.Round(flightDelta.X), (int)MathF.Round(flightDelta.Y));
+            _dragonRiderModelDrawn = false;
+            Vector3 saddle = default;
+            bool dragonModel = scene?.TryDrawWorldDragon(batcher, this, new Vector2(drawX, drawY + 3), out saddle) == true;
+            if (dragonModel && Mount == null)
+                return true;
+
             // Cache boolean values
             bool isDead = IsDead;
             bool isHidden = IsHidden;
             bool isPlayer = IsPlayer;
-            bool hasShadow = !isDead && !isHidden && profile.ShadowsEnabled &&
+            bool hasShadow = !dragonModel && !isDead && !isHidden && profile.ShadowsEnabled &&
                 Scenes.GameScene.Instance?.SkaraCameraRotated != true;
             bool inParty = InParty;
             bool isHuman = IsHuman;
@@ -180,9 +193,29 @@ namespace ClassicUO.Game.GameObjects
             sbyte mountOffsetY = 0;
             bool castUnmountedShadow = false;
 
-            if (isHuman && !isDead && mount != null && mount.Graphic != 0x3E96)
+            if (dragonModel)
             {
-                ushort mountGraphic = mount.GetGraphicForAnimation();
+                // Rebase the native mounted animation from its sprite origin to the rider's pelvis.
+                byte sourceFrame = animIndex;
+                if (GetTexture(graphic, animGroup, ref sourceFrame, dir, out var riderFrame, out _) &&
+                    riderFrame.Texture != null)
+                {
+                    const float mountedPelvisFromTop = .45f;
+                    saddle.Y += (riderFrame.UV.Height * (1f - mountedPelvisFromTop) + riderFrame.Center.Y) * Scale;
+                }
+
+                var seat = new Point((int)MathF.Round(saddle.X), (int)MathF.Round(saddle.Y));
+                drawX += seat.X;
+                drawY += seat.Y;
+                _dragonRiderDrawOffset += seat;
+                // DrawInternal adds one depth unit to the first slice of the native rider.
+                depth = saddle.Z - 1f + .04f;
+                _dragonRiderModelDrawn = true;
+            }
+            else if (isHuman && !isDead && mount != null && mount.Graphic != 0x3E96)
+            {
+                ushort mountGraphic = scene?.HasFlyingDragonMount(this) == true
+                    ? HdAnimationFrames.MountedDragon : mount.GetGraphicForAnimation();
                 byte animGroupMount = 0;
 
                 if (
@@ -1194,21 +1227,33 @@ namespace ClassicUO.Game.GameObjects
             return mod;
         }
 
+        internal Rectangle GetSpriteSelectionBounds(out Point position)
+        {
+            position = RealScreenPosition;
+            if (GameScene.Instance?.HasFlyingDragonMount(this) == true)
+                position += _dragonRiderDrawOffset;
+            position.Y -= 3 + (IsPlayer ? GameScene.Instance?.SkaraExhibitVisualLift ?? 0 : 0);
+            position.X += (int)Offset.X + 22;
+            position.Y += (int)(Offset.Y - Offset.Z) + 22;
+
+            Rectangle bounds = FrameInfo;
+            bounds.X = position.X - bounds.X;
+            bounds.Y = position.Y - bounds.Y;
+            return bounds;
+        }
+
         public override bool CheckMouseSelection()
         {
             if (GameScene.Instance?.SkaraGroundOnly == true)
                 return false;
 
-            Point position = RealScreenPosition;
-            position.Y -= 3 + (IsPlayer ? Scenes.GameScene.Instance?.SkaraExhibitVisualLift ?? 0 : 0);
-            position.X += (int)Offset.X + 22;
-            position.Y += (int)(Offset.Y - Offset.Z) + 22;
+            if (GameScene.Instance is { SkaraCameraRotated: false } scene &&
+                scene.HitWorldDragon(this, SelectedObject.TranslatedMousePositionByViewport))
+                return true;
 
-            Rectangle r = FrameInfo;
-            r.X = position.X - r.X;
-            r.Y = position.Y - r.Y;
-
-            if (!r.Contains(SelectedObject.TranslatedMousePositionByViewport))
+            Point mouse = GameScene.Instance?.DragonSpriteSelectionPointer(this, SelectedObject.TranslatedMousePositionByViewport)
+                ?? SelectedObject.TranslatedMousePositionByViewport;
+            if (!GetSpriteSelectionBounds(out Point position).Contains(mouse))
             {
                 return false;
             }
@@ -1240,9 +1285,10 @@ namespace ClassicUO.Game.GameObjects
             if (isHuman && !IsDead)
             {
                 Item mount = Mount;
-                if (mount != null)
+                if (mount != null && !_dragonRiderModelDrawn)
                 {
-                    ushort mountGraphic = mount.GetGraphicForAnimation();
+                    ushort mountGraphic = GameScene.Instance?.HasFlyingDragonMount(this) == true
+                        ? HdAnimationFrames.MountedDragon : mount.GetGraphicForAnimation();
 
                     if (mountGraphic != 0xFFFF)
                     {
@@ -1278,9 +1324,9 @@ namespace ClassicUO.Game.GameObjects
                                     (int)((isFlipped
                                         ? x
                                             + spriteInfo.UV.Width * Scale
-                                            - SelectedObject.TranslatedMousePositionByViewport.X
-                                        : SelectedObject.TranslatedMousePositionByViewport.X - x) / Scale),
-                                    (int)((SelectedObject.TranslatedMousePositionByViewport.Y - y) / Scale)
+                                            - mouse.X
+                                        : mouse.X - x) / Scale),
+                                    (int)((mouse.Y - y) / Scale)
                                 )
                             )
                             {
@@ -1313,9 +1359,9 @@ namespace ClassicUO.Game.GameObjects
                         (int)((isFlipped
                             ? x
                                 + spriteInfo.UV.Width * Scale
-                                - SelectedObject.TranslatedMousePositionByViewport.X
-                            : SelectedObject.TranslatedMousePositionByViewport.X - x) / Scale),
-                        (int)((SelectedObject.TranslatedMousePositionByViewport.Y - y) / Scale)
+                                - mouse.X
+                            : mouse.X - x) / Scale),
+                        (int)((mouse.Y - y) / Scale)
                     )
                 )
                 {
@@ -1376,9 +1422,9 @@ namespace ClassicUO.Game.GameObjects
                                     (int)((isFlipped
                                         ? x
                                             + spriteInfo.UV.Width * Scale
-                                            - SelectedObject.TranslatedMousePositionByViewport.X
-                                        : SelectedObject.TranslatedMousePositionByViewport.X - x) / Scale),
-                                    (int)((SelectedObject.TranslatedMousePositionByViewport.Y - y) / Scale)
+                                            - mouse.X
+                                        : mouse.X - x) / Scale),
+                                    (int)((mouse.Y - y) / Scale)
                                 )
                             )
                             {

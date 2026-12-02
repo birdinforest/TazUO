@@ -67,6 +67,7 @@
     <EmbeddedResource Include="Game\Managers\DefaultSpellIndicatorConfig.json" />
     <EmbeddedResource Include="Configuration\language.ini" />
     <None Update="Data/WorldMaterials/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Data/WorldModels/mob.dragon.normal/manifest.json;Data/WorldModels/mob.dragon.normal/rider.json;Data/WorldModels/mob.dragon.normal/*.glb" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/SkaraHybridLab/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../art/human-animation/player-hd-v1/hd-2x/**/*"
           Link="Data/HDAnimations/%(RecursiveDir)%(Filename)%(Extension)"

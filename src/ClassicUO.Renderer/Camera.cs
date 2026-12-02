@@ -66,6 +66,22 @@ namespace ClassicUO.Renderer
 
 
 
+        private float _presentationZoom = 1f;
+
+        // Transient framing, separate from the user's saved zoom and wheel limits.
+        public float PresentationZoom
+        {
+            get => _presentationZoom;
+            set
+            {
+                if (_presentationZoom == value) return;
+                _presentationZoom = value;
+                _updateMatrixes = true;
+            }
+        }
+
+        public float EffectiveZoom => Zoom * PresentationZoom;
+
         public void ZoomIn() => Zoom -= ZoomStep;
 
         public void ZoomOut() => Zoom += ZoomStep;
@@ -198,7 +214,7 @@ namespace ClassicUO.Renderer
 
         private void CalculateLerpZoom()
         {
-            float zoom = 1f / Zoom;
+            float zoom = 1f / EffectiveZoom;
 
             _lerpZoom = zoom;
         }
@@ -223,7 +239,7 @@ namespace ClassicUO.Renderer
                 if (length > 0)
                 {
                     float length_factor = Math.Min(length / (Bounds.Height >> 1), 1f);
-                    target_offset = Vector2.Normalize(target_offset) * Utility.Easings.OutQuad(length_factor) * MAX_PEEK_DISTANCE / Zoom;
+                    target_offset = Vector2.Normalize(target_offset) * Utility.Easings.OutQuad(length_factor) * MAX_PEEK_DISTANCE / EffectiveZoom;
                 }
             }
 

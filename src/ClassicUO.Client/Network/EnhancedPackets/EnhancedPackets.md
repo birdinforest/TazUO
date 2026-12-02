@@ -68,3 +68,41 @@ world is cleared (e.g. on disconnect or world change).
 IDs are the underlying `ushort` values of the enum members. A feature must
 be defined in the enum in the client before it can be disabled. Packets
 referencing an unknown feature id are ignored.
+
+## Memento Dragon Flight (ID 4, version 1)
+
+TazUO sends the subscription after entering the world when started with
+`--memento-flight`. The Memento server sends snapshots to subscribed sessions.
+All multibyte fields are big-endian.
+
+Client requests follow the outgoing header with `ushort version` and `byte action`.
+Action 0 subscribes. Actions 1–6 are takeoff, ascend, descend, land, fly to, and steer.
+Actions 1–6 include the dragon's `uint serial`. Action 5 adds `ushort x` and `ushort y`.
+Action 6 adds a direction byte (0–7, or 255 to stop). The client renews the
+direction while the button is held. Steering stops if the server receives no
+renewal for 550 ms.
+
+Server snapshots follow the incoming header with `byte map ID`,
+`uint sequence`, and `byte count` (up to 64). Each record contains:
+
+- `uint dragon serial`, `uint rider serial` (zero while unmounted), `uint mount item serial`
+- `ushort x`, `ushort y`, `sbyte z`, `byte direction`
+- `byte phase` (ground, takeoff, hover, flight, ascend, descend, land, starting at 0)
+- `ushort phase age in milliseconds`
+
+A snapshot replaces the previous visible set for that map. A client expires the
+set if updates stop and discards it when changing maps or leaving the session.
+
+### Version 2 snapshots and gestures
+
+A client can subscribe to version 1 and then offer version 2. A server that
+understands version 2 sends the upgraded snapshots to that session and keeps
+version 1 snapshots for sessions that requested version 1 only. Direction
+and existing movement commands keep their version 1 layout.
+
+Version 2 appends `byte gesture` and `ushort gesture age in milliseconds` to each
+record. Gesture 0 means no gesture. Values 1–5 mean roar, look around, stretch,
+wing shake and fire pose. After negotiating version 2, action 7 follows the
+usual request header and dragon serial with one gesture byte. Ground gestures
+run while stopped. Hover supports the fire pose. A change of movement phase
+cancels the gesture.

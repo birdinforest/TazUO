@@ -20,6 +20,7 @@ namespace ClassicUO
 {
     internal static class Bootstrap
     {
+        internal static bool EnableMementoFlight { get; private set; }
         internal static bool EnableSkaraHybridExhibit { get; private set; }
         [UnmanagedCallersOnly(EntryPoint = "Initialize", CallConvs = new Type[] { typeof(CallConvCdecl) })]
         static unsafe void Initialize(IntPtr* argv, int argc, HostBindings* hostSetup)
@@ -43,6 +44,8 @@ namespace ClassicUO
         {
             EnableSkaraHybridExhibit = args != null && Array.Exists(args,
                 value => string.Equals(value, "--skara-hybrid-lab", StringComparison.OrdinalIgnoreCase));
+            EnableMementoFlight = args != null && Array.Exists(args,
+                value => string.Equals(value, "--memento-flight", StringComparison.OrdinalIgnoreCase));
             CopyRequiredLibs();
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             TazLang.Load();

@@ -21,6 +21,8 @@ internal static class LoginComplete
             LoginScene.Instance?.Dispose();
             LoginGump.Instance?.Dispose();
 
+            DragonFlightPacket.Send(Game.WorldModels.DragonFlightCommand.Subscribe);
+
             GameActions.RequestMobileStatus(world, world.Player);
             AsyncNetClient.Socket.Send_OpenChat("");
 

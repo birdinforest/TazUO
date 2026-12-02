@@ -192,6 +192,7 @@ namespace ClassicUO.Game
             {
                 if (MapIndex != value)
                 {
+                    Scenes.GameScene.Instance?.ClearDragonFlightSnapshot();
                     InternalMapChangeClear(true);
 
                     if (value < 0 && Map != null)

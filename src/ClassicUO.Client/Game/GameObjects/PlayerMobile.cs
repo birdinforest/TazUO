@@ -734,6 +734,9 @@ namespace ClassicUO.Game.GameObjects
 
         public bool Walk(Direction direction, bool run)
         {
+            if (Scenes.GameScene.Instance?.MountedDragonInFlight == true)
+                return false;
+
             if (!ProfileManager.CurrentProfile.AutoAvoidObstacules
                 || Pathfinder.AutoWalking)
             {

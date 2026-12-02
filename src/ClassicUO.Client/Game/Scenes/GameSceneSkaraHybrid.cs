@@ -399,6 +399,8 @@ public partial class GameScene
     {
         var viewport = batcher.GraphicsDevice.Viewport;
         Vector3 focus = _skaraOrbitPressed ? _skaraOrbitPivot : _skaraExhibit.CameraFocus + _skaraFocusOffset;
+        if (!_skaraOrbitPressed)
+            focus += DragonFlightLabDelta(_world.Player);
         _skaraProjection = new SkaraViewportCamera(focus, _skaraYaw, _skaraPitch,
             viewport.Width, viewport.Height, _worldRasterScale, _skaraWeakPerspective);
         _skaraProjectionReady = true;
@@ -433,11 +435,13 @@ public partial class GameScene
             bool markOrbit = MarkSkaraShadowReceivers;
             foreach (var obj in list)
             {
-                if (obj is Land || (obj.Z > _maxGroundZ && !ForceSkaraHouseSprite(obj)) ||
+                if (obj is Land || (obj.Z > _maxGroundZ && !ForceSkaraHouseSprite(obj) && !IsFlyingDragon(obj)) ||
                     !obj.AllowedToDraw || _skaraExhibit.IsLakeUnderlay(obj) ||
                     HideSkaraWorldSprite(obj))
                     continue;
                 var feet = _skaraExhibit.SpriteFeet(obj);
+                if (obj is Mobile mobile)
+                    feet += DragonFlightLabDelta(mobile);
                 var location = _skaraProjection.Project(feet);
                 if ((_skaraProjection.Perspective && !(location.Z > 0 && location.Z < RenderDepth.FarPlane)) ||
                     location.X < -200 || location.X > viewport.Width + 200 ||
@@ -450,6 +454,7 @@ public partial class GameScene
                     y += SkaraExhibitVisualLift;
 
                 var (scale, depthSlope) = _skaraProjection.SpritePlane(feet, location);
+                scale *= LocalDragonSize(obj);
                 if (markOrbit)
                     SetSkaraReceiverStencil(batcher, stencil, obj, ref currentStencil);
                 batcher.SetSpritePlane(anchor, depthSlope, scale);
@@ -463,7 +468,8 @@ public partial class GameScene
                     var spriteMouse = anchor + (mouse - anchor) / scale;
                     SelectedObject.TranslatedMousePositionByViewport = new Point(
                         (int)spriteMouse.X + obj.RealScreenPosition.X - x, (int)spriteMouse.Y + obj.RealScreenPosition.Y - y);
-                    if (obj.CheckMouseSelection())
+                    if ((obj is Mobile candidate && HitWorldDragon(candidate, new Point((int)mouse.X, (int)mouse.Y))) ||
+                        obj.CheckMouseSelection())
                     {
                         selected = obj;
                         selectedDepth = mouseDepth;

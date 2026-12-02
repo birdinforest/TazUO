@@ -22,6 +22,7 @@ public class EnhancedPacketHandler
         
         Handler.Add(EnhancedPacketType.EnableEnhancedPacket, EnableEnhancedPacket);
         Handler.Add(EnhancedPacketType.DisableFeatures, DisableFeatures);
+        Handler.Add(EnhancedPacketType.DragonFlight, DragonFlightPacket.Receive);
     }
 
     /// <summary>

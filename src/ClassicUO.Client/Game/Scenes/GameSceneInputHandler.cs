@@ -43,6 +43,22 @@ namespace ClassicUO.Game.Scenes
         /// <param name="on">Use null to toggle on/off, or set explicitely</param>
         internal void ToggleAutoWalk(bool? on = true) => _continueRunning = on.HasValue ? on.Value : !_continueRunning;
 
+        private Point MouseWalkAnchor()
+        {
+            Point offset = ProfileManager.CurrentProfile.PlayerOffset;
+            return new Point(Camera.Bounds.Center.X + (offset.X - offset.Y) * 22,
+                Camera.Bounds.Center.Y + (offset.X + offset.Y) * 22);
+        }
+
+        private Direction MouseWalkDirection(Point anchor)
+        {
+            if (SkaraMouseWalkDirection() is Direction rotated)
+                return rotated;
+
+            int direction = GameCursor.GetMouseDirection(anchor.X, anchor.Y, Mouse.Position.X, Mouse.Position.Y, 1);
+            return (Direction)((direction + 7) & 7);
+        }
+
         private bool MoveCharacterByMouseInput()
         {
             if ((_rightMousePressed || _continueRunning) && _world.InGame) // && !Pathfinder.AutoWalking)
@@ -52,8 +68,9 @@ namespace ClassicUO.Game.Scenes
                     _world.Player.Pathfinder.StopAutoWalk();
                 }
 
-                int x = Camera.Bounds.X + (Camera.Bounds.Width >> 1) + ((ProfileManager.CurrentProfile.PlayerOffset.X - ProfileManager.CurrentProfile.PlayerOffset.Y) * 22);
-                int y = Camera.Bounds.Y + (Camera.Bounds.Height >> 1) + ((ProfileManager.CurrentProfile.PlayerOffset.X + ProfileManager.CurrentProfile.PlayerOffset.Y) * 22);
+                Point anchor = MouseWalkAnchor();
+                int x = anchor.X;
+                int y = anchor.Y;
 
                 var direction = (Direction)
                     GameCursor.GetMouseDirection(x, y, Mouse.Position.X, Mouse.Position.Y, 1);
@@ -560,7 +577,7 @@ namespace ClassicUO.Game.Scenes
 
             UIManager.RestoreSystemChatFocus();
 
-            if (!ProfileManager.CurrentProfile.DisableAutoMove && _rightMousePressed)
+            if (!MountedDragonInFlight && !ProfileManager.CurrentProfile.DisableAutoMove && _rightMousePressed)
             {
                 ToggleAutoWalk();
             }
@@ -844,6 +861,10 @@ namespace ClassicUO.Game.Scenes
             {
                 var obj = lastObj as GameObject;
 
+                if (hadWorldPress && Math.Abs(Mouse.Position.X - Mouse.LClickPosition.X) <= 4 &&
+                    Math.Abs(Mouse.Position.Y - Mouse.LClickPosition.Y) <= 4 && TrySendDragonDestination(obj))
+                    return true;
+
                 if ((lastObj == null || obj is Land) && hadWorldPress &&
                     Math.Abs(Mouse.Position.X - Mouse.LClickPosition.X) <= 4 &&
                     Math.Abs(Mouse.Position.Y - Mouse.LClickPosition.Y) <= 4 &&
@@ -1040,6 +1061,9 @@ namespace ClassicUO.Game.Scenes
             }
 
             _rightMousePressed = false;
+            StopDragonSteering();
+            if (MountedDragonInFlight)
+                return true;
 
             if (_boatIsMoving)
             {

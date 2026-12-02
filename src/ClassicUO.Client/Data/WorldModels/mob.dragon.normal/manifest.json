@@ -1,0 +1,4276 @@
+{
+  "schemaVersion": 1,
+  "id": "mob.dragon.normal",
+  "source": {
+    "graphic": "0x003D",
+    "animationGraphic": "0x003D"
+  },
+  "representations": {
+    "3d": {
+      "modelAsset": "mob.dragon.normal"
+    }
+  },
+  "category": "creatures",
+  "name": "Dragon",
+  "description": "A normal dragon base on 0x003D.",
+  "assetVersion": 10,
+  "_comment": "Fields after assetVersion are additive (schemaVersion stays 1; no client loader reads WorldModels yet). Units: metres in the model frame forward/left/up unless a field says otherwise. Schema notes: manifest.md beside this file.",
+  "files": {
+    "model": {
+      "path": "mob.dragon.normal-v10.glb",
+      "bytes": 21990508,
+      "sha256": "1d2c128f5e6aba7093a63c1ccbef25950a2cd32e13a7b6ed02ca0a244246de0a",
+      "format": "glTF 2.0 binary",
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    "authoringSource": {
+      "path": "art/human-animation/dragon-0x003D-skeletal-v1/dragon-0x003D_v10_life.blend",
+      "tool": "Blender 5.3",
+      "note": "Repo-relative; art/ is git-ignored. Read-only copy: versions/v10_life/dragon-0x003D_v10_life.blend"
+    },
+    "measurementScripts": "art/human-animation/dragon-0x003D-skeletal-v1/versions/v10_life/manifest_tssr9/ (measure_manifest.py, build_manifest.py, measure_v10.json)"
+  },
+  "model": {
+    "mesh": {
+      "name": "Red Dragon • Tripo mesh",
+      "blenderVertices": 55975,
+      "blenderFaces": 109954,
+      "triangles": 111704,
+      "glbVertices": 63544,
+      "primitives": 4,
+      "uvSets": [
+        "UVMap"
+      ]
+    },
+    "skeleton": {
+      "name": "Dragon 0x003D",
+      "bones": 92,
+      "deformBones": 91,
+      "rootBone": "motion",
+      "glbJoints": 92,
+      "maxInfluencesPerVertex": 4,
+      "note": "Root bone 'motion' carries all root motion (translation + yaw). Other bones are local pose only."
+    },
+    "glbSceneRoot": "Dragon 0x003D"
+  },
+  "transform": {
+    "units": {
+      "modelUnit": "metre",
+      "blenderUnitScale": 1.0,
+      "glbScaleOnRoot": 1.0,
+      "note": "1 Blender unit = 1 glTF unit = 1 m; no scale on any node above the mesh."
+    },
+    "uoScale": {
+      "status": "derived from the fitted HD sprite framing, not a client constant",
+      "renderPxPerUnitAt2x": 363.6,
+      "uoScreenPxPerUnitAt1x": 181.8,
+      "cameraElevationDeg": 26,
+      "cameraProjection": "orthographic",
+      "degreesPerDirection": 45,
+      "unitsPerUoZ": 0.02448,
+      "uoZPerUnit": 40.85,
+      "uoTileDiamondWidthUnits": 0.242,
+      "uoTileEdgeUnitsHorizontalFit": 0.1711,
+      "note": "Fit: render 900 px / ortho 2.475 = 363.6 px per unit, matched against 4x UO frames shown at half size (= 2x UO pixels). UO: 1 z = 4 screen px, tile diamond 44 px wide. The 26 deg ortho camera only matches UO horizontally, so the tile edge is a horizontal fit; ground depth is not a true UO projection. SkaraHybridLab uses 1 lab unit = 1 tile and 8 z = 1 unit (LabLayout.HeightScale); at this fit 8 z = 0.1958 u vs tile edge 0.1711 u."
+    },
+    "axes": {
+      "handedness": "right-handed (Blender Z-up; glTF Y-up after export)",
+      "blender": {
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "forward": [
+          -0.94113,
+          -0.33805,
+          0
+        ],
+        "left": [
+          0.33805,
+          -0.94113,
+          0
+        ]
+      },
+      "gltf": {
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "forward": [
+          -0.94113,
+          0.0,
+          0.33805
+        ],
+        "left": [
+          0.33805,
+          0.0,
+          0.94113
+        ]
+      },
+      "modelFrame": "forward/left/up = right-handed basis (forward x left = up). All bounds/positions in this manifest use [forward, left, up].",
+      "forwardHeadingDegCCWFromBlenderPlusX": 199.76,
+      "note": "The mesh is NOT aligned to a world axis: model forward is the Tripo heading (-0.941,-0.338,0) in Blender. A runtime must rotate by this heading (or use the forward vector) before applying UO direction yaw."
+    },
+    "origin": {
+      "description": "Armature/mesh object origin = Blender world origin = 'motion' root bone at rest; on the floor plane (up = 0).",
+      "restMotionBoneHead": [
+        0.0086,
+        0.0,
+        0.0001
+      ],
+      "floorUp": 0.0,
+      "standMeshMinUp": 0.0
+    },
+    "footAnchor": {
+      "uoAnchorForward": 0.185,
+      "uoAnchorPoint": [
+        0.185,
+        0.0,
+        0.0
+      ],
+      "status": "fitted (render_dirs.py ANCHOR_FWD); the UO sprite anchor / tile centre maps to this model point",
+      "feetCentreFromBoneHeads": [
+        0.19,
+        0.0,
+        0.0
+      ],
+      "turnPivotForwardFromRoot": 0.1815,
+      "standFootContactBox": {
+        "min": [
+          -0.2908,
+          -0.1615,
+          0.0
+        ],
+        "max": [
+          0.443,
+          0.1615,
+          0.02
+        ],
+        "vertices": 1036,
+        "note": "vertices with up < 0.02 m in the stand pose"
+      },
+      "placement": "Place the model so uoAnchorPoint sits on the mobile's tile position at its UO z; i.e. translate the model by -0.185 m along its forward."
+    },
+    "restMeshGltfBounds": {
+      "min": [
+        -0.4862,
+        -0.0,
+        -0.2728
+      ],
+      "max": [
+        0.508,
+        0.6642,
+        0.2865
+      ],
+      "note": "glTF accessor min/max of the body primitive (bind pose, glTF axes x,y-up,z)"
+    }
+  },
+  "bounds": {
+    "space": "model frame [forward, left, up], metres, posed mesh sampled on every frame",
+    "stand": {
+      "pose": "Idle_Breathe_v7 f1",
+      "min": [
+        -0.5905,
+        -0.2182,
+        0.0
+      ],
+      "max": [
+        0.4702,
+        0.2182,
+        0.681
+      ],
+      "size": [
+        1.0607,
+        0.4364,
+        0.681
+      ],
+      "centroid": [
+        0.1298,
+        -0.0001,
+        0.3328
+      ],
+      "p1": [
+        -0.4672,
+        -0.2074,
+        0.0127
+      ],
+      "p99": [
+        0.4628,
+        0.2074,
+        0.636
+      ],
+      "partBoxes": {
+        "body": {
+          "min": [
+            -0.1208,
+            -0.0923,
+            0.1382
+          ],
+          "max": [
+            0.4702,
+            0.0923,
+            0.5347
+          ]
+        },
+        "head": {
+          "min": [
+            0.2419,
+            -0.0651,
+            0.2107
+          ],
+          "max": [
+            0.4656,
+            0.0651,
+            0.5531
+          ]
+        },
+        "leg": {
+          "min": [
+            -0.0508,
+            -0.1615,
+            0.0
+          ],
+          "max": [
+            0.443,
+            0.1615,
+            0.2873
+          ]
+        },
+        "tail": {
+          "min": [
+            -0.5905,
+            -0.0439,
+            0.0194
+          ],
+          "max": [
+            -0.0558,
+            0.0439,
+            0.2303
+          ]
+        },
+        "wing": {
+          "min": [
+            -0.2383,
+            -0.2182,
+            0.206
+          ],
+          "max": [
+            0.2877,
+            0.2182,
+            0.681
+          ]
+        }
+      }
+    },
+    "standIdleLoop": {
+      "min": [
+        -0.5907,
+        -0.2255,
+        0.0
+      ],
+      "max": [
+        0.4741,
+        0.2255,
+        0.684
+      ],
+      "size": [
+        1.0648,
+        0.451,
+        0.684
+      ],
+      "sourceActions": [
+        "Idle_Breathe_v7"
+      ]
+    },
+    "fly": {
+      "min": [
+        -0.5422,
+        -0.9528,
+        0.2135
+      ],
+      "max": [
+        0.6361,
+        0.9528,
+        1.0498
+      ],
+      "size": [
+        1.1783,
+        1.9056,
+        0.8363
+      ],
+      "sourceActions": [
+        "Fly_v5"
+      ]
+    },
+    "hover": {
+      "min": [
+        -0.4115,
+        -0.9276,
+        0.1563
+      ],
+      "max": [
+        0.5398,
+        0.9276,
+        1.093
+      ],
+      "size": [
+        0.9513,
+        1.8552,
+        0.9367
+      ],
+      "sourceActions": [
+        "Hover_v10"
+      ]
+    },
+    "groundActionsMax": {
+      "min": [
+        -0.613,
+        -0.9522,
+        -0.0012
+      ],
+      "max": [
+        0.6876,
+        0.9522,
+        0.7567
+      ],
+      "size": [
+        1.3006,
+        1.9044,
+        0.7579
+      ],
+      "sourceActions": [
+        "Attack_Bite_v6",
+        "Attack_Claw_v6_L",
+        "Attack_Claw_v6_R",
+        "Attack_Fire_v6",
+        "Attack_TailSweep_v6_L",
+        "Attack_TailSweep_v6_R",
+        "Attack_WingBuffet_v10",
+        "Die_Collapse_v7",
+        "Die_Forward_v7",
+        "Eat_v10",
+        "Hit_Front_v7",
+        "Hit_Heavy_v7_L",
+        "Hit_Heavy_v7_R",
+        "Idle_Breathe_v7",
+        "Idle_HeadShake_v10",
+        "Idle_LookAround_v7",
+        "Idle_Stretch_v10",
+        "Idle_WingShake_v7",
+        "Roar_v10",
+        "Sleep_LieDown_v10",
+        "Sleep_Loop_v10",
+        "Sleep_WakeUp_v10",
+        "Walk_v3"
+      ]
+    },
+    "turnsMax": {
+      "min": [
+        -0.5905,
+        -0.7805,
+        0.0
+      ],
+      "max": [
+        0.9705,
+        0.7805,
+        0.681
+      ],
+      "size": [
+        1.561,
+        1.561,
+        0.681
+      ],
+      "sourceActions": [
+        "Turn_180_v10",
+        "Turn_90_L_v10",
+        "Turn_90_R_v10"
+      ]
+    },
+    "airActionsMax": {
+      "min": [
+        -0.5524,
+        -0.9534,
+        0.0144
+      ],
+      "max": [
+        0.672,
+        0.9534,
+        1.1515
+      ],
+      "size": [
+        1.2244,
+        1.9068,
+        1.1371
+      ],
+      "sourceActions": [
+        "Attack_AirDiveClaw_v10",
+        "Attack_AirFire_v8",
+        "Fly_to_Hover_v10",
+        "Fly_v5",
+        "Hit_Air_v7",
+        "Hover_to_Fly_v10",
+        "Hover_v10"
+      ]
+    },
+    "airInplaceActionsMax": {
+      "min": [
+        -0.5524,
+        -0.9534,
+        -0.2237
+      ],
+      "max": [
+        0.672,
+        0.9534,
+        0.9562
+      ],
+      "size": [
+        1.2244,
+        1.9068,
+        1.1799
+      ],
+      "sourceActions": [
+        "Attack_AirDiveClaw_v10_inplace",
+        "Attack_AirFire_v8_inplace",
+        "Fly_to_Hover_v10_inplace",
+        "Fly_v5_inplace",
+        "Hit_Air_v7_inplace",
+        "Hover_to_Fly_v10_inplace",
+        "Hover_v10_inplace"
+      ]
+    },
+    "allRootActionsMax": {
+      "min": [
+        -0.613,
+        -0.9584,
+        -0.0025
+      ],
+      "max": [
+        0.9705,
+        0.9534,
+        1.3289
+      ],
+      "size": [
+        1.5835,
+        1.9118,
+        1.3314
+      ],
+      "sourceActions": [
+        "Attack_AirDiveClaw_v10",
+        "Attack_AirFire_v8",
+        "Attack_Bite_v6",
+        "Attack_Claw_v6_L",
+        "Attack_Claw_v6_R",
+        "Attack_Fire_v6",
+        "Attack_TailSweep_v6_L",
+        "Attack_TailSweep_v6_R",
+        "Attack_WingBuffet_v10",
+        "Die_Air_v7",
+        "Die_Collapse_v7",
+        "Die_Forward_v7",
+        "Eat_v10",
+        "Fly_to_Hover_v10",
+        "Fly_v5",
+        "Hit_Air_v7",
+        "Hit_Front_v7",
+        "Hit_Heavy_v7_L",
+        "Hit_Heavy_v7_R",
+        "Hover_to_Fly_v10",
+        "Hover_v10",
+        "Idle_Breathe_v7",
+        "Idle_HeadShake_v10",
+        "Idle_LookAround_v7",
+        "Idle_Stretch_v10",
+        "Idle_WingShake_v7",
+        "Land_v5",
+        "Roar_v10",
+        "Sleep_LieDown_v10",
+        "Sleep_Loop_v10",
+        "Sleep_WakeUp_v10",
+        "Takeoff_v4",
+        "Turn_180_v10",
+        "Turn_90_L_v10",
+        "Turn_90_R_v10",
+        "Walk_v3"
+      ]
+    },
+    "allInplaceActionsMax": {
+      "min": [
+        -0.5911,
+        -0.9584,
+        -0.2666
+      ],
+      "max": [
+        0.672,
+        0.9534,
+        1.1456
+      ],
+      "size": [
+        1.2631,
+        1.9118,
+        1.4122
+      ],
+      "sourceActions": [
+        "Attack_AirDiveClaw_v10_inplace",
+        "Attack_AirFire_v8_inplace",
+        "Die_Air_v7_inplace",
+        "Fly_to_Hover_v10_inplace",
+        "Fly_v5_inplace",
+        "Hit_Air_v7_inplace",
+        "Hover_to_Fly_v10_inplace",
+        "Hover_v10_inplace",
+        "Land_v5_inplace",
+        "Takeoff_v4_inplace"
+      ]
+    },
+    "note": "Turns are measured in the start heading, so they include the swept tail/head. *_inplace air clips drop the 0.38 m flight rise, so their mesh goes below the floor (min up -0.267) unless the runtime adds the flight altitude."
+  },
+  "picking": {
+    "clientDefault": "Sprite path: MobileView.CheckMouseSelection -> Animation.PixelCheck (per-pixel alpha of the current frame). Nothing reads 3D picking data yet.",
+    "recommended3d": {
+      "ground": {
+        "shape": "aabb",
+        "min": [
+          -0.5905,
+          -0.2182,
+          0.0
+        ],
+        "max": [
+          0.4702,
+          0.2182,
+          0.681
+        ],
+        "note": "stand pose box"
+      },
+      "air": {
+        "shape": "aabb",
+        "min": [
+          -0.5422,
+          -0.9528,
+          0.2135
+        ],
+        "max": [
+          0.6361,
+          0.9528,
+          1.0498
+        ],
+        "note": "Fly_v5 box; already includes the 0.42 m root height"
+      },
+      "precise": "Optional: ray vs skinned mesh of the current frame for pixel-like accuracy."
+    }
+  },
+  "collision": {
+    "clientDefault": "UO movement is tile-based (server-authoritative, one mobile per tile); the client does no mesh collision.",
+    "recommended3d": {
+      "shape": "aabb",
+      "source": "stand pose body+head+legs (wings and tail excluded)",
+      "min": [
+        -0.1208,
+        -0.1615,
+        0.0
+      ],
+      "max": [
+        0.4702,
+        0.1615,
+        0.5531
+      ],
+      "note": "For camera/overlap tests only; does not change UO walkability."
+    }
+  },
+  "shadow": {
+    "clientDefault": "MobileView draws the sprite shadow when Profile.ShadowsEnabled and the mobile is not dead or hidden; SkaraOrbitLight captures an orbit shadow for Skara lab.",
+    "castShadow": true,
+    "receiveShadow": true,
+    "plane": "floor (up = 0) under the anchor; flying clips keep the shadow on the floor, not at the root height",
+    "footprint": {
+      "stand": {
+        "min": [
+          -0.5905,
+          -0.2182
+        ],
+        "max": [
+          0.4702,
+          0.2182
+        ]
+      },
+      "fly": {
+        "min": [
+          -0.5422,
+          -0.9528
+        ],
+        "max": [
+          0.6361,
+          0.9528
+        ]
+      },
+      "space": "[forward, left] metres"
+    },
+    "alphaClip": null,
+    "note": "All materials are opaque, so shadow casting needs no alpha test."
+  },
+  "animation": {
+    "fps": 25,
+    "frameMs": 40.0,
+    "blenderFramesPerUoFrame": 2,
+    "uoFrameMs": 80,
+    "uoFrameMsSource": "Constants.CHARACTER_ANIMATION_DELAY = 80 (server animation interval may override)",
+    "frameIndexBase": 1,
+    "glbTimeOffsetSec": 0.04,
+    "glbNote": "glTF clip times start at 0.04 s (Blender frame 1 = 1/25 s). Subtract 0.04 s, or sample at (frame-1)/25 + 0.04.",
+    "loopRule": "Loops play 'loop.range'. When frame N == frame 1 (Walk_v3, Idle_Breathe_v7) the last frame is skipped.",
+    "directions": {
+      "storedDirections": 5,
+      "renderedAs": "d0..d4 (the five UO animation directions)",
+      "source": "ClassicUO.Renderer/Animations/Animation.cs GetAnimDirection; Direction enum in Game/Data/Direction.cs",
+      "cameraFormula": "render_dirs.py place(): horizontal camera offset = LEFT*cos(t) + FORWARD*sin(t), t = (2 - d)*45 deg, elevation 26 deg, orthographic",
+      "map": [
+        {
+          "uoDirection": 0,
+          "name": "North",
+          "storedDirection": 3,
+          "mirror": true,
+          "screenHeading": "up-right",
+          "cameraAzimuthDeg": 225
+        },
+        {
+          "uoDirection": 1,
+          "name": "Right",
+          "storedDirection": 2,
+          "mirror": true,
+          "screenHeading": "right",
+          "cameraAzimuthDeg": 180
+        },
+        {
+          "uoDirection": 2,
+          "name": "East",
+          "storedDirection": 1,
+          "mirror": true,
+          "screenHeading": "down-right",
+          "cameraAzimuthDeg": 135
+        },
+        {
+          "uoDirection": 3,
+          "name": "Down",
+          "storedDirection": 0,
+          "mirror": false,
+          "screenHeading": "down (toward viewer)",
+          "cameraAzimuthDeg": 90
+        },
+        {
+          "uoDirection": 4,
+          "name": "South",
+          "storedDirection": 1,
+          "mirror": false,
+          "screenHeading": "down-left",
+          "cameraAzimuthDeg": 45
+        },
+        {
+          "uoDirection": 5,
+          "name": "Left",
+          "storedDirection": 2,
+          "mirror": false,
+          "screenHeading": "left",
+          "cameraAzimuthDeg": 0
+        },
+        {
+          "uoDirection": 6,
+          "name": "West",
+          "storedDirection": 3,
+          "mirror": false,
+          "screenHeading": "up-left",
+          "cameraAzimuthDeg": -45
+        },
+        {
+          "uoDirection": 7,
+          "name": "Up",
+          "storedDirection": 4,
+          "mirror": false,
+          "screenHeading": "up (away)",
+          "cameraAzimuthDeg": -90
+        }
+      ],
+      "mirrorRule": "Mirrored = stored direction flipped horizontally. Mirroring swaps the model's left and right, so a mirrored *_L clip looks like *_R.",
+      "runtime3d": "A 3D runtime should not mirror: rotate the model so the camera sits at cameraAzimuthDeg, measured from model LEFT toward FORWARD (t = (5 - uoDirection)*45 deg). L/R clips then stay correct."
+    },
+    "categories": {
+      "attack": {
+        "zh": "攻击",
+        "en": "Attack",
+        "count": 11
+      },
+      "defense": {
+        "zh": "防御",
+        "en": "Defense / hit reaction",
+        "count": 5
+      },
+      "locomotion": {
+        "zh": "行动",
+        "en": "Locomotion",
+        "count": 16
+      },
+      "idle": {
+        "zh": "待机",
+        "en": "Idle",
+        "count": 5
+      },
+      "death": {
+        "zh": "死亡",
+        "en": "Death",
+        "count": 4
+      },
+      "misc": {
+        "zh": "杂项",
+        "en": "Misc",
+        "count": 5
+      }
+    },
+    "domains": "ground | air | ground->air | air->ground",
+    "rootMotionKinds": {
+      "in-place": "root stays within a few mm (client moves the mobile)",
+      "root-motion": "root bone 'motion' translates (rise/fall/slide); use the root channel or the *_inplace twin",
+      "root-yaw": "root bone yaws (turns); apply the baked yaw to the mobile heading at the end"
+    },
+    "inplaceVariants": "*_inplace = same clip with the 0.38 m flight rise removed from 'motion' (root up stays about 0.04-0.09 m); runtime supplies altitude.",
+    "flightAltitude": {
+      "rootUp": 0.42,
+      "rise": 0.38,
+      "liftAboveRise": 0.04,
+      "approxUoZ": 17.2,
+      "note": "approxUoZ uses the derived unitsPerUoZ"
+    },
+    "clipCount": 46
+  },
+  "animations": [
+    {
+      "name": "Attack_AirDiveClaw_v10",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Attack_AirDiveClaw_v10_inplace",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 60,
+        "count": 60,
+        "playbackFrames": 60,
+        "durationSec": 2.4,
+        "uoSlots80ms": 30.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "Fly_v5 frame 20 (continues into Fly_v5 frame 1)",
+      "continueWith": "Fly_v5",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.2179,
+          0.4381
+        ]
+      },
+      "events": [
+        {
+          "frame": 6,
+          "name": "dive"
+        },
+        {
+          "frame": 18,
+          "name": "strike"
+        },
+        {
+          "frame": 22,
+          "name": "rake"
+        },
+        {
+          "frame": 27,
+          "name": "climb"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9534,
+          0.0144
+        ],
+        "max": [
+          0.672,
+          0.9534,
+          1.1094
+        ],
+        "meshMinUp": 0.01441
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.4
+      ],
+      "use": "Diving claw strike from flight."
+    },
+    {
+      "name": "Attack_AirDiveClaw_v10_inplace",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Attack_AirDiveClaw_v10",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 60,
+        "count": 60,
+        "playbackFrames": 60,
+        "durationSec": 2.4,
+        "uoSlots80ms": 30.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5_inplace frame 1",
+      "endPose": "Fly_v5_inplace frame 20 (continues into frame 1)",
+      "continueWith": "Fly_v5_inplace",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.04,
+          0.0823
+        ]
+      },
+      "events": [
+        {
+          "frame": 6,
+          "name": "dive"
+        },
+        {
+          "frame": 18,
+          "name": "strike"
+        },
+        {
+          "frame": 22,
+          "name": "rake"
+        },
+        {
+          "frame": 27,
+          "name": "climb"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9534,
+          -0.1712
+        ],
+        "max": [
+          0.672,
+          0.9534,
+          0.9562
+        ],
+        "meshMinUp": -0.17123
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.4
+      ],
+      "use": "Diving claw strike from flight."
+    },
+    {
+      "name": "Attack_AirFire_v8",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Attack_AirFire_v8_inplace",
+      "uoGroups": [
+        19,
+        12
+      ],
+      "uoReference": "g19 Fly (timing/hover) + g12 Cast (breath)",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "Fly_v5 frame 20 (playback continues into Fly_v5 frame 1)",
+      "continueWith": "Fly_v5",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.42,
+          0.4952
+        ]
+      },
+      "events": [
+        {
+          "frame": 5,
+          "name": "flare"
+        },
+        {
+          "frame": 11,
+          "name": "windup"
+        },
+        {
+          "frame": 21,
+          "name": "fire_start"
+        },
+        {
+          "frame": 21,
+          "name": "vfx_fire_on",
+          "socket": "FireSocket"
+        },
+        {
+          "frame": 37,
+          "name": "fire_end"
+        },
+        {
+          "frame": 37,
+          "name": "vfx_fire_off",
+          "socket": "FireSocket"
+        },
+        {
+          "frame": 41,
+          "name": "recover"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5524,
+          -0.9533,
+          0.2531
+        ],
+        "max": [
+          0.6329,
+          0.9533,
+          1.0694
+        ],
+        "meshMinUp": 0.2531
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Fire breath while flying.",
+      "fireSocketWhileOn": {
+        "frames": [
+          21,
+          37
+        ],
+        "elevationDegRange": [
+          -77.1,
+          -68.5
+        ],
+        "forwardComponentRange": [
+          0.223,
+          0.366
+        ],
+        "positionUpRange": [
+          0.8352,
+          0.8464
+        ]
+      },
+      "notes": {
+        "jaw_v9": "jaw 44 deg from f17, +-2 deg tremor through fire 21-37, closes f38-45; starts/ends on Fly_v5 value 1.4",
+        "fire_note": "VFX: flame on FireSocket from fire_start to fire_end (1-based action frames); head sweeps +-9 deg yaw",
+        "v9_change": "real hinged jaw (44 deg +-2 tremor during fire); head pitch during the breath reduced 32 deg (look 80 -> 48) so the breath still leaves down-forward"
+      }
+    },
+    {
+      "name": "Attack_AirFire_v8_inplace",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Attack_AirFire_v8",
+      "uoGroups": [
+        19,
+        12
+      ],
+      "uoReference": "g19 Fly + g12 Cast",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5_inplace frame 1",
+      "endPose": "Fly_v5_inplace frame 20 (continues into frame 1)",
+      "continueWith": "Fly_v5_inplace",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.04,
+          0.0702
+        ]
+      },
+      "events": [
+        {
+          "frame": 5,
+          "name": "flare"
+        },
+        {
+          "frame": 11,
+          "name": "windup"
+        },
+        {
+          "frame": 21,
+          "name": "fire_start"
+        },
+        {
+          "frame": 21,
+          "name": "vfx_fire_on",
+          "socket": "FireSocket"
+        },
+        {
+          "frame": 37,
+          "name": "fire_end"
+        },
+        {
+          "frame": 37,
+          "name": "vfx_fire_off",
+          "socket": "FireSocket"
+        },
+        {
+          "frame": 41,
+          "name": "recover"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5524,
+          -0.9533,
+          -0.1434
+        ],
+        "max": [
+          0.6329,
+          0.9533,
+          0.6698
+        ],
+        "meshMinUp": -0.14344
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Fire breath while flying.",
+      "fireSocketWhileOn": {
+        "frames": [
+          21,
+          37
+        ],
+        "elevationDegRange": [
+          -77.1,
+          -68.5
+        ],
+        "forwardComponentRange": [
+          0.223,
+          0.366
+        ],
+        "positionUpRange": [
+          0.4102,
+          0.4214
+        ]
+      },
+      "notes": {
+        "jaw_v9": "jaw 44 deg from f17, +-2 deg tremor through fire 21-37, closes f38-45; starts/ends on Fly_v5 value 1.4",
+        "fire_note": "VFX: flame on FireSocket from fire_start to fire_end (1-based action frames); head sweeps +-9 deg yaw",
+        "v9_change": "real hinged jaw (44 deg +-2 tremor during fire); head pitch during the breath reduced 32 deg (look 80 -> 48) so the breath still leaves down-forward"
+      }
+    },
+    {
+      "name": "Attack_Bite_v6",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        4
+      ],
+      "uoReference": "g4 Attack1",
+      "frames": {
+        "start": 1,
+        "end": 22,
+        "count": 22,
+        "playbackFrames": 22,
+        "durationSec": 0.88,
+        "uoSlots80ms": 11.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0105,
+          0.0048
+        ]
+      },
+      "events": [
+        {
+          "frame": 11,
+          "name": "bite_hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.6022,
+          -0.272,
+          0.0
+        ],
+        "max": [
+          0.6488,
+          0.272,
+          0.682
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.88
+      ],
+      "use": "Melee bite (UO Attack1).",
+      "notes": {
+        "jaw_v9": "anticipation f2-5, gape 46 deg at f10, snap shut f11-12 (bite_hit 11), clenched hold f12-17, re-grip f18-19"
+      }
+    },
+    {
+      "name": "Attack_Claw_v6_L",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        5
+      ],
+      "uoReference": "g5 Attack2 mirrored",
+      "frames": {
+        "start": 1,
+        "end": 24,
+        "count": 24,
+        "playbackFrames": 24,
+        "durationSec": 0.96,
+        "uoSlots80ms": 12.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0074,
+          0.0043
+        ]
+      },
+      "events": [
+        {
+          "frame": 14,
+          "name": "claw_hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.6032,
+          -0.3368,
+          -0.0012
+        ],
+        "max": [
+          0.589,
+          0.3229,
+          0.681
+        ],
+        "meshMinUp": -0.00122
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.96
+      ],
+      "use": "Left fore claw swipe."
+    },
+    {
+      "name": "Attack_Claw_v6_R",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        5
+      ],
+      "uoReference": "g5 Attack2 (right fore)",
+      "frames": {
+        "start": 1,
+        "end": 24,
+        "count": 24,
+        "playbackFrames": 24,
+        "durationSec": 0.96,
+        "uoSlots80ms": 12.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0074,
+          0.0043
+        ]
+      },
+      "events": [
+        {
+          "frame": 14,
+          "name": "claw_hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.6032,
+          -0.3229,
+          -0.0012
+        ],
+        "max": [
+          0.589,
+          0.3368,
+          0.681
+        ],
+        "meshMinUp": -0.00122
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.96
+      ],
+      "use": "Right fore claw swipe (UO Attack2)."
+    },
+    {
+      "name": "Attack_Fire_v6",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        12
+      ],
+      "uoReference": "g12 Cast (breath cue 5-13)",
+      "frames": {
+        "start": 1,
+        "end": 40,
+        "count": 40,
+        "playbackFrames": 40,
+        "durationSec": 1.6,
+        "uoSlots80ms": 20.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0114,
+          0.0021
+        ]
+      },
+      "events": [
+        {
+          "frame": 11,
+          "name": "breath_start"
+        },
+        {
+          "frame": 11,
+          "name": "vfx_fire_on",
+          "socket": "FireSocket",
+          "note": "= marker breath_start"
+        },
+        {
+          "frame": 28,
+          "name": "breath_end"
+        },
+        {
+          "frame": 28,
+          "name": "vfx_fire_off",
+          "socket": "FireSocket",
+          "note": "= marker breath_end"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5981,
+          -0.5827,
+          0.0
+        ],
+        "max": [
+          0.6357,
+          0.5827,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.6
+      ],
+      "use": "Ground fire breath (UO Cast/breath).",
+      "fireSocketWhileOn": {
+        "frames": [
+          11,
+          28
+        ],
+        "elevationDegRange": [
+          -77.1,
+          -11.7
+        ],
+        "forwardComponentRange": [
+          0.224,
+          0.979
+        ],
+        "positionUpRange": [
+          0.1621,
+          0.4887
+        ]
+      },
+      "notes": {
+        "jaw_v9": "breath 11-28: open 44 deg by f13 with +-2 deg tremor, closes f29-36"
+      }
+    },
+    {
+      "name": "Attack_TailSweep_v6_L",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, mirrored)",
+      "frames": {
+        "start": 1,
+        "end": 30,
+        "count": 30,
+        "playbackFrames": 30,
+        "durationSec": 1.2,
+        "uoSlots80ms": 15.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0077,
+          0.0051
+        ]
+      },
+      "events": [
+        {
+          "frame": 17,
+          "name": "tail_hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.3447,
+          0.0
+        ],
+        "max": [
+          0.4916,
+          0.3902,
+          0.6813
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.2
+      ],
+      "use": "Tail sweep to the left."
+    },
+    {
+      "name": "Attack_TailSweep_v6_R",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed)",
+      "frames": {
+        "start": 1,
+        "end": 30,
+        "count": 30,
+        "playbackFrames": 30,
+        "durationSec": 1.2,
+        "uoSlots80ms": 15.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1 == Land_v5 frame 45",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0077,
+          0.0051
+        ]
+      },
+      "events": [
+        {
+          "frame": 17,
+          "name": "tail_hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.3902,
+          0.0
+        ],
+        "max": [
+          0.4916,
+          0.3447,
+          0.6813
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.2
+      ],
+      "use": "Tail sweep to the right."
+    },
+    {
+      "name": "Attack_WingBuffet_v10",
+      "category": "attack",
+      "categoryLabel": {
+        "zh": "攻击",
+        "en": "Attack"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0059,
+          0.027
+        ]
+      },
+      "events": [
+        {
+          "frame": 10,
+          "name": "rear"
+        },
+        {
+          "frame": 17,
+          "name": "buffet1"
+        },
+        {
+          "frame": 27,
+          "name": "buffet2"
+        },
+        {
+          "frame": 38,
+          "name": "land"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5933,
+          -0.9522,
+          0.0
+        ],
+        "max": [
+          0.4872,
+          0.9522,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Rear up and buffet with both wings."
+    },
+    {
+      "name": "Die_Air_v7",
+      "category": "death",
+      "categoryLabel": {
+        "zh": "死亡",
+        "en": "Death"
+      },
+      "domain": "air->ground",
+      "variant": "root",
+      "pairedClip": "Die_Air_v7_inplace",
+      "uoGroups": [
+        21
+      ],
+      "uoReference": "g21 DieInFlight",
+      "frames": {
+        "start": 1,
+        "end": 56,
+        "count": 56,
+        "playbackFrames": 56,
+        "durationSec": 2.24,
+        "uoSlots80ms": 28.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "held lying pose on the ground",
+      "continueWith": "hold-last-frame",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0373,
+          0.1921,
+          -0.3199
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.1001,
+          0.4356
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5392,
+          -0.9584,
+          -0.0025
+        ],
+        "max": [
+          0.6418,
+          0.9504,
+          1.3289
+        ],
+        "meshMinUp": -0.00252
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.24
+      ],
+      "use": "Death while flying, falls to the ground (UO DieInFlight); hold last frame."
+    },
+    {
+      "name": "Die_Air_v7_inplace",
+      "category": "death",
+      "categoryLabel": {
+        "zh": "死亡",
+        "en": "Death"
+      },
+      "domain": "air->ground",
+      "variant": "inplace",
+      "pairedClip": "Die_Air_v7",
+      "uoGroups": [
+        21
+      ],
+      "uoReference": "g21 DieInFlight",
+      "frames": {
+        "start": 1,
+        "end": 56,
+        "count": 56,
+        "playbackFrames": 56,
+        "durationSec": 2.24,
+        "uoSlots80ms": 28.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "held lying pose on the ground",
+      "continueWith": "hold-last-frame",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0373,
+          0.1921,
+          0.0601
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0131,
+          0.2541
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5392,
+          -0.9584,
+          -0.0025
+        ],
+        "max": [
+          0.6418,
+          0.9504,
+          1.1456
+        ],
+        "meshMinUp": -0.00255
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.24
+      ],
+      "use": "Death while flying, falls to the ground (UO DieInFlight); hold last frame."
+    },
+    {
+      "name": "Die_Collapse_v7",
+      "category": "death",
+      "categoryLabel": {
+        "zh": "死亡",
+        "en": "Death"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        2
+      ],
+      "uoReference": "g2 Die1",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "held lying pose on the ground",
+      "continueWith": "hold-last-frame",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          -0.0012,
+          0.1821,
+          0.1
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          -0.0348,
+          0.1116
+        ]
+      },
+      "events": [
+        {
+          "frame": 14,
+          "name": "legs_give"
+        },
+        {
+          "frame": 28,
+          "name": "body_impact"
+        },
+        {
+          "frame": 38,
+          "name": "head_down"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5998,
+          -0.5263,
+          -0.0
+        ],
+        "max": [
+          0.6127,
+          0.3468,
+          0.7567
+        ],
+        "meshMinUp": -0.0
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Ground death, collapse to the side (UO Die1); hold last frame."
+    },
+    {
+      "name": "Die_Forward_v7",
+      "category": "death",
+      "categoryLabel": {
+        "zh": "死亡",
+        "en": "Death"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        3
+      ],
+      "uoReference": "g3 Die2",
+      "frames": {
+        "start": 1,
+        "end": 60,
+        "count": 60,
+        "playbackFrames": 60,
+        "durationSec": 2.4,
+        "uoSlots80ms": 30.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "held lying pose on the ground",
+      "continueWith": "hold-last-frame",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          -0.0095,
+          0.0,
+          -0.0783
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          -0.0833,
+          0.0202
+        ]
+      },
+      "events": [
+        {
+          "frame": 12,
+          "name": "roar"
+        },
+        {
+          "frame": 29,
+          "name": "chest_impact"
+        },
+        {
+          "frame": 33,
+          "name": "head_down"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5914,
+          -0.8878,
+          -0.0
+        ],
+        "max": [
+          0.6876,
+          0.8878,
+          0.681
+        ],
+        "meshMinUp": -4e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.4
+      ],
+      "use": "Ground death, roar then fall forward (UO Die2); hold last frame.",
+      "notes": {
+        "jaw_v9": "death roar 42 deg f12-19 with tremor, goes slack 16 -> 11.2 deg (end pose unchanged)"
+      }
+    },
+    {
+      "name": "Eat_v10",
+      "category": "misc",
+      "categoryLabel": {
+        "zh": "杂项",
+        "en": "Misc"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 90,
+        "count": 90,
+        "playbackFrames": 90,
+        "durationSec": 3.6,
+        "uoSlots80ms": 45.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.026,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 18,
+          "name": "bite1"
+        },
+        {
+          "frame": 24,
+          "name": "tear1"
+        },
+        {
+          "frame": 36,
+          "name": "bite2"
+        },
+        {
+          "frame": 42,
+          "name": "tear2"
+        },
+        {
+          "frame": 54,
+          "name": "bite3"
+        },
+        {
+          "frame": 60,
+          "name": "tear3"
+        },
+        {
+          "frame": 66,
+          "name": "chew"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.6017,
+          -0.2892,
+          0.0
+        ],
+        "max": [
+          0.6204,
+          0.2892,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        3.6
+      ],
+      "use": "Eating on the ground."
+    },
+    {
+      "name": "Fly_to_Hover_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Fly_to_Hover_v10_inplace",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 40,
+        "count": 40,
+        "playbackFrames": 40,
+        "durationSec": 1.6,
+        "uoSlots80ms": 20.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "Hover_v10 frame 20 (continues into Hover_v10 frame 1)",
+      "continueWith": "Hover_v10",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.1282,
+          0.0,
+          0.0424
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          0.42,
+          0.4673
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9523,
+          0.1563
+        ],
+        "max": [
+          0.6337,
+          0.9523,
+          1.093
+        ],
+        "meshMinUp": 0.15632
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.6
+      ],
+      "use": "Blend from flight cycle into hover."
+    },
+    {
+      "name": "Fly_to_Hover_v10_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Fly_to_Hover_v10",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 40,
+        "count": 40,
+        "playbackFrames": 40,
+        "durationSec": 1.6,
+        "uoSlots80ms": 20.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5_inplace frame 1",
+      "endPose": "Hover_v10_inplace frame 20 (continues into frame 1)",
+      "continueWith": "Hover_v10_inplace",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.1282,
+          -0.0,
+          0.0424
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          0.04,
+          0.0873
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9523,
+          -0.2237
+        ],
+        "max": [
+          0.6337,
+          0.9523,
+          0.713
+        ],
+        "meshMinUp": -0.22368
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.6
+      ],
+      "use": "Blend from flight cycle into hover."
+    },
+    {
+      "name": "Fly_v5",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Fly_v5_inplace",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          20
+        ],
+        "note": null
+      },
+      "startPose": "frame 1 == Takeoff_v4 frame 30 (UO Fly f0 + legs tucked)",
+      "endPose": null,
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": "constant altitude 0.38 on motion bone + body bob",
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.42,
+          0.4381
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9528,
+          0.2135
+        ],
+        "max": [
+          0.6361,
+          0.9528,
+          1.0498
+        ],
+        "meshMinUp": 0.2135
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Flight cycle while airborne / moving in the air."
+    },
+    {
+      "name": "Fly_v5_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Fly_v5",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          20
+        ],
+        "note": null
+      },
+      "startPose": "frame 1 == Takeoff_v4 frame 30 (UO Fly f0 + legs tucked)",
+      "endPose": null,
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": "in place (hover height .04 + bob)",
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.04,
+          0.0581
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5422,
+          -0.9528,
+          -0.1665
+        ],
+        "max": [
+          0.6361,
+          0.9528,
+          0.6698
+        ],
+        "meshMinUp": -0.1665
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Flight cycle while airborne / moving in the air."
+    },
+    {
+      "name": "Hit_Air_v7",
+      "category": "defense",
+      "categoryLabel": {
+        "zh": "防御",
+        "en": "Defense / hit reaction"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Hit_Air_v7_inplace",
+      "uoGroups": null,
+      "uoReference": "none (designed)",
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "Fly_v5 frame 20 (playback continues into Fly_v5 frame 1)",
+      "continueWith": "Fly_v5",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.3419,
+          0.4241
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5479,
+          -0.9305,
+          0.2212
+        ],
+        "max": [
+          0.6355,
+          0.9305,
+          1.1515
+        ],
+        "meshMinUp": 0.22116
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Hit reaction while flying."
+    },
+    {
+      "name": "Hit_Air_v7_inplace",
+      "category": "defense",
+      "categoryLabel": {
+        "zh": "防御",
+        "en": "Defense / hit reaction"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Hit_Air_v7",
+      "uoGroups": null,
+      "uoReference": "none (designed)",
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Fly_v5 frame 1",
+      "endPose": "Fly_v5 frame 20 (playback continues into Fly_v5 frame 1)",
+      "continueWith": "Fly_v5_inplace",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0003,
+          -0.0,
+          0.0016
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0258,
+          0.0543
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5479,
+          -0.9305,
+          -0.1419
+        ],
+        "max": [
+          0.6355,
+          0.9305,
+          0.8289
+        ],
+        "meshMinUp": -0.14191
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Hit reaction while flying."
+    },
+    {
+      "name": "Hit_Front_v7",
+      "category": "defense",
+      "categoryLabel": {
+        "zh": "防御",
+        "en": "Defense / hit reaction"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        10
+      ],
+      "uoReference": "g10 GetHit",
+      "frames": {
+        "start": 1,
+        "end": 14,
+        "count": 14,
+        "playbackFrames": 14,
+        "durationSec": 0.56,
+        "uoSlots80ms": 7.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0072,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.6016,
+          -0.3446,
+          0.0
+        ],
+        "max": [
+          0.4738,
+          0.3446,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.56
+      ],
+      "use": "Light hit reaction (UO GetHit)."
+    },
+    {
+      "name": "Hit_Heavy_v7_L",
+      "category": "defense",
+      "categoryLabel": {
+        "zh": "防御",
+        "en": "Defense / hit reaction"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        10,
+        15
+      ],
+      "uoReference": "g10 GetHit + g15 paw step (mirrored)",
+      "frames": {
+        "start": 1,
+        "end": 18,
+        "count": 18,
+        "playbackFrames": 18,
+        "durationSec": 0.72,
+        "uoSlots80ms": 9.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0121,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        },
+        {
+          "frame": 7,
+          "name": "step_plant"
+        },
+        {
+          "frame": 16,
+          "name": "step_back"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5913,
+          -0.4193,
+          0.0
+        ],
+        "max": [
+          0.4909,
+          0.3395,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.72
+      ],
+      "use": "Heavy hit with a step back (left)."
+    },
+    {
+      "name": "Hit_Heavy_v7_R",
+      "category": "defense",
+      "categoryLabel": {
+        "zh": "防御",
+        "en": "Defense / hit reaction"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        10,
+        15
+      ],
+      "uoReference": "g10 GetHit + g15 paw step",
+      "frames": {
+        "start": 1,
+        "end": 18,
+        "count": 18,
+        "playbackFrames": 18,
+        "durationSec": 0.72,
+        "uoSlots80ms": 9.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0121,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 2,
+          "name": "hit"
+        },
+        {
+          "frame": 7,
+          "name": "step_plant"
+        },
+        {
+          "frame": 16,
+          "name": "step_back"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5913,
+          -0.3395,
+          0.0
+        ],
+        "max": [
+          0.4909,
+          0.4193,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.72
+      ],
+      "use": "Heavy hit with a step back (right)."
+    },
+    {
+      "name": "Hover_to_Fly_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Hover_to_Fly_v10_inplace",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 40,
+        "count": 40,
+        "playbackFrames": 40,
+        "durationSec": 1.6,
+        "uoSlots80ms": 20.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Hover_v10 frame 1",
+      "endPose": "Fly_v5 frame 20 (continues into Fly_v5 frame 1)",
+      "continueWith": "Fly_v5",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          -0.1272,
+          0.0,
+          -0.0382
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.4216,
+          0.4598
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5346,
+          -0.9467,
+          0.1591
+        ],
+        "max": [
+          0.6358,
+          0.9467,
+          1.0831
+        ],
+        "meshMinUp": 0.15913
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.6
+      ],
+      "use": "Blend from hover back into flight cycle."
+    },
+    {
+      "name": "Hover_to_Fly_v10_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Hover_to_Fly_v10",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 40,
+        "count": 40,
+        "playbackFrames": 40,
+        "durationSec": 1.6,
+        "uoSlots80ms": 20.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Hover_v10_inplace frame 1",
+      "endPose": "Fly_v5_inplace frame 20 (continues into frame 1)",
+      "continueWith": "Fly_v5_inplace",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          -0.1272,
+          0.0,
+          -0.0382
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0416,
+          0.0798
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5346,
+          -0.9467,
+          -0.2209
+        ],
+        "max": [
+          0.6358,
+          0.9467,
+          0.7031
+        ],
+        "meshMinUp": -0.22087
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.6
+      ],
+      "use": "Blend from hover back into flight cycle."
+    },
+    {
+      "name": "Hover_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "root",
+      "pairedClip": "Hover_v10_inplace",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          20
+        ],
+        "note": "frames 1..20 (frame 20 continues seamlessly into frame 1)"
+      },
+      "startPose": "Hover_v10 f20 -> f1 (seamless loop)",
+      "endPose": "loops",
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0007,
+          0.0,
+          0.0026
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          0.4505,
+          0.4674
+        ]
+      },
+      "events": [
+        {
+          "frame": 6,
+          "name": "downstroke"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.4115,
+          -0.9276,
+          0.1563
+        ],
+        "max": [
+          0.5398,
+          0.9276,
+          1.093
+        ],
+        "meshMinUp": 0.15632
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Stationary hover loop while airborne."
+    },
+    {
+      "name": "Hover_v10_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air",
+      "variant": "inplace",
+      "pairedClip": "Hover_v10",
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 20,
+        "count": 20,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          20
+        ],
+        "note": "frames 1..20 (frame 20 continues seamlessly into frame 1)"
+      },
+      "startPose": "Hover_v10_inplace (seamless loop)",
+      "endPose": "loops",
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0007,
+          0.0,
+          0.0026
+        ],
+        "deltaYawDeg": -0.0,
+        "rootUpRange": [
+          0.0705,
+          0.0874
+        ]
+      },
+      "events": [
+        {
+          "frame": 6,
+          "name": "downstroke"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.4115,
+          -0.9276,
+          -0.2237
+        ],
+        "max": [
+          0.5398,
+          0.9276,
+          0.713
+        ],
+        "meshMinUp": -0.22368
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.8
+      ],
+      "use": "Stationary hover loop while airborne."
+    },
+    {
+      "name": "Idle_Breathe_v7",
+      "category": "idle",
+      "categoryLabel": {
+        "zh": "待机",
+        "en": "Idle"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        1
+      ],
+      "uoReference": "g1 Stand (1 frame) - designed loop",
+      "frames": {
+        "start": 1,
+        "end": 65,
+        "count": 65,
+        "playbackFrames": 64,
+        "durationSec": 2.56,
+        "uoSlots80ms": 32.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          64
+        ],
+        "note": "frames 1..64 (frame 65 == frame 1)"
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0001,
+          0.0037
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5907,
+          -0.2255,
+          0.0
+        ],
+        "max": [
+          0.4741,
+          0.2255,
+          0.684
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.6
+      ],
+      "use": "Default standing idle loop."
+    },
+    {
+      "name": "Idle_HeadShake_v10",
+      "category": "idle",
+      "categoryLabel": {
+        "zh": "待机",
+        "en": "Idle"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 10,
+          "name": "shake_start"
+        },
+        {
+          "frame": 33,
+          "name": "shake_end"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5924,
+          -0.2301,
+          0.0
+        ],
+        "max": [
+          0.5256,
+          0.2379,
+          0.6891
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Idle fidget: head shake."
+    },
+    {
+      "name": "Idle_LookAround_v7",
+      "category": "idle",
+      "categoryLabel": {
+        "zh": "待机",
+        "en": "Idle"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        17
+      ],
+      "uoReference": "g17 Fidget1",
+      "frames": {
+        "start": 1,
+        "end": 72,
+        "count": 72,
+        "playbackFrames": 72,
+        "durationSec": 2.88,
+        "uoSlots80ms": 36.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0001,
+          0.0005
+        ]
+      },
+      "events": [
+        {
+          "frame": 15,
+          "name": "look_L"
+        },
+        {
+          "frame": 43,
+          "name": "look_R"
+        },
+        {
+          "frame": 64,
+          "name": "yawn"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5908,
+          -0.241,
+          0.0
+        ],
+        "max": [
+          0.4703,
+          0.241,
+          0.6825
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.88
+      ],
+      "use": "Idle fidget: look around + yawn (UO Fidget1).",
+      "notes": {
+        "jaw_v9": "air-tasting chatter f23-29, slow yawn to 41 deg at f66, closes f67-72"
+      }
+    },
+    {
+      "name": "Idle_Stretch_v10",
+      "category": "idle",
+      "categoryLabel": {
+        "zh": "待机",
+        "en": "Idle"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 90,
+        "count": 90,
+        "playbackFrames": 90,
+        "durationSec": 3.6,
+        "uoSlots80ms": 45.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.012,
+          0.0045
+        ]
+      },
+      "events": [
+        {
+          "frame": 15,
+          "name": "paws_forward"
+        },
+        {
+          "frame": 40,
+          "name": "yawn"
+        },
+        {
+          "frame": 58,
+          "name": "arch"
+        },
+        {
+          "frame": 72,
+          "name": "paws_back"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.613,
+          -0.8421,
+          0.0
+        ],
+        "max": [
+          0.5348,
+          0.8421,
+          0.6973
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        3.6
+      ],
+      "use": "Idle fidget: stretch."
+    },
+    {
+      "name": "Idle_WingShake_v7",
+      "category": "idle",
+      "categoryLabel": {
+        "zh": "待机",
+        "en": "Idle"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": [
+        18
+      ],
+      "uoReference": "g18 Fidget2",
+      "frames": {
+        "start": 1,
+        "end": 50,
+        "count": 50,
+        "playbackFrames": 50,
+        "durationSec": 2.0,
+        "uoSlots80ms": 25.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Takeoff_v4 f1 == Land_v5 f45",
+      "endPose": "rest standing pose",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          0.0001,
+          0.0047
+        ]
+      },
+      "events": [
+        {
+          "frame": 15,
+          "name": "shake_start"
+        },
+        {
+          "frame": 35,
+          "name": "shake_end"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.6215,
+          0.0
+        ],
+        "max": [
+          0.4702,
+          0.6235,
+          0.6836
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2
+      ],
+      "use": "Idle fidget: wing shake (UO Fidget2)."
+    },
+    {
+      "name": "Land_v5",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air->ground",
+      "variant": "root",
+      "pairedClip": "Land_v5_inplace",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 45,
+        "count": 45,
+        "playbackFrames": 45,
+        "durationSec": 1.8,
+        "uoSlots80ms": 22.5
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "frame 1 == Fly_v5 frame 1",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": "descends 0.38 -> 0 on motion bone",
+        "deltaForwardLeftUp": [
+          0.0086,
+          0.0,
+          -0.4199
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.034,
+          0.42
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.9525,
+          -0.0009
+        ],
+        "max": [
+          0.6325,
+          0.9525,
+          1.1198
+        ],
+        "meshMinUp": -0.00094
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.8
+      ],
+      "use": "Flight to ground transition; root descends to 0."
+    },
+    {
+      "name": "Land_v5_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "air->ground",
+      "variant": "inplace",
+      "pairedClip": "Land_v5",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 45,
+        "count": 45,
+        "playbackFrames": 45,
+        "durationSec": 1.8,
+        "uoSlots80ms": 22.5
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "frame 1 == Fly_v5 frame 1",
+      "endPose": "rest standing pose == Takeoff_v4 frame 1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": "in place (lift .04 -> 0)",
+        "deltaForwardLeftUp": [
+          0.0086,
+          0.0,
+          -0.0399
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.034,
+          0.0645
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.9525,
+          -0.0726
+        ],
+        "max": [
+          0.6325,
+          0.9525,
+          0.8683
+        ],
+        "meshMinUp": -0.07256
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.8
+      ],
+      "use": "Flight to ground transition; root descends to 0."
+    },
+    {
+      "name": "Roar_v10",
+      "category": "misc",
+      "categoryLabel": {
+        "zh": "杂项",
+        "en": "Misc"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 70,
+        "count": 70,
+        "playbackFrames": 70,
+        "durationSec": 2.8,
+        "uoSlots80ms": 35.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0119,
+          0.0088
+        ]
+      },
+      "events": [
+        {
+          "frame": 17,
+          "name": "roar_start"
+        },
+        {
+          "frame": 21,
+          "name": "roar_peak"
+        },
+        {
+          "frame": 46,
+          "name": "roar_end"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5986,
+          -0.87,
+          0.0
+        ],
+        "max": [
+          0.508,
+          0.8691,
+          0.6813
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.8
+      ],
+      "use": "Roar / taunt emote."
+    },
+    {
+      "name": "Sleep_LieDown_v10",
+      "category": "misc",
+      "categoryLabel": {
+        "zh": "杂项",
+        "en": "Misc"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 70,
+        "count": 70,
+        "playbackFrames": 70,
+        "durationSec": 2.8,
+        "uoSlots80ms": 35.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "Sleep_Loop_v10 frame 1",
+      "continueWith": "Sleep_Loop_v10",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          -0.0107,
+          0.0,
+          -0.0562
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0724,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 20,
+          "name": "hind_down"
+        },
+        {
+          "frame": 40,
+          "name": "chest_down"
+        },
+        {
+          "frame": 56,
+          "name": "head_down"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5964,
+          -0.2182,
+          -0.0
+        ],
+        "max": [
+          0.6052,
+          0.2436,
+          0.681
+        ],
+        "meshMinUp": -0.0
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.8
+      ],
+      "use": "Lie down to sleep."
+    },
+    {
+      "name": "Sleep_Loop_v10",
+      "category": "misc",
+      "categoryLabel": {
+        "zh": "杂项",
+        "en": "Misc"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 100,
+        "count": 100,
+        "playbackFrames": 100,
+        "durationSec": 4.0,
+        "uoSlots80ms": 50.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          100
+        ],
+        "note": "frames 1..100 (frame 100 continues seamlessly into frame 1)"
+      },
+      "startPose": "Sleep_Loop_v10 f100 -> f1 (seamless loop)",
+      "endPose": "loops",
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0562,
+          -0.0562
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.4404,
+          -0.2087,
+          -0.0
+        ],
+        "max": [
+          0.5121,
+          0.2493,
+          0.6312
+        ],
+        "meshMinUp": -0.0
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        4
+      ],
+      "use": "Sleeping loop."
+    },
+    {
+      "name": "Sleep_WakeUp_v10",
+      "category": "misc",
+      "categoryLabel": {
+        "zh": "杂项",
+        "en": "Misc"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 70,
+        "count": 70,
+        "playbackFrames": 70,
+        "durationSec": 2.8,
+        "uoSlots80ms": 35.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "Sleep_Loop_v10 frame 1",
+      "endPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "continueWith": "Idle_Breathe_v7",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0107,
+          -0.0,
+          0.0562
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0724,
+          0.0001
+        ]
+      },
+      "events": [
+        {
+          "frame": 30,
+          "name": "head_up"
+        },
+        {
+          "frame": 42,
+          "name": "yawn"
+        },
+        {
+          "frame": 52,
+          "name": "stand_up"
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5964,
+          -0.2182,
+          -0.0
+        ],
+        "max": [
+          0.6052,
+          0.2436,
+          0.681
+        ],
+        "meshMinUp": -0.0
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.8
+      ],
+      "use": "Wake up and stand."
+    },
+    {
+      "name": "Takeoff_v4",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground->air",
+      "variant": "root",
+      "pairedClip": "Takeoff_v4_inplace",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 30,
+        "count": 30,
+        "playbackFrames": 30,
+        "durationSec": 1.2,
+        "uoSlots80ms": 15.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": null,
+      "endPose": "UO group 19 Fly frame 0 (poses.py 19[0]) with legs tucked",
+      "continueWith": "Fly_v5",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": "vertical rise on motion bone",
+        "deltaForwardLeftUp": [
+          -0.0086,
+          -0.0,
+          0.4199
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0261,
+          0.42
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5911,
+          -0.9089,
+          -0.0016
+        ],
+        "max": [
+          0.6326,
+          0.9089,
+          1.2828
+        ],
+        "meshMinUp": -0.00161
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.2
+      ],
+      "use": "Ground to flight transition; root rises to flight altitude."
+    },
+    {
+      "name": "Takeoff_v4_inplace",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground->air",
+      "variant": "inplace",
+      "pairedClip": "Takeoff_v4",
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 30,
+        "count": 30,
+        "playbackFrames": 30,
+        "durationSec": 1.2,
+        "uoSlots80ms": 15.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": null,
+      "endPose": "UO group 19 Fly frame 0 (poses.py 19[0]) with legs tucked",
+      "continueWith": "Fly_v5_inplace",
+      "rootMotion": {
+        "kind": "root-motion",
+        "note": "in place (lift capped at Fly loop height .04)",
+        "deltaForwardLeftUp": [
+          -0.0086,
+          -0.0,
+          0.0399
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0261,
+          0.0428
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5911,
+          -0.9089,
+          -0.2666
+        ],
+        "max": [
+          0.6326,
+          0.9089,
+          0.9328
+        ],
+        "meshMinUp": -0.26656
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        1.2
+      ],
+      "use": "Ground to flight transition; root rises to flight altitude."
+    },
+    {
+      "name": "Turn_180_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 102,
+        "count": 102,
+        "playbackFrames": 102,
+        "durationSec": 4.08,
+        "uoSlots80ms": 51.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose rotated 180 deg (left-hand turn) about the feet centre; root yaw baked",
+      "continueWith": "Idle_Breathe_v7 (after applying the baked yaw to the mobile)",
+      "rootMotion": {
+        "kind": "root-yaw",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.3629,
+          -0.0,
+          0.0
+        ],
+        "deltaYawDeg": 180.0,
+        "rootUpRange": [
+          -0.0031,
+          0.0001
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.779,
+          0.0
+        ],
+        "max": [
+          0.9705,
+          0.2804,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        4.08
+      ],
+      "use": "Turn in place 180 deg (left-hand turn)."
+    },
+    {
+      "name": "Turn_90_L_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 58,
+        "count": 58,
+        "playbackFrames": 58,
+        "durationSec": 2.32,
+        "uoSlots80ms": 29.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose rotated +90 deg (left) about the feet centre; root yaw baked",
+      "continueWith": "Idle_Breathe_v7 (after applying the baked yaw to the mobile)",
+      "rootMotion": {
+        "kind": "root-yaw",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.1814,
+          -0.1814,
+          -0.0
+        ],
+        "deltaYawDeg": 90.0,
+        "rootUpRange": [
+          -0.0031,
+          0.0001
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.7805,
+          0.0
+        ],
+        "max": [
+          0.4704,
+          0.2805,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.32
+      ],
+      "use": "Turn in place 90 deg left (pivot = feet centre)."
+    },
+    {
+      "name": "Turn_90_R_v10",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": "none (designed, v10)",
+      "frames": {
+        "start": 1,
+        "end": 58,
+        "count": 58,
+        "playbackFrames": 58,
+        "durationSec": 2.32,
+        "uoSlots80ms": 29.0
+      },
+      "loop": {
+        "enabled": false,
+        "range": null,
+        "note": null
+      },
+      "startPose": "rest standing pose == Idle_Breathe_v7 f1 == Takeoff_v4 f1",
+      "endPose": "rest standing pose rotated -90 deg (right) about the feet centre; root yaw baked",
+      "continueWith": "Idle_Breathe_v7 (after applying the baked yaw to the mobile)",
+      "rootMotion": {
+        "kind": "root-yaw",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.1814,
+          0.1814,
+          0.0
+        ],
+        "deltaYawDeg": -90.0,
+        "rootUpRange": [
+          -0.0031,
+          0.0001
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5905,
+          -0.2805,
+          0.0
+        ],
+        "max": [
+          0.4704,
+          0.7805,
+          0.681
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        2.32
+      ],
+      "use": "Turn in place 90 deg right (pivot = feet centre)."
+    },
+    {
+      "name": "Walk_v3",
+      "category": "locomotion",
+      "categoryLabel": {
+        "zh": "行动",
+        "en": "Locomotion"
+      },
+      "domain": "ground",
+      "variant": "root",
+      "pairedClip": null,
+      "uoGroups": null,
+      "uoReference": null,
+      "frames": {
+        "start": 1,
+        "end": 21,
+        "count": 21,
+        "playbackFrames": 20,
+        "durationSec": 0.8,
+        "uoSlots80ms": 10.0
+      },
+      "loop": {
+        "enabled": true,
+        "range": [
+          1,
+          20
+        ],
+        "note": null
+      },
+      "startPose": null,
+      "endPose": null,
+      "continueWith": "self (loop)",
+      "rootMotion": {
+        "kind": "in-place",
+        "note": null,
+        "deltaForwardLeftUp": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "deltaYawDeg": 0.0,
+        "rootUpRange": [
+          -0.0049,
+          0.0053
+        ]
+      },
+      "events": [],
+      "bounds": {
+        "min": [
+          -0.5885,
+          -0.2366,
+          0.0
+        ],
+        "max": [
+          0.516,
+          0.2366,
+          0.6907
+        ],
+        "meshMinUp": 2e-05
+      },
+      "glbTimeRangeSec": [
+        0.04,
+        0.84
+      ],
+      "use": "Walking between tiles (client moves the mobile; clip is a treadmill cycle)."
+    }
+  ],
+  "sockets": [
+    {
+      "name": "FireSocket",
+      "parentBone": "skull",
+      "localTranslation": [
+        0.0,
+        0.0363,
+        0.0861
+      ],
+      "glbNode": "FireSocket",
+      "glbLocalTranslation": [
+        0.0,
+        0.0787,
+        0.0861
+      ],
+      "glbLocalRotationXYZW": [
+        0.0,
+        0.9752,
+        -0.2214,
+        0.0
+      ],
+      "offsetNote": "Blender bone-parent offset is from the skull bone TAIL; the glTF node offset is from the skull joint origin (head). Same world point.",
+      "axis": "+Y = breath direction (gape bisector)",
+      "note": "Empty at the mouth centre; spawn fire VFX here between vfx_fire_on and vfx_fire_off events."
+    }
+  ],
+  "materials": [
+    {
+      "name": "tripo_mat_447318b5",
+      "slot": 0,
+      "faces": 108702,
+      "alphaMode": "OPAQUE",
+      "alphaCutoff": null,
+      "alpha": 1.0,
+      "doubleSided": true,
+      "blenderRenderMethod": "DITHERED",
+      "shading": "metallic-roughness PBR (Principled BSDF)",
+      "blenderChannels": [
+        {
+          "channel": "baseColor",
+          "blenderImage": "red_dragon_3d_model_basecolor",
+          "colorSpace": "sRGB",
+          "size": [
+            4096,
+            4096
+          ],
+          "use": "RGB albedo; alpha not used (JPEG, no alpha in the GLB)"
+        },
+        {
+          "channel": "normal",
+          "blenderImage": "red_dragon_3d_model_normal",
+          "colorSpace": "Non-Color",
+          "size": [
+            4096,
+            4096
+          ],
+          "use": "tangent-space normal map (glTF convention, green = +Y); the GLB has no TANGENT attribute, so the runtime must generate tangents (MikkTSpace)"
+        },
+        {
+          "channel": "roughness",
+          "blenderImage": "red_dragon_3d_model_roughness",
+          "colorSpace": "Non-Color",
+          "size": [
+            4096,
+            4096
+          ],
+          "use": "roughness (Blender source map)"
+        },
+        {
+          "channel": "metallic",
+          "blenderImage": "red_dragon_3d_model_metallic",
+          "colorSpace": "Non-Color",
+          "size": [
+            4096,
+            4096
+          ],
+          "use": "metallic (Blender source map)"
+        }
+      ],
+      "gltfChannels": [
+        {
+          "slot": "baseColorTexture",
+          "image": "red_dragon_3d_model_basecolor",
+          "mime": "image/jpeg",
+          "colorSpace": "sRGB",
+          "channels": "RGB = albedo"
+        },
+        {
+          "slot": "normalTexture",
+          "image": "red_dragon_3d_model_normal",
+          "mime": "image/jpeg",
+          "colorSpace": "linear",
+          "channels": "RGB = tangent-space normal",
+          "scale": 1.0
+        },
+        {
+          "slot": "metallicRoughnessTexture",
+          "image": "red_dragon_3d_model_metallic-red_dragon_3d_model_roughness",
+          "mime": "image/png",
+          "colorSpace": "linear",
+          "channels": "G = roughness, B = metallic (glTF packing); R unused (exporter wrote 1.0)"
+        }
+      ],
+      "textureSize": [
+        4096,
+        4096
+      ],
+      "sampler": {
+        "magFilter": 9729,
+        "minFilter": 9987
+      },
+      "notes": "Textures are embedded in the GLB (and packed in the blend). Hue/tint for UO colour variants is not authored."
+    },
+    {
+      "name": "Mouth_Interior",
+      "slot": 1,
+      "faces": 874,
+      "alphaMode": "OPAQUE",
+      "alphaCutoff": null,
+      "alpha": 1.0,
+      "doubleSided": true,
+      "blenderRenderMethod": "DITHERED",
+      "shading": "metallic-roughness PBR (Principled BSDF)",
+      "baseColorFactor": [
+        0.16,
+        0.025,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "textures": null,
+      "notes": "Untextured solid colour (mouth interior); only visible when the jaw opens."
+    },
+    {
+      "name": "Mouth_Teeth",
+      "slot": 3,
+      "faces": 290,
+      "alphaMode": "OPAQUE",
+      "alphaCutoff": null,
+      "alpha": 1.0,
+      "doubleSided": true,
+      "blenderRenderMethod": "DITHERED",
+      "shading": "metallic-roughness PBR (Principled BSDF)",
+      "baseColorFactor": [
+        0.78,
+        0.7,
+        0.55,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.35,
+      "textures": null,
+      "notes": "Untextured solid colour (mouth interior); only visible when the jaw opens."
+    },
+    {
+      "name": "Mouth_Tongue",
+      "slot": 2,
+      "faces": 88,
+      "alphaMode": "OPAQUE",
+      "alphaCutoff": null,
+      "alpha": 1.0,
+      "doubleSided": true,
+      "blenderRenderMethod": "DITHERED",
+      "shading": "metallic-roughness PBR (Principled BSDF)",
+      "baseColorFactor": [
+        0.34,
+        0.07,
+        0.06,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45,
+      "textures": null,
+      "notes": "Untextured solid colour (mouth interior); only visible when the jaw opens."
+    }
+  ],
+  "validation": {
+    "measuredOn": "2026-11-29 AEDT",
+    "blend": "dragon-0x003D_v10_life.blend (headless, unsaved /tmp copy)",
+    "standMeshMinUp": 0.0,
+    "checks": "v10 README: start/end poses 0.000 mm, foot slip <= 0.42 mm, no mesh below floor except *_inplace air clips (by design)."
+  }
+}

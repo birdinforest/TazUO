@@ -5,6 +5,7 @@ using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
+using ClassicUO.Game.WorldModels;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Managers.Hotkeys;
 using ClassicUO.Game.UI;
@@ -450,6 +451,7 @@ namespace ClassicUO.Game.Scenes
 
         public override void Unload()
         {
+            DisposeDragonFlight();
             if (IsDestroyed)
             {
                 if(Instance == this)
@@ -1006,6 +1008,7 @@ namespace ClassicUO.Game.Scenes
 
             Profile currentProfile = ProfileManager.CurrentProfile;
 
+            UpdateDragonFraming();
             Point cameraMouse = Camera.MousePosition;
             Rectangle cameraBounds = Camera.Bounds;
             ulong cameraVersion = Camera.TransformVersion;
@@ -1109,10 +1112,12 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("WorldUpdate");
             _world.Update();
             UpdateSkaraExhibit();
+            UpdateDragonFlight();
             _world.Weather.UpdateAudio();
             _animatedStaticsManager.Process();
             _world.BoatMovingManager.Update();
-            _world.Player.Pathfinder.ProcessAutoWalk();
+            if (!MountedDragonInFlight)
+                _world.Player.Pathfinder.ProcessAutoWalk();
             _world.DelayedObjectClickManager.Update();
             Profiler.ExitContext("WorldUpdate");
 
@@ -1137,7 +1142,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("Movement");
             bool useWASD = ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys;
 
-            if (!MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
+            UpdateDragonSteering();
+            if (!MountedDragonInFlight && !MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
             {
                 Direction dir = DirectionHelper.DirectionFromKeyboardArrows(
                     _flags[0],
@@ -1152,7 +1158,7 @@ namespace ClassicUO.Game.Scenes
                 }
             }
 
-            if (currentProfile.FollowingMode && SerialHelper.IsMobile(currentProfile.FollowingTarget) && !_world.Player.Pathfinder.AutoWalking)
+            if (!MountedDragonInFlight && currentProfile.FollowingMode && SerialHelper.IsMobile(currentProfile.FollowingTarget) && !_world.Player.Pathfinder.AutoWalking)
             {
                 Mobile follow = _world.Mobiles.Get(currentProfile.FollowingTarget);
 
@@ -1312,7 +1318,7 @@ namespace ClassicUO.Game.Scenes
             }
         }
 
-        private float GetActiveScale() => Math.Max(0.0001f, Camera.Zoom);
+        private float GetActiveScale() => Math.Max(0.0001f, Camera.EffectiveZoom);
 
         public override bool DrawsOwnBackground => true;
 
@@ -1348,7 +1354,7 @@ namespace ClassicUO.Game.Scenes
             // extra pixels before the final viewport upscale can display them.
             bool hasHdSprites = HdAnimationFrames.Enabled && HdAnimationFrames.AvailableFrameCount > 0;
             _worldRasterScale = SkaraSample.Hd.UsesLandLevels || hasHdSprites
-                ? Math.Max(1f, 1f / zoom) : 1f;
+                ? Math.Max(1f, 1f / Camera.Zoom) : 1f;
             SkaraSample.Hd.SetLandZoom(zoom, ProfileManager.CurrentProfile.SkaraLandResolutionAtZoomOne);
 
             Profiler.EnterContext("EnsureRenderTargets");
@@ -1379,7 +1385,7 @@ namespace ClassicUO.Game.Scenes
                     _lightRenderTarget,
                     new Rectangle(0, 0, Camera.Bounds.Width, Camera.Bounds.Height),
                     SkaraCameraRotated || ProfileManager.CurrentProfile.EnhancedWorldRendering ||
-                        LightingPreview.OverrideLight || _worldRasterScale > 1f ? _worldSrcRect : (Rectangle?)null,
+                        LightingPreview.OverrideLight || _worldRasterScale > 1f || UsesDragonFraming ? _worldSrcRect : (Rectangle?)null,
                     hue
                 );
 
@@ -1441,8 +1447,6 @@ namespace ClassicUO.Game.Scenes
 
         private bool DrawWorldRenderTarget(UltimaBatcher2D batcher, GraphicsDevice gd, Viewport cameraViewport)
         {
-            float scale = GetActiveScale();
-
             int rtW = _worldRenderTarget?.Width ?? Camera.Bounds.Width;
             int rtH = _worldRenderTarget?.Height ?? Camera.Bounds.Height;
             int vpW = Camera.Bounds.Width;
@@ -1452,8 +1456,8 @@ namespace ClassicUO.Game.Scenes
             EnsureWorldMatrix(rtW, rtH, vpW, vpH);
             Profiler.ExitContext("EnsureWorldMatrix");
 
-            int srcW = WorldCropSize(vpW, scale);
-            int srcH = WorldCropSize(vpH, scale);
+            int srcW = WorldCropSize(vpW, Camera.PresentationZoom);
+            int srcH = WorldCropSize(vpH, Camera.PresentationZoom);
 
             // Viewport-scoped shake moves the crop taken from the render target rather than where
             // that crop is drawn: destRect stays pinned to the viewport, so the shake reveals real
@@ -1679,7 +1683,7 @@ namespace ClassicUO.Game.Scenes
                 if (HideSkaraWorldSprite(obj))
                     continue;
 
-                if (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj))
+                if (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj) || IsFlyingDragon(obj))
                 {
                     if (markOrbit)
                         SetSkaraReceiverStencil(batcher, stencil, obj, ref currentStencil);
@@ -1688,9 +1692,18 @@ namespace ClassicUO.Game.Scenes
                     // it to fill gaps where the wet sprites extend past the mesh.
                     if (_skaraExhibit?.IsLakeUnderlay(obj) == true)
                         depth -= 2f;
-                    if (obj.Draw(batcher, obj.RealScreenPosition.X, obj.RealScreenPosition.Y, depth))
+                    bool scaleRider = obj == (GameObject)_world.Player && Camera.PresentationZoom != 1f;
+                    if (scaleRider)
+                        batcher.SetSpritePlane(ClassicDragonAnchor(_world.Player), 0, Camera.PresentationZoom);
+                    try
                     {
-                        ++done;
+                        if (obj.Draw(batcher, obj.RealScreenPosition.X, obj.RealScreenPosition.Y, depth))
+                            ++done;
+                    }
+                    finally
+                    {
+                        if (scaleRider)
+                            batcher.SetSpritePlane(Vector2.Zero, 0);
                     }
                 }
             }
@@ -1887,16 +1900,16 @@ namespace ClassicUO.Game.Scenes
 
             // Cache PresentationParameters to avoid struct copying
             PresentationParameters pp = gd.PresentationParameters;
-            float scale = GetActiveScale();
-
             // Extra canvas viewport-scope shake can crop into instead of exposing the target's
             // unrendered edge. Cached on ScreenOverlayManager, refreshed only when the shake settings
             // change - this runs every frame, and re-deriving it from settings here would mean a
             // dereference chain per frame for a value that almost never moves.
             int shakeMargin = ScreenOverlayManager.Instance.ViewportShakeMarginPixels;
 
-            int rtWidth = Math.Min(WorldCropSize(vw, scale) + shakeMargin, MAX_TEXTURE_SIZE);
-            int rtHeight = Math.Min(WorldCropSize(vh, scale) + shakeMargin, MAX_TEXTURE_SIZE);
+            // Reserve the full flight crop once, so climbing does not resize GPU targets every frame.
+            float capacityZoom = UsesDragonFraming ? ClassicDragonProjection.MaxGroundZoom : Camera.PresentationZoom;
+            int rtWidth = Math.Min(WorldCropSize(vw, capacityZoom) + shakeMargin, MAX_TEXTURE_SIZE);
+            int rtHeight = Math.Min(WorldCropSize(vh, capacityZoom) + shakeMargin, MAX_TEXTURE_SIZE);
 
             // Create/recreate world render target if needed
             if (_worldRenderTarget == null
@@ -1923,9 +1936,16 @@ namespace ClassicUO.Game.Scenes
             }
         }
 
-        private int WorldCropSize(int viewportSize, float zoom) =>
-            _worldRasterScale > 1f ? Math.Clamp(viewportSize, 1, MAX_TEXTURE_SIZE) :
-                Math.Clamp((int)Math.Floor(viewportSize * zoom), 1, MAX_TEXTURE_SIZE);
+        private int WorldCropSize(int viewportSize, float presentationZoom) =>
+            WorldCropSize(viewportSize, Camera.Zoom, _worldRasterScale, presentationZoom);
+
+        internal static int WorldCropSize(int viewportSize, float zoom, float rasterScale, float presentationZoom)
+        {
+            // HD rasterization already accounts for the user's close zoom. Flight framing
+            // expands the composite crop regardless of the resolution used to draw the world.
+            float baseCrop = rasterScale > 1f ? viewportSize : viewportSize * zoom;
+            return Math.Clamp((int)MathF.Floor(baseCrop * presentationZoom), 1, MAX_TEXTURE_SIZE);
+        }
 
         private void EnsureWorldMatrix(int rtW, int rtH, int vpW, int vpH)
         {
