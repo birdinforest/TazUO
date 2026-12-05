@@ -274,6 +274,25 @@ namespace ClassicUO.Renderer
             ++_numSprites;
         }
 
+        public void DrawSolidTriangle(Texture2D whitePixel, Vector2 a, Vector2 b, Vector2 c, Color color, float depth)
+        {
+            if (whitePixel == null || whitePixel.IsDisposed)
+                return;
+
+            // The quad index buffer uses triangles (0, 1, 2) and (2, 1, 3).
+            // Make the second triangle degenerate and retain the batcher's winding.
+            Vector2 ab = b - a;
+            Vector2 ac = c - a;
+            if (ab.X * ac.Y - ab.Y * ac.X < 0)
+                (b, c) = (c, b);
+
+            Draw(whitePixel, a, null, color, 0, Vector2.One, depth);
+            ref var sprite = ref _vertexInfo[_numSprites - 1];
+            sprite.Position1 = new Vector3(b, depth);
+            sprite.Position2 = new Vector3(c, depth);
+            sprite.Position3 = sprite.Position2;
+        }
+
         public void DrawString(SpriteFont spriteFont, ReadOnlySpan<char> text, int x, int y, Vector3 color)
             => DrawString(spriteFont, text, new Vector2(x, y), color);
 

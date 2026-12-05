@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Input;
 using ClassicUO.Utility.Logging;
@@ -141,6 +142,51 @@ namespace ClassicUO.Game.Managers
             {
                 if (Scenes.GameScene.Instance is { } scene)
                     GameActions.Print(_world, scene.SetSurfacePreview(s.Length == 2 ? s[1].ToLowerInvariant() : ""));
+            });
+            Register("modelambient", args =>
+            {
+                if (Scenes.GameScene.Instance is not { } scene)
+                    return;
+
+                if (args.Length == 2 &&
+                    string.Equals(args[1], "reset", StringComparison.OrdinalIgnoreCase))
+                    scene.StaticWorldModelAmbient = WorldModels.StaticWorldModels.DefaultAmbientLight;
+                else if (args.Length == 2 &&
+                    float.TryParse(args[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float value) &&
+                    value is >= 0f and <= 1f)
+                    scene.StaticWorldModelAmbient = value;
+                else if (args.Length != 1)
+                {
+                    GameActions.Print(_world, "Usage: -modelambient [0.0-1.0|reset]");
+                    return;
+                }
+
+                string ambient = scene.StaticWorldModelAmbient.ToString("0.00######", CultureInfo.InvariantCulture);
+                GameActions.Print(_world, $"Static 3D model ambient light: {ambient}");
+            });
+            Register("modelspecular", args =>
+            {
+                if (Scenes.GameScene.Instance is not { } scene)
+                    return;
+
+                switch (args.Length == 2 ? args[1].ToLowerInvariant() : "")
+                {
+                    case "on":
+                        scene.StaticWorldModelSpecular = true;
+                        break;
+                    case "off":
+                        scene.StaticWorldModelSpecular = false;
+                        break;
+                    case "" when args.Length == 1:
+                        break;
+                    default:
+                        GameActions.Print(_world, "Usage: -modelspecular [on|off]");
+                        return;
+                }
+
+                GameActions.Print(_world, scene.StaticWorldModelSpecular
+                    ? "Static 3D model highlights: on"
+                    : "Static 3D model highlights: off");
             });
             Register("lightingpreview", args =>
             {

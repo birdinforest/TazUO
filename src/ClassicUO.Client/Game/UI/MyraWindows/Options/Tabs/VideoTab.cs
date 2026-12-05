@@ -61,6 +61,14 @@ public static class VideoTab
 
         return OptionsUi.VisualContainer(
             new VisualContainerProps { LabelText = TazLang.Get("mog_videotab_gamewindow_rendererlabel") },
+            Option.Checkbox(TazLang.Get("video_world_hd_assets", "HD world assets"), new Accessor<bool>(() => profile.WorldHdAssets)),
+            Option.Checkbox(TazLang.Get("video_world_models", "3D world models"), new Accessor<bool>(() => profile.WorldModels3D)),
+            OptionsUi.CheckBoxGroup(
+                new PropertyBinder(new Accessor<bool>(() => profile.SkaraCompareMaterials),
+                    TazLang.Get("video_hd_comparison", "Original / HD comparison slider")),
+                Option.Slider(TazLang.Get("video_hd_comparison_original", "Original share (%)"), 0, 100,
+                    new Accessor<float>(() => profile.WorldComparisonPercent, percent => profile.WorldComparisonPercent = (int)percent))
+            ),
             Option.Slider(
                 TazLang.Get("mog_videotab_gamewindow_fpscap"),
                 Constants.MIN_FPS,

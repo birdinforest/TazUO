@@ -27,6 +27,7 @@ namespace ClassicUO.Game
         public static World Instance { get; private set; }
         public static HashSet<EnhancedPacketDisabledFeaturesEnum> DisabledFeatures = new();
         private readonly EffectManager _effectManager;
+
         private readonly List<uint> _toRemove = new List<uint>();
         private uint _timeToDelete;
 
@@ -1010,6 +1011,7 @@ namespace ClassicUO.Game
 
         public void Clear()
         {
+            Network.PacketHandlers.Helpers.QuestJournalPackets.Clear();
             foreach (Mobile mobile in Mobiles.Values)
             {
                 RemoveMobile(mobile);

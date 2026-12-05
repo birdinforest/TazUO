@@ -326,6 +326,17 @@ namespace ClassicUO.Game.GameObjects
             graphic = (ushort)(graphic + index.AnimOffset);
 
             SpriteInfo original = Client.Game.UO.Arts.GetArt(graphic);
+            bool selectionTint = sunObject != null && sunObject.Hue == 0 &&
+                ReferenceEquals(SelectedObject.Object, sunObject);
+            if (sampleTile != null && original.Texture != null && hue.Z == 1f &&
+                (hue.Y == ShaderHueTranslator.SHADER_NONE || selectionTint) &&
+                Scenes.GameScene.Instance.TryDrawStaticWorldModel(batcher, graphic,
+                    new Vector2(x + TILE_CENTER_OFFSET, y + TILE_HEIGHT_OFFSET), depth + DEPTH_RENDER_OFFSET))
+            {
+                index.Width = (short)((original.UV.Width >> 1) - TILE_CENTER_OFFSET);
+                index.Height = (short)(original.UV.Height - TILE_HEIGHT_OFFSET);
+                return;
+            }
             var materials = Scenes.GameScene.Instance.SkaraSample.Hd;
             bool riftEffect = hue.Y >= WorldMaterials.Rift && hue.Y <= WorldMaterials.PartialRift;
             SpriteInfo artInfo = !riftEffect && sampleTile is Point tile

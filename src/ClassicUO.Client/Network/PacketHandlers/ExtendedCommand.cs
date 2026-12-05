@@ -267,6 +267,7 @@ internal static class ExtendedCommand
 
                 if (Client.Game.UO.FileManager.Maps.ApplyPatches(ref p))
                 {
+                    WorldMapGump.ClearMapCache();
                     //List<GameObject> list = new List<GameObject>();
 
                     //foreach (int i in World.Map.GetUsedChunks())

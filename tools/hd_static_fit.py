@@ -1,8 +1,8 @@
 """Fit a painted master into a source static's 4× canvas and write review maps.
 
-Same export as the accepted wall torch ``0A0C-v3``: drop the page, build a soft
-matte from chroma and shade, then one premultiplied Lanczos. Partial alpha stays
-partial so the outline is blended instead of the original pixel stairs.
+Drop the page, build a soft matte, then one premultiplied Lanczos. The soft rim
+is then made fully opaque or fully transparent, and near-white pixels that
+touch the outside are cleared. Cream and grey that sit inside the object stay.
 """
 
 from __future__ import annotations
@@ -50,13 +50,21 @@ ROUGHNESS = {
 
 
 def drop_page(rgb: np.ndarray) -> np.ndarray:
-    """Paint border-connected page pixels white, matching the 0A0C export."""
+    """Paint border-connected page pixels white, matching the 0A0C export.
+
+    The page is whatever color touches the border, not every light pixel.
+    A darkest>90 cut also matches grey cloth that touches a white board.
+    A darkest>230 cut misses JPEG paper that sits around 238 and comes back
+    as speckles after the Lanczos.
+    """
     chroma = rgb.max(axis=2) - rgb.min(axis=2)
     darkest = rgb.min(axis=2)
-    light_page = (chroma <= 22) & (darkest > 90)
-    dark_page = (chroma <= 22) & (darkest < 40)
     border = np.zeros(chroma.shape, dtype=bool)
     border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
+    page_color = np.median(rgb[border], axis=0)
+    distance = np.max(np.abs(rgb.astype(np.int16) - page_color.astype(np.int16)), axis=2)
+    light_page = distance <= 18
+    dark_page = (chroma <= 22) & (darkest < 40)
     painted = rgb.copy()
     for outside in (light_page, dark_page):
         _, labels = cv2.connectedComponents(outside.astype(np.uint8), connectivity=8)
@@ -122,6 +130,46 @@ def solidify_interior(sprite: np.ndarray) -> np.ndarray:
     return out
 
 
+def strip_page_white(sprite: np.ndarray) -> np.ndarray:
+    """Clear the near-white ring that touches transparent pixels.
+
+    Lanczos mixes the white page into the outer pixels, and the hard cut then
+    keeps that mix as solid white. Only a border-connected component of
+    low-chroma light pixels is removed, so candle wax and grey cloth inside
+    the silhouette stay.
+    """
+    rgb = sprite[:, :, :3]
+    visible = sprite[:, :, 3] > 0
+    chroma = rgb.max(axis=2).astype(np.int16) - rgb.min(axis=2).astype(np.int16)
+    darkest = rgb.min(axis=2)
+    page = visible & (darkest >= 176) & (chroma <= 24)
+    touch = cv2.dilate((~visible).astype(np.uint8), np.ones((3, 3), np.uint8), iterations=1)
+    touch = touch.astype(bool) & page
+    _, labels = cv2.connectedComponents(page.astype(np.uint8), connectivity=8)
+    drop_ids = np.unique(labels[touch])
+    drop_ids = drop_ids[drop_ids > 0]
+    if len(drop_ids) == 0:
+        return sprite
+    out = sprite.copy()
+    out[np.isin(labels, drop_ids)] = 0
+    return out
+
+
+def harden_edge(sprite: np.ndarray) -> np.ndarray:
+    """Remove the soft rim left by Lanczos.
+
+    Coverage of at least half stays and becomes fully opaque. The partial ring
+    against the object, and any fainter page specks, become transparent. The
+    outline is this cut of the downscaled painting, not the original pixel stairs.
+    """
+    alpha = sprite[:, :, 3]
+    keep = alpha >= 128
+    out = np.zeros_like(sprite)
+    out[keep, :3] = sprite[keep, :3]
+    out[keep, 3] = 255
+    return out
+
+
 def master_is_transparent(master_path: Path) -> bool:
     image = Image.open(master_path)
     if "A" not in image.getbands():
@@ -144,7 +192,7 @@ def load_master(master_path: Path) -> tuple[np.ndarray, np.ndarray]:
         rgb = rgba[:, :, :3].copy()
         rgb[alpha == 0] = 0
         return rgb, np.clip(alpha, 0.0, 1.0)
-    rgb = np.asarray(image.convert("RGB"))
+    rgb = drop_page(np.asarray(image.convert("RGB")))
     return rgb, soft_alpha(rgb)
 
 
@@ -179,12 +227,7 @@ def fit_albedo(source: Image.Image, master_path: Path) -> np.ndarray:
     ox = box[0] + (box_w - sprite.shape[1]) // 2
     oy = box[1] + (box_h - sprite.shape[0]) // 2
     canvas[oy:oy + sprite.shape[0], ox:ox + sprite.shape[1]] = sprite
-    if not master_is_transparent(master_path):
-        source_alpha = np.asarray(source.convert("RGBA"))[:, :, 3]
-        alpha = np.repeat(np.repeat(source_alpha, 4, axis=0), 4, axis=1)
-        canvas[:, :, 3] = alpha
-        canvas[alpha == 0, :3] = 0
-    return canvas
+    return strip_page_white(harden_edge(canvas))
 
 
 def blur_channel(values: np.ndarray, radius: float) -> np.ndarray:
@@ -269,8 +312,9 @@ def publish(code: str, master_path: Path) -> dict:
     if np.any(albedo[albedo[:, :, 3] == 0][:, :3] != 0):
         raise RuntimeError(f"{code}: transparent pixels kept color")
     partial = int(((albedo[:, :, 3] > 0) & (albedo[:, :, 3] < 255)).sum())
-    if master_is_transparent(master_path) and partial == 0:
-        raise RuntimeError(f"{code}: soft edge was discarded")
+    levels = int(np.unique(albedo[:, :, 3]).size)
+    if partial != 0 or levels != 2:
+        raise RuntimeError(f"{code}: soft rim remained")
 
     out = queue.REVIEW_DIR / code
     out.mkdir(parents=True, exist_ok=True)

@@ -88,6 +88,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     private bool _loaded;
     private bool _enabled;
+    private bool _global;
+    private int _map;
 
     internal void BeginFrame(World world, Profile profile, UltimaBatcher2D batcher, bool enabled)
         => BeginFrame(world.MapIndex, profile, batcher, enabled);
@@ -96,7 +98,9 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     {
         if (enabled && !_loaded) Load();
         _batcher = batcher;
-        _enabled = enabled && map == 0 && _bounds != Rectangle.Empty;
+        _global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
+        _map = map;
+        _enabled = enabled && _tiles.Count > 0 && (_global || map == 0 && _bounds != Rectangle.Empty);
         if (!_enabled || Environment.TickCount64 < _nextTintUpdate) return;
 
         var tint = new Vector3(
@@ -130,7 +134,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 : original.UV.Width != tile.Width || original.UV.Height != tile.Height))
             return original;
 
-        int corners = _grassBlendCorners.GetValueOrDefault((graphic, position));
+        int corners = InSample(position) ? _grassBlendCorners.GetValueOrDefault((graphic, position)) : 0;
         int px = position.X % Period, py = position.Y % Period;
         SpriteInfo replacement = BuildLand(original, tile, px, py, slope, _landPixels, corners);
         if (replacement.Texture == null && _landPixels != DefaultTilePixels)
@@ -278,7 +282,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             tile.Width != original.UV.Width || tile.Height != original.UV.Height)
             return original;
 
-        int faceVariant = FindSurfacePlacement(tile, position, z);
+        int faceVariant = InSample(position) ? FindSurfacePlacement(tile, position, z) : -1;
         var key = (tile.Material, (int)graphic, false, -1, -1, 0, faceVariant + 1);
         bool tinted = tile.Material == _tintMaterial;
         var sprites = tinted ? _tintedSprites : _sprites;
@@ -310,17 +314,19 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     private bool TryTile(string kind, ushort graphic, Point point, out Tile tile)
     {
         tile = null;
-        return _enabled && !DrawOriginal && _bounds.Contains(point) && _tiles.TryGetValue((kind, graphic), out tile);
+        return _enabled && !DrawOriginal && (_global || InSample(point)) && _tiles.TryGetValue((kind, graphic), out tile);
     }
+
+    private bool InSample(Point point) => _map == 0 && _bounds.Contains(point);
 
     internal bool TryGetSurfaceNormal(ushort graphic, Point point, int z, out Vector3 normal)
     {
         normal = Vector3.Zero;
-        if (!_bounds.Contains(point) || !_tiles.TryGetValue(("static", graphic), out var tile))
+        if (!TryTile("static", graphic, point, out var tile))
             return false;
 
         float[][] faces = tile.FaceNormals;
-        if (tile.InstanceFaceOverrides != null)
+        if (InSample(point) && tile.InstanceFaceOverrides != null)
             foreach (var placement in tile.InstanceFaceOverrides)
                 if (placement != null && placement.X == point.X && placement.Y == point.Y && placement.Z == z)
                 {
@@ -559,6 +565,36 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         {
             Log.Warn($"Skara HD manifest {path}: {ex.Message}");
             _bounds = Rectangle.Empty;
+        }
+
+        LoadWorldStatics();
+    }
+
+    private void LoadWorldStatics()
+    {
+        var path = Path.Combine(_directory, "world-statics.json");
+        if (!File.Exists(path))
+            return;
+        try
+        {
+            var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllBytes(path),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (manifest?.Version != 1 || manifest.Tiles == null)
+                throw new InvalidDataException("Unsupported world statics manifest.");
+
+            foreach (var tile in manifest.Tiles)
+            {
+                if (tile is not { Kind: "static", Scale: Scale, Width: > 0 and <= 500, Height: > 0 and <= 500 } ||
+                    tile.Anchor is not [var x, var y] || x != 22 - tile.Width / 2 || y != 44 - tile.Height ||
+                    string.IsNullOrWhiteSpace(tile.Material) || !SafeFileName(tile.Albedo))
+                    continue;
+
+                _tiles[("static", tile.Graphic)] = tile;
+            }
+        }
+        catch (Exception error)
+        {
+            Log.Warn($"HD world statics unavailable: {error.Message}");
         }
     }
 

@@ -2,6 +2,15 @@
 
 本文约定高清静态素材、高清动画帧、Skara 3D 建筑和其他大型实验资源如何保存在本地，同时让客户端代码通过稳定的相对路径、清单和构建步骤找到它们。目标是：资源二进制不进入 Git 提交；加载规则、格式、版本和验证方式仍能随代码协作。
 
+## 工作区路径
+
+[workspace.json](../workspace.json) 的 `paths` 是本地协作索引。以 JSON 文件所在目录解析相对路径。以下路径按主 TazUO checkout 的相邻目录布局登记。使用不同布局或独立 worktree 时，工单要记录任务实际使用的仓库和资源绝对路径，开工先确认目录与候选版本。游戏构建和发布继续使用各自的相对运行时路径和清单。
+
+- `client`、`server`、`launcher` 分别指 TazUO、UO-Memento（`ultima-memento`）和 Ultima Expedition Launcher 三个源码仓库。服务端运行入口在 `serverWorld`，对应仓库 `World/SERVER-OPERATIONS.md`。Launcher 构建和更新入口见其 `README.md` 与 `docs/README.md`。
+- `clientInstall` 是本机 Memento 客户端安装位置，`clientGameData` 是它的 `Data Files`，包括供客户端使用的游戏数据。`serverFeMapPatch` 指向 FE 服务端地图差异包。测试任务按候选指定隔离安装、数据副本和测试存档。此索引仅供定位。
+- `clientRuntimeData` 指向 TazUO 代码仓库的客户端资源输入，构建后由客户端从 `Data/` 读取。`itemHdMaterials` 是 SkaraHD 材质目录，`graphIdAnimationPack` 是供构建复制的本地动画包。
+- `artSources` 是 TazUO 的美术制作区，包含母本、导出候选和审核资料。`itemHdPrototypes` 是物品高清画板归档，`mementoArtSources` 是工作区内相邻的 Memento 美术资料目录。跨仓库传递资源时，在工单记录来源、版本和校验值。
+
 ## 约定原则
 
 1. **代码与资源协议进 Git，体积大的资源文件留在本机或资源库。** 提交代码、资源清单 schema、安装/验证脚本、路径约定和小型场景配置。高清 PNG、GLB、烘焙纹理、原始工程、动画帧和打包档案按本机或团队资源包管理。
@@ -18,8 +27,11 @@
 |---|---|---|---|
 | 玩家/装备高清动画基础包 | `art/human-animation/player-hd-v1/hd-2x/` | `Data/HDAnimations/` | `ClassicUO.Client.csproj` 通过 `Link` 复制；清单记录帧路径、尺寸和锚点 |
 | 按 GraphID 的高清动画帧 | `art/human-animation/graphid-hd-runtime/` | `Data/HDAnimations/GraphID/` | 项目文件复制；`manifest.json` 用 `graphic`、`runtimeGraphic`、动作、方向、帧号索引 |
+| PixelFX 霜护激活 | `art/item/frost-and-ember-dual-route-medallion-effects-v1/` | `Data/Frostward/` | 项目文件复制旧版雪花图集、3D 网格与授权。Launcher 安装至客户端根。打包见 [PixelFX效果添加](PixelFX效果添加.md) |
 | 高清动画制作、评审、母本与旧版归档 | `art/human-animation/player-hd-v1/` 及 `art/human-animation/<任务名>/` | 不直接加载 | 由安装脚本把选定版本写入上面的运行包；`review-*`、`masters`、`previews` 不应被运行时扫描 |
 | Skara 高清地表/静态材质 | `src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/` | `Data/WorldMaterials/SkaraHD/` | 项目文件把 `Data/WorldMaterials/**/*` 复制到构建/发布目录；`SkaraHD/manifest.json` 索引贴图文件 |
+| 全地图静态物品高清材质 | 物品的图形编号及配准贴图 | `Data/WorldMaterials/SkaraHD/world-statics.json` 与同目录 PNG | 在 Video 开启高清或对比后按 Graphic 匹配；保持原静态画布和锚点 |
+| 全地图静态物品 3D | 物品 GLB 及底色纹理 | `Data/WorldModels/Statics/manifest.json` 与同目录网格和 PNG | 在 Video 开启 3D 后按 Graphic 匹配；有 Hue 或缺资源时使用原精灵路径 |
 | Skara 3D 房屋与实验场景 | `src/ClassicUO.Client/Data/SkaraHybridLab/` | `Data/SkaraHybridLab/` | 项目文件复制整个目录；场景、模型索引和房屋 JSON 决定加载内容 |
 | 3D 房屋制作输入和导出 | `tools/house-3d/assets/`、`tools/house-3d/output/` | 不直接加载 | 网页/导出工具的工作区；客户端实际使用 `Data/SkaraHybridLab/House/` 中的运行时网格和纹理 |
 
@@ -44,6 +56,8 @@ WorldMaterials/SkaraHD/
 贴图文件名按 `manifest.json` 中的材质基名和通道生成；上例展示当前常见命名。`Data/WorldMaterials/materials.json` 是 Graphic 到材质响应参数的另一份配置，不是 SkaraHD 贴图索引。实际通道以清单和 `docs/hd-world-art.md` 为准，不要只凭文件名推断格式。运行清单中的条目需要记录 `Graphic`、尺寸档、各贴图文件名、生成/素材版本及来源。远景档或缺图的回退策略沿用材质加载器已有约定。
 
 制作过程、候选、对照、母本、审阅意见和旧版本放在素材工作区，不与运行时文件混放。对尚未审核或搁置的素材，不要覆盖已登记的运行时版本。
+
+静态 3D 物品的版本 1 清单可为 `parts` 中的部件声明 `specular`（0 到 1，省略时为 0）。纪念章的导出脚本只为两条青铜边框写入该值，安装脚本将部件参数随清单一起复制。游戏内可在同一机位输入 `-modelambient 0.90` 固定环境光，再用 `-modelspecular off` 和 `-modelspecular on` 比较边框高光。
 
 ### 高清动画帧
 
@@ -178,3 +192,20 @@ Classic 和旋转 3D 视图都以本次起飞面为基准缩放世界画面。�
 动作通过服务端同步给旁观者。喷火动作从模型 `FireSocket` 按清单中的
 `vfx_fire_on` / `vfx_fire_off` 事件生成短寿命粒子，为视觉效果，不造成伤害。
 下降与着陆以每 120 ms 最多 2 Z 逐级检查表面与权限，速度为原来的两倍。
+
+## UO 物品目录与 3D 制作队列
+
+`art/item/` 是本地制作目录。生成命令为
+`python3 tools/item-catalog/build.py build --data "<本机 MUL 数据目录>"`。
+可附加 `--save "<Memento 快照的 Saves/Items>"`，按 Graphic 汇总服务器物品用法。用 `--server-source "<Memento World/Source>"` 识别快照中使用 Multi ID 的房屋和船只。
+`items.jsonl` 和 `multis.jsonl` 分别使用 `item:XXXX` 和 `multi:XXXX`，
+`pending.csv` 列出普通物品与 Multi；装备、玩家角色、NPC 和生物 Body 的制作队列在
+`characters-equipment.csv`，元数据在 `characters-equipment.jsonl`。
+装备沿用 `item:XXXX`，角色使用独立的 `mobile:XXXX`。`npc-types.jsonl` 按服务器 NPC 类别索引 Body。`models.json` 保存本地模型相对路径、版本来源及 SHA-256。
+
+完成新模型后，运行 `python3 tools/item-catalog/build.py register item:XXXX "<模型.glb>"`
+复制模型并将对应状态设为 `verifying`。运行
+`python3 tools/item-catalog/build.py validate` 校验清单、队列及模型。
+`art/item/` 下的目录和二进制由既有 `art/` 规则忽略。客户端构建仍从已登记的运行时目录取资源。
+
+物品模型的格宽、层高、挂点、LOD 与材质验收见 [UO 物品建模尺寸规范](uo-item-model-dimensions.md)。

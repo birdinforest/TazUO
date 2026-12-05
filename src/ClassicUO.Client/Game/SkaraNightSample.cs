@@ -27,14 +27,14 @@ internal sealed class SkaraNightSample : IDisposable
 
     internal void BeginFrame(World world, Profile profile, UltimaBatcher2D batcher)
     {
-        bool materialsEnabled = profile.SkaraNightMaterials || profile.SkaraCompareMaterials;
+        bool materialsEnabled = profile.SkaraNightMaterials;
 #if DEBUG
         materialsEnabled |= DevEnableMaterials;
 #endif
         bool enabled = materialsEnabled && world.MapIndex == 0 &&
             !world.Player.IsDead && Math.Abs(world.Player.X - BrazierX) <= 55 &&
             Math.Abs(world.Player.Y - BrazierY) <= 55;
-        Hd.BeginFrame(world, profile, batcher, enabled);
+        Hd.BeginFrame(world, profile, batcher, enabled || profile.WorldHdAssets || profile.SkaraCompareMaterials);
         _light = enabled && profile.SkaraNightLighting;
     }
 

@@ -309,6 +309,19 @@ class ApiPlayer(ApiMobile):
     InWarMode: bool = None
     __class__: str = None
 
+class ApiRect(PyApiObject):
+    ""
+    X: int = None
+    Y: int = None
+    Width: int = None
+    Height: int = None
+
+    def ToString(self) -> "str":
+        """
+        Readable text form, so printing one while tuning a layout shows all four fields.
+        """
+        pass
+
 class ApiSoundEntry:
     ""
     ID: int = None
@@ -328,7 +341,6 @@ class ApiStatic(ApiGameObject):
 class ApiUiAlphaBlendControl(ApiUiBaseControl):
     ""
     Hue: int = None
-    Alpha: float = None
     BaseColorR: int = None
     BaseColorG: int = None
     BaseColorB: int = None
@@ -345,6 +357,15 @@ class ApiUiBaseControl:
     CanMove: bool = None
     IsVisible: bool = None
     IsDisposed: bool = None
+    X: int = None
+    Y: int = None
+    Width: int = None
+    Height: int = None
+    Bounds = None
+    Alpha: float = None
+    Tooltip: str = None
+    EntityTooltip: int = None
+    AcceptMouseInput: bool = None
 
     def Add(self, childControl: "Any") -> None:
         """
@@ -411,6 +432,14 @@ class ApiUiBaseControl:
     def SetRect(self, x: "int", y: "int", width: "int", height: "int") -> "ApiUiBaseControl":
         """
         Sets the control's position and size in one operation.
+        Used in python API
+        """
+        pass
+
+    def GetBounds(self) -> "Any":
+        """
+        Returns the control's position and size (X, Y, Width, Height) as one `ApiRect`.
+        Reads all four in a single main-thread call, the read counterpart of `SetRect`.
         Used in python API
         """
         pass
@@ -595,7 +624,8 @@ class ApiUiExternalUrlImage(ApiUiBaseControl):
 
     def LoadImageFromUrl(self, url: "str") -> None:
         """
-        Replaces the displayed image with the image downloaded from `url`.
+        Replaces the displayed image with the image downloaded from `url`, or decoded from the
+        inline data URI in `url`.
         """
         pass
 
@@ -969,6 +999,23 @@ class ApiUiGump:
         """
         pass
 
+    def AddControlOnDoubleClick(self, control: "Any", onDoubleClick: "Any", leftOnly: "bool" = True) -> "Any":
+        """
+        Add an onDoubleClick callback to a control.
+        
+        **Example:**
+        
+        ```py
+        def myfunc:
+          API.SysMsg("Something double clicked!")
+        bg = API.Gumps.CreateGumpColorBox(0.7, "#D4202020")
+        API.Gumps.AddControlOnDoubleClick(bg, myfunc)
+        while True:
+          API.ProcessCallbacks()
+        ```
+        """
+        pass
+
     def AddControlOnDisposed(self, control: "ApiUiBaseControl", onDispose: "Any") -> "ApiUiBaseControl":
         """
         Add onDispose(Closed) callback to a control.
@@ -1197,7 +1244,6 @@ class ApiUiRadioButton(ApiUiCheckbox):
 
 class ApiUiRenderedMapArea(ApiUiBaseControl):
     ""
-    Alpha: float = None
 
 class ApiUiResizableStaticPic(ApiUiBaseControl):
     ""
@@ -1717,6 +1763,7 @@ JournalEntries = None
 SoundEntries = None
 ScriptName: str = None
 ScriptPath: str = None
+RelativeScriptPath: str = None
 Backpack: int = None
 Player: ApiPlayer = None
 Bank: int = None
@@ -4220,6 +4267,37 @@ def GetViewportBounds() -> "Any":
     ```py
     vp = API.GetViewportBounds()
     API.SysMsg(f"Viewport at {vp.X},{vp.Y} size {vp.Width}x{vp.Height}")
+    ```
+    """
+    pass
+
+def GetWindowTitle() -> "str":
+    """
+    Get the current text shown in the game window's title bar, without the
+    TazUO name/version suffix. This includes any player name or title bar
+    stats if those features are enabled.
+    Returns an empty string when the window is showing its default title.
+    
+    **Example:**
+    
+    ```py
+    API.SysMsg(API.GetWindowTitle())
+    ```
+    """
+    pass
+
+def SetWindowTitle(title: "str") -> None:
+    """
+    Set the game window's title bar text.
+    The TazUO name/version suffix is appended automatically. Passing null or an
+    empty string restores the default title.
+    Note: if title bar stats are enabled, they will overwrite this text on the
+    next stat update.
+    
+    **Example:**
+    
+    ```py
+    API.SetWindowTitle("Farming")
     ```
     """
     pass

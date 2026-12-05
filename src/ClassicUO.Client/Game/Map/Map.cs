@@ -505,44 +505,52 @@ namespace ClassicUO.Game.Map
                     int fixedWidth = Client.Game.UO.FileManager.Maps.MapBlocksSize[mapIndex, 0];
                     int fixedHeight = Client.Game.UO.FileManager.Maps.MapBlocksSize[mapIndex, 1];
 
-                    FileReader mapFile = Client.Game.UO.FileManager.Maps.GetMapFile(mapIndex);
-                    FileReader staticFile = Client.Game.UO.FileManager.Maps.GetStaticFile(mapIndex);
+                    MapLoader loader = Client.Game.UO.FileManager.Maps;
+                    FileReader mapFile = loader.GetMapFile(mapIndex);
+                    int landCount = loader.MapPatchCount[mapIndex];
+                    int staticsCount = loader.StaticPatchCount[mapIndex];
+                    string cacheKey = $"{mapIndex}:{mapFile.FilePath}:{loader.GetStaticFile(mapIndex).FilePath}:{landCount}:{staticsCount}";
 
-                    if (!_mapPngCache.TryGetValue(mapFile.FilePath, out string fileMapPath))
+                    if (!_mapPngCache.TryGetValue(cacheKey, out string fileMapPath))
                     {
-                        using var mapReader = new BinaryReader(File.Open(mapFile.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
-                        using var staticsReader = new BinaryReader(File.Open(staticFile.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
-
-                        static string calculateMd5(BinaryReader file)
+                        // Hash the same open files the scene uses, including the active patch counts.
+                        // The launcher can replace a file on disk while an older client still has it mapped.
+                        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
+                            System.Security.Cryptography.HashAlgorithmName.SHA256);
+                        hash.AppendData(Encoding.UTF8.GetBytes($"map-png-v2:{mapIndex}:{realWidth}:{realHeight}:{landCount}:{staticsCount}"));
+                        byte[] buffer = new byte[65536];
+                        foreach (FileReader file in loader.GetMapCacheFiles(mapIndex))
                         {
-                            var md5Ctx = new MD5Behaviour.MD5Context();
-                            MD5Behaviour.Initialize(ref md5Ctx);
+                            if (file == null)
+                            {
+                                hash.AppendData(new byte[] { 0 });
+                                continue;
+                            }
 
-                            byte[] h = new byte[4096];
-                            int bytesRead;
-                            while ((bytesRead = file.Read(h)) > 0)
-                                MD5Behaviour.Update(ref md5Ctx, h.AsSpan(0, bytesRead));
-                            MD5Behaviour.Finalize(ref md5Ctx);
-
-                            var strSb = new StringBuilder();
-                            for (int i = 0; i < 16; ++i)
-                                strSb.AppendFormat("{0:x2}", md5Ctx.Digest(i));
-
-                            return strSb.ToString();
+                            long length = file.Length;
+                            hash.AppendData(Encoding.UTF8.GetBytes($":{Path.GetFileName(file.FilePath)}:{length}:"));
+                            if (file.IsStreamBased)
+                            {
+                                using var stream = File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                                int bytesRead;
+                                while ((bytesRead = stream.Read(buffer)) > 0)
+                                    hash.AppendData(buffer.AsSpan(0, bytesRead));
+                            }
+                            else
+                            {
+                                for (long offset = 0; offset < length;)
+                                {
+                                    int bytesRead = (int)Math.Min(buffer.Length, length - offset);
+                                    file.ReadAt(offset, buffer.AsSpan(0, bytesRead));
+                                    hash.AppendData(buffer.AsSpan(0, bytesRead));
+                                    offset += bytesRead;
+                                }
+                            }
                         }
 
-                        string sum = calculateMd5(mapReader) + calculateMd5(staticsReader);
-                        var md5Ctx = new MD5Behaviour.MD5Context();
-                        MD5Behaviour.Initialize(ref md5Ctx);
-                        MD5Behaviour.Update(ref md5Ctx, MemoryMarshal.AsBytes<char>(sum));
-                        MD5Behaviour.Finalize(ref md5Ctx);
-                        var strSb = new StringBuilder();
-                        for (int i = 0; i < 16; ++i)
-                            strSb.AppendFormat("{0:x2}", md5Ctx.Digest(i));
-                        string hash = strSb.ToString();
-
-                        fileMapPath = Path.Combine(_mapsCachePath, $"map{mapIndex}_{hash}.png");
-                        _mapPngCache[mapFile.FilePath] = fileMapPath;
+                        string fingerprint = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+                        fileMapPath = Path.Combine(_mapsCachePath, $"map{mapIndex}_{fingerprint}.png");
+                        _mapPngCache[cacheKey] = fileMapPath;
                     }
 
                     if (!File.Exists(fileMapPath))
@@ -571,30 +579,36 @@ namespace ClassicUO.Game.Map
 
                             int bx, by, mapX = 0, mapY = 0, x, y;
 
-                            // Workaround to avoid accessing map files from 2 sources at the same time
-                            UOFile fileMap = null;
-                            UOFile fileStatics = null;
-
-                            for (bx = 0; bx < fixedWidth; ++bx)
+                            // Each block may point to the base MUL or a server-selected diff.
+                            // Mapped reads leave the position alone. Give stream-backed
+                            // maps a separate reader for this worker.
+                            var blockReaders = new Dictionary<string, UOFile>();
+                            FileReader blockReader(FileReader file)
                             {
-                                mapX = bx << 3;
+                                if (!file.IsStreamBased)
+                                    return file;
 
-                                for (by = 0; by < fixedHeight; ++by)
+                                string path = file.FilePath;
+                                if (!blockReaders.TryGetValue(path, out UOFile reader))
+                                    blockReaders[path] = reader = new UOFile(path);
+                                return reader;
+                            }
+
+                            try
+                            {
+                                for (bx = 0; bx < fixedWidth; ++bx)
                                 {
-                                    ref IndexMap indexMap = ref map.GetIndex(bx, by);
+                                    mapX = bx << 3;
 
-                                    if (!indexMap.IsValid())
+                                    for (by = 0; by < fixedHeight; ++by)
                                     {
-                                        continue;
-                                    }
+                                        ref IndexMap indexMap = ref map.GetIndex(bx, by);
 
-                                    if (fileMap == null)
-                                    {
-                                        fileMap = new UOFile(indexMap.MapFile.FilePath);
-                                    }
+                                        if (!indexMap.IsValid())
+                                            continue;
 
-                                    fileMap.Seek((long)indexMap.MapAddress, System.IO.SeekOrigin.Begin);
-                                    MapCellsArray cells = fileMap.Read<MapBlock>().Cells;
+                                        MapCellsArray cells = blockReader(indexMap.MapFile)
+                                            .ReadAt<MapBlock>((long)indexMap.MapAddress).Cells;
 
                                     mapY = by << 3;
 
@@ -612,21 +626,15 @@ namespace ClassicUO.Game.Map
                                         }
                                     }
 
-                                    if (fileStatics == null)
-                                    {
-                                        fileStatics = new UOFile(indexMap.StaticFile.FilePath);
-                                    }
-
-                                    if (fileStatics.Length == 0) //Fix for empty statics file
-                                        continue;
-
-                                    fileStatics.Seek((long)indexMap.StaticAddress, System.IO.SeekOrigin.Begin);
+                                        if (indexMap.StaticCount == 0 || indexMap.StaticFile == null || indexMap.StaticFile.Length == 0)
+                                            continue;
 
                                     if (staticBlocks.Length < indexMap.StaticCount)
                                         staticBlocks = new StaticsBlock[indexMap.StaticCount];
 
                                     Span<StaticsBlock> staticsBlocksSpan = staticBlocks.AsSpan(0, (int)indexMap.StaticCount);
-                                    fileStatics.Read(MemoryMarshal.AsBytes(staticsBlocksSpan));
+                                        blockReader(indexMap.StaticFile)
+                                            .ReadAt((long)indexMap.StaticAddress, MemoryMarshal.AsBytes(staticsBlocksSpan));
 
                                     foreach (ref StaticsBlock sb in staticsBlocksSpan)
                                     {
@@ -643,11 +651,14 @@ namespace ClassicUO.Game.Map
                                             }
                                         }
                                     }
+                                    }
                                 }
                             }
-
-                            fileMap?.Dispose();
-                            fileStatics?.Dispose();
+                            finally
+                            {
+                                foreach (UOFile reader in blockReaders.Values)
+                                    reader.Dispose();
+                            }
 
                             int real_width_less_one = realWidth - 1;
                             int real_height_less_one = realHeight - 1;
@@ -739,7 +750,26 @@ namespace ClassicUO.Game.Map
         /// <summary>
         /// Clears the map PNG cache.
         /// </summary>
-        public static void ClearMapPngCache() => _mapPngCache?.Clear();
+        public static void ClearMapPngCache()
+        {
+            lock (_mapPngLock)
+                _mapPngCache.Clear();
+        }
+
+        public static void ResetMapPngCache(int mapIndex)
+        {
+            InitializeMapPngCache();
+
+            lock (_mapPngLock)
+            {
+                _mapPngCache.Clear();
+                if (Directory.Exists(_mapsCachePath))
+                {
+                    foreach (string file in Directory.GetFiles(_mapsCachePath, $"map{mapIndex}_*.png"))
+                        File.Delete(file);
+                }
+            }
+        }
 
         /// <summary>
         /// Gets the lock object used for map PNG generation (for WorldMapGump texture loading).

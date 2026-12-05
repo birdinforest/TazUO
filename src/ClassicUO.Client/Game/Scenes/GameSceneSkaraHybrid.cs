@@ -51,10 +51,19 @@ public partial class GameScene
 
     private void PrepareSkaraExhibit(UltimaBatcher2D batcher)
     {
-        if (!Bootstrap.EnableSkaraHybridExhibit)
+        var profile = ProfileManager.CurrentProfile;
+        if (!WorldModelsActive && !Bootstrap.EnableSkaraHybridExhibit)
+        {
+            if (_skaraExhibit != null)
+            {
+                DisposeSkaraExhibit();
+                _selectionDirty = true;
+            }
             return;
+        }
 
-        UpdateSkaraHouseToggle();
+        if (Bootstrap.EnableSkaraHybridExhibit)
+            UpdateSkaraHouseToggle();
         if (_skaraExhibitUnavailable)
             return;
 
@@ -69,7 +78,11 @@ public partial class GameScene
             _skaraExhibitLayout ??= LabLayout.Read(SkaraExhibitFolder);
             if (!InSkaraHybridArea(_world.ClientViewRange))
             {
-                DisposeSkaraExhibit();
+                if (_skaraExhibit != null)
+                {
+                    DisposeSkaraExhibit();
+                    _selectionDirty = true;
+                }
                 return;
             }
 
@@ -81,7 +94,7 @@ public partial class GameScene
             }
             bool houseNear = SkaraHouseModel.Near(_world.MapIndex, _world.Player.X, _world.Player.Y,
                 _world.ClientViewRange);
-            if (houseNear && ProfileManager.CurrentProfile.SkaraHouseThreeD &&
+            if (houseNear && (WorldModelsActive || profile.SkaraHouseThreeD) &&
                 _skaraHouse == null && !_skaraHouseUnavailable)
             {
                 try
@@ -106,7 +119,7 @@ public partial class GameScene
             if (_skaraHouse != null && ActiveSkaraHouseMode != SkaraHouseView.Inactive)
                 _skaraHouse.PrepareShadows(LightingPreview, ProfileManager.CurrentProfile.ShadowsEnabled,
                     ActiveSkaraHouseMode);
-            UpdateSkaraCamera();
+            if (Bootstrap.EnableSkaraHybridExhibit) UpdateSkaraCamera();
         }
         catch (Exception error)
         {
@@ -636,7 +649,8 @@ public partial class GameScene
         SkaraHouseModel.ViewForPlayer(_world.MapIndex, _world.Player.X, _world.Player.Y, _world.Player.Z);
 
     private SkaraHouseView ActiveSkaraHouseMode => _skaraHouse != null &&
-        ProfileManager.CurrentProfile.SkaraHouseThreeD ? SkaraHouseViewForPlayer : SkaraHouseView.Inactive;
+        (WorldModelsActive || ProfileManager.CurrentProfile.SkaraHouseThreeD)
+            ? SkaraHouseViewForPlayer : SkaraHouseView.Inactive;
 
     private bool HideSkaraHouseSprite(GameObject obj)
     {

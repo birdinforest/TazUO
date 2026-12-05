@@ -25,7 +25,7 @@ graphid-hd-runtime/
   "targets": [{
     "graphic": "0x003D",
     "runtimeGraphic": "0x003D",
-    "assetVersion": "7.0.1-board-all-actions-thigh-repair.1",
+    "assetVersion": "7.0.2-board-standing-forehead-shin-repair.1",
     "worldEnabled": true,
     "frameCount": 455,
     "frames": [{
@@ -41,7 +41,7 @@ graphid-hd-runtime/
 }
 ```
 
-上例展示字段结构；`frameCount` 应等于实际 `frames` 数，完整清单见[运行包](../art/human-animation/graphid-hd-runtime/manifest.json)。2× 和 4× 的中心偏移与尺寸分别是原动画的 2 倍和 4 倍。加载器验证 4× 数据相对于 2× 的几何关系。
+上例展示字段结构；`frameCount` 应等于实际 `frames` 数，完整清单见[运行包](../art/human-animation/graphid-hd-runtime/manifest.json)。旧包的 2× 和 4× 常分别是原动画裁框、锚点的 2 倍和 4 倍。原生画格直接导出的 4× 帧可有独立裁框和锚点；运行清单必须逐帧记录实际值，不能套用旧裁框。`preferredDensity` 可设为 `4`，使该目标默认绘制 4×；缺失或损坏的 4× 帧会按同一键尝试 2× 兼容帧，再回退原动画。未设置时仍默认 2×。骑乘龙的调试密度选择保留优先权。
 
 ## 后续新增动画
 
@@ -67,6 +67,8 @@ python3 tools/human-animation/validate-graphid-hd-pack.py \
   --reference art/human-animation/graphid-hd-runtime
 ```
 
-当前运行包还包含吸血鬼长袍 `0x201D`、巫师帽 `0x1718` 与武士刀 `0x13FF`，分别映射至运行时动画 ID `0x01A4`、`0x0199`、`0x0273`，每件 1,050 帧。[巫师帽](../art/human-animation/equipment-0x1718-painted-v2/)和[吸血鬼长袍](../art/human-animation/equipment-0x201D-painted-v1/)都是“画格动画帧”。长袍当前版本是 `1.1.2-fringe-color.1`。[武士刀旧版](../art/human-animation/equipment-0x201D-0x1718-0x13FF-v1/)仍是质量未通过的程序化试验帧，需要按该标准重做。安装时不带 `--world`，因此这些装备仍沿玩家装备路径使用。
+当前运行包还包含吸血鬼长袍 `0x201D`、巫师帽 `0x1718` 与武士刀 `0x13FF`，分别映射至运行时动画 ID `0x01A4`、`0x0199`、`0x0273`，每件 1,050 帧。[长袍原生画格版](../art/human-animation/equipment-0x201D-native-4x-v2/)和[武士刀原生画格版](../art/human-animation/equipment-0x13FF-native-4x-v2/)已安装，版本分别为 `2.0.0-native-board-lanczos-4x.1` 和 `2.0.0-native-board.1`，均优先加载 4× 帧。[巫师帽新版](../art/human-animation/equipment-0x1718-native-4x-v3/)也使用画格自身轮廓和 4× 成片。三件装备安装时均不带 `--world`，沿玩家装备路径使用；游戏内效果尚未审查。
 
 当前 `MobileView` 绘制的人物、装备、骑乘物和世界生物会按 `runtimeGraphic` 查询高清帧。其他动画绘制路径若将来需要高清化，仍需在对应绘制点调用 `HdAnimationFrames.TryGet`。用 `-hdanim on` 启用；`-hdanim status` 查看可用帧和最近绘制情况。构建与静态清单校验已完成，游戏内不同 Hue、骑手叠层和动作时序仍需实机检查。
+
+视频设置中的 **World comparison (materials and animation): original left / HD right** 沿用世界画面的中央滑杆。启用后，滑杆左侧的角色、装备和坐骑动画使用原版帧，右侧使用当前 GraphID 高清帧；同一动作时刻按滑杆位置裁成两半绘制。在 Skara 样板区内，现有地表和静态材质对照仍同时生效；区外有可用高清动画帧且 `-hdanim on` 时也显示滑杆。`-hdanim off` 时 Skara 样板区两侧动画均为原版，区外仅用于动画对照的滑杆会隐藏。

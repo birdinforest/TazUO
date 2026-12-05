@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -365,12 +366,74 @@ namespace ClassicUO.Assets
                 }
             }
 
+            ApplyFrostAndEmberTileData();
             Task.WaitAll(asyncedLoading);
             TrueTypeLoader.Instance.SetImageResolver(Arts, graphicsDevice);
 
             stopwatch.Stop();
             LoadTime = stopwatch.Elapsed;
             Log.Trace($"Files loaded in: {LoadTime.TotalMilliseconds:F0} ms!");
+        }
+
+        private void ApplyFrostAndEmberTileData()
+        {
+            string patchPath = GetUOFilePath("fe-verdata.mul");
+            string hashPath = GetUOFilePath("fe-tiledata-base.sha256");
+            bool hasPatch = File.Exists(patchPath);
+            bool hasHash = File.Exists(hashPath);
+            if (!hasPatch && !hasHash)
+                return;
+            if (!hasPatch || !hasHash)
+                throw new FileNotFoundException("Frost and Ember tiledata patch or base hash is missing");
+
+            string expected = File.ReadAllText(hashPath).Trim();
+            string actual;
+            using (var source = File.OpenRead(GetUOFilePath("tiledata.mul")))
+            using (var sha = SHA256.Create())
+                actual = Convert.ToHexString(sha.ComputeHash(source));
+            if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Frost and Ember tiledata base hash does not match");
+
+            using var stream = File.OpenRead(patchPath);
+            using var reader = new BinaryReader(stream);
+            int count = reader.ReadInt32();
+            if (count < 1 || count > 128 || stream.Length < 4 + count * 20)
+                throw new InvalidDataException("Invalid Frost and Ember verdata header");
+            byte[] nameBuffer = new byte[20];
+            for (int i = 0; i < count; i++)
+            {
+                stream.Position = 4 + i * 20;
+                uint fileId = reader.ReadUInt32();
+                uint blockId = reader.ReadUInt32();
+                uint position = reader.ReadUInt32();
+                uint length = reader.ReadUInt32();
+                uint extra = reader.ReadUInt32();
+                if (fileId != 30 || blockId < 0x200 || blockId >= 0xA00 ||
+                    length != 1316 || extra != 0 || (long)position + length > stream.Length)
+                    throw new InvalidDataException("Invalid Frost and Ember tiledata group");
+
+                int first = (int)(blockId - 0x200) * 32;
+                if (first + 32 > TileData.StaticData.Length)
+                    throw new InvalidDataException("Frost and Ember tiledata group is out of bounds");
+                stream.Position = position + 4;
+                for (int j = 0; j < 32; j++)
+                {
+                    ulong flags = reader.ReadUInt64();
+                    byte weight = reader.ReadByte();
+                    byte layer = reader.ReadByte();
+                    int countValue = reader.ReadInt32();
+                    ushort animId = reader.ReadUInt16();
+                    ushort hue = reader.ReadUInt16();
+                    ushort light = reader.ReadUInt16();
+                    byte height = reader.ReadByte();
+                    if (reader.Read(nameBuffer, 0, nameBuffer.Length) != nameBuffer.Length)
+                        throw new InvalidDataException("Truncated Frost and Ember tiledata entry");
+                    string name = Encoding.UTF8.GetString(nameBuffer).TrimEnd('\0');
+                    TileData.StaticData[first + j] = new StaticTiles(flags, weight, layer, countValue,
+                        animId, hue, light, height, name);
+                }
+            }
+            Log.Info($"Applied Frost and Ember tiledata patch: {count} groups");
         }
 
         private void ReadArtDefFile()

@@ -54,6 +54,9 @@ internal static class GumpHelpers
         string[] lines
     )
     {
+        if (QuestJournalPackets.TryReceive(world, sender, gumpID, lines))
+            return null;
+
         ScriptRecorder.Instance.RecordWaitForGump(gumpID);
         ScriptingInfoGump.AddOrUpdateInfo("Last Gump Opened", $"0x{gumpID:X}");
 

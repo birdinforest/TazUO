@@ -54,7 +54,6 @@ public class WorldMapGump : ResizableGump
     private static readonly string[] _mapFilesPath = [Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client"), Path.Combine(Settings.GlobalSettings.UltimaOnlineDirectory, "MapMarkers"), Path.Combine(CUOEnviroment.ExecutablePath, "Data", FileSystemHelper.RemoveInvalidChars(World.Instance.ServerName), "MapMarkers")];
     private static readonly string[] _mapIconsPath = [Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", "MapIcons"), Path.Combine(Settings.GlobalSettings.UltimaOnlineDirectory, "MapIcons"), Path.Combine(CUOEnviroment.ExecutablePath, "Data", FileSystemHelper.RemoveInvalidChars(World.Instance.ServerName), "MapIcons")];
 
-    private static readonly string _mapsCachePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", "MapsCache");
     private static readonly string UserMarkersFilePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", $"{USER_MARKERS_FILE}.usr");
     public static readonly List<WMapMarkerFile> _markerFiles = new List<WMapMarkerFile>();
     public static readonly Dictionary<string, Texture2D> _markerIcons = new Dictionary<string, Texture2D>();
@@ -465,8 +464,9 @@ public class WorldMapGump : ResizableGump
 
         _options["reset_map_cache"] = new ContextMenuItemEntry(TazLang.Get("reset_maps_cache"), () =>
         {
-            if(Directory.Exists(_mapsCachePath))
-                Directory.GetFiles(_mapsCachePath, "*.png").ForEach(s => File.Delete(s));
+            int mapIndex = _map.Index;
+            Map.Map.ResetMapPngCache(mapIndex);
+            ChangeMap(mapIndex);
         }, false);
     }
 

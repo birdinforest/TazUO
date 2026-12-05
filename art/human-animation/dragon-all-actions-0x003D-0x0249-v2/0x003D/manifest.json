@@ -1,5 +1,5 @@
 {
-  "assetVersion": "7.0.1-board-all-actions-thigh-repair.1",
+  "assetVersion": "7.0.2-board-standing-forehead-shin-repair.1",
   "graphic": "0x003D",
   "animationId": "0x003D",
   "storage": "anim.mul",
@@ -2393,8 +2393,8 @@
       "directBoardCoverage": 0.974488,
       "maskException": {
         "file": "mask-exceptions/0x003D-g01-d2-f00.png",
-        "sha256": "4f98f6eda818b4f5ec207085aa036caa796b08be2f8e822f38d1df1431579f20",
-        "added4xPixels": 2270
+        "sha256": "5d28346265847938a3788727f866c721c215fa258f8578a949210757e662540b",
+        "added4xPixels": 4453
       },
       "colorOrigin": "current frame's painted board"
     },

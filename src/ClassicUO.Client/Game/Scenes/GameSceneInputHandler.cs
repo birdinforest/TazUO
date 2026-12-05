@@ -457,6 +457,13 @@ namespace ClassicUO.Game.Scenes
                 return false;
             }
 
+            if (IsOverWorldComparisonDivider() && !Client.Game.UO.GameCursor.ItemHold.Enabled &&
+                !_world.TargetManager.IsTargeting)
+            {
+                _draggingWorldComparison = true;
+                return true;
+            }
+
             if (BeginSkaraOrbit())
                 return true;
 
@@ -534,6 +541,13 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseUp()
         {
+            if (_draggingWorldComparison)
+            {
+                Mouse.Update(resyncPosition: true);
+                UpdateWorldComparisonSplit();
+                _draggingWorldComparison = false;
+                return true;
+            }
             if (_skaraOrbitPressed)
             {
                 _skaraOrbitPressed = false;
@@ -961,6 +975,9 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseDoubleClick()
         {
+            if (_draggingWorldComparison || UIManager.IsMouseOverWorld && IsOverWorldComparisonDivider())
+                return true;
+
             bool result = false;
 
             if (!UIManager.IsMouseOverWorld)
@@ -1303,6 +1320,12 @@ namespace ClassicUO.Game.Scenes
 
         internal override bool OnMouseDragging()
         {
+            if (_draggingWorldComparison)
+            {
+                UpdateWorldComparisonSplit();
+                return true;
+            }
+
             if (DragSkaraOrbit())
                 return true;
 

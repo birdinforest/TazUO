@@ -45,15 +45,19 @@
   }
   article h3 { margin: 0 0 4px; font-size: 18px; }
   .meta { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .sprite-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   figure { margin: 0 0 8px; }
   figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   img.sprite {
     display: block;
     max-width: 100%;
     height: auto;
-    background: #ddd7c9;
+    background: #d4ccc0;
   }
-  button.pass {
+  #review.dark-preview img.sprite { background: #242424; }
+  img.original { image-rendering: pixelated; }
+  .review-actions { display: flex; gap: 8px; }
+  .review-actions button {
     appearance: none;
     border: 0;
     background: var(--pass);
@@ -62,14 +66,15 @@
     font: inherit;
     cursor: pointer;
   }
-  button.pass:disabled { background: #8d8a84; cursor: wait; }
+  .review-actions button.refuse { background: #ede6dc; color: #633d32; }
+  .review-actions button:disabled { opacity: .55; cursor: wait; }
   .status { min-height: 1.4em; font-size: 13px; }
   .status.ok { color: var(--pass); }
   .status.err { color: var(--warn); }
   table { width: 100%; border-collapse: collapse; background: var(--card); }
   th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 6px 8px; vertical-align: middle; }
   th { font-size: 13px; color: var(--muted); font-weight: 600; }
-  td img.thumb { width: 72px; height: auto; background: #ddd7c9; }
+  td img.thumb { width: 72px; height: auto; background: #000; }
   input, select {
     font: inherit;
     padding: 6px 8px;
@@ -79,7 +84,7 @@
   }
   .tools { margin: 8px 0 12px; }
   tr.batch { background: #f3f7ef; }
-  .tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
   .tabs button, .modes button, .interval button, .dirs button, .strip button {
     font: inherit;
     background: var(--card);
@@ -92,6 +97,7 @@
     background: var(--ink);
     color: var(--paper);
   }
+  .model-viewer { display: block; width: 100%; height: 640px; border: 1px solid var(--line); margin: 16px 0 24px; }
   .anim-layout {
     display: grid;
     grid-template-columns: minmax(240px, 300px) 1fr;
@@ -141,19 +147,24 @@
 <body>
 <header>
   <h1>高清素材待审核</h1>
-  <p>待审核条目显示候选底色和「通过」。通过后，该 Graphic 写入 <code>authored_statics</code>，并从待完成名单移除。页面需要本地审核服务。</p>
+  <p>「通过」将候选登记并导入本地游戏。「拒绝」会隐藏候选并将文件移到 <code>refuse</code>。页面需要本地审核服务。</p>
   <ul class="counts" id="counts"></ul>
   <div class="banner" id="banner">正在读取名单…</div>
   <nav class="tabs" aria-label="审核分页">
-    <button type="button" class="on" data-tab="statics">静态素材</button>
-    <button type="button" data-tab="anim">装备动画</button>
+    <button type="button" class="on" data-tab="statics" aria-pressed="true" aria-controls="tab-statics">静态素材</button>
+    <button type="button" data-tab="anim" aria-pressed="false" aria-controls="tab-anim">装备动画</button>
+    <button type="button" data-tab="models" aria-pressed="false" aria-controls="tab-models">3D 模型</button>
   </nav>
 </header>
 <main>
   <div id="tab-statics">
   <section>
     <h2>待审核</h2>
-    <p>候选底色的外缘是半透明像素，铺在纯色上看轮廓是否平滑。</p>
+    <div class="tools">
+      <input id="reviewQuery" type="search" placeholder="搜索候选编号或名称" aria-label="搜索候选">
+      <label><input id="reviewShelvedOnly" type="checkbox"> 只看搁置批次</label>
+      <label><input id="reviewDarkPreview" type="checkbox"> 深色背景</label>
+    </div>
     <div class="grid" id="review"></div>
   </section>
   <section>
@@ -226,6 +237,9 @@
       </div>
     </div>
   </div>
+  <div id="tab-models" hidden>
+    <iframe id="dragon-model" class="model-viewer" title="红龙静态 3D 模型" data-src="/models/red-dragon/?glb&amp;view=compare&amp;embed"></iframe>
+  </div>
 </main>
 <script>
 const banner = document.getElementById("banner");
@@ -245,34 +259,56 @@ function renderCounts() {
   document.getElementById("counts").innerHTML = [
     ["待完成", pending.length],
     ["待审核", review.length],
+    ["搁置", (state.shelved?.items || []).length],
     ["已登记", registered.length],
   ].map(([label, count]) => `<li>${label} ${count}</li>`).join("");
 }
 
 function renderReview() {
-  const items = state.review.items || [];
+  const query = document.getElementById("reviewQuery").value.trim().toLowerCase();
+  const shelvedOnly = document.getElementById("reviewShelvedOnly").checked;
+  const shelved = new Set((state.shelved?.items || []).map(item => item.hex));
+  const items = (state.review.items || []).filter(item =>
+    (!shelvedOnly || shelved.has(item.hex)) &&
+    (!query || item.hex.toLowerCase().includes(query) || (item.name || "").toLowerCase().includes(query)));
   if (!items.length) {
-    reviewRoot.innerHTML = "<p>还没有候选。生成完成后的底色会出现在这里。</p>";
+    reviewRoot.innerHTML = "<p>没有符合条件的候选素材。</p>";
     return;
   }
   reviewRoot.innerHTML = items.map(item => `
     <article data-hex="${item.hex}">
       <h3>${item.hex} ${item.name || ""}</h3>
       <div class="meta">${item.bucketLabel || ""} · ${item.width}×${item.height} · ${item.material || "—"} · 序号 ${item.queue || "—"}</div>
-      <figure>
-        <figcaption>候选底色</figcaption>
-        <img class="sprite" alt="${item.hex} 候选底色" src="${spriteUrl("review", item.hex)}">
-      </figure>
-      <figure>
-        <figcaption>当前 SkaraHD 底色</figcaption>
-        <img class="sprite" alt="${item.hex} 当前底色" src="${spriteUrl("current", item.hex)}">
-      </figure>
-      <button class="pass" type="button">通过</button>
-      <div class="status"></div>
+      <div class="sprite-comparison">
+        <figure>
+          <figcaption>原版</figcaption>
+          <img class="sprite original" width="${item.width * 4}" alt="${item.hex} 原版" loading="lazy" src="${spriteUrl("original", item.hex)}">
+        </figure>
+        <figure>
+          <figcaption>当前游戏底色</figcaption>
+          <img class="sprite" width="${item.width * 4}" alt="${item.hex} 当前底色" loading="lazy" src="${spriteUrl("current", item.hex)}">
+        </figure>
+        <figure>
+          <figcaption>候选底色</figcaption>
+          <img class="sprite" width="${item.width * 4}" alt="${item.hex} 候选底色" loading="lazy" src="${spriteUrl("review", item.hex)}">
+        </figure>
+      </div>
+      <div class="review-actions">
+        <button class="pass" type="button" data-action="pass">通过</button>
+        <button class="refuse" type="button" data-action="refuse">拒绝</button>
+      </div>
+      <div class="status" role="status"></div>
     </article>
   `).join("");
-  reviewRoot.querySelectorAll("button.pass").forEach(button => {
-    button.addEventListener("click", () => passItem(button));
+  reviewRoot.querySelectorAll("button[data-action]").forEach(button => {
+    button.addEventListener("click", () => decideItem(button));
+  });
+  items.forEach((item, index) => {
+    if (!item.candidate_note) return;
+    const note = document.createElement("p");
+    note.className = "meta";
+    note.textContent = item.candidate_note;
+    reviewRoot.children[index].querySelector(".review-actions").before(note);
   });
 }
 
@@ -318,39 +354,54 @@ async function loadState() {
   const response = await fetch("/api/state", { cache: "no-store" });
   if (!response.ok) throw new Error("无法读取名单");
   state = await response.json();
-  banner.textContent = "通过会把候选五张贴图写入静态源图目录和 SkaraHD，并登记到 authored_statics。";
+  banner.textContent = "通过会导入五张贴图并记录 quality: high。拒绝会归档候选。";
   renderCounts();
   renderReview();
   renderPending();
   renderRegistered();
 }
 
-async function passItem(button) {
+let reviewActionRunning = false;
+
+async function decideItem(button) {
+  if (reviewActionRunning) return;
+  reviewActionRunning = true;
   const card = button.closest("article");
   const hex = card.dataset.hex;
+  const action = button.dataset.action;
   const status = card.querySelector(".status");
-  button.disabled = true;
+  const buttons = card.querySelectorAll("button[data-action]");
+  buttons.forEach(control => { control.disabled = true; });
   status.className = "status";
-  status.textContent = "正在登记…";
+  status.textContent = action === "pass" ? "正在登记…" : "正在归档…";
   try {
-    const response = await fetch("/api/pass", {
+    const response = await fetch(`/api/${action}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hex }),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "登记失败");
+    if (!response.ok) throw new Error(payload.error || "操作失败");
     status.className = "status ok";
     status.textContent = payload.message;
     await loadState();
+    banner.textContent = payload.message;
   } catch (error) {
-    button.disabled = false;
+    buttons.forEach(control => { control.disabled = false; });
     status.className = "status err";
     status.textContent = error.message;
+    banner.textContent = error.message;
+  } finally {
+    reviewActionRunning = false;
   }
 }
 
 document.getElementById("query").addEventListener("input", renderPending);
+document.getElementById("reviewQuery").addEventListener("input", renderReview);
+document.getElementById("reviewShelvedOnly").addEventListener("change", renderReview);
+document.getElementById("reviewDarkPreview").addEventListener("change", event => {
+  reviewRoot.classList.toggle("dark-preview", event.target.checked);
+});
 document.getElementById("bucket").addEventListener("change", renderPending);
 document.getElementById("batchOnly").addEventListener("change", renderPending);
 
@@ -509,23 +560,48 @@ async function ensureAnim() {
   renderAnimControls();
 }
 
-document.querySelectorAll(".tabs button").forEach(button => {
+const reviewTabs = [...document.querySelectorAll(".tabs button")];
+const dragonModel = document.getElementById("dragon-model");
+let activeReviewTab;
+dragonModel.addEventListener("load", () => {
+  const content = dragonModel.contentDocument?.querySelector("main");
+  if (!content) return;
+  new ResizeObserver(() => {
+    const height = content.getBoundingClientRect().bottom;
+    if (height > 0) dragonModel.style.height = `${Math.ceil(height) + 2}px`;
+  }).observe(content);
+});
+
+function showReviewTab(tab) {
+  activeReviewTab = tab;
+  for (const button of reviewTabs) {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-pressed", String(active));
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (tab === "anim") {
+    ensureAnim().then(() => {
+      if (activeReviewTab === "anim" && animPlaying) startAnim();
+    }).catch(error => { animNote.textContent = error.message; });
+  } else {
+    stopAnim();
+  }
+  if (tab === "models" && !dragonModel.hasAttribute("src")) dragonModel.src = dragonModel.dataset.src;
+}
+
+reviewTabs.forEach(button => {
   button.addEventListener("click", () => {
-    const anim = button.dataset.tab === "anim";
-    document.querySelectorAll(".tabs button").forEach(item => item.classList.toggle("on", item === button));
-    document.getElementById("tab-statics").hidden = anim;
-    document.getElementById("tab-anim").hidden = !anim;
-    if (anim) {
-      ensureAnim().then(() => {
-        if (animPlaying) startAnim();
-      }).catch(error => {
-        animNote.textContent = error.message;
-      });
-    } else {
-      stopAnim();
-    }
+    const tab = button.dataset.tab;
+    const url = new URL(location.href);
+    if (tab === "statics") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", tab);
+    if (location.protocol !== "file:") history.replaceState(null, "", url);
+    showReviewTab(tab);
   });
 });
+const requestedTab = new URLSearchParams(location.search).get("tab");
+showReviewTab(reviewTabs.some(button => button.dataset.tab === requestedTab) ? requestedTab : "statics");
 
 animGraphic.addEventListener("change", () => {
   animCatalog = null;

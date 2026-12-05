@@ -381,8 +381,10 @@ namespace ClassicUO.Configuration
         public bool AuraOnMouse { get; set => SetProperty(ref field, value); } = true;
         public bool SkaraNightMaterials { get; set => SetProperty(ref field, value); }
         public bool SkaraNightLighting { get; set => SetProperty(ref field, value); }
-        // Retained only so existing profiles can be read; the split-screen control is removed.
+        public bool WorldHdAssets { get; set => SetProperty(ref field, value); }
+        public bool WorldModels3D { get; set => SetProperty(ref field, value); }
         public bool SkaraCompareMaterials { get; set => SetProperty(ref field, value); }
+        public int WorldComparisonPercent { get; set => SetProperty(ref field, value); } = 50;
         public bool SkaraHouseThreeD { get; set => SetProperty(ref field, value); }
         public int SkaraLandResolutionAtZoomOne { get; set => SetProperty(ref field, value); } = 44;
         public int SkaraRoadRelief { get; set => SetProperty(ref field, value); }

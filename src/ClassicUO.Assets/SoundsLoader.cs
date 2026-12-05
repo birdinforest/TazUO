@@ -191,6 +191,23 @@ namespace ClassicUO.Assets
                 _musicData.Add(65, ("serpentislecombat_u7", true));
                 _musicData.Add(66, ("valoriaships", true));
             }
+
+            // Frost and Ember ships a separate table beside the regular music config.
+            // The add-on owns only its reserved slots and prefixed files.
+            string feConfig = FileManager.GetUOFilePath(@"Music/Digital/fe-Config.txt");
+
+            if (File.Exists(feConfig))
+            {
+                foreach (string line in File.ReadLines(feConfig))
+                {
+                    if (TryParseConfigLine(line, out (int index, string name, bool loop) data) &&
+                        data.index >= 88 && data.index <= 91 &&
+                        data.name.StartsWith("fe-", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _musicData[data.index] = (data.name, data.loop);
+                    }
+                }
+            }
         }
 
         public unsafe bool TryGetSound(int sound, out byte[] data, out string name)
@@ -304,11 +321,12 @@ namespace ClassicUO.Assets
                 return false;
             }
 
-            data.index = int.Parse(splits[0]);
+            if (!int.TryParse(splits[0], out data.index))
+                return false;
             // check if name exists as file, ignoring case since UO isn't consistent with file case (necessary for *nix)
             // also, not every filename in Config.txt has a file extension, so let's strip it out just in case.
             data.name = GetTrueFileName(Path.GetFileNameWithoutExtension(splits[1]));
-            data.loop = splits.Length == 3 && splits[2] == "loop";
+            data.loop = splits.Length == 3 && splits[2].Trim().Equals("loop", StringComparison.OrdinalIgnoreCase);
 
             return true;
         }

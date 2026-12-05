@@ -271,7 +271,23 @@ external/FNA
 external/MP3Sharp
 .claude/settings.local.json
 .DS_Store
-art/
+.specific/
 
 # Local skeletal world-model binaries
-/src/ClassicUO.Client/Data/WorldModels/**/*.glb
+
+# AI & agent
+.codex/
+.specstory/
+
+# 本机生成/安装的实验运行时资源
+Data/
+art/
+Data/Client/ScreenShots/
+src/ClassicUO.Client/Data/WorldModels/
+src/ClassicUO.Client/Data/WorldMaterials/
+src/ClassicUO.Client/Data/SkaraHybridLab/
+tools/house-3d/
+tools/human-3d/
+src/ClassicUO.Client/Data/Client/Screenshots/
+tools/skara-sources/
+docs/images/

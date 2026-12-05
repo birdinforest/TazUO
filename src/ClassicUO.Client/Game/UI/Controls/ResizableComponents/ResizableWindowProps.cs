@@ -32,6 +32,9 @@ public class ResizableWindowProps : MyraCommonProps
     /// </summary>
     public bool Minimizable { get; set => SetField(ref field, value); } = true;
 
+    /// <summary>Whether the title bar offers a button to restore the default size.</summary>
+    public bool ShowResizeResetButton { get; set => SetField(ref field, value); } = true;
+
     /// <summary>
     ///     Gets or sets the accessor used to persist and restore the window's size across sessions.
     /// </summary>

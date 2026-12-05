@@ -39,7 +39,15 @@ internal static class HdAnimationFrames
     private static ushort _lastDrawGraphic;
     private static byte _lastDrawGroup;
 
-    internal static bool Enabled { get; set; } = true;
+    internal static bool Enabled
+    {
+        get => Configuration.ProfileManager.CurrentProfile is { } profile && (profile.WorldHdAssets || profile.SkaraCompareMaterials);
+        set
+        {
+            if (Configuration.ProfileManager.CurrentProfile is { } profile)
+                profile.WorldHdAssets = value;
+        }
+    }
     internal const ushort MountedDragon = 0x0249;
     internal static int MountedDensity { get; set; } = 2;
     internal static int ActiveMountedDensity =>

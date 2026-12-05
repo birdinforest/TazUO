@@ -1,8 +1,778 @@
 {
-  "generatedAt": "2026-11-26T14:48:08",
+  "generatedAt": "2026-12-05T22:54:44",
   "source": "tools/skara-hd.py authored_statics",
-  "count": 42,
+  "count": 565,
   "items": [
+    {
+      "graphic": 6,
+      "hex": "0006",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0006.png"
+    },
+    {
+      "graphic": 7,
+      "hex": "0007",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0007.png"
+    },
+    {
+      "graphic": 8,
+      "hex": "0008",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 105,
+      "inManifest": true,
+      "sourceAlbedo": "0008.png"
+    },
+    {
+      "graphic": 9,
+      "hex": "0009",
+      "name": "wooden post",
+      "material": "wood",
+      "width": 44,
+      "height": 91,
+      "inManifest": true,
+      "sourceAlbedo": "0009.png"
+    },
+    {
+      "graphic": 11,
+      "hex": "000B",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 104,
+      "inManifest": true,
+      "sourceAlbedo": "000B.png"
+    },
+    {
+      "graphic": 12,
+      "hex": "000C",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "000C.png"
+    },
+    {
+      "graphic": 13,
+      "hex": "000D",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 105,
+      "inManifest": true,
+      "sourceAlbedo": "000D.png"
+    },
+    {
+      "graphic": 14,
+      "hex": "000E",
+      "name": "window",
+      "material": "detail",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "000E.png"
+    },
+    {
+      "graphic": 15,
+      "hex": "000F",
+      "name": "window",
+      "material": "detail",
+      "width": 44,
+      "height": 105,
+      "inManifest": true,
+      "sourceAlbedo": "000F.png"
+    },
+    {
+      "graphic": 22,
+      "hex": "0016",
+      "name": "wooden wall",
+      "material": "wood",
+      "width": 44,
+      "height": 46,
+      "inManifest": true,
+      "sourceAlbedo": "0016.png"
+    },
+    {
+      "graphic": 27,
+      "hex": "001B",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "001B.png"
+    },
+    {
+      "graphic": 28,
+      "hex": "001C",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "001C.png"
+    },
+    {
+      "graphic": 31,
+      "hex": "001F",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "001F.png"
+    },
+    {
+      "graphic": 32,
+      "hex": "0020",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0020.png"
+    },
+    {
+      "graphic": 33,
+      "hex": "0021",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0021.png"
+    },
+    {
+      "graphic": 34,
+      "hex": "0022",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "0022.png"
+    },
+    {
+      "graphic": 35,
+      "hex": "0023",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0023.png"
+    },
+    {
+      "graphic": 38,
+      "hex": "0026",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0026.png"
+    },
+    {
+      "graphic": 96,
+      "hex": "0060",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 75,
+      "inManifest": true,
+      "sourceAlbedo": "0060.png"
+    },
+    {
+      "graphic": 105,
+      "hex": "0069",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 49,
+      "inManifest": true,
+      "sourceAlbedo": "0069.png"
+    },
+    {
+      "graphic": 128,
+      "hex": "0080",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 133,
+      "inManifest": true,
+      "sourceAlbedo": "0080.png"
+    },
+    {
+      "graphic": 219,
+      "hex": "00DB",
+      "name": "stone pillar",
+      "material": "stone",
+      "width": 44,
+      "height": 68,
+      "inManifest": true,
+      "sourceAlbedo": "00DB.png"
+    },
+    {
+      "graphic": 221,
+      "hex": "00DD",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 47,
+      "inManifest": true,
+      "sourceAlbedo": "00DD.png"
+    },
+    {
+      "graphic": 298,
+      "hex": "012A",
+      "name": "wooden post",
+      "material": "wood",
+      "width": 44,
+      "height": 90,
+      "inManifest": true,
+      "sourceAlbedo": "012A.png"
+    },
+    {
+      "graphic": 299,
+      "hex": "012B",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "012B.png"
+    },
+    {
+      "graphic": 301,
+      "hex": "012D",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "012D.png"
+    },
+    {
+      "graphic": 302,
+      "hex": "012E",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "012E.png"
+    },
+    {
+      "graphic": 303,
+      "hex": "012F",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "012F.png"
+    },
+    {
+      "graphic": 304,
+      "hex": "0130",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0130.png"
+    },
+    {
+      "graphic": 306,
+      "hex": "0132",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0132.png"
+    },
+    {
+      "graphic": 307,
+      "hex": "0133",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0133.png"
+    },
+    {
+      "graphic": 308,
+      "hex": "0134",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0134.png"
+    },
+    {
+      "graphic": 310,
+      "hex": "0136",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0136.png"
+    },
+    {
+      "graphic": 311,
+      "hex": "0137",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0137.png"
+    },
+    {
+      "graphic": 312,
+      "hex": "0138",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0138.png"
+    },
+    {
+      "graphic": 313,
+      "hex": "0139",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0139.png"
+    },
+    {
+      "graphic": 331,
+      "hex": "014B",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "014B.png"
+    },
+    {
+      "graphic": 342,
+      "hex": "0156",
+      "name": "window",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0156.png"
+    },
+    {
+      "graphic": 343,
+      "hex": "0157",
+      "name": "window",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0157.png"
+    },
+    {
+      "graphic": 344,
+      "hex": "0158",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0158.png"
+    },
+    {
+      "graphic": 345,
+      "hex": "0159",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0159.png"
+    },
+    {
+      "graphic": 346,
+      "hex": "015A",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "015A.png"
+    },
+    {
+      "graphic": 347,
+      "hex": "015B",
+      "name": "sandstone post",
+      "material": "stone",
+      "width": 44,
+      "height": 101,
+      "inManifest": true,
+      "sourceAlbedo": "015B.png"
+    },
+    {
+      "graphic": 348,
+      "hex": "015C",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "015C.png"
+    },
+    {
+      "graphic": 349,
+      "hex": "015D",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "015D.png"
+    },
+    {
+      "graphic": 350,
+      "hex": "015E",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "015E.png"
+    },
+    {
+      "graphic": 351,
+      "hex": "015F",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "015F.png"
+    },
+    {
+      "graphic": 352,
+      "hex": "0160",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0160.png"
+    },
+    {
+      "graphic": 353,
+      "hex": "0161",
+      "name": "sandstone post",
+      "material": "stone",
+      "width": 44,
+      "height": 101,
+      "inManifest": true,
+      "sourceAlbedo": "0161.png"
+    },
+    {
+      "graphic": 354,
+      "hex": "0162",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0162.png"
+    },
+    {
+      "graphic": 355,
+      "hex": "0163",
+      "name": "window",
+      "material": "stone",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0163.png"
+    },
+    {
+      "graphic": 357,
+      "hex": "0165",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0165.png"
+    },
+    {
+      "graphic": 358,
+      "hex": "0166",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0166.png"
+    },
+    {
+      "graphic": 360,
+      "hex": "0168",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 74,
+      "inManifest": true,
+      "sourceAlbedo": "0168.png"
+    },
+    {
+      "graphic": 361,
+      "hex": "0169",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 74,
+      "inManifest": true,
+      "sourceAlbedo": "0169.png"
+    },
+    {
+      "graphic": 362,
+      "hex": "016A",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 74,
+      "inManifest": true,
+      "sourceAlbedo": "016A.png"
+    },
+    {
+      "graphic": 363,
+      "hex": "016B",
+      "name": "sandstone post",
+      "material": "stone",
+      "width": 44,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "016B.png"
+    },
+    {
+      "graphic": 378,
+      "hex": "017A",
+      "name": "battlement",
+      "material": "detail",
+      "width": 44,
+      "height": 121,
+      "inManifest": true,
+      "sourceAlbedo": "017A.png"
+    },
+    {
+      "graphic": 404,
+      "hex": "0194",
+      "name": "sandstone column",
+      "material": "stone",
+      "width": 44,
+      "height": 101,
+      "inManifest": true,
+      "sourceAlbedo": "0194.png"
+    },
+    {
+      "graphic": 420,
+      "hex": "01A4",
+      "name": "battlement",
+      "material": "detail",
+      "width": 44,
+      "height": 100,
+      "inManifest": true,
+      "sourceAlbedo": "01A4.png"
+    },
+    {
+      "graphic": 433,
+      "hex": "01B1",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "01B1.png"
+    },
+    {
+      "graphic": 434,
+      "hex": "01B2",
+      "name": "sandstone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "01B2.png"
+    },
+    {
+      "graphic": 493,
+      "hex": "01ED",
+      "name": "wall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "01ED.png"
+    },
+    {
+      "graphic": 511,
+      "hex": "01FF",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "01FF.png"
+    },
+    {
+      "graphic": 512,
+      "hex": "0200",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "0200.png"
+    },
+    {
+      "graphic": 513,
+      "hex": "0201",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0201.png"
+    },
+    {
+      "graphic": 514,
+      "hex": "0202",
+      "name": "sandstone post",
+      "material": "stone",
+      "width": 44,
+      "height": 90,
+      "inManifest": true,
+      "sourceAlbedo": "0202.png"
+    },
+    {
+      "graphic": 515,
+      "hex": "0203",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0203.png"
+    },
+    {
+      "graphic": 516,
+      "hex": "0204",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0204.png"
+    },
+    {
+      "graphic": 517,
+      "hex": "0205",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0205.png"
+    },
+    {
+      "graphic": 518,
+      "hex": "0206",
+      "name": "plaster wall",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0206.png"
+    },
+    {
+      "graphic": 519,
+      "hex": "0207",
+      "name": "window",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "0207.png"
+    },
+    {
+      "graphic": 522,
+      "hex": "020A",
+      "name": "window",
+      "material": "plaster",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "020A.png"
+    },
+    {
+      "graphic": 1007,
+      "hex": "03EF",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "03EF.png"
+    },
+    {
+      "graphic": 1010,
+      "hex": "03F2",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "03F2.png"
+    },
+    {
+      "graphic": 1011,
+      "hex": "03F3",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "03F3.png"
+    },
+    {
+      "graphic": 1014,
+      "hex": "03F6",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "03F6.png"
+    },
     {
       "graphic": 1113,
       "hex": "0459",
@@ -24,6 +794,366 @@
       "sourceAlbedo": "045A.png"
     },
     {
+      "graphic": 1182,
+      "hex": "049E",
+      "name": "sandstone paver",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "049E.png"
+    },
+    {
+      "graphic": 1195,
+      "hex": "04AB",
+      "name": "wooden boards",
+      "material": "wood",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "04AB.png"
+    },
+    {
+      "graphic": 1207,
+      "hex": "04B7",
+      "name": "wooden boards",
+      "material": "wood",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "04B7.png"
+    },
+    {
+      "graphic": 1283,
+      "hex": "0503",
+      "name": "flagstones",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0503.png"
+    },
+    {
+      "graphic": 1301,
+      "hex": "0515",
+      "name": "cobblestones",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0515.png"
+    },
+    {
+      "graphic": 1317,
+      "hex": "0525",
+      "name": "sandstone floor",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0525.png"
+    },
+    {
+      "graphic": 1321,
+      "hex": "0529",
+      "name": "sandstone floor",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0529.png"
+    },
+    {
+      "graphic": 1395,
+      "hex": "0573",
+      "name": "stone roof",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0573.png"
+    },
+    {
+      "graphic": 1441,
+      "hex": "05A1",
+      "name": "slate roof",
+      "material": "detail",
+      "width": 48,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "05A1.png"
+    },
+    {
+      "graphic": 1442,
+      "hex": "05A2",
+      "name": "slate roof",
+      "material": "detail",
+      "width": 48,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "05A2.png"
+    },
+    {
+      "graphic": 1443,
+      "hex": "05A3",
+      "name": "slate roof",
+      "material": "detail",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05A3.png"
+    },
+    {
+      "graphic": 1444,
+      "hex": "05A4",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "05A4.png"
+    },
+    {
+      "graphic": 1445,
+      "hex": "05A5",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05A5.png"
+    },
+    {
+      "graphic": 1446,
+      "hex": "05A6",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05A6.png"
+    },
+    {
+      "graphic": 1447,
+      "hex": "05A7",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "05A7.png"
+    },
+    {
+      "graphic": 1448,
+      "hex": "05A8",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05A8.png"
+    },
+    {
+      "graphic": 1449,
+      "hex": "05A9",
+      "name": "thatch roof",
+      "material": "thatch",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05A9.png"
+    },
+    {
+      "graphic": 1471,
+      "hex": "05BF",
+      "name": "tile roof",
+      "material": "slate",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05BF.png"
+    },
+    {
+      "graphic": 1472,
+      "hex": "05C0",
+      "name": "tile roof",
+      "material": "slate",
+      "width": 48,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "05C0.png"
+    },
+    {
+      "graphic": 1473,
+      "hex": "05C1",
+      "name": "tile roof",
+      "material": "slate",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05C1.png"
+    },
+    {
+      "graphic": 1486,
+      "hex": "05CE",
+      "name": "wooden shingles",
+      "material": "roof",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05CE.png"
+    },
+    {
+      "graphic": 1487,
+      "hex": "05CF",
+      "name": "wooden shingles",
+      "material": "roof",
+      "width": 48,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "05CF.png"
+    },
+    {
+      "graphic": 1488,
+      "hex": "05D0",
+      "name": "wooden shingles",
+      "material": "roof",
+      "width": 48,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "05D0.png"
+    },
+    {
+      "graphic": 1822,
+      "hex": "071E",
+      "name": "stone",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "071E.png"
+    },
+    {
+      "graphic": 1824,
+      "hex": "0720",
+      "name": "wood",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0720.png"
+    },
+    {
+      "graphic": 1827,
+      "hex": "0723",
+      "name": "wooden stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0723.png"
+    },
+    {
+      "graphic": 1831,
+      "hex": "0727",
+      "name": "wooden stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0727.png"
+    },
+    {
+      "graphic": 1832,
+      "hex": "0728",
+      "name": "wooden stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0728.png"
+    },
+    {
+      "graphic": 1846,
+      "hex": "0736",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0736.png"
+    },
+    {
+      "graphic": 1848,
+      "hex": "0738",
+      "name": "wood",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0738.png"
+    },
+    {
+      "graphic": 1867,
+      "hex": "074B",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "074B.png"
+    },
+    {
+      "graphic": 1868,
+      "hex": "074C",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "074C.png"
+    },
+    {
+      "graphic": 1872,
+      "hex": "0750",
+      "name": "stone",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0750.png"
+    },
+    {
+      "graphic": 1874,
+      "hex": "0752",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0752.png"
+    },
+    {
+      "graphic": 1878,
+      "hex": "0756",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0756.png"
+    },
+    {
+      "graphic": 1879,
+      "hex": "0757",
+      "name": "stone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0757.png"
+    },
+    {
       "graphic": 1900,
       "hex": "076C",
       "name": "sandstone",
@@ -32,6 +1162,286 @@
       "height": 65,
       "inManifest": true,
       "sourceAlbedo": "076C.png"
+    },
+    {
+      "graphic": 1901,
+      "hex": "076D",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "076D.png"
+    },
+    {
+      "graphic": 1902,
+      "hex": "076E",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "076E.png"
+    },
+    {
+      "graphic": 1903,
+      "hex": "076F",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "076F.png"
+    },
+    {
+      "graphic": 1904,
+      "hex": "0770",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0770.png"
+    },
+    {
+      "graphic": 1905,
+      "hex": "0771",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0771.png"
+    },
+    {
+      "graphic": 1906,
+      "hex": "0772",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0772.png"
+    },
+    {
+      "graphic": 1907,
+      "hex": "0773",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0773.png"
+    },
+    {
+      "graphic": 1908,
+      "hex": "0774",
+      "name": "sandstone stairs",
+      "material": "stone",
+      "width": 44,
+      "height": 51,
+      "inManifest": true,
+      "sourceAlbedo": "0774.png"
+    },
+    {
+      "graphic": 1928,
+      "hex": "0788",
+      "name": "stone",
+      "material": "stone",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0788.png"
+    },
+    {
+      "graphic": 1995,
+      "hex": "07CB",
+      "name": "wooden bridge",
+      "material": "wood",
+      "width": 44,
+      "height": 48,
+      "inManifest": true,
+      "sourceAlbedo": "07CB.png"
+    },
+    {
+      "graphic": 1997,
+      "hex": "07CD",
+      "name": "wooden plank",
+      "material": "wood",
+      "width": 44,
+      "height": 48,
+      "inManifest": true,
+      "sourceAlbedo": "07CD.png"
+    },
+    {
+      "graphic": 2140,
+      "hex": "085C",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "085C.png"
+    },
+    {
+      "graphic": 2141,
+      "hex": "085D",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "085D.png"
+    },
+    {
+      "graphic": 2142,
+      "hex": "085E",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "085E.png"
+    },
+    {
+      "graphic": 2143,
+      "hex": "085F",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 52,
+      "inManifest": true,
+      "sourceAlbedo": "085F.png"
+    },
+    {
+      "graphic": 2144,
+      "hex": "0860",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "0860.png"
+    },
+    {
+      "graphic": 2145,
+      "hex": "0861",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "0861.png"
+    },
+    {
+      "graphic": 2177,
+      "hex": "0881",
+      "name": "wooden rail",
+      "material": "wood",
+      "width": 64,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "0881.png"
+    },
+    {
+      "graphic": 2183,
+      "hex": "0887",
+      "name": "wooden rail",
+      "material": "wood",
+      "width": 64,
+      "height": 77,
+      "inManifest": true,
+      "sourceAlbedo": "0887.png"
+    },
+    {
+      "graphic": 2232,
+      "hex": "08B8",
+      "name": "wooden banister",
+      "material": "wood",
+      "width": 44,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "08B8.png"
+    },
+    {
+      "graphic": 2236,
+      "hex": "08BC",
+      "name": "wooden banister",
+      "material": "wood",
+      "width": 44,
+      "height": 74,
+      "inManifest": true,
+      "sourceAlbedo": "08BC.png"
+    },
+    {
+      "graphic": 2386,
+      "hex": "0952",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 129,
+      "inManifest": true,
+      "sourceAlbedo": "0952.png"
+    },
+    {
+      "graphic": 2387,
+      "hex": "0953",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0953.png"
+    },
+    {
+      "graphic": 2388,
+      "hex": "0954",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0954.png"
+    },
+    {
+      "graphic": 2389,
+      "hex": "0955",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0955.png"
+    },
+    {
+      "graphic": 2390,
+      "hex": "0956",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0956.png"
+    },
+    {
+      "graphic": 2391,
+      "hex": "0957",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0957.png"
+    },
+    {
+      "graphic": 2392,
+      "hex": "0958",
+      "name": "fireplace",
+      "material": "detail",
+      "width": 44,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0958.png"
     },
     {
       "graphic": 2429,
@@ -54,6 +1464,16 @@
       "sourceAlbedo": "098C.png"
     },
     {
+      "graphic": 2453,
+      "hex": "0995",
+      "name": "ceramic mug",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "0995.png"
+    },
+    {
       "graphic": 2463,
       "hex": "099F",
       "name": "bottle of ale",
@@ -72,6 +1492,16 @@
       "height": 37,
       "inManifest": true,
       "sourceAlbedo": "09A0.png"
+    },
+    {
+      "graphic": 2472,
+      "hex": "09A8",
+      "name": "metal box",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "09A8.png"
     },
     {
       "graphic": 2491,
@@ -124,6 +1554,16 @@
       "sourceAlbedo": "09D9.png"
     },
     {
+      "graphic": 2522,
+      "hex": "09DA",
+      "name": "dirty plate",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "09DA.png"
+    },
+    {
       "graphic": 2523,
       "hex": "09DB",
       "name": "plate of food",
@@ -174,6 +1614,16 @@
       "sourceAlbedo": "0A12.png"
     },
     {
+      "graphic": 2579,
+      "hex": "0A13",
+      "name": "torch",
+      "material": "detail",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "0A13.png"
+    },
+    {
       "graphic": 2580,
       "hex": "0A14",
       "name": "torch",
@@ -202,6 +1652,36 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "0A16.png"
+    },
+    {
+      "graphic": 2583,
+      "hex": "0A17",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A17.png"
+    },
+    {
+      "graphic": 2586,
+      "hex": "0A1A",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A1A.png"
+    },
+    {
+      "graphic": 2587,
+      "hex": "0A1B",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A1B.png"
     },
     {
       "graphic": 2588,
@@ -234,6 +1714,116 @@
       "sourceAlbedo": "0A34.png"
     },
     {
+      "graphic": 2652,
+      "hex": "0A5C",
+      "name": "bed",
+      "material": "detail",
+      "width": 43,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0A5C.png"
+    },
+    {
+      "graphic": 2653,
+      "hex": "0A5D",
+      "name": "bed",
+      "material": "detail",
+      "width": 44,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "0A5D.png"
+    },
+    {
+      "graphic": 2658,
+      "hex": "0A62",
+      "name": "bed",
+      "material": "detail",
+      "width": 43,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0A62.png"
+    },
+    {
+      "graphic": 2659,
+      "hex": "0A63",
+      "name": "bed",
+      "material": "detail",
+      "width": 44,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "0A63.png"
+    },
+    {
+      "graphic": 2665,
+      "hex": "0A69",
+      "name": "bed",
+      "material": "detail",
+      "width": 44,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "0A69.png"
+    },
+    {
+      "graphic": 2667,
+      "hex": "0A6B",
+      "name": "bed",
+      "material": "detail",
+      "width": 43,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0A6B.png"
+    },
+    {
+      "graphic": 2668,
+      "hex": "0A6C",
+      "name": "folded blanket",
+      "material": "detail",
+      "width": 66,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0A6C.png"
+    },
+    {
+      "graphic": 2681,
+      "hex": "0A79",
+      "name": "bed",
+      "material": "detail",
+      "width": 45,
+      "height": 82,
+      "inManifest": true,
+      "sourceAlbedo": "0A79.png"
+    },
+    {
+      "graphic": 2684,
+      "hex": "0A7C",
+      "name": "bed",
+      "material": "detail",
+      "width": 45,
+      "height": 87,
+      "inManifest": true,
+      "sourceAlbedo": "0A7C.png"
+    },
+    {
+      "graphic": 2685,
+      "hex": "0A7D",
+      "name": "bed",
+      "material": "detail",
+      "width": 44,
+      "height": 101,
+      "inManifest": true,
+      "sourceAlbedo": "0A7D.png"
+    },
+    {
+      "graphic": 2686,
+      "hex": "0A7E",
+      "name": "bed",
+      "material": "detail",
+      "width": 45,
+      "height": 68,
+      "inManifest": true,
+      "sourceAlbedo": "0A7E.png"
+    },
+    {
       "graphic": 2711,
       "hex": "0A97",
       "name": "bookcase",
@@ -264,6 +1854,26 @@
       "sourceAlbedo": "0A99.png"
     },
     {
+      "graphic": 2714,
+      "hex": "0A9A",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A9A.png"
+    },
+    {
+      "graphic": 2715,
+      "hex": "0A9B",
+      "name": "bookcase",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0A9B.png"
+    },
+    {
       "graphic": 2716,
       "hex": "0A9C",
       "name": "bookcase",
@@ -274,6 +1884,296 @@
       "sourceAlbedo": "0A9C.png"
     },
     {
+      "graphic": 2749,
+      "hex": "0ABD",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0ABD.png"
+    },
+    {
+      "graphic": 2750,
+      "hex": "0ABE",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0ABE.png"
+    },
+    {
+      "graphic": 2754,
+      "hex": "0AC2",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AC2.png"
+    },
+    {
+      "graphic": 2755,
+      "hex": "0AC3",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 24,
+      "inManifest": true,
+      "sourceAlbedo": "0AC3.png"
+    },
+    {
+      "graphic": 2756,
+      "hex": "0AC4",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0AC4.png"
+    },
+    {
+      "graphic": 2757,
+      "hex": "0AC5",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0AC5.png"
+    },
+    {
+      "graphic": 2758,
+      "hex": "0AC6",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AC6.png"
+    },
+    {
+      "graphic": 2761,
+      "hex": "0AC9",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AC9.png"
+    },
+    {
+      "graphic": 2762,
+      "hex": "0ACA",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 24,
+      "inManifest": true,
+      "sourceAlbedo": "0ACA.png"
+    },
+    {
+      "graphic": 2763,
+      "hex": "0ACB",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0ACB.png"
+    },
+    {
+      "graphic": 2764,
+      "hex": "0ACC",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0ACC.png"
+    },
+    {
+      "graphic": 2765,
+      "hex": "0ACD",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0ACD.png"
+    },
+    {
+      "graphic": 2766,
+      "hex": "0ACE",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "0ACE.png"
+    },
+    {
+      "graphic": 2767,
+      "hex": "0ACF",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0ACF.png"
+    },
+    {
+      "graphic": 2768,
+      "hex": "0AD0",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AD0.png"
+    },
+    {
+      "graphic": 2777,
+      "hex": "0AD9",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AD9.png"
+    },
+    {
+      "graphic": 2806,
+      "hex": "0AF6",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0AF6.png"
+    },
+    {
+      "graphic": 2807,
+      "hex": "0AF7",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0AF7.png"
+    },
+    {
+      "graphic": 2808,
+      "hex": "0AF8",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AF8.png"
+    },
+    {
+      "graphic": 2809,
+      "hex": "0AF9",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0AF9.png"
+    },
+    {
+      "graphic": 2813,
+      "hex": "0AFD",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 61,
+      "inManifest": true,
+      "sourceAlbedo": "0AFD.png"
+    },
+    {
+      "graphic": 2814,
+      "hex": "0AFE",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 61,
+      "inManifest": true,
+      "sourceAlbedo": "0AFE.png"
+    },
+    {
+      "graphic": 2815,
+      "hex": "0AFF",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0AFF.png"
+    },
+    {
+      "graphic": 2816,
+      "hex": "0B00",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 59,
+      "inManifest": true,
+      "sourceAlbedo": "0B00.png"
+    },
+    {
+      "graphic": 2817,
+      "hex": "0B01",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0B01.png"
+    },
+    {
+      "graphic": 2818,
+      "hex": "0B02",
+      "name": "display case",
+      "material": "detail",
+      "width": 44,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "0B02.png"
+    },
+    {
+      "graphic": 2845,
+      "hex": "0B1D",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0B1D.png"
+    },
+    {
+      "graphic": 2846,
+      "hex": "0B1E",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0B1E.png"
+    },
+    {
+      "graphic": 2847,
+      "hex": "0B1F",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0B1F.png"
+    },
+    {
       "graphic": 2852,
       "hex": "0B24",
       "name": "lamp post",
@@ -282,6 +2182,1116 @@
       "height": 103,
       "inManifest": true,
       "sourceAlbedo": "0B24.png"
+    },
+    {
+      "graphic": 2854,
+      "hex": "0B26",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0B26.png"
+    },
+    {
+      "graphic": 2855,
+      "hex": "0B27",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0B27.png"
+    },
+    {
+      "graphic": 2856,
+      "hex": "0B28",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 96,
+      "inManifest": true,
+      "sourceAlbedo": "0B28.png"
+    },
+    {
+      "graphic": 2864,
+      "hex": "0B30",
+      "name": "wooden chair",
+      "material": "wood",
+      "width": 53,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0B30.png"
+    },
+    {
+      "graphic": 2868,
+      "hex": "0B34",
+      "name": "table",
+      "material": "detail",
+      "width": 44,
+      "height": 67,
+      "inManifest": true,
+      "sourceAlbedo": "0B34.png"
+    },
+    {
+      "graphic": 2870,
+      "hex": "0B36",
+      "name": "table",
+      "material": "detail",
+      "width": 36,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "0B36.png"
+    },
+    {
+      "graphic": 2877,
+      "hex": "0B3D",
+      "name": "counter",
+      "material": "detail",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0B3D.png"
+    },
+    {
+      "graphic": 2878,
+      "hex": "0B3E",
+      "name": "counter",
+      "material": "detail",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0B3E.png"
+    },
+    {
+      "graphic": 2879,
+      "hex": "0B3F",
+      "name": "counter",
+      "material": "detail",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0B3F.png"
+    },
+    {
+      "graphic": 2880,
+      "hex": "0B40",
+      "name": "counter",
+      "material": "detail",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0B40.png"
+    },
+    {
+      "graphic": 2892,
+      "hex": "0B4C",
+      "name": "writing table",
+      "material": "detail",
+      "width": 44,
+      "height": 53,
+      "inManifest": true,
+      "sourceAlbedo": "0B4C.png"
+    },
+    {
+      "graphic": 2895,
+      "hex": "0B4F",
+      "name": "chair",
+      "material": "detail",
+      "width": 88,
+      "height": 84,
+      "inManifest": true,
+      "sourceAlbedo": "0B4F.png"
+    },
+    {
+      "graphic": 2896,
+      "hex": "0B50",
+      "name": "chair",
+      "material": "detail",
+      "width": 88,
+      "height": 70,
+      "inManifest": true,
+      "sourceAlbedo": "0B50.png"
+    },
+    {
+      "graphic": 2898,
+      "hex": "0B52",
+      "name": "chair",
+      "material": "detail",
+      "width": 32,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "0B52.png"
+    },
+    {
+      "graphic": 2901,
+      "hex": "0B55",
+      "name": "chair",
+      "material": "detail",
+      "width": 31,
+      "height": 72,
+      "inManifest": true,
+      "sourceAlbedo": "0B55.png"
+    },
+    {
+      "graphic": 2902,
+      "hex": "0B56",
+      "name": "chair",
+      "material": "detail",
+      "width": 30,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0B56.png"
+    },
+    {
+      "graphic": 2903,
+      "hex": "0B57",
+      "name": "chair",
+      "material": "detail",
+      "width": 30,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0B57.png"
+    },
+    {
+      "graphic": 2928,
+      "hex": "0B70",
+      "name": "table",
+      "material": "detail",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0B70.png"
+    },
+    {
+      "graphic": 2929,
+      "hex": "0B71",
+      "name": "table",
+      "material": "detail",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0B71.png"
+    },
+    {
+      "graphic": 2930,
+      "hex": "0B72",
+      "name": "table",
+      "material": "detail",
+      "width": 66,
+      "height": 61,
+      "inManifest": true,
+      "sourceAlbedo": "0B72.png"
+    },
+    {
+      "graphic": 2931,
+      "hex": "0B73",
+      "name": "table",
+      "material": "detail",
+      "width": 66,
+      "height": 61,
+      "inManifest": true,
+      "sourceAlbedo": "0B73.png"
+    },
+    {
+      "graphic": 2932,
+      "hex": "0B74",
+      "name": "table",
+      "material": "detail",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0B74.png"
+    },
+    {
+      "graphic": 2962,
+      "hex": "0B92",
+      "name": "bench",
+      "material": "detail",
+      "width": 45,
+      "height": 85,
+      "inManifest": true,
+      "sourceAlbedo": "0B92.png"
+    },
+    {
+      "graphic": 2964,
+      "hex": "0B94",
+      "name": "bench",
+      "material": "detail",
+      "width": 45,
+      "height": 85,
+      "inManifest": true,
+      "sourceAlbedo": "0B94.png"
+    },
+    {
+      "graphic": 2967,
+      "hex": "0B97",
+      "name": "wooden signpost",
+      "material": "wood",
+      "width": 44,
+      "height": 110,
+      "inManifest": true,
+      "sourceAlbedo": "0B97.png"
+    },
+    {
+      "graphic": 2971,
+      "hex": "0B9B",
+      "name": "metal signpost",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "0B9B.png"
+    },
+    {
+      "graphic": 2973,
+      "hex": "0B9D",
+      "name": "metal signpost",
+      "material": "detail",
+      "width": 44,
+      "height": 110,
+      "inManifest": true,
+      "sourceAlbedo": "0B9D.png"
+    },
+    {
+      "graphic": 2974,
+      "hex": "0B9E",
+      "name": "metal signpost",
+      "material": "detail",
+      "width": 44,
+      "height": 110,
+      "inManifest": true,
+      "sourceAlbedo": "0B9E.png"
+    },
+    {
+      "graphic": 2977,
+      "hex": "0BA1",
+      "name": "metal signpost",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "0BA1.png"
+    },
+    {
+      "graphic": 2978,
+      "hex": "0BA2",
+      "name": "metal signpost",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "0BA2.png"
+    },
+    {
+      "graphic": 3127,
+      "hex": "0C37",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0C37.png"
+    },
+    {
+      "graphic": 3128,
+      "hex": "0C38",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 31,
+      "inManifest": true,
+      "sourceAlbedo": "0C38.png"
+    },
+    {
+      "graphic": 3141,
+      "hex": "0C45",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "0C45.png"
+    },
+    {
+      "graphic": 3143,
+      "hex": "0C47",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "0C47.png"
+    },
+    {
+      "graphic": 3146,
+      "hex": "0C4A",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0C4A.png"
+    },
+    {
+      "graphic": 3147,
+      "hex": "0C4B",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0C4B.png"
+    },
+    {
+      "graphic": 3148,
+      "hex": "0C4C",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0C4C.png"
+    },
+    {
+      "graphic": 3150,
+      "hex": "0C4E",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0C4E.png"
+    },
+    {
+      "graphic": 3207,
+      "hex": "0C87",
+      "name": "campion flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 61,
+      "inManifest": true,
+      "sourceAlbedo": "0C87.png"
+    },
+    {
+      "graphic": 3215,
+      "hex": "0C8F",
+      "name": "hedge",
+      "material": "foliage",
+      "width": 44,
+      "height": 69,
+      "inManifest": true,
+      "sourceAlbedo": "0C8F.png"
+    },
+    {
+      "graphic": 3223,
+      "hex": "0C97",
+      "name": "elephant ear plant",
+      "material": "foliage",
+      "width": 84,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "0C97.png"
+    },
+    {
+      "graphic": 3230,
+      "hex": "0C9E",
+      "name": "tree",
+      "material": "wood",
+      "width": 118,
+      "height": 136,
+      "inManifest": true,
+      "sourceAlbedo": "0C9E.png"
+    },
+    {
+      "graphic": 3231,
+      "hex": "0C9F",
+      "name": "fern",
+      "material": "foliage",
+      "width": 80,
+      "height": 59,
+      "inManifest": true,
+      "sourceAlbedo": "0C9F.png"
+    },
+    {
+      "graphic": 3244,
+      "hex": "0CAC",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 49,
+      "inManifest": true,
+      "sourceAlbedo": "0CAC.png"
+    },
+    {
+      "graphic": 3245,
+      "hex": "0CAD",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "0CAD.png"
+    },
+    {
+      "graphic": 3246,
+      "hex": "0CAE",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "0CAE.png"
+    },
+    {
+      "graphic": 3247,
+      "hex": "0CAF",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "0CAF.png"
+    },
+    {
+      "graphic": 3248,
+      "hex": "0CB0",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0CB0.png"
+    },
+    {
+      "graphic": 3249,
+      "hex": "0CB1",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 45,
+      "inManifest": true,
+      "sourceAlbedo": "0CB1.png"
+    },
+    {
+      "graphic": 3253,
+      "hex": "0CB5",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0CB5.png"
+    },
+    {
+      "graphic": 3254,
+      "hex": "0CB6",
+      "name": "grasses",
+      "material": "foliage",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "0CB6.png"
+    },
+    {
+      "graphic": 3277,
+      "hex": "0CCD",
+      "name": "tree",
+      "material": "wood",
+      "width": 122,
+      "height": 176,
+      "inManifest": true,
+      "sourceAlbedo": "0CCD.png"
+    },
+    {
+      "graphic": 3278,
+      "hex": "0CCE",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CCE.png"
+    },
+    {
+      "graphic": 3280,
+      "hex": "0CD0",
+      "name": "tree",
+      "material": "wood",
+      "width": 122,
+      "height": 175,
+      "inManifest": true,
+      "sourceAlbedo": "0CD0.png"
+    },
+    {
+      "graphic": 3281,
+      "hex": "0CD1",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CD1.png"
+    },
+    {
+      "graphic": 3283,
+      "hex": "0CD3",
+      "name": "tree",
+      "material": "wood",
+      "width": 125,
+      "height": 175,
+      "inManifest": true,
+      "sourceAlbedo": "0CD3.png"
+    },
+    {
+      "graphic": 3284,
+      "hex": "0CD4",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 125,
+      "height": 179,
+      "inManifest": true,
+      "sourceAlbedo": "0CD4.png"
+    },
+    {
+      "graphic": 3286,
+      "hex": "0CD6",
+      "name": "cedar tree",
+      "material": "wood",
+      "width": 122,
+      "height": 176,
+      "inManifest": true,
+      "sourceAlbedo": "0CD6.png"
+    },
+    {
+      "graphic": 3287,
+      "hex": "0CD7",
+      "name": "cedar needles",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CD7.png"
+    },
+    {
+      "graphic": 3288,
+      "hex": "0CD8",
+      "name": "cedar tree",
+      "material": "wood",
+      "width": 122,
+      "height": 175,
+      "inManifest": true,
+      "sourceAlbedo": "0CD8.png"
+    },
+    {
+      "graphic": 3289,
+      "hex": "0CD9",
+      "name": "cedar needles",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CD9.png"
+    },
+    {
+      "graphic": 3290,
+      "hex": "0CDA",
+      "name": "oak tree",
+      "material": "wood",
+      "width": 132,
+      "height": 161,
+      "inManifest": true,
+      "sourceAlbedo": "0CDA.png"
+    },
+    {
+      "graphic": 3291,
+      "hex": "0CDB",
+      "name": "oak leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 165,
+      "inManifest": true,
+      "sourceAlbedo": "0CDB.png"
+    },
+    {
+      "graphic": 3293,
+      "hex": "0CDD",
+      "name": "oak tree",
+      "material": "wood",
+      "width": 167,
+      "height": 132,
+      "inManifest": true,
+      "sourceAlbedo": "0CDD.png"
+    },
+    {
+      "graphic": 3294,
+      "hex": "0CDE",
+      "name": "oak leaves",
+      "material": "foliage",
+      "width": 167,
+      "height": 139,
+      "inManifest": true,
+      "sourceAlbedo": "0CDE.png"
+    },
+    {
+      "graphic": 3295,
+      "hex": "0CDF",
+      "name": "oak leaves",
+      "material": "foliage",
+      "width": 167,
+      "height": 139,
+      "inManifest": true,
+      "sourceAlbedo": "0CDF.png"
+    },
+    {
+      "graphic": 3296,
+      "hex": "0CE0",
+      "name": "walnut tree",
+      "material": "wood",
+      "width": 132,
+      "height": 168,
+      "inManifest": true,
+      "sourceAlbedo": "0CE0.png"
+    },
+    {
+      "graphic": 3297,
+      "hex": "0CE1",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CE1.png"
+    },
+    {
+      "graphic": 3299,
+      "hex": "0CE3",
+      "name": "walnut tree",
+      "material": "wood",
+      "width": 135,
+      "height": 160,
+      "inManifest": true,
+      "sourceAlbedo": "0CE3.png"
+    },
+    {
+      "graphic": 3300,
+      "hex": "0CE4",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 165,
+      "inManifest": true,
+      "sourceAlbedo": "0CE4.png"
+    },
+    {
+      "graphic": 3302,
+      "hex": "0CE6",
+      "name": "willow tree",
+      "material": "wood",
+      "width": 135,
+      "height": 153,
+      "inManifest": true,
+      "sourceAlbedo": "0CE6.png"
+    },
+    {
+      "graphic": 3303,
+      "hex": "0CE7",
+      "name": "willow leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 163,
+      "inManifest": true,
+      "sourceAlbedo": "0CE7.png"
+    },
+    {
+      "graphic": 3306,
+      "hex": "0CEA",
+      "name": "sapling",
+      "material": "wood",
+      "width": 33,
+      "height": 67,
+      "inManifest": true,
+      "sourceAlbedo": "0CEA.png"
+    },
+    {
+      "graphic": 3310,
+      "hex": "0CEE",
+      "name": "vines",
+      "material": "foliage",
+      "width": 75,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0CEE.png"
+    },
+    {
+      "graphic": 3314,
+      "hex": "0CF2",
+      "name": "vines",
+      "material": "foliage",
+      "width": 75,
+      "height": 115,
+      "inManifest": true,
+      "sourceAlbedo": "0CF2.png"
+    },
+    {
+      "graphic": 3317,
+      "hex": "0CF5",
+      "name": "fallen log",
+      "material": "wood",
+      "width": 44,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0CF5.png"
+    },
+    {
+      "graphic": 3318,
+      "hex": "0CF6",
+      "name": "fallen log",
+      "material": "wood",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0CF6.png"
+    },
+    {
+      "graphic": 3319,
+      "hex": "0CF7",
+      "name": "fallen log",
+      "material": "wood",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0CF7.png"
+    },
+    {
+      "graphic": 3341,
+      "hex": "0D0D",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "0D0D.png"
+    },
+    {
+      "graphic": 3343,
+      "hex": "0D0F",
+      "name": "mushrooms",
+      "material": "detail",
+      "width": 44,
+      "height": 25,
+      "inManifest": true,
+      "sourceAlbedo": "0D0F.png"
+    },
+    {
+      "graphic": 3346,
+      "hex": "0D12",
+      "name": "mushrooms",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0D12.png"
+    },
+    {
+      "graphic": 3347,
+      "hex": "0D13",
+      "name": "mushrooms",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0D13.png"
+    },
+    {
+      "graphic": 3348,
+      "hex": "0D14",
+      "name": "mushrooms",
+      "material": "detail",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "0D14.png"
+    },
+    {
+      "graphic": 3350,
+      "hex": "0D16",
+      "name": "mushroom",
+      "material": "detail",
+      "width": 44,
+      "height": 24,
+      "inManifest": true,
+      "sourceAlbedo": "0D16.png"
+    },
+    {
+      "graphic": 3351,
+      "hex": "0D17",
+      "name": "mushroom",
+      "material": "detail",
+      "width": 44,
+      "height": 28,
+      "inManifest": true,
+      "sourceAlbedo": "0D17.png"
+    },
+    {
+      "graphic": 3353,
+      "hex": "0D19",
+      "name": "mushroom",
+      "material": "detail",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "0D19.png"
+    },
+    {
+      "graphic": 3476,
+      "hex": "0D94",
+      "name": "apple tree",
+      "material": "wood",
+      "width": 113,
+      "height": 137,
+      "inManifest": true,
+      "sourceAlbedo": "0D94.png"
+    },
+    {
+      "graphic": 3477,
+      "hex": "0D95",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 113,
+      "height": 149,
+      "inManifest": true,
+      "sourceAlbedo": "0D95.png"
+    },
+    {
+      "graphic": 3480,
+      "hex": "0D98",
+      "name": "apple tree",
+      "material": "wood",
+      "width": 132,
+      "height": 146,
+      "inManifest": true,
+      "sourceAlbedo": "0D98.png"
+    },
+    {
+      "graphic": 3481,
+      "hex": "0D99",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 159,
+      "inManifest": true,
+      "sourceAlbedo": "0D99.png"
+    },
+    {
+      "graphic": 3484,
+      "hex": "0D9C",
+      "name": "peach tree",
+      "material": "wood",
+      "width": 156,
+      "height": 166,
+      "inManifest": true,
+      "sourceAlbedo": "0D9C.png"
+    },
+    {
+      "graphic": 3492,
+      "hex": "0DA4",
+      "name": "pear tree",
+      "material": "wood",
+      "width": 98,
+      "height": 139,
+      "inManifest": true,
+      "sourceAlbedo": "0DA4.png"
+    },
+    {
+      "graphic": 3493,
+      "hex": "0DA5",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 98,
+      "height": 139,
+      "inManifest": true,
+      "sourceAlbedo": "0DA5.png"
+    },
+    {
+      "graphic": 3570,
+      "hex": "0DF2",
+      "name": "wand",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0DF2.png"
+    },
+    {
+      "graphic": 3571,
+      "hex": "0DF3",
+      "name": "wand",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "0DF3.png"
+    },
+    {
+      "graphic": 3572,
+      "hex": "0DF4",
+      "name": "wand",
+      "material": "detail",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "0DF4.png"
+    },
+    {
+      "graphic": 3573,
+      "hex": "0DF5",
+      "name": "wand",
+      "material": "detail",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0DF5.png"
+    },
+    {
+      "graphic": 3617,
+      "hex": "0E21",
+      "name": "clean bandage",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0E21.png"
+    },
+    {
+      "graphic": 3618,
+      "hex": "0E22",
+      "name": "bloody bandage",
+      "material": "detail",
+      "width": 44,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "0E22.png"
+    },
+    {
+      "graphic": 3619,
+      "hex": "0E23",
+      "name": "bloody water",
+      "material": "detail",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "0E23.png"
+    },
+    {
+      "graphic": 3632,
+      "hex": "0E30",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "0E30.png"
+    },
+    {
+      "graphic": 3633,
+      "hex": "0E31",
+      "name": "brazier",
+      "material": "detail",
+      "width": 25,
+      "height": 49,
+      "inManifest": true,
+      "sourceAlbedo": "0E31.png"
+    },
+    {
+      "graphic": 3634,
+      "hex": "0E32",
+      "name": "brazier",
+      "material": "detail",
+      "width": 25,
+      "height": 49,
+      "inManifest": true,
+      "sourceAlbedo": "0E32.png"
+    },
+    {
+      "graphic": 3635,
+      "hex": "0E33",
+      "name": "brazier",
+      "material": "detail",
+      "width": 25,
+      "height": 49,
+      "inManifest": true,
+      "sourceAlbedo": "0E33.png"
+    },
+    {
+      "graphic": 3638,
+      "hex": "0E36",
+      "name": "scroll",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "0E36.png"
+    },
+    {
+      "graphic": 3643,
+      "hex": "0E3B",
+      "name": "spellbook",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0E3B.png"
+    },
+    {
+      "graphic": 3644,
+      "hex": "0E3C",
+      "name": "crate",
+      "material": "detail",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0E3C.png"
+    },
+    {
+      "graphic": 3645,
+      "hex": "0E3D",
+      "name": "crate",
+      "material": "detail",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0E3D.png"
+    },
+    {
+      "graphic": 3646,
+      "hex": "0E3E",
+      "name": "crate",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0E3E.png"
+    },
+    {
+      "graphic": 3647,
+      "hex": "0E3F",
+      "name": "crate",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "0E3F.png"
+    },
+    {
+      "graphic": 3648,
+      "hex": "0E40",
+      "name": "metal chest",
+      "material": "metal",
+      "width": 50,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0E40.png"
     },
     {
       "graphic": 3649,
@@ -332,6 +3342,686 @@
       "height": 60,
       "inManifest": true,
       "sourceAlbedo": "0E57.png"
+    },
+    {
+      "graphic": 3673,
+      "hex": "0E59",
+      "name": "stump",
+      "material": "wood",
+      "width": 47,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0E59.png"
+    },
+    {
+      "graphic": 3702,
+      "hex": "0E76",
+      "name": "bag",
+      "material": "detail",
+      "width": 44,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "0E76.png"
+    },
+    {
+      "graphic": 3707,
+      "hex": "0E7B",
+      "name": "water tub",
+      "material": "detail",
+      "width": 50,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "0E7B.png"
+    },
+    {
+      "graphic": 3710,
+      "hex": "0E7E",
+      "name": "crate",
+      "material": "detail",
+      "width": 44,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "0E7E.png"
+    },
+    {
+      "graphic": 3712,
+      "hex": "0E80",
+      "name": "strong box",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0E80.png"
+    },
+    {
+      "graphic": 3740,
+      "hex": "0E9C",
+      "name": "drum",
+      "material": "detail",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "0E9C.png"
+    },
+    {
+      "graphic": 3747,
+      "hex": "0EA3",
+      "name": "painting",
+      "material": "detail",
+      "width": 44,
+      "height": 116,
+      "inManifest": true,
+      "sourceAlbedo": "0EA3.png"
+    },
+    {
+      "graphic": 3761,
+      "hex": "0EB1",
+      "name": "standing harp",
+      "material": "detail",
+      "width": 82,
+      "height": 87,
+      "inManifest": true,
+      "sourceAlbedo": "0EB1.png"
+    },
+    {
+      "graphic": 3762,
+      "hex": "0EB2",
+      "name": "harp",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "0EB2.png"
+    },
+    {
+      "graphic": 3770,
+      "hex": "0EBA",
+      "name": "music stand",
+      "material": "detail",
+      "width": 44,
+      "height": 55,
+      "inManifest": true,
+      "sourceAlbedo": "0EBA.png"
+    },
+    {
+      "graphic": 3782,
+      "hex": "0EC6",
+      "name": "dress form",
+      "material": "detail",
+      "width": 20,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0EC6.png"
+    },
+    {
+      "graphic": 3783,
+      "hex": "0EC7",
+      "name": "dress form",
+      "material": "detail",
+      "width": 18,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0EC7.png"
+    },
+    {
+      "graphic": 3784,
+      "hex": "0EC8",
+      "name": "painting",
+      "material": "detail",
+      "width": 44,
+      "height": 112,
+      "inManifest": true,
+      "sourceAlbedo": "0EC8.png"
+    },
+    {
+      "graphic": 3799,
+      "hex": "0ED7",
+      "name": "gravestone",
+      "material": "stone",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "0ED7.png"
+    },
+    {
+      "graphic": 3808,
+      "hex": "0EE0",
+      "name": "grave",
+      "material": "detail",
+      "width": 44,
+      "height": 52,
+      "inManifest": true,
+      "sourceAlbedo": "0EE0.png"
+    },
+    {
+      "graphic": 3810,
+      "hex": "0EE2",
+      "name": "grave",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "0EE2.png"
+    },
+    {
+      "graphic": 3817,
+      "hex": "0EE9",
+      "name": "clean bandage",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0EE9.png"
+    },
+    {
+      "graphic": 3847,
+      "hex": "0F07",
+      "name": "cure potion",
+      "material": "detail",
+      "width": 44,
+      "height": 29,
+      "inManifest": true,
+      "sourceAlbedo": "0F07.png"
+    },
+    {
+      "graphic": 3852,
+      "hex": "0F0C",
+      "name": "heal potion",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "0F0C.png"
+    },
+    {
+      "graphic": 3869,
+      "hex": "0F1D",
+      "name": "ruby",
+      "material": "detail",
+      "width": 44,
+      "height": 23,
+      "inManifest": true,
+      "sourceAlbedo": "0F1D.png"
+    },
+    {
+      "graphic": 3870,
+      "hex": "0F1E",
+      "name": "tourmaline",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0F1E.png"
+    },
+    {
+      "graphic": 3881,
+      "hex": "0F29",
+      "name": "diamond",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0F29.png"
+    },
+    {
+      "graphic": 3884,
+      "hex": "0F2C",
+      "name": "citrine",
+      "material": "detail",
+      "width": 44,
+      "height": 25,
+      "inManifest": true,
+      "sourceAlbedo": "0F2C.png"
+    },
+    {
+      "graphic": 3892,
+      "hex": "0F34",
+      "name": "hay",
+      "material": "detail",
+      "width": 58,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0F34.png"
+    },
+    {
+      "graphic": 3893,
+      "hex": "0F35",
+      "name": "hay",
+      "material": "detail",
+      "width": 72,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "0F35.png"
+    },
+    {
+      "graphic": 3905,
+      "hex": "0F41",
+      "name": "arrows",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "0F41.png"
+    },
+    {
+      "graphic": 3919,
+      "hex": "0F4F",
+      "name": "crossbow",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0F4F.png"
+    },
+    {
+      "graphic": 3921,
+      "hex": "0F51",
+      "name": "dagger",
+      "material": "detail",
+      "width": 22,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0F51.png"
+    },
+    {
+      "graphic": 3922,
+      "hex": "0F52",
+      "name": "dagger",
+      "material": "detail",
+      "width": 22,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0F52.png"
+    },
+    {
+      "graphic": 3989,
+      "hex": "0F95",
+      "name": "bolt of cloth",
+      "material": "detail",
+      "width": 44,
+      "height": 83,
+      "inManifest": true,
+      "sourceAlbedo": "0F95.png"
+    },
+    {
+      "graphic": 3992,
+      "hex": "0F98",
+      "name": "bolt of cloth",
+      "material": "detail",
+      "width": 44,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "0F98.png"
+    },
+    {
+      "graphic": 3997,
+      "hex": "0F9D",
+      "name": "sewing kit",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "0F9D.png"
+    },
+    {
+      "graphic": 3998,
+      "hex": "0F9E",
+      "name": "scissors",
+      "material": "detail",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0F9E.png"
+    },
+    {
+      "graphic": 4000,
+      "hex": "0FA0",
+      "name": "spool of thread",
+      "material": "detail",
+      "width": 44,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0FA0.png"
+    },
+    {
+      "graphic": 4015,
+      "hex": "0FAF",
+      "name": "anvil",
+      "material": "detail",
+      "width": 44,
+      "height": 46,
+      "inManifest": true,
+      "sourceAlbedo": "0FAF.png"
+    },
+    {
+      "graphic": 4022,
+      "hex": "0FB6",
+      "name": "horse shoes",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0FB6.png"
+    },
+    {
+      "graphic": 4029,
+      "hex": "0FBD",
+      "name": "book",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "0FBD.png"
+    },
+    {
+      "graphic": 4030,
+      "hex": "0FBE",
+      "name": "book",
+      "material": "detail",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "0FBE.png"
+    },
+    {
+      "graphic": 4079,
+      "hex": "0FEF",
+      "name": "book",
+      "material": "detail",
+      "width": 44,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0FEF.png"
+    },
+    {
+      "graphic": 4096,
+      "hex": "1000",
+      "name": "pewter mug",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "1000.png"
+    },
+    {
+      "graphic": 4150,
+      "hex": "1036",
+      "name": "hay",
+      "material": "thatch",
+      "width": 72,
+      "height": 57,
+      "inManifest": true,
+      "sourceAlbedo": "1036.png"
+    },
+    {
+      "graphic": 4154,
+      "hex": "103A",
+      "name": "open sack of flour",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "103A.png"
+    },
+    {
+      "graphic": 4155,
+      "hex": "103B",
+      "name": "bread loaf",
+      "material": "detail",
+      "width": 30,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "103B.png"
+    },
+    {
+      "graphic": 4199,
+      "hex": "1067",
+      "name": "cut up leather",
+      "material": "detail",
+      "width": 44,
+      "height": 42,
+      "inManifest": true,
+      "sourceAlbedo": "1067.png"
+    },
+    {
+      "graphic": 4201,
+      "hex": "1069",
+      "name": "stretched hide",
+      "material": "detail",
+      "width": 44,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "1069.png"
+    },
+    {
+      "graphic": 4202,
+      "hex": "106A",
+      "name": "stretched hide",
+      "material": "detail",
+      "width": 44,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "106A.png"
+    },
+    {
+      "graphic": 4218,
+      "hex": "107A",
+      "name": "stretched hide",
+      "material": "detail",
+      "width": 44,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "107A.png"
+    },
+    {
+      "graphic": 4229,
+      "hex": "1085",
+      "name": "necklace",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "1085.png"
+    },
+    {
+      "graphic": 4231,
+      "hex": "1087",
+      "name": "earrings",
+      "material": "detail",
+      "width": 44,
+      "height": 20,
+      "inManifest": true,
+      "sourceAlbedo": "1087.png"
+    },
+    {
+      "graphic": 4232,
+      "hex": "1088",
+      "name": "necklace",
+      "material": "detail",
+      "width": 44,
+      "height": 23,
+      "inManifest": true,
+      "sourceAlbedo": "1088.png"
+    },
+    {
+      "graphic": 4318,
+      "hex": "10DE",
+      "name": "forge",
+      "material": "detail",
+      "width": 44,
+      "height": 55,
+      "inManifest": true,
+      "sourceAlbedo": "10DE.png"
+    },
+    {
+      "graphic": 4319,
+      "hex": "10DF",
+      "name": "forge",
+      "material": "detail",
+      "width": 44,
+      "height": 55,
+      "inManifest": true,
+      "sourceAlbedo": "10DF.png"
+    },
+    {
+      "graphic": 4320,
+      "hex": "10E0",
+      "name": "forge",
+      "material": "detail",
+      "width": 44,
+      "height": 55,
+      "inManifest": true,
+      "sourceAlbedo": "10E0.png"
+    },
+    {
+      "graphic": 4415,
+      "hex": "113F",
+      "name": "hanging plant",
+      "material": "foliage",
+      "width": 44,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "113F.png"
+    },
+    {
+      "graphic": 4432,
+      "hex": "1150",
+      "name": "hanging plant",
+      "material": "foliage",
+      "width": 44,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "1150.png"
+    },
+    {
+      "graphic": 4433,
+      "hex": "1151",
+      "name": "hanging plant",
+      "material": "foliage",
+      "width": 44,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "1151.png"
+    },
+    {
+      "graphic": 4452,
+      "hex": "1164",
+      "name": "hanging plant",
+      "material": "foliage",
+      "width": 44,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "1164.png"
+    },
+    {
+      "graphic": 4490,
+      "hex": "118A",
+      "name": "hanging plant",
+      "material": "foliage",
+      "width": 44,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "118A.png"
+    },
+    {
+      "graphic": 4491,
+      "hex": "118B",
+      "name": "table",
+      "material": "detail",
+      "width": 88,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "118B.png"
+    },
+    {
+      "graphic": 4493,
+      "hex": "118D",
+      "name": "table",
+      "material": "detail",
+      "width": 88,
+      "height": 79,
+      "inManifest": true,
+      "sourceAlbedo": "118D.png"
+    },
+    {
+      "graphic": 4554,
+      "hex": "11CA",
+      "name": "flowerpot",
+      "material": "foliage",
+      "width": 44,
+      "height": 67,
+      "inManifest": true,
+      "sourceAlbedo": "11CA.png"
+    },
+    {
+      "graphic": 4555,
+      "hex": "11CB",
+      "name": "flowerpot",
+      "material": "foliage",
+      "width": 34,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "11CB.png"
+    },
+    {
+      "graphic": 4556,
+      "hex": "11CC",
+      "name": "flowerpot",
+      "material": "foliage",
+      "width": 34,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "11CC.png"
+    },
+    {
+      "graphic": 4578,
+      "hex": "11E2",
+      "name": "grass mat",
+      "material": "grass",
+      "width": 44,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "11E2.png"
+    },
+    {
+      "graphic": 4579,
+      "hex": "11E3",
+      "name": "grass mat",
+      "material": "grass",
+      "width": 50,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "11E3.png"
+    },
+    {
+      "graphic": 4586,
+      "hex": "11EA",
+      "name": "straw pillow",
+      "material": "detail",
+      "width": 47,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "11EA.png"
+    },
+    {
+      "graphic": 4650,
+      "hex": "122A",
+      "name": "blood",
+      "material": "detail",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "122A.png"
+    },
+    {
+      "graphic": 4651,
+      "hex": "122B",
+      "name": "blood",
+      "material": "detail",
+      "width": 43,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "122B.png"
     },
     {
       "graphic": 4724,
@@ -422,6 +4112,1546 @@
       "height": 27,
       "inManifest": true,
       "sourceAlbedo": "127C.png"
+    },
+    {
+      "graphic": 4964,
+      "hex": "1364",
+      "name": "rock",
+      "material": "detail",
+      "width": 45,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "1364.png"
+    },
+    {
+      "graphic": 5041,
+      "hex": "13B1",
+      "name": "bow",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "13B1.png"
+    },
+    {
+      "graphic": 5073,
+      "hex": "13D1",
+      "name": "leather tunic",
+      "material": "detail",
+      "width": 44,
+      "height": 75,
+      "inManifest": true,
+      "sourceAlbedo": "13D1.png"
+    },
+    {
+      "graphic": 5081,
+      "hex": "13D9",
+      "name": "studded tunic",
+      "material": "detail",
+      "width": 44,
+      "height": 75,
+      "inManifest": true,
+      "sourceAlbedo": "13D9.png"
+    },
+    {
+      "graphic": 5116,
+      "hex": "13FC",
+      "name": "heavy crossbow",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "13FC.png"
+    },
+    {
+      "graphic": 5164,
+      "hex": "142C",
+      "name": "Candle",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "142C.png"
+    },
+    {
+      "graphic": 5165,
+      "hex": "142D",
+      "name": "Candle",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "142D.png"
+    },
+    {
+      "graphic": 5166,
+      "hex": "142E",
+      "name": "Candle",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "142E.png"
+    },
+    {
+      "graphic": 5368,
+      "hex": "14F8",
+      "name": "rope",
+      "material": "thatch",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "14F8.png"
+    },
+    {
+      "graphic": 5394,
+      "hex": "1512",
+      "name": "decorative armor",
+      "material": "detail",
+      "width": 78,
+      "height": 100,
+      "inManifest": true,
+      "sourceAlbedo": "1512.png"
+    },
+    {
+      "graphic": 5395,
+      "hex": "1513",
+      "name": "decorative armor",
+      "material": "detail",
+      "width": 78,
+      "height": 100,
+      "inManifest": true,
+      "sourceAlbedo": "1513.png"
+    },
+    {
+      "graphic": 5453,
+      "hex": "154D",
+      "name": "water barrel",
+      "material": "detail",
+      "width": 50,
+      "height": 48,
+      "inManifest": true,
+      "sourceAlbedo": "154D.png"
+    },
+    {
+      "graphic": 5454,
+      "hex": "154E",
+      "name": "curtains",
+      "material": "detail",
+      "width": 72,
+      "height": 117,
+      "inManifest": true,
+      "sourceAlbedo": "154E.png"
+    },
+    {
+      "graphic": 5455,
+      "hex": "154F",
+      "name": "curtains",
+      "material": "detail",
+      "width": 72,
+      "height": 118,
+      "inManifest": true,
+      "sourceAlbedo": "154F.png"
+    },
+    {
+      "graphic": 5468,
+      "hex": "155C",
+      "name": "decorative weapons",
+      "material": "detail",
+      "width": 44,
+      "height": 103,
+      "inManifest": true,
+      "sourceAlbedo": "155C.png"
+    },
+    {
+      "graphic": 5469,
+      "hex": "155D",
+      "name": "decorative weapons",
+      "material": "detail",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "155D.png"
+    },
+    {
+      "graphic": 5470,
+      "hex": "155E",
+      "name": "decorative weapons",
+      "material": "detail",
+      "width": 44,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "155E.png"
+    },
+    {
+      "graphic": 5471,
+      "hex": "155F",
+      "name": "decorative weapons",
+      "material": "detail",
+      "width": 44,
+      "height": 103,
+      "inManifest": true,
+      "sourceAlbedo": "155F.png"
+    },
+    {
+      "graphic": 5624,
+      "hex": "15F8",
+      "name": "wooden bowl",
+      "material": "wood",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "15F8.png"
+    },
+    {
+      "graphic": 5626,
+      "hex": "15FA",
+      "name": "bowl of corn",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "15FA.png"
+    },
+    {
+      "graphic": 5627,
+      "hex": "15FB",
+      "name": "bowl of lettuce",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "15FB.png"
+    },
+    {
+      "graphic": 5630,
+      "hex": "15FE",
+      "name": "bowl of carrots",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "15FE.png"
+    },
+    {
+      "graphic": 5635,
+      "hex": "1603",
+      "name": "large pewter bowl",
+      "material": "detail",
+      "width": 44,
+      "height": 42,
+      "inManifest": true,
+      "sourceAlbedo": "1603.png"
+    },
+    {
+      "graphic": 5636,
+      "hex": "1604",
+      "name": "bowl of stew",
+      "material": "detail",
+      "width": 44,
+      "height": 42,
+      "inManifest": true,
+      "sourceAlbedo": "1604.png"
+    },
+    {
+      "graphic": 5985,
+      "hex": "1761",
+      "name": "folded cloth",
+      "material": "detail",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "1761.png"
+    },
+    {
+      "graphic": 5986,
+      "hex": "1762",
+      "name": "folded cloth",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "1762.png"
+    },
+    {
+      "graphic": 5989,
+      "hex": "1765",
+      "name": "cloth",
+      "material": "detail",
+      "width": 44,
+      "height": 42,
+      "inManifest": true,
+      "sourceAlbedo": "1765.png"
+    },
+    {
+      "graphic": 6004,
+      "hex": "1774",
+      "name": "rock",
+      "material": "stone",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1774.png"
+    },
+    {
+      "graphic": 6017,
+      "hex": "1781",
+      "name": "grass",
+      "material": "grass",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1781.png"
+    },
+    {
+      "graphic": 6039,
+      "hex": "1797",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1797.png"
+    },
+    {
+      "graphic": 6046,
+      "hex": "179E",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "179E.png"
+    },
+    {
+      "graphic": 6047,
+      "hex": "179F",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "179F.png"
+    },
+    {
+      "graphic": 6048,
+      "hex": "17A0",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17A0.png"
+    },
+    {
+      "graphic": 6049,
+      "hex": "17A1",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "17A1.png"
+    },
+    {
+      "graphic": 6050,
+      "hex": "17A2",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "17A2.png"
+    },
+    {
+      "graphic": 6051,
+      "hex": "17A3",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17A3.png"
+    },
+    {
+      "graphic": 6052,
+      "hex": "17A4",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17A4.png"
+    },
+    {
+      "graphic": 6057,
+      "hex": "17A9",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "17A9.png"
+    },
+    {
+      "graphic": 6058,
+      "hex": "17AA",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "17AA.png"
+    },
+    {
+      "graphic": 6059,
+      "hex": "17AB",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "17AB.png"
+    },
+    {
+      "graphic": 6060,
+      "hex": "17AC",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17AC.png"
+    },
+    {
+      "graphic": 6063,
+      "hex": "17AF",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 16,
+      "inManifest": true,
+      "sourceAlbedo": "17AF.png"
+    },
+    {
+      "graphic": 6064,
+      "hex": "17B0",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17B0.png"
+    },
+    {
+      "graphic": 6066,
+      "hex": "17B2",
+      "name": "water",
+      "material": "water",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "17B2.png"
+    },
+    {
+      "graphic": 6258,
+      "hex": "1872",
+      "name": "beef carcass",
+      "material": "detail",
+      "width": 44,
+      "height": 86,
+      "inManifest": true,
+      "sourceAlbedo": "1872.png"
+    },
+    {
+      "graphic": 6260,
+      "hex": "1874",
+      "name": "sheep carcass",
+      "material": "detail",
+      "width": 44,
+      "height": 86,
+      "inManifest": true,
+      "sourceAlbedo": "1874.png"
+    },
+    {
+      "graphic": 6363,
+      "hex": "18DB",
+      "name": "wand",
+      "material": "detail",
+      "width": 43,
+      "height": 98,
+      "inManifest": true,
+      "sourceAlbedo": "18DB.png"
+    },
+    {
+      "graphic": 7112,
+      "hex": "1BC8",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BC8.png"
+    },
+    {
+      "graphic": 7113,
+      "hex": "1BC9",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BC9.png"
+    },
+    {
+      "graphic": 7114,
+      "hex": "1BCA",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCA.png"
+    },
+    {
+      "graphic": 7115,
+      "hex": "1BCB",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCB.png"
+    },
+    {
+      "graphic": 7116,
+      "hex": "1BCC",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCC.png"
+    },
+    {
+      "graphic": 7117,
+      "hex": "1BCD",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCD.png"
+    },
+    {
+      "graphic": 7118,
+      "hex": "1BCE",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCE.png"
+    },
+    {
+      "graphic": 7119,
+      "hex": "1BCF",
+      "name": "gold nuggets",
+      "material": "detail",
+      "width": 34,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "1BCF.png"
+    },
+    {
+      "graphic": 7123,
+      "hex": "1BD3",
+      "name": "feathers",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "1BD3.png"
+    },
+    {
+      "graphic": 7134,
+      "hex": "1BDE",
+      "name": "logs",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "1BDE.png"
+    },
+    {
+      "graphic": 7135,
+      "hex": "1BDF",
+      "name": "logs",
+      "material": "detail",
+      "width": 44,
+      "height": 52,
+      "inManifest": true,
+      "sourceAlbedo": "1BDF.png"
+    },
+    {
+      "graphic": 7137,
+      "hex": "1BE1",
+      "name": "logs",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "1BE1.png"
+    },
+    {
+      "graphic": 7138,
+      "hex": "1BE2",
+      "name": "logs",
+      "material": "detail",
+      "width": 44,
+      "height": 52,
+      "inManifest": true,
+      "sourceAlbedo": "1BE2.png"
+    },
+    {
+      "graphic": 7146,
+      "hex": "1BEA",
+      "name": "gold ingots",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "1BEA.png"
+    },
+    {
+      "graphic": 7153,
+      "hex": "1BF1",
+      "name": "iron ingots",
+      "material": "detail",
+      "width": 44,
+      "height": 37,
+      "inManifest": true,
+      "sourceAlbedo": "1BF1.png"
+    },
+    {
+      "graphic": 7164,
+      "hex": "1BFC",
+      "name": "crossbow bolts",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "1BFC.png"
+    },
+    {
+      "graphic": 7165,
+      "hex": "1BFD",
+      "name": "crossbow bolts",
+      "material": "detail",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "1BFD.png"
+    },
+    {
+      "graphic": 7366,
+      "hex": "1CC6",
+      "name": "large sack",
+      "material": "detail",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "1CC6.png"
+    },
+    {
+      "graphic": 7717,
+      "hex": "1E25",
+      "name": "books",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1E25.png"
+    },
+    {
+      "graphic": 7943,
+      "hex": "1F07",
+      "name": "earrings",
+      "material": "detail",
+      "width": 44,
+      "height": 22,
+      "inManifest": true,
+      "sourceAlbedo": "1F07.png"
+    },
+    {
+      "graphic": 7944,
+      "hex": "1F08",
+      "name": "necklace",
+      "material": "detail",
+      "width": 44,
+      "height": 28,
+      "inManifest": true,
+      "sourceAlbedo": "1F08.png"
+    },
+    {
+      "graphic": 7946,
+      "hex": "1F0A",
+      "name": "silver necklace",
+      "material": "detail",
+      "width": 44,
+      "height": 29,
+      "inManifest": true,
+      "sourceAlbedo": "1F0A.png"
+    },
+    {
+      "graphic": 8091,
+      "hex": "1F9B",
+      "name": "pitcher of wine",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "1F9B.png"
+    },
+    {
+      "graphic": 8148,
+      "hex": "1FD4",
+      "name": "moongate",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "1FD4.png"
+    },
+    {
+      "graphic": 8149,
+      "hex": "1FD5",
+      "name": "moongate",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "1FD5.png"
+    },
+    {
+      "graphic": 8150,
+      "hex": "1FD6",
+      "name": "moongate",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "1FD6.png"
+    },
+    {
+      "graphic": 8151,
+      "hex": "1FD7",
+      "name": "moongate",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "1FD7.png"
+    },
+    {
+      "graphic": 8152,
+      "hex": "1FD8",
+      "name": "moongate",
+      "material": "detail",
+      "width": 44,
+      "height": 109,
+      "inManifest": true,
+      "sourceAlbedo": "1FD8.png"
+    },
+    {
+      "graphic": 9790,
+      "hex": "263E",
+      "name": "blood",
+      "material": "detail",
+      "width": 44,
+      "height": 42,
+      "inManifest": true,
+      "sourceAlbedo": "263E.png"
+    },
+    {
+      "graphic": 10247,
+      "hex": "2807",
+      "name": "flute",
+      "material": "detail",
+      "width": 30,
+      "height": 46,
+      "inManifest": true,
+      "sourceAlbedo": "2807.png"
+    },
+    {
+      "graphic": 10812,
+      "hex": "2A3C",
+      "name": "goza mat",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "2A3C.png"
+    },
+    {
+      "graphic": 11599,
+      "hex": "2D4F",
+      "name": "fruit bowl",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "2D4F.png"
+    },
+    {
+      "graphic": 12281,
+      "hex": "2FF9",
+      "name": "stone coffin",
+      "material": "stone",
+      "width": 88,
+      "height": 91,
+      "inManifest": true,
+      "sourceAlbedo": "2FF9.png"
+    },
+    {
+      "graphic": 13493,
+      "hex": "34B5",
+      "name": "whirlpool",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "34B5.png"
+    },
+    {
+      "graphic": 13494,
+      "hex": "34B6",
+      "name": "whirlpool",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "34B6.png"
+    },
+    {
+      "graphic": 13495,
+      "hex": "34B7",
+      "name": "whirlpool",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "34B7.png"
+    },
+    {
+      "graphic": 13567,
+      "hex": "34FF",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "34FF.png"
+    },
+    {
+      "graphic": 13568,
+      "hex": "3500",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "3500.png"
+    },
+    {
+      "graphic": 13569,
+      "hex": "3501",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "3501.png"
+    },
+    {
+      "graphic": 13570,
+      "hex": "3502",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "3502.png"
+    },
+    {
+      "graphic": 13571,
+      "hex": "3503",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 53,
+      "inManifest": true,
+      "sourceAlbedo": "3503.png"
+    },
+    {
+      "graphic": 13572,
+      "hex": "3504",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 53,
+      "inManifest": true,
+      "sourceAlbedo": "3504.png"
+    },
+    {
+      "graphic": 13573,
+      "hex": "3505",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3505.png"
+    },
+    {
+      "graphic": 13574,
+      "hex": "3506",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3506.png"
+    },
+    {
+      "graphic": 13575,
+      "hex": "3507",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3507.png"
+    },
+    {
+      "graphic": 13576,
+      "hex": "3508",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3508.png"
+    },
+    {
+      "graphic": 13577,
+      "hex": "3509",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3509.png"
+    },
+    {
+      "graphic": 13578,
+      "hex": "350A",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "350A.png"
+    },
+    {
+      "graphic": 13597,
+      "hex": "351D",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "351D.png"
+    },
+    {
+      "graphic": 13598,
+      "hex": "351E",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "351E.png"
+    },
+    {
+      "graphic": 13599,
+      "hex": "351F",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "351F.png"
+    },
+    {
+      "graphic": 13600,
+      "hex": "3520",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 54,
+      "inManifest": true,
+      "sourceAlbedo": "3520.png"
+    },
+    {
+      "graphic": 13601,
+      "hex": "3521",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 53,
+      "inManifest": true,
+      "sourceAlbedo": "3521.png"
+    },
+    {
+      "graphic": 13602,
+      "hex": "3522",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 53,
+      "inManifest": true,
+      "sourceAlbedo": "3522.png"
+    },
+    {
+      "graphic": 13603,
+      "hex": "3523",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3523.png"
+    },
+    {
+      "graphic": 13604,
+      "hex": "3524",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3524.png"
+    },
+    {
+      "graphic": 13605,
+      "hex": "3525",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3525.png"
+    },
+    {
+      "graphic": 13606,
+      "hex": "3526",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3526.png"
+    },
+    {
+      "graphic": 13607,
+      "hex": "3527",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3527.png"
+    },
+    {
+      "graphic": 13608,
+      "hex": "3528",
+      "name": "waterfall",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3528.png"
+    },
+    {
+      "graphic": 15723,
+      "hex": "3D6B",
+      "name": "rabbit corse",
+      "material": "detail",
+      "width": 30,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "3D6B.png"
+    },
+    {
+      "graphic": 16639,
+      "hex": "40FF",
+      "name": "lantern",
+      "material": "detail",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "40FF.png"
+    },
+    {
+      "graphic": 19278,
+      "hex": "4B4E",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B4E.png"
+    },
+    {
+      "graphic": 19279,
+      "hex": "4B4F",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B4F.png"
+    },
+    {
+      "graphic": 19280,
+      "hex": "4B50",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B50.png"
+    },
+    {
+      "graphic": 19281,
+      "hex": "4B51",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B51.png"
+    },
+    {
+      "graphic": 19282,
+      "hex": "4B52",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B52.png"
+    },
+    {
+      "graphic": 19283,
+      "hex": "4B53",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B53.png"
+    },
+    {
+      "graphic": 19284,
+      "hex": "4B54",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B54.png"
+    },
+    {
+      "graphic": 19285,
+      "hex": "4B55",
+      "name": "sleeping",
+      "material": "detail",
+      "width": 80,
+      "height": 92,
+      "inManifest": true,
+      "sourceAlbedo": "4B55.png"
+    },
+    {
+      "graphic": 19319,
+      "hex": "4B77",
+      "name": "adventurer",
+      "material": "detail",
+      "width": 77,
+      "height": 68,
+      "inManifest": true,
+      "sourceAlbedo": "4B77.png"
+    },
+    {
+      "graphic": 20438,
+      "hex": "4FD6",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "4FD6.png"
+    },
+    {
+      "graphic": 20439,
+      "hex": "4FD7",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "4FD7.png"
+    },
+    {
+      "graphic": 20440,
+      "hex": "4FD8",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "4FD8.png"
+    },
+    {
+      "graphic": 20441,
+      "hex": "4FD9",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "4FD9.png"
+    },
+    {
+      "graphic": 20442,
+      "hex": "4FDA",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "4FDA.png"
+    },
+    {
+      "graphic": 21276,
+      "hex": "531C",
+      "name": "wagon",
+      "material": "wood",
+      "width": 76,
+      "height": 84,
+      "inManifest": true,
+      "sourceAlbedo": "531C.png"
+    },
+    {
+      "graphic": 21609,
+      "hex": "5469",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "5469.png"
+    },
+    {
+      "graphic": 21610,
+      "hex": "546A",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546A.png"
+    },
+    {
+      "graphic": 21611,
+      "hex": "546B",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546B.png"
+    },
+    {
+      "graphic": 21612,
+      "hex": "546C",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546C.png"
+    },
+    {
+      "graphic": 21613,
+      "hex": "546D",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546D.png"
+    },
+    {
+      "graphic": 21614,
+      "hex": "546E",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546E.png"
+    },
+    {
+      "graphic": 21615,
+      "hex": "546F",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "546F.png"
+    },
+    {
+      "graphic": 21616,
+      "hex": "5470",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "5470.png"
+    },
+    {
+      "graphic": 21617,
+      "hex": "5471",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "5471.png"
+    },
+    {
+      "graphic": 21618,
+      "hex": "5472",
+      "name": "swirly sparks",
+      "material": "detail",
+      "width": 73,
+      "height": 58,
+      "inManifest": true,
+      "sourceAlbedo": "5472.png"
+    },
+    {
+      "graphic": 22205,
+      "hex": "56BD",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "56BD.png"
+    },
+    {
+      "graphic": 22206,
+      "hex": "56BE",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 24,
+      "inManifest": true,
+      "sourceAlbedo": "56BE.png"
+    },
+    {
+      "graphic": 22207,
+      "hex": "56BF",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56BF.png"
+    },
+    {
+      "graphic": 22208,
+      "hex": "56C0",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56C0.png"
+    },
+    {
+      "graphic": 22209,
+      "hex": "56C1",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "56C1.png"
+    },
+    {
+      "graphic": 22210,
+      "hex": "56C2",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "56C2.png"
+    },
+    {
+      "graphic": 22211,
+      "hex": "56C3",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "56C3.png"
+    },
+    {
+      "graphic": 22212,
+      "hex": "56C4",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "56C4.png"
+    },
+    {
+      "graphic": 22225,
+      "hex": "56D1",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "56D1.png"
+    },
+    {
+      "graphic": 22226,
+      "hex": "56D2",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "56D2.png"
+    },
+    {
+      "graphic": 22227,
+      "hex": "56D3",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56D3.png"
+    },
+    {
+      "graphic": 22228,
+      "hex": "56D4",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56D4.png"
+    },
+    {
+      "graphic": 22229,
+      "hex": "56D5",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56D5.png"
+    },
+    {
+      "graphic": 22230,
+      "hex": "56D6",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "56D6.png"
+    },
+    {
+      "graphic": 22231,
+      "hex": "56D7",
+      "name": "carpet",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "56D7.png"
+    },
+    {
+      "graphic": 25482,
+      "hex": "638A",
+      "name": "glowing crystal",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "638A.png"
+    },
+    {
+      "graphic": 25483,
+      "hex": "638B",
+      "name": "glowing crystal",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "638B.png"
+    },
+    {
+      "graphic": 25484,
+      "hex": "638C",
+      "name": "glowing crystal",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "638C.png"
+    },
+    {
+      "graphic": 25485,
+      "hex": "638D",
+      "name": "glowing crystal",
+      "material": "detail",
+      "width": 44,
+      "height": 43,
+      "inManifest": true,
+      "sourceAlbedo": "638D.png"
+    },
+    {
+      "graphic": 25536,
+      "hex": "63C0",
+      "name": "dragon",
+      "material": "detail",
+      "width": 170,
+      "height": 198,
+      "inManifest": true,
+      "sourceAlbedo": "63C0.png"
     }
   ]
 }

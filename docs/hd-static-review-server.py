@@ -25,6 +25,35 @@ import hd_static_queue as queue  # noqa: E402
 HOST = "127.0.0.1"
 PORT = 8765
 PAGE = ROOT / "docs/高清素材待审核.html"
+DRAGON_VIEWER = ROOT / "tools/dragon-3d"
+DRAGON_ROUTE = "/models/red-dragon/"
+DRAGON_FILES = {
+    "": ("index.html", "text/html; charset=utf-8"),
+    "index.html": ("index.html", "text/html; charset=utf-8"),
+    "style.css": ("style.css", "text/css; charset=utf-8"),
+    "preview.mjs": ("preview.mjs", "text/javascript; charset=utf-8"),
+    "model.mjs": ("model.mjs", "text/javascript; charset=utf-8"),
+    "assets/reference-crop.png": ("assets/reference-crop.png", "image/png"),
+    "assets/projected-color.png": ("assets/projected-color.png", "image/png"),
+    "assets/material-atlas.png": ("assets/material-atlas.png", "image/png"),
+    "assets/geometry.json": ("assets/geometry.json", "application/json; charset=utf-8"),
+    "reference/front.png": ("reference/front.png", "image/png"),
+    "reference/front-oblique.png": ("reference/front-oblique.png", "image/png"),
+    "reference/rear.png": ("reference/rear.png", "image/png"),
+    "output/red-dragon-static.glb": ("output/red-dragon-static.glb", "model/gltf-binary"),
+}
+for module in (
+    "build/three.module.js",
+    "build/three.core.js",
+    "examples/jsm/controls/OrbitControls.js",
+    "examples/jsm/loaders/GLTFLoader.js",
+    "examples/jsm/exporters/GLTFExporter.js",
+    "examples/jsm/utils/BufferGeometryUtils.js",
+    "examples/jsm/utils/SkeletonUtils.js",
+):
+    relative = f"node_modules/three/{module}"
+    DRAGON_FILES[relative] = (relative, "text/javascript; charset=utf-8")
+
 CATALOG_PNG = Path("/Users/forrrest/projects/UO-Memento/art/skara-resource-catalog")
 ANIMATIONS = {
     "0x201D": {
@@ -174,12 +203,14 @@ def animation_frame_path(graphic: str, group: int, direction: int, frame: int) -
 
 
 def sprite_path(kind: str, code: str) -> Path | None:
+    source = queue.REVIEW_DIR / code / "original.png"
     if kind == "review":
         return queue.REVIEW_DIR / code / f"{code}-albedo.png"
     if kind == "current":
-        return queue.SKARA_DIR / f"{code}-albedo.png"
+        current = queue.SKARA_DIR / f"{code}-albedo.png"
+        return source if not current.is_file() and source.is_file() else current
     if kind == "original":
-        return CATALOG_PNG / "png" / f"static-{code}.png"
+        return source if source.is_file() else CATALOG_PNG / "png" / f"static-{code}.png"
     return None
 
 
@@ -206,12 +237,23 @@ class ReviewHandler(BaseHTTPRequestHandler):
         if parsed.path in ("/", "/index.html"):
             self.send_bytes(PAGE.read_bytes(), "text/html; charset=utf-8")
             return
+        if parsed.path.startswith(DRAGON_ROUTE):
+            asset = DRAGON_FILES.get(parsed.path.removeprefix(DRAGON_ROUTE))
+            if asset is not None:
+                relative, content_type = asset
+                path = DRAGON_VIEWER / relative
+                if path.is_file():
+                    self.send_bytes(path.read_bytes(), content_type)
+                    return
+            self.send_json({"error": "missing model viewer asset"}, 404)
+            return
         if parsed.path == "/api/state":
             with LOCK:
                 pending = queue.read_json(queue.PENDING_JSON)
                 registered = queue.read_json(queue.REGISTRY_JSON)
                 review = queue.read_json(queue.REVIEW_JSON)
-            self.send_json({"pending": pending, "registered": registered, "review": review})
+                shelved = queue.load_shelved()
+            self.send_json({"pending": pending, "registered": registered, "review": review, "shelved": shelved})
             return
         if parsed.path == "/api/sprite":
             query = parse_qs(parsed.query)
@@ -259,19 +301,29 @@ class ReviewHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
-        if parsed.path != "/api/pass":
+        actions = {"/api/pass": queue.register_reviewed, "/api/refuse": queue.refuse_reviewed}
+        action = actions.get(parsed.path)
+        if action is None:
             self.send_json({"error": "not found"}, 404)
             return
-        length = int(self.headers.get("Content-Length") or "0")
+        if self.headers.get_content_type() != "application/json":
+            self.send_json({"error": "expected application/json"}, 415)
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            length = 0
         if length <= 0 or length > 4096:
             self.send_json({"error": "invalid body"}, 400)
             return
         try:
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("invalid body")
             code = str(payload.get("hex", ""))
             with LOCK:
-                message = queue.register_reviewed(code)
-        except (json.JSONDecodeError, ValueError) as error:
+                message = action(code)
+        except ValueError as error:
             self.send_json({"error": str(error)}, 400)
             return
         except Exception as error:  # noqa: BLE001 — surface the failure on the review card

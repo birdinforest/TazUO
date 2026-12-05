@@ -4,6 +4,7 @@ using ClassicUO.IO;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -13,6 +14,7 @@ namespace ClassicUO.Assets
 {
     public class MapLoader : UOFileLoader
     {
+        private Dictionary<uint, IndexMap>[] _unpatchedBlocks;
         private UOFileMul[] _mapDif;
         private UOFileMul[] _mapDifl;
         private UOFileMul[] _staDif;
@@ -72,8 +74,29 @@ namespace ClassicUO.Assets
 
         public FileReader GetStaticFile(int map) => map < _currentStaticsFiles.Length ? _currentStaticsFiles[map] : null;
 
+        public IEnumerable<FileReader> GetMapCacheFiles(int map)
+        {
+            yield return _currentMapFiles[map];
+            yield return _currentStaticsFiles[map];
+            yield return _currentIdxStaticsFiles[map];
+
+            if (MapPatchCount[map] > 0)
+            {
+                yield return _mapDifl[map];
+                yield return _mapDif[map];
+            }
+
+            if (StaticPatchCount[map] > 0)
+            {
+                yield return _staDifl[map];
+                yield return _staDifi[map];
+                yield return _staDif[map];
+            }
+        }
+
         protected void Initialize()
         {
+            _unpatchedBlocks = new Dictionary<uint, IndexMap>[MAPS_COUNT];
             _filesMap = new FileReader[MAPS_COUNT];
             _filesStatics = new FileReader[MAPS_COUNT];
             _filesIdxStatics = new FileReader[MAPS_COUNT];
@@ -175,16 +198,7 @@ namespace ClassicUO.Assets
                         foundOneMap = true;
                     }
 
-                    path = FileManager.GetUOFilePath($"mapdifl{i}.mul");
-
-                    if (File.Exists(path))
-                    {
-                        _mapDifl[i] = new UOFileMul(path);
-                        _mapDif[i] = new UOFileMul(FileManager.GetUOFilePath($"mapdif{i}.mul"));
-                        _staDifl[i] = new UOFileMul(FileManager.GetUOFilePath($"stadifl{i}.mul"));
-                        _staDifi[i] = new UOFileMul(FileManager.GetUOFilePath($"stadifi{i}.mul"));
-                        _staDif[i] = new UOFileMul(FileManager.GetUOFilePath($"stadif{i}.mul"));
-                    }
+                    LoadMapPatchFiles(i);
                 }
 
                 path = FileManager.GetUOFilePath($"statics{i}.mul");
@@ -249,6 +263,45 @@ namespace ClassicUO.Assets
             _filesMap.CopyTo(_currentMapFiles, 0);
             _filesIdxStatics.CopyTo(_currentIdxStaticsFiles, 0);
             _filesStatics.CopyTo(_currentStaticsFiles, 0);
+        }
+
+        private void LoadMapPatchFiles(int map)
+        {
+            string mapIndex = FileManager.GetUOFilePath($"fe-mapdifl{map}.mul");
+            string mapData = FileManager.GetUOFilePath($"fe-mapdif{map}.mul");
+            string staticIndex = FileManager.GetUOFilePath($"fe-stadifl{map}.mul");
+            string staticLookup = FileManager.GetUOFilePath($"fe-stadifi{map}.mul");
+            string staticData = FileManager.GetUOFilePath($"fe-stadif{map}.mul");
+
+            if (File.Exists(mapIndex) || File.Exists(mapData) || File.Exists(staticIndex) ||
+                File.Exists(staticLookup) || File.Exists(staticData))
+            {
+                if (!File.Exists(mapIndex) || !File.Exists(mapData) || !File.Exists(staticIndex) ||
+                    !File.Exists(staticLookup) || !File.Exists(staticData))
+                {
+                    Log.Warn($"Frost and Ember map {map} patch files are incomplete.");
+                    return;
+                }
+            }
+            else
+            {
+                mapIndex = FileManager.GetUOFilePath($"mapdifl{map}.mul");
+                if (!File.Exists(mapIndex))
+                {
+                    return;
+                }
+
+                mapData = FileManager.GetUOFilePath($"mapdif{map}.mul");
+                staticIndex = FileManager.GetUOFilePath($"stadifl{map}.mul");
+                staticLookup = FileManager.GetUOFilePath($"stadifi{map}.mul");
+                staticData = FileManager.GetUOFilePath($"stadif{map}.mul");
+            }
+
+            _mapDifl[map] = new UOFileMul(mapIndex);
+            _mapDif[map] = new UOFileMul(mapData);
+            _staDifl[map] = new UOFileMul(staticIndex);
+            _staDifi[map] = new UOFileMul(staticLookup);
+            _staDif[map] = new UOFileMul(staticData);
         }
 
         protected static int GetMapCount((int index, int width, int height)[] defs)
@@ -367,41 +420,19 @@ namespace ClassicUO.Assets
                 i = 0;
             }
 
-            if (useXFiles)
-            {
-                if (_currentMapFiles[i] != _filesMapX[i])
-                {
-                    BlockData[i] = null;
-                }
-            }
-            else
-            {
-                if (_currentMapFiles[i] != _filesMap[i])
-                {
-                    BlockData[i] = null;
-                }
-            }
+            FileReader mapFile = useXFiles ? _filesMapX[i] ?? _filesMap[i] : _filesMap[i];
+            FileReader staticFile = useXFiles ? _filesStaticsX[i] ?? _filesStatics[i] : _filesStatics[i];
+            FileReader staticIndexFile = useXFiles ? _filesIdxStaticsX[i] ?? _filesIdxStatics[i] : _filesIdxStatics[i];
 
-            if (BlockData[i] != null)
+            if (BlockData[i] != null && _currentMapFiles[i] == mapFile &&
+                _currentStaticsFiles[i] == staticFile && _currentIdxStaticsFiles[i] == staticIndexFile)
             {
                 return;
             }
 
-            _currentMapFiles[i] = _filesMap[i];
-            _currentStaticsFiles[i] = _filesStatics[i];
-            _currentIdxStaticsFiles[i] = _filesIdxStatics[i];
-
-            if (useXFiles)
-            {
-                if (_filesMapX[i] != null)
-                    _currentMapFiles[i] = _filesMapX[i];
-
-                if (_filesIdxStaticsX[i] != null)
-                    _currentIdxStaticsFiles[i] = _filesIdxStaticsX[i];
-
-                if (_filesStaticsX[i] != null)
-                    _currentStaticsFiles[i] = _filesStaticsX[i];
-            }
+            _currentMapFiles[i] = mapFile;
+            _currentStaticsFiles[i] = staticFile;
+            _currentIdxStaticsFiles[i] = staticIndexFile;
 
             if (_currentMapFiles[i] == null)
             {
@@ -417,6 +448,7 @@ namespace ClassicUO.Assets
             int width = MapBlocksSize[i, 0];
             int height = MapBlocksSize[i, 1];
             int maxblockcount = width * height;
+            _unpatchedBlocks[i]?.Clear();
             BlockData[i] = new IndexMap[maxblockcount];
             FileReader file = _currentMapFiles[i];
             FileReader fileidx = _currentIdxStaticsFiles[i];
@@ -490,6 +522,14 @@ namespace ClassicUO.Assets
                 data.StaticFile = staticfile;
             }
 
+            if (MapPatchCount[i] > 0 || StaticPatchCount[i] > 0)
+            {
+                ApplyMapPatches(i);
+            }
+
+            if (MapPatchCount[i] > 0 || StaticPatchCount[i] > 0)
+                ApplyMapPatches(i);
+
             if (isuop)
             {
                 // TODO: UOLive needs hashes! we need to find out a better solution, but keep 'em for the moment
@@ -541,7 +581,23 @@ namespace ClassicUO.Assets
 
         public unsafe bool ApplyPatches(ref StackDataReader reader)
         {
-            ResetPatchesInBlockTable();
+            bool result = false;
+            for (int i = 0; i < MAPS_COUNT; i++)
+            {
+                var originals = _unpatchedBlocks[i];
+                if (originals == null || originals.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (var entry in originals)
+                {
+                    BlockData[i][entry.Key] = entry.Value;
+                }
+
+                originals.Clear();
+                result = true;
+            }
 
             PatchesCount = (int) reader.ReadUInt32BE();
 
@@ -558,15 +614,9 @@ namespace ClassicUO.Assets
             Array.Clear(MapPatchCount, 0, MapPatchCount.Length);
             Array.Clear(StaticPatchCount, 0, StaticPatchCount.Length);
 
-            bool result = false;
-
             for (int i = 0; i < PatchesCount; i++)
             {
-                int idx = i;
-
-                //SanitizeMapIndex(ref idx);
-
-                if (_currentMapFiles[idx] == null || _currentMapFiles[idx].Length == 0)
+                if (_currentMapFiles[i] == null || _currentMapFiles[i].Length == 0)
                 {
                     reader.Skip(8);
 
@@ -574,136 +624,86 @@ namespace ClassicUO.Assets
                 }
 
                 int mapPatchesCount = (int)reader.ReadUInt32BE();
-                MapPatchCount[i] = mapPatchesCount;
                 int staticPatchesCount = (int)reader.ReadUInt32BE();
+
+                if (mapPatchesCount <= 0 && staticPatchesCount <= 0)
+                {
+                    continue;
+                }
+
+                if (BlockData[i] == null)
+                {
+                    LoadMap(i);
+                }
+
+                MapPatchCount[i] = mapPatchesCount;
                 StaticPatchCount[i] = staticPatchesCount;
-
-                int w = MapBlocksSize[i, 0];
-                int h = MapBlocksSize[i, 1];
-
-                int maxBlockCount = w * h;
-
-                if (mapPatchesCount != 0)
-                {
-                    UOFileMul difl = _mapDifl[i];
-                    UOFileMul dif = _mapDif[i];
-
-                    if (difl == null || dif == null || difl.Length == 0 || dif.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    mapPatchesCount = Math.Min(mapPatchesCount, (int)difl.Length >> 2);
-
-                    difl.Seek(0, SeekOrigin.Begin);
-                    dif.Seek(0, SeekOrigin.Begin);
-
-                    for (int j = 0; j < mapPatchesCount; j++)
-                    {
-                        uint blockIndex = difl.ReadUInt32();
-
-                        if (blockIndex < maxBlockCount)
-                        {
-                            BlockData[idx][blockIndex].MapFile = dif;
-                            BlockData[idx][blockIndex].MapAddress = (ulong)dif.Position;
-
-                            result = true;
-                        }
-
-                        dif.Seek(sizeof(MapBlock), SeekOrigin.Current);
-                    }
-                }
-
-                if (staticPatchesCount != 0)
-                {
-                    UOFileMul difl = _staDifl[i];
-                    UOFileMul difi = _staDifi[i];
-
-                    if (difl == null || difi == null || _staDif[i] == null || difl.Length == 0 || difi.Length == 0 || _staDif[i].Length == 0)
-                    {
-                        continue;
-                    }
-
-                    staticPatchesCount = Math.Min(staticPatchesCount, (int)difl.Length >> 2);
-
-                    difl.Seek(0, SeekOrigin.Begin);
-                    difi.Seek(0, SeekOrigin.Begin);
-
-                    int sizeOfStaicsBlock = sizeof(StaticsBlock);
-                    int sizeOfStaidxBlock = sizeof(StaidxBlock);
-
-                    for (int j = 0; j < staticPatchesCount; j++)
-                    {
-                        if (difl.Position >= difl.Length || difi.Position >= difi.Length)
-                        {
-                            break;
-                        }
-
-                        uint blockIndex = difl.ReadUInt32();
-                        StaidxBlock st = difi.Read<StaidxBlock>();
-
-                        if (blockIndex < maxBlockCount)
-                        {
-                            ulong realStaticAddress = 0;
-                            uint realStaticCount = 0;
-
-                            if (st.Size > 0 && st.Position != 0xFFFF_FFFF)
-                            {
-                                realStaticAddress = st.Position;
-                                realStaticCount = Math.Min(1024, (uint)(st.Size / sizeOfStaicsBlock));
-                            }
-
-                            BlockData[idx][blockIndex].StaticFile = _staDif[i];
-                            BlockData[idx][blockIndex].StaticAddress = realStaticAddress;
-                            BlockData[idx][blockIndex].StaticCount = realStaticCount;
-
-                            result = true;
-                        }
-                    }
-                }
+                result |= ApplyMapPatches(i);
             }
 
             return result;
         }
 
-        private void ResetPatchesInBlockTable()
+        private unsafe bool ApplyMapPatches(int i)
         {
-            for (int i = 0; i < MAPS_COUNT; i++)
+            bool result = false;
+            int mapPatchesCount = MapPatchCount[i];
+            int staticPatchesCount = StaticPatchCount[i];
+            IndexMap[] blocks = BlockData[i];
+
+            UOFileMul landIndex = _mapDifl[i];
+            UOFileMul landData = _mapDif[i];
+            if (mapPatchesCount > 0 && landIndex != null && landData != null)
             {
-                IndexMap[] list = BlockData[i];
-
-                if (list == null)
+                int count = (int)Math.Min(mapPatchesCount, Math.Min(landIndex.Length / sizeof(uint), landData.Length / sizeof(MapBlock)));
+                for (int j = 0; j < count; j++)
                 {
-                    continue;
-                }
-
-                int w = MapBlocksSize[i, 0];
-                int h = MapBlocksSize[i, 1];
-
-                int maxBlockCount = w * h;
-
-                if (maxBlockCount < 1)
-                {
-                    return;
-                }
-
-                if (_currentMapFiles[i] is UOFileMul mul && mul.Length != 0)
-                {
-                    if (_currentIdxStaticsFiles[i] is UOFileMul stIdxMul && stIdxMul.Length != 0)
+                    uint blockIndex = landIndex.ReadAt<uint>(j * (long)sizeof(uint));
+                    if (blockIndex < blocks.Length)
                     {
-                        if (_currentStaticsFiles[i] is UOFileMul stMul && stMul.Length != 0)
-                        {
-                            for (int block = 0; block < maxBlockCount; block++)
-                            {
-                                ref IndexMap index = ref list[block];
-                                index.MapAddress = index.OriginalMapAddress;
-                                index.StaticAddress = index.OriginalStaticAddress;
-                                index.StaticCount = index.OriginalStaticCount;
-                            }
-                        }
+                        (_unpatchedBlocks[i] ??= new Dictionary<uint, IndexMap>()).TryAdd(blockIndex, blocks[blockIndex]);
+                        blocks[blockIndex].MapFile = landData;
+                        blocks[blockIndex].MapAddress = (ulong)j * (ulong)sizeof(MapBlock);
+                        result = true;
                     }
                 }
             }
+
+            UOFileMul staticIndex = _staDifl[i];
+            UOFileMul staticLookup = _staDifi[i];
+            UOFileMul staticData = _staDif[i];
+            if (staticPatchesCount > 0 && staticIndex != null && staticLookup != null && staticData != null)
+            {
+                int count = (int)Math.Min(staticPatchesCount, Math.Min(staticIndex.Length / sizeof(uint), staticLookup.Length / sizeof(StaidxBlock)));
+                for (int j = 0; j < count; j++)
+                {
+                    uint blockIndex = staticIndex.ReadAt<uint>(j * (long)sizeof(uint));
+                    StaidxBlock entry = staticLookup.ReadAt<StaidxBlock>(j * (long)sizeof(StaidxBlock));
+                    if (blockIndex >= blocks.Length)
+                    {
+                        continue;
+                    }
+
+                    uint staticCount = 0;
+                    if (entry.Size > 0 && entry.Position != uint.MaxValue)
+                    {
+                        if ((long)entry.Position + entry.Size > staticData.Length)
+                        {
+                            continue;
+                        }
+
+                        staticCount = Math.Min(1024, (uint)(entry.Size / sizeof(StaticsBlock)));
+                    }
+
+                    (_unpatchedBlocks[i] ??= new Dictionary<uint, IndexMap>()).TryAdd(blockIndex, blocks[blockIndex]);
+                    blocks[blockIndex].StaticFile = staticCount > 0 ? staticData : blocks[blockIndex].StaticFile;
+                    blocks[blockIndex].StaticAddress = staticCount > 0 ? entry.Position : 0;
+                    blocks[blockIndex].StaticCount = staticCount;
+                    result = true;
+                }
+            }
+
+            return result;
         }
 
         public void SanitizeMapIndex(ref int map)

@@ -67,7 +67,12 @@
     <EmbeddedResource Include="Game\Managers\DefaultSpellIndicatorConfig.json" />
     <EmbeddedResource Include="Configuration\language.ini" />
     <None Update="Data/WorldMaterials/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../art/item/frost-and-ember-dual-route-medallion-effects-v1/pixelfx/ice/snowflake-burst/snowflake-burst.png;../../art/item/frost-and-ember-dual-route-medallion-effects-v1/pixelfx/LICENSE;../../art/item/frost-and-ember-dual-route-medallion-effects-v1/pixelfx/NOTICE.md;../../art/item/frost-and-ember-dual-route-medallion-effects-v1/frostward.mesh"
+          Condition="Exists('../../art/item/frost-and-ember-dual-route-medallion-effects-v1/pixelfx/ice/snowflake-burst/snowflake-burst.png')"
+          Link="Data/Frostward/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/WorldModels/mob.dragon.normal/manifest.json;Data/WorldModels/mob.dragon.normal/rider.json;Data/WorldModels/mob.dragon.normal/*.glb" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Data/WorldModels/Statics/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/SkaraHybridLab/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../art/human-animation/player-hd-v1/hd-2x/**/*"
           Link="Data/HDAnimations/%(RecursiveDir)%(Filename)%(Extension)"
@@ -75,6 +80,8 @@
     <None Include="../../art/human-animation/graphid-hd-runtime/**/*"
           Link="Data/HDAnimations/GraphID/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Data/QuestJournal/*.png" CopyToOutputDirectory="PreserveNewest" Link="Data/QuestJournal/%(Filename)%(Extension)" />
+    <None Include="Data/QuestJournal/manifest.json" CopyToOutputDirectory="PreserveNewest" Link="Data/QuestJournal/manifest.json" />
   </ItemGroup>
 
   <ItemGroup>

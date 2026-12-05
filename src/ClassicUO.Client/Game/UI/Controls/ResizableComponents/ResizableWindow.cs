@@ -92,7 +92,19 @@ public class ResizableWindow : Window, IDisposable
     ///     glyphs and one of them is a bare dash, which needs the extra size to read as a control
     ///     rather than as a hairline.
     /// </summary>
-    private int MinMaxGlyphSize => IsMinimized ? MINIMIZE_BTN_GLYPH_SIZE : RESTORE_BTN_GLYPH_SIZE;
+    private int MinMaxGlyphSize => IsMinimized
+        ? MINIMIZE_BTN_GLYPH_SIZE
+        : MinimizeGlyphSize ?? RESTORE_BTN_GLYPH_SIZE;
+
+    internal int? MinimizeGlyphSize
+    {
+        get;
+        set
+        {
+            field = value;
+            UpdateMinMaxButtonLabel();
+        }
+    }
 
     #endregion
 
@@ -128,6 +140,7 @@ public class ResizableWindow : Window, IDisposable
     #region Components
 
     private IconButton _minMaxButton;
+    internal IconButton MinimizeButton => _minMaxButton;
 
     private IconButton _resetSizeButton;
 
@@ -382,7 +395,7 @@ public class ResizableWindow : Window, IDisposable
             RemoveMinMaxButton();
 
 
-        if (Props.Resize.Enabled)
+        if (Props.Resize.Enabled && Props.ShowResizeResetButton)
             ConfigureResizeResetButton();
         else
             RemoveResizeResetButton();

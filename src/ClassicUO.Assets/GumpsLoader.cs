@@ -2,6 +2,7 @@
 
 using ClassicUO.IO;
 using ClassicUO.Utility;
+using ClassicUO.Utility.Logging;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -110,7 +111,8 @@ namespace ClassicUO.Assets
         {
             ref UOFileIndex entry = ref _file.GetValidRefEntry((int)index);
 
-            if (entry.CompressionFlag != CompressionType.ZlibBwt && entry.Width <= 0 && entry.Height <= 0)
+            if (entry.Length <= 0 ||
+                (entry.CompressionFlag < CompressionType.Zlib && (entry.Width <= 0 || entry.Height <= 0)))
             {
                 return default;
             }
@@ -152,6 +154,14 @@ namespace ClassicUO.Assets
                     entry.Width = (int)w;
                 if (entry.Height <= 0)
                     entry.Height = (int)h;
+            }
+
+            // A malformed MUL/UOP entry can report a negative signed dimension.
+            // Casting it to uint used to overflow the allocation and crash at login.
+            if (w == 0 || h == 0 || w > 4096 || h > 4096 || reader.Remaining < h * 4)
+            {
+                Log.Warn($"Ignoring invalid gump {index}: {w}x{h}, {reader.Remaining} bytes");
+                return default;
             }
 
             Span<uint> pixels = new uint[w * h];

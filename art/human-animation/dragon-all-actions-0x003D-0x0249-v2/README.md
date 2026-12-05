@@ -23,6 +23,10 @@
 
 [用户截图](references/0x003D-standing-d2-user-report.png)中的大腿缺口来自源帧 alpha：原[第 010 板](boards/rejected/0x003D-board-010-v1.png)已画出完整大腿，套蒙版时内侧被裁掉。本次以[局部重绘候选](boards/repair-inputs/0x003D-board-010-thigh-imagegen.png)替换该板左下角的方向槽 2 画格，其余三格的归一化像素完全不变；再用[局部蒙版例外](mask-exceptions/0x003D-g01-d2-f00.png)恢复大腿与膝部连接处的 2,270 个 4× 像素。[修复前后对照](0x003D-standing-d2-thigh-before-after.png)和[修复记录](0x003D-standing-d2-thigh-repair.json)保留输入哈希、边界多边形及新增范围。帧的 `191×140` 原裁框、`centerX=53`、`centerY=1` 与动作组、方向、帧号保持不变。运行包版本为 `7.0.1-board-all-actions-thigh-repair.1`。
 
+### 2026-11-27 · `0x003D` 站立方向槽 2 额头与后腿小腿修复
+
+用户再次报告同一侧向站立帧的额头及后腿脚腕上方缺口。核对第 010 板可见两处本来已有完整绘制，缺口来自旧源 alpha 裁边。以现有画格自身的 RGBA 为唯一补色来源，在限定的额头、后腿小腿区域分别恢复 1,890 与 293 个 4× 像素；此前大腿例外保持不变，其他帧与锚点不改。[前后对照](0x003D-standing-d2-forehead-shin-before-after.png)、[修复记录](0x003D-standing-d2-forehead-shin-repair.json)及[重跑脚本](../../../tools/human-animation/repair-dragon-standing-forehead-shin.py)留档。新运行包版本为 `7.0.2-board-standing-forehead-shin-repair.1`。本次仅完成素材及构建校验，游戏内效果尚未审查。
+
 ## 检查结果与限制
 
 - [画格审计](0x003D-board-audit.json)：140/140 张板、435/435 格齐全；源轮廓内直接板绘覆盖率平均 **94.16%**，最低 **85.6%**，没有低于 85% 的画格。其余部分从同格同材质的近邻板绘颜色补齐。

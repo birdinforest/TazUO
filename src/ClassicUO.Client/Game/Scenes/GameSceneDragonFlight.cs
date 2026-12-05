@@ -304,7 +304,7 @@ public partial class GameScene
     {
         saddle = default;
         var state = FlightState(mobile);
-        if (state == null || mobile.IsDead || mobile.IsHidden ||
+        if (!WorldModelsActive || state == null || mobile.IsDead || mobile.IsHidden ||
             (_world.Player.IsDead && ProfileManager.CurrentProfile.EnableBlackWhiteEffect))
             return false;
 

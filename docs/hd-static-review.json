@@ -1,308 +1,2816 @@
 {
+  "generatedAt": "2026-11-27T14:00:21",
   "items": [
     {
-      "queue": 1,
-      "graphic": 2472,
-      "hex": "09A8",
-      "name": "metal box",
+      "queue": 73,
+      "graphic": 314,
+      "hex": "013A",
+      "name": "window",
       "width": 44,
-      "height": 34,
+      "height": 106,
       "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
       "batch": 1,
-      "colors": 3308,
+      "colors": 23378,
       "alphaLevels": 2,
       "partialPixels": 0,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/09A8/master.jpg"
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/013A/master-cell.png",
+      "candidate_note": null,
+      "redraw_version": "outline-redraw-v1"
     },
     {
-      "queue": 3,
-      "graphic": 2583,
-      "hex": "0A17",
-      "name": "lantern",
+      "queue": 74,
+      "graphic": 315,
+      "hex": "013B",
+      "name": "window",
+      "width": 44,
+      "height": 106,
+      "material": "detail",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
+      "batch": 1,
+      "colors": 24543,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/013B/master-cell.png",
+      "candidate_note": null,
+      "redraw_version": "outline-redraw-v1"
+    },
+    {
+      "queue": 179,
+      "graphic": 2567,
+      "hex": "0A07",
+      "name": "wall torch",
       "width": 44,
       "height": 44,
       "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
       "batch": 1,
-      "colors": 838,
-      "alphaLevels": 79,
-      "partialPixels": 1127,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A17/master.jpg"
+      "colors": 3299,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A07/master-cell.png",
+      "candidate_note": "本轮按原图轴侧投影重绘。边缘仍有少量差异，请对照原版审核。",
+      "redraw_version": "outline-redraw-v1"
     },
     {
-      "queue": 4,
-      "graphic": 2586,
-      "hex": "0A1A",
-      "name": "lantern",
+      "queue": 180,
+      "graphic": 2568,
+      "hex": "0A08",
+      "name": "wall torch",
       "width": 44,
       "height": 44,
       "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
       "batch": 1,
-      "colors": 835,
-      "alphaLevels": 79,
-      "partialPixels": 1130,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A1A/master.jpg"
+      "colors": 2961,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A08/master-cell.png",
+      "candidate_note": "本轮按原图轴侧投影重绘。边缘仍有少量差异，请对照原版审核。",
+      "redraw_version": "outline-redraw-v1"
     },
     {
-      "queue": 5,
-      "graphic": 2587,
-      "hex": "0A1B",
-      "name": "lantern",
+      "queue": 181,
+      "graphic": 2569,
+      "hex": "0A09",
+      "name": "wall torch",
       "width": 44,
       "height": 44,
       "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
       "batch": 1,
-      "colors": 854,
-      "alphaLevels": 79,
-      "partialPixels": 1130,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A1B/master.jpg"
+      "colors": 2986,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A09/master-cell.png",
+      "candidate_note": "本轮按原图轴侧投影重绘。边缘仍有少量差异，请对照原版审核。",
+      "redraw_version": "outline-redraw-v1"
     },
     {
-      "queue": 6,
-      "graphic": 2652,
-      "hex": "0A5C",
-      "name": "bed",
-      "width": 43,
-      "height": 54,
-      "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 2706,
-      "alphaLevels": 67,
-      "partialPixels": 2284,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A5C/master.jpg"
-    },
-    {
-      "queue": 7,
-      "graphic": 2653,
-      "hex": "0A5D",
-      "name": "bed",
+      "queue": 182,
+      "graphic": 2573,
+      "hex": "0A0D",
+      "name": "wall torch",
       "width": 44,
-      "height": 66,
+      "height": 44,
       "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
       "batch": 1,
-      "colors": 3131,
-      "alphaLevels": 70,
-      "partialPixels": 2737,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A5D/master.jpg"
+      "colors": 3199,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A0D/master-cell.png",
+      "candidate_note": "本轮按原图轴侧投影重绘。边缘仍有少量差异，请对照原版审核。",
+      "redraw_version": "outline-redraw-v1"
     },
     {
-      "queue": 8,
-      "graphic": 2658,
-      "hex": "0A62",
-      "name": "bed",
-      "width": 43,
-      "height": 54,
-      "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 2692,
-      "alphaLevels": 58,
-      "partialPixels": 2346,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A62/master.jpg"
-    },
-    {
-      "queue": 9,
-      "graphic": 2659,
-      "hex": "0A63",
-      "name": "bed",
+      "queue": 183,
+      "graphic": 2574,
+      "hex": "0A0E",
+      "name": "wall torch",
       "width": 44,
+      "height": 44,
+      "material": "detail",
+      "bucket": "architecture",
+      "bucketLabel": "建筑",
+      "batch": 1,
+      "colors": 3023,
+      "alphaLevels": 2,
+      "partialPixels": 0,
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A0E/master-cell.png",
+      "candidate_note": "本轮按原图轴侧投影重绘。边缘仍有少量差异，请对照原版审核。",
+      "redraw_version": "outline-redraw-v1"
+    },
+    {
+      "graphic": 3224,
+      "hex": "0C98",
+      "name": "fan plant",
+      "material": "foliage",
+      "width": 106,
       "height": 64,
-      "material": "detail",
+      "scale": 4,
+      "anchor": [
+        -31,
+        -20
+      ],
+      "flags": [
+        "ArticleA"
+      ],
+      "occurrences": 2,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 3281,
-      "alphaLevels": 74,
-      "partialPixels": 2737,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A63/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0C98",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C98/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "a621773c92ff49a098e065533d59430414efb247df27f5e515aa851d3e0fb3ff"
+        },
+        "normal": {
+          "sha256": "689d014842fc2b3d22d3f2c40154ec9ef54e66732f3b65249bdc4490a7f1a13b"
+        },
+        "roughness": {
+          "sha256": "80b011e5b99024b146e483e8ec7d84bb1690233f4ec86effe42adabc40ddb625"
+        },
+        "faces": {
+          "sha256": "4cfa0d0ad2323639f7d0d64dce8e679a51aa09a1793d15054a4c82a2b6341b23"
+        },
+        "ao": {
+          "sha256": "59f37c988834d4dd9922e692e5e97a051e030fbf9c628a050daa7a476740721e"
+        }
+      }
     },
     {
-      "queue": 10,
-      "graphic": 2665,
-      "hex": "0A69",
-      "name": "bed",
-      "width": 44,
+      "graphic": 3232,
+      "hex": "0CA0",
+      "name": "fern",
+      "material": "foliage",
+      "width": 68,
+      "height": 56,
+      "scale": 4,
+      "anchor": [
+        -12,
+        -12
+      ],
+      "flags": [
+        "ArticleA",
+        "Unknown2"
+      ],
+      "occurrences": 3,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA0",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA0/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "8f642d92810e48f5d8ccccc3d4f091dd50742e23b9b9466b6abb7477adb78b7a"
+        },
+        "normal": {
+          "sha256": "b275045a95f85bcd5fef5e0cffb5f80a0fdea121da69cdcbb380f2e1ed4eec5b"
+        },
+        "roughness": {
+          "sha256": "019d39ce59c80310fda00b8078907b25d8fe1a4fd8635ba93f4ad5463beddc5c"
+        },
+        "faces": {
+          "sha256": "518f7ec0d7f353b0c02976588ca8029075d793304244a267be28403ca02039eb"
+        },
+        "ao": {
+          "sha256": "d8c6b146e1413f538fe03a1b30d6a5df97e401afec7519abddd7d0490cf25361"
+        }
+      }
+    },
+    {
+      "graphic": 3233,
+      "hex": "0CA1",
+      "name": "large fern",
+      "material": "foliage",
+      "width": 69,
+      "height": 100,
+      "scale": 4,
+      "anchor": [
+        -12,
+        -56
+      ],
+      "flags": [
+        "ArticleA"
+      ],
+      "occurrences": 3,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA1",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA1/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "4c991169a7d1250a23c7e37a60058c5a994efbdc1d8d26c71d5e81ad5df12348"
+        },
+        "normal": {
+          "sha256": "c7eae2b37a4d88063016151fac4e0c438503964c2e244ace361b8704bdba3dab"
+        },
+        "roughness": {
+          "sha256": "a686993786921c72d07570edbb620c8747f638eeffdc2ad4d9874603e5c45211"
+        },
+        "faces": {
+          "sha256": "11b402a30bff7bc12e50c7eab9eb3b5e41d75e17b94ab7692a4511446e1065f3"
+        },
+        "ao": {
+          "sha256": "1cb1586823269d198affb0e9180bc52ee843b64366dfa744cee3b56d2c7fe76d"
+        }
+      }
+    },
+    {
+      "graphic": 3234,
+      "hex": "0CA2",
+      "name": "fern",
+      "material": "foliage",
+      "width": 120,
+      "height": 81,
+      "scale": 4,
+      "anchor": [
+        -38,
+        -37
+      ],
+      "flags": [
+        "ArticleA",
+        "Unknown2"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA2",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA2/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "c470b8a5e43bd99ea79cc0a615981c53a4aad446bbc3fdb614bb49f0f3be14ac"
+        },
+        "normal": {
+          "sha256": "c66096b727b186591fcfca5671fa134ff59025ec3779a4dd93bb290d232bc184"
+        },
+        "roughness": {
+          "sha256": "09ab475a6cb9d01942419db658717726d3670e571af7226adce58ebe7afc8e8f"
+        },
+        "faces": {
+          "sha256": "4df32adec77a0d1534e8b5228a9e35b803acafc283c4658ce7569dfb67cce042"
+        },
+        "ao": {
+          "sha256": "35669c293c8cff446d67964bf8efc59cba52d41d917ba5eec83accb20360c084"
+        }
+      }
+    },
+    {
+      "graphic": 3235,
+      "hex": "0CA3",
+      "name": "fern",
+      "material": "foliage",
+      "width": 74,
+      "height": 84,
+      "scale": 4,
+      "anchor": [
+        -15,
+        -40
+      ],
+      "flags": [
+        "ArticleA"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA3",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA3/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "302eea2dd07f2aa5c8e31275bfff524c57d0433363d68d81ef35c64fd8c3077d"
+        },
+        "normal": {
+          "sha256": "34ff667102d12b8478fcd699b5d973d76cc44f7dc2b1db3c5a9169017f4bc9bc"
+        },
+        "roughness": {
+          "sha256": "ad7427f8138b2f7b4867ba447cd3ad999b11d7ac204b3010d0f67bc6bf10783d"
+        },
+        "faces": {
+          "sha256": "76b173d3142665ab1f141e259d1144ffc56fbcaa70de8e78d0b85b235bbf1b53"
+        },
+        "ao": {
+          "sha256": "e6def856699211f26f3692929877b45e91f47dcadaa08a2ace57df4f58c6025f"
+        }
+      }
+    },
+    {
+      "graphic": 3236,
+      "hex": "0CA4",
+      "name": "fern",
+      "material": "foliage",
+      "width": 57,
+      "height": 63,
+      "scale": 4,
+      "anchor": [
+        -6,
+        -19
+      ],
+      "flags": [
+        "ArticleA"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA4",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA4/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "b12e0151ef7aa1be6ca80b7c2369378573c09dfd311f4de7c7442b34c3d4f5dd"
+        },
+        "normal": {
+          "sha256": "70efd1f925ce6779b01fbf34484efe2830826ebc5aae1cab03c9caf330ec8fde"
+        },
+        "roughness": {
+          "sha256": "d79e003262ada5f95276790e2e6d6fea9f2799b84f206c0caec2e1ebcdd84e7a"
+        },
+        "faces": {
+          "sha256": "b0d4b3ca9a77c275057fc60d7601a3d139812868effe44c3aebe2d87237c15bc"
+        },
+        "ao": {
+          "sha256": "61ef3bd7b2617c88967d8d1e617caaa12bbad0a5a430b815bcae3d9a683883d6"
+        }
+      }
+    },
+    {
+      "graphic": 3237,
+      "hex": "0CA5",
+      "name": "pampas grass",
+      "material": "foliage",
+      "width": 56,
+      "height": 67,
+      "scale": 4,
+      "anchor": [
+        -6,
+        -23
+      ],
+      "flags": [],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA5",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA5/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "0c6e4b7e6bc8cb8537c0d11becc998d04f9b0f1307b197229175c98af5c59cb7"
+        },
+        "normal": {
+          "sha256": "20791c630b6f1df18e149e9735e484c07d58a121e3b06150ae388bb7428418bd"
+        },
+        "roughness": {
+          "sha256": "7d931fde398608e9f8b327ab922b9a655f93967977cdcff15d13407c94d3d690"
+        },
+        "faces": {
+          "sha256": "17f9b3bf8bcdb752a641625d695c2923762eca3a72cac3799983537dfae51a94"
+        },
+        "ao": {
+          "sha256": "5c6fc2afbe14bc6559492f2fda3dd8d67473d5b0baced0a1fbace5f1821b5c13"
+        }
+      }
+    },
+    {
+      "graphic": 3241,
+      "hex": "0CA9",
+      "name": "snake plant",
+      "material": "foliage",
+      "width": 42,
       "height": 64,
-      "material": "detail",
+      "scale": 4,
+      "anchor": [
+        1,
+        -20
+      ],
+      "flags": [
+        "Background",
+        "ArticleA"
+      ],
+      "occurrences": 1,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 3147,
-      "alphaLevels": 72,
-      "partialPixels": 2894,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A69/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0CA9",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CA9/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "64050fcc7570e8815825daac410fa46d70accd0c555897da88a59e0fdf6d185c"
+        },
+        "normal": {
+          "sha256": "6d938d3a2a1072404fa650c45d6f4dabd29f31fbaec19d20d11bb2a22c0edd6a"
+        },
+        "roughness": {
+          "sha256": "1c814b8f3c31a8b818ffd7b45064d4eb0efc094239ccf7a3cb164cd62c147f3e"
+        },
+        "faces": {
+          "sha256": "4b7b244ba3798d7e00b3f757ec7f464f0658133580571f36968d31a95427c30a"
+        },
+        "ao": {
+          "sha256": "62e5702fae4d1f7efaf3dd3bec3998736ef8f88e6b86c9c1a47999fbfc24bbb8"
+        }
+      }
     },
     {
-      "queue": 11,
-      "graphic": 2667,
-      "hex": "0A6B",
-      "name": "bed",
-      "width": 43,
-      "height": 54,
-      "material": "detail",
+      "graphic": 3132,
+      "hex": "0C3C",
+      "name": "dried flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 76,
+      "scale": 4,
+      "anchor": [
+        0,
+        -32
+      ],
+      "flags": [
+        "Generic",
+        "PartialHue"
+      ],
+      "occurrences": 2,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 2300,
-      "alphaLevels": 81,
-      "partialPixels": 2440,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A6B/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C3C",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C3C/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "c25000b64934e6041041ef486463996a49ebf404b75fe115c4be78557c5dd7e1"
+        },
+        "normal": {
+          "sha256": "5724617ea2e0a1e31af12c01b051b6ce7186ae6a64bef970b19b746ab5993e79"
+        },
+        "roughness": {
+          "sha256": "83634dee7ff5fd660ee46b3ad3247079bc3b61577b19973ea0d13b453816b766"
+        },
+        "faces": {
+          "sha256": "0e792212ff2c127a46b5a3caef03749d1a2d635c968cc60e6dbdb7837189b218"
+        },
+        "ao": {
+          "sha256": "b757db81eefa1a3784b756b43e8dc106e9ff3ece865e759c73a2079a4328c368"
+        }
+      }
     },
     {
-      "queue": 12,
-      "graphic": 2668,
-      "hex": "0A6C",
-      "name": "folded blanket",
-      "width": 66,
-      "height": 36,
-      "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 471,
-      "alphaLevels": 66,
-      "partialPixels": 1190,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A6C/master.jpg"
-    },
-    {
-      "queue": 13,
-      "graphic": 2681,
-      "hex": "0A79",
-      "name": "bed",
-      "width": 45,
-      "height": 82,
-      "material": "detail",
-      "bucket": "object",
-      "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 2895,
-      "alphaLevels": 87,
-      "partialPixels": 3544,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A79/master.jpg"
-    },
-    {
-      "queue": 14,
-      "graphic": 2684,
-      "hex": "0A7C",
-      "name": "bed",
-      "width": 45,
+      "graphic": 3134,
+      "hex": "0C3E",
+      "name": "dried flowers",
+      "material": "foliage",
+      "width": 44,
       "height": 87,
-      "material": "detail",
+      "scale": 4,
+      "anchor": [
+        0,
+        -43
+      ],
+      "flags": [
+        "Generic",
+        "PartialHue"
+      ],
+      "occurrences": 3,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 5001,
-      "alphaLevels": 93,
-      "partialPixels": 5176,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A7C/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C3E",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C3E/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "1bb6d33cc0fb4aa6da6c524ccb46e193cd17d909b114f5a813c7c34199ec8c91"
+        },
+        "normal": {
+          "sha256": "8f26e54cde91116fe2fb8f33649e39a2f711f3b886dff90da3a8264405f8cdc1"
+        },
+        "roughness": {
+          "sha256": "1f486024cee752956e37cd69a923afe3f2f81b2efbc1d0cb93a1418b34046cbd"
+        },
+        "faces": {
+          "sha256": "7dc789d4dd9e023a148f69f053420a1ad9e11f2b254f075b63fc612d59166e20"
+        },
+        "ao": {
+          "sha256": "72b6c1d2ca3c7873e24be84517c3edae2a5d326d4b17866e52324cac154adaff"
+        }
+      }
     },
     {
-      "queue": 15,
-      "graphic": 2685,
-      "hex": "0A7D",
-      "name": "bed",
+      "graphic": 3142,
+      "hex": "0C46",
+      "name": "flowers",
+      "material": "foliage",
       "width": 44,
-      "height": 101,
-      "material": "detail",
+      "height": 32,
+      "scale": 4,
+      "anchor": [
+        0,
+        12
+      ],
+      "flags": [
+        "Background",
+        "PartialHue"
+      ],
+      "occurrences": 1,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 2809,
-      "alphaLevels": 80,
-      "partialPixels": 3813,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A7D/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C46",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C46/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "9bfe72ab0eba6153be1cecbd6a10bb881a2496a172b903d9ebb829a023c8cadf"
+        },
+        "normal": {
+          "sha256": "9c55499e86cb945dc6ea4b5587589e0833c791f123a24dec6c1ccc87a2252a1b"
+        },
+        "roughness": {
+          "sha256": "c66edb8e50c60b8d2ef17e8d2be47d73d0d40696b1544a38d1d0d5bdea0ed770"
+        },
+        "faces": {
+          "sha256": "30edb5caab87409363e3e4facb0b67da63fd3617ed3f49b5065986804f463482"
+        },
+        "ao": {
+          "sha256": "b829bdc90699b41d5ca9eb1b914f99b0d40bf28f584cb3a6a5effa9d05c04584"
+        }
+      }
     },
     {
-      "queue": 16,
-      "graphic": 2686,
-      "hex": "0A7E",
-      "name": "bed",
-      "width": 45,
-      "height": 68,
-      "material": "detail",
+      "graphic": 3144,
+      "hex": "0C48",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "scale": 4,
+      "anchor": [
+        -13,
+        -16
+      ],
+      "flags": [
+        "Background",
+        "PartialHue"
+      ],
+      "occurrences": 1,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 4005,
-      "alphaLevels": 78,
-      "partialPixels": 2033,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A7E/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C48",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C48/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "c646bb5e3279f704f59c981d2605d903299b764a2859f5faa5b0b5110a741089"
+        },
+        "normal": {
+          "sha256": "1970b0511122f5fd55af3fc3684e056f7f2e5ef9921164257e1d0ac7df406f7c"
+        },
+        "roughness": {
+          "sha256": "ccca30cefbb1dc5eb9cf4db0267d74359e0f2781436b190a9089dee6cc244984"
+        },
+        "faces": {
+          "sha256": "1c819755ae42e18eb0a9218f2f6ff1813e27cdc611a42f28e51e3634b653070d"
+        },
+        "ao": {
+          "sha256": "637b2e475191212586ecb166fcd22bd034bfed102c69234d3ce95fce4d2d1ec8"
+        }
+      }
     },
     {
-      "queue": 17,
-      "graphic": 2579,
-      "hex": "0A13",
-      "name": "torch",
+      "graphic": 3145,
+      "hex": "0C49",
+      "name": "flowers",
+      "material": "foliage",
       "width": 44,
-      "height": 41,
-      "material": "detail",
+      "height": 32,
+      "scale": 4,
+      "anchor": [
+        0,
+        12
+      ],
+      "flags": [
+        "Background",
+        "PartialHue"
+      ],
+      "occurrences": 2,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 1391,
-      "alphaLevels": 214,
-      "partialPixels": 988,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A13/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C49",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C49/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "8401f1e647759bd67e230eaa7361bfa390cf8693462be6dde1cc323a8bfb44cc"
+        },
+        "normal": {
+          "sha256": "e9d2947338420d66ce4ea57d8cbb918c70edd56d94283c1636c9a7e46db47cac"
+        },
+        "roughness": {
+          "sha256": "37761aa03bec30cbc9759ecbdb45cf7538a2f2e2361e44f6837620801655eb61"
+        },
+        "faces": {
+          "sha256": "bf7b31582d405efaa8b9b442d4b78b6a8dec28d0bd79e913f8fea5b555605d9a"
+        },
+        "ao": {
+          "sha256": "5fc52c443d6782ba9f8e41ee34fc780bd8c74fde1b8514234b1c1398521b7461"
+        }
+      }
     },
     {
-      "queue": 23,
-      "graphic": 2714,
-      "hex": "0A9A",
-      "name": "bookcase",
+      "graphic": 3149,
+      "hex": "0C4D",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "scale": 4,
+      "anchor": [
+        -13,
+        -16
+      ],
+      "flags": [
+        "Background",
+        "PartialHue"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C4D",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C4D/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "ad7bfb71ad8905c4be0faf3003957fad689e865d5f74f924e24922f5fdc11657"
+        },
+        "normal": {
+          "sha256": "bfc1aa4af1c3b728d62191976a224e36eedd40f726242ce35323487c026f05c5"
+        },
+        "roughness": {
+          "sha256": "d67d7f4121170c51c27d8cff35a8d9ef89c6f129e8cc03ade2242d6fec7e656c"
+        },
+        "faces": {
+          "sha256": "9827973e32a7e9a6adbc0c7df5bd1521a122f409d0a326b7f78e55e16c8986be"
+        },
+        "ao": {
+          "sha256": "ac11715d7a3a0026b215a5cb7a7ecc3902d789715e1d0533aac79a91ba32b2bd"
+        }
+      }
+    },
+    {
+      "graphic": 3211,
+      "hex": "0C8B",
+      "name": "white flowers",
+      "material": "foliage",
       "width": 44,
-      "height": 96,
-      "material": "detail",
+      "height": 62,
+      "scale": 4,
+      "anchor": [
+        0,
+        -18
+      ],
+      "flags": [
+        "Background",
+        "Unknown2"
+      ],
+      "occurrences": 2,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 27716,
-      "alphaLevels": 216,
-      "partialPixels": 2469,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A9A/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-03",
+      "productionReview": "art/item/britain-vegetation-hd/batch-03/review.html#0C8B",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C8B/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "9d958737e79503af1b4437968f71d81818caf536d2404e4042f09c05ad294611"
+        },
+        "normal": {
+          "sha256": "0b821ca368f88300f31fc3c98e4ff59cdfbd731b2c61d41c38ab349e445635aa"
+        },
+        "roughness": {
+          "sha256": "025c91424f8c6fe932dd08557d89f23a6bdab1872c1bdda6bc8692b1edc7ae1a"
+        },
+        "faces": {
+          "sha256": "0b2256132a7dea47999f06bcdf8d4b0695b7305d49193556d1aac285a7f7643f"
+        },
+        "ao": {
+          "sha256": "429717838e480f0d0c1dc321da121c4bcb3f5b19a077c1ef21cead5678e66c89"
+        }
+      }
     },
     {
-      "queue": 24,
-      "graphic": 2715,
-      "hex": "0A9B",
-      "name": "bookcase",
+      "graphic": 3203,
+      "hex": "0C83",
+      "name": "campion flowers",
+      "material": "foliage",
       "width": 44,
-      "height": 96,
-      "material": "detail",
+      "height": 56,
+      "scale": 4,
+      "anchor": [
+        0,
+        -12
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 1,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 22764,
-      "alphaLevels": 203,
-      "partialPixels": 2171,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0A9B/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-04",
+      "productionReview": "art/item/britain-vegetation-hd/batch-04/review.html#0C83",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C83/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "54801cae71a080e81f472e48e84c5bf24f62c8c2e81b77ebac003dd69907f6bd"
+        },
+        "normal": {
+          "sha256": "8dfc998da6944fbb5e7eea1591e0a95e762f0ae5727543f73480175034f176ac"
+        },
+        "roughness": {
+          "sha256": "dd94f96c20decb48c8524c30a4093f831c4b861ee8bc6a2fb5660d2512aa70d6"
+        },
+        "faces": {
+          "sha256": "6b0459dc512444f085ba1d28915d5c455c44901441488599f39e6db313533e2d"
+        },
+        "ao": {
+          "sha256": "6ce25804c78bb3b31212edd3ea6255264f5cde4fa1b217a129ad01d696a21612"
+        }
+      }
     },
     {
-      "queue": 26,
-      "graphic": 2749,
-      "hex": "0ABD",
-      "name": "carpet",
+      "graphic": 3204,
+      "hex": "0C84",
+      "name": "foxglove flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 63,
+      "scale": 4,
+      "anchor": [
+        0,
+        -19
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 3,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-04",
+      "productionReview": "art/item/britain-vegetation-hd/batch-04/review.html#0C84",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C84/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "dd5347d9b32441d7ad9d6be4d79d2c84fc3b8b6dd89041532a150933a6d2bcfe"
+        },
+        "normal": {
+          "sha256": "d07c562f1b65695ce23d4bd6eb4388c115998515cca63d4704a3fd4098bae5be"
+        },
+        "roughness": {
+          "sha256": "4ed2dcf967e94622eb7f54f0468a2ebc4dc21c60d250c60b0a8453c9f269fee9"
+        },
+        "faces": {
+          "sha256": "2ee10f139165dd1e65b6f5409b1854d112cfed4450e321b7e30575c81c82564c"
+        },
+        "ao": {
+          "sha256": "b1cd36e8c8145f600750f8fbc3519996007b5b923d572fdf1db359abad2beb62"
+        }
+      }
+    },
+    {
+      "graphic": 3205,
+      "hex": "0C85",
+      "name": "orfluer flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 39,
+      "scale": 4,
+      "anchor": [
+        0,
+        5
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-04",
+      "productionReview": "art/item/britain-vegetation-hd/batch-04/review.html#0C85",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C85/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "86c9dd3bd2e6b0189ecb9bf7cbe74891fd316410a62345fb4843c65bc34249eb"
+        },
+        "normal": {
+          "sha256": "f1181b577a4da482300d5bd767df5cd017ede398573bdd58bbb8637f1af5ad2e"
+        },
+        "roughness": {
+          "sha256": "ac0c18ccd079d849e2686c2b9035c9343ffd48366295d15fd668724639246149"
+        },
+        "faces": {
+          "sha256": "44a82de917d63fbde4bba49e585cbb429d115581d15a5d051acbf0ff406f47bb"
+        },
+        "ao": {
+          "sha256": "8ec4dde0a95c69006179a3a8b38d60bd8cf5bbf7fef3218776cd07d1b560a7e5"
+        }
+      }
+    },
+    {
+      "graphic": 3264,
+      "hex": "0CC0",
+      "name": "orfluer flowers",
+      "material": "foliage",
       "width": 44,
       "height": 44,
-      "material": "detail",
+      "scale": 4,
+      "anchor": [
+        0,
+        0
+      ],
+      "flags": [
+        "Background",
+        "Unknown2"
+      ],
+      "occurrences": 1,
       "bucket": "object",
       "bucketLabel": "物体",
-      "batch": 1,
-      "colors": 7224,
-      "alphaLevels": 226,
-      "partialPixels": 1479,
-      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0ABD/master.jpg"
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-04",
+      "productionReview": "art/item/britain-vegetation-hd/batch-04/review.html#0CC0",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CC0/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "237039d8aff2a283f56958b1340630eb585bc1581fc5f31805b0b433af1e55e3"
+        },
+        "normal": {
+          "sha256": "27cd1bcdaa50f32ae56d8de1f649e44e7d0b40de33c8a8e0100d0d48fa69a45f"
+        },
+        "roughness": {
+          "sha256": "8494ad210a99eeb1f3ad41d0218b5a29bdf4404d160e8845cc973efa765a86b7"
+        },
+        "faces": {
+          "sha256": "7dd2fac04c7d8600c61578701c86f603019c2cb237cb70ad345a24abd60305b2"
+        },
+        "ao": {
+          "sha256": "b1a78f310a79eba15fbb4ede878d957a62d97d907433434b5bfaeef0e34e354c"
+        }
+      }
+    },
+    {
+      "graphic": 3340,
+      "hex": "0D0C",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 44,
+      "scale": 4,
+      "anchor": [
+        0,
+        0
+      ],
+      "flags": [
+        "Background",
+        "Unknown2"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D0C",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D0C/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "978844f4f993300ce2180202eb2d9d36b16a38cc50c510f018e8a3962a8c9f4f"
+        },
+        "normal": {
+          "sha256": "82e58fd740ee847569434bf4e1fbcbb0af165eda1ba0615f19aeb381af4dc553"
+        },
+        "roughness": {
+          "sha256": "23bcdfdadb698521e126dcc7ef91f861f0371f214d404d8112d547b0d2db58b1"
+        },
+        "faces": {
+          "sha256": "23558e1cce740ad6551aeb9a9bc52497790ce80e3f76107ded6a1e52fc32f0c5"
+        },
+        "ao": {
+          "sha256": "2e6b4e815367adca84c945016a64aecea40e96b548cc8d5794203d89576abd63"
+        }
+      }
+    },
+    {
+      "graphic": 3342,
+      "hex": "0D0E",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 44,
+      "scale": 4,
+      "anchor": [
+        0,
+        0
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D0E",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D0E/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "7d769dc9e13e495e8591162012c98192fd906f50dab7ac1406e309dc8e62a0fc"
+        },
+        "normal": {
+          "sha256": "2a7b325649686a91f5c79669ba2d6d8ee0e9680e1eeb8cad36b22b12d1e9643a"
+        },
+        "roughness": {
+          "sha256": "4b4aae25c577c3014b7d24cfaa9e45955d5b0214f58cacb4f243702ae46b4818"
+        },
+        "faces": {
+          "sha256": "8f3b35dd1c9a71c20efa5e7b539b2fb7cd1f415c218f710c185afd800fed20e3"
+        },
+        "ao": {
+          "sha256": "151c853d8a1fe47fe175f3e63a58bf551a5cf4b4d58b422fbd60f61cfc0ba142"
+        }
+      }
+    },
+    {
+      "graphic": 3344,
+      "hex": "0D10",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 36,
+      "scale": 4,
+      "anchor": [
+        0,
+        8
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D10",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D10/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "ffecf8b049e9da43d4d82aac303d739204ddd402d690e23c6e7e066e65dd02fc"
+        },
+        "normal": {
+          "sha256": "23bcf35a1b40d5b19373d152701c7b8f7cff45a2067c619d3293a255be46955c"
+        },
+        "roughness": {
+          "sha256": "bcf95b9ed00ce946b220f26b149e59cc4ec8f6744ef2770ffed6c53e3a9c1aa3"
+        },
+        "faces": {
+          "sha256": "7f3e01b4807604e16e4ea694a2c9a8f44d0bb2e42c6bc5f54da2263b1398075a"
+        },
+        "ao": {
+          "sha256": "9567bb8dc9ba94d938c59a3d54f22f3a5a7077d9b333c10c8b7865694f04cf10"
+        }
+      }
+    },
+    {
+      "graphic": 3345,
+      "hex": "0D11",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 27,
+      "scale": 4,
+      "anchor": [
+        0,
+        17
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D11",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D11/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "7f8e448fa15ecc3c19c9ed37c8d0c632fc07c573c66c5d79a0394b37d6db727f"
+        },
+        "normal": {
+          "sha256": "dfdd09746bc37c45e0681db925da2fb633b5ff6ab58aa3ed9da8d584cc5c7d01"
+        },
+        "roughness": {
+          "sha256": "df99fc8dc8e8fc925baca4a4ee0a9e1981a21c942725ce7cd1652401e7b63e80"
+        },
+        "faces": {
+          "sha256": "befdb46ee33bf5628a002e120fffb6f95bcce243487c50f0fe20df475ce27b55"
+        },
+        "ao": {
+          "sha256": "ba407db0cbb8e38583c0296204c7098fd601c8213c7b388d5327e80f31697951"
+        }
+      }
+    },
+    {
+      "graphic": 3349,
+      "hex": "0D15",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 35,
+      "scale": 4,
+      "anchor": [
+        0,
+        9
+      ],
+      "flags": [
+        "Background"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D15",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D15/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "4af8bf696909a11b02f66920d6ee76c00b0a7eb2ceb3f0967e94f2c8d432b4a5"
+        },
+        "normal": {
+          "sha256": "290fb262c2c91f694f11e08e36d410ff944386f6beb9cb6121cc943cd23c3b9e"
+        },
+        "roughness": {
+          "sha256": "597ad477d8ac3b73b0f1f0ea8dad1581ef936a840986a08843d0ca8c0371d079"
+        },
+        "faces": {
+          "sha256": "ca2f767d780a125ab97b3310593b3fb31d357f8d77f768cd8346b7b4fb0e822a"
+        },
+        "ao": {
+          "sha256": "2df1113ef22dec7582a8bd15583b1a6c2452e02cd0a9d51b2353212d3505a630"
+        }
+      }
+    },
+    {
+      "graphic": 3352,
+      "hex": "0D18",
+      "name": "mushroom",
+      "material": "foliage",
+      "width": 44,
+      "height": 26,
+      "scale": 4,
+      "anchor": [
+        0,
+        18
+      ],
+      "flags": [
+        "Background",
+        "Generic",
+        "ArticleA"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0D18",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D18/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "372fbc1114f514d49abd66523b4b7b772e3d1e1e40f98709e4a5d501a173d9b7"
+        },
+        "normal": {
+          "sha256": "211ac9c3a281d371bb5a32636adb2b7304f08f710fbefbeac769c2cba9784bc5"
+        },
+        "roughness": {
+          "sha256": "6a47f72c994b105a2e9dbd9b9c8548b16a7f3c3c31d37bb94fa08f9f49612de6"
+        },
+        "faces": {
+          "sha256": "2f87ca776042682ee80abaff5dd76cdb016ddc8bba4aea23b208e7333ca2aa2d"
+        },
+        "ao": {
+          "sha256": "021cfcc10e3217034791aba8ed307661f862cb58841b75e8b25e4b596325e3a4"
+        }
+      }
+    },
+    {
+      "graphic": 3963,
+      "hex": "0F7B",
+      "name": "Blood Moss",
+      "material": "foliage",
+      "width": 44,
+      "height": 30,
+      "scale": 4,
+      "anchor": [
+        0,
+        14
+      ],
+      "flags": [
+        "Background",
+        "Generic"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-05",
+      "productionReview": "art/item/britain-vegetation-hd/batch-05/review.html#0F7B",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0F7B/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "56fcbb1cfa3c7b60a934ea861ca405cca4a34c92c4dc65dda8d46bde84e8a123"
+        },
+        "normal": {
+          "sha256": "ae6914204476424c5f7d8d68762d01c641d261a6a000c58768a33d08d36c3165"
+        },
+        "roughness": {
+          "sha256": "2cc2e9d3b749d7f1900061da5fe89d9c677da6ecdc1caa2fa4279b94e903ee1f"
+        },
+        "faces": {
+          "sha256": "65bc03f2e5b81ba91d9a91de239c679966a20921576863c363456ad429071f6a"
+        },
+        "ao": {
+          "sha256": "5e8b0605bce55bc97cdad6e884b1221b50454e4960abb7f02f65fcf2483f462e"
+        }
+      }
+    },
+    {
+      "graphic": 3279,
+      "hex": "0CCF",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "scale": 4,
+      "anchor": [
+        -39,
+        -134
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 2,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CCF",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CCF/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "3b60947de3331c55bf6da820c425bed12f7826c1248381eca269615b7651d27b"
+        },
+        "normal": {
+          "sha256": "213f6b1c345b4827bdc190ce22ea1bdc5690b6baf40b5d9dfd2ef439f0037d45"
+        },
+        "roughness": {
+          "sha256": "6c6f33ee8cbb9634abd31c36963f31140b82332d8a647ab93b28ae037980e18d"
+        },
+        "faces": {
+          "sha256": "a5cbc922f46b5cf546dea234bb2cbd94ba89fe62b83f206fb480b1f326cb2133"
+        },
+        "ao": {
+          "sha256": "436b0c10d972f464bb37026f9dc5c3acc91f7be9a9dc5519dd558b1ebf63d901"
+        }
+      }
+    },
+    {
+      "graphic": 3282,
+      "hex": "0CD2",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "scale": 4,
+      "anchor": [
+        -39,
+        -134
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 5,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CD2",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CD2/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "489fb6b7c911cc282c1bd62ff282e763869f029e716c32d9e8a52a8caa8b46b3"
+        },
+        "normal": {
+          "sha256": "6bdebaaa465d125dcb05fd72fcc52bd1f2a9371ca256639449e550b8340c4b08"
+        },
+        "roughness": {
+          "sha256": "f7d1438b03672920378626fe1a154a5a36b4c192337bb33039cd1c9435ee3486"
+        },
+        "faces": {
+          "sha256": "12b4ca62db50aa78a437ccc59d08f3b0b4c42eda5d489bd4d6109d75bdec5cf6"
+        },
+        "ao": {
+          "sha256": "d11c9ddf187d3baacc6f245e13ff5dc536b8fdbe0bca6b63a13d7376c2e2156f"
+        }
+      }
+    },
+    {
+      "graphic": 3285,
+      "hex": "0CD5",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 125,
+      "height": 179,
+      "scale": 4,
+      "anchor": [
+        -40,
+        -135
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 7,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CD5",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CD5/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "530761517e487b3ea9854afd01337f354ef159afd32f49c123928b0e8b4cb7c1"
+        },
+        "normal": {
+          "sha256": "bb249404630803d89a3aba8ffb7c592c332cf595a5aac555c8d1eca9c2c71f22"
+        },
+        "roughness": {
+          "sha256": "f84fa4c2a8632004bbdbcc141aefbea2cf4b0675a24a6f84eeabcfbe5285844f"
+        },
+        "faces": {
+          "sha256": "5f55dfa0300bab81969628a30af9127c3d97abeabfc27499840a3aa971e2f8f9"
+        },
+        "ao": {
+          "sha256": "1d335c71829180cd5e3738154689aef56541b1f31386e3c29d2eb620fd707292"
+        }
+      }
+    },
+    {
+      "graphic": 3292,
+      "hex": "0CDC",
+      "name": "oak leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 165,
+      "scale": 4,
+      "anchor": [
+        -44,
+        -121
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 5,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CDC",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CDC/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "4cc7f756b90813b47fef0ed76aad134e31a28d229b74398fce27295695022ac5"
+        },
+        "normal": {
+          "sha256": "754771e76259d2e36291ade4461e1ed73a6f246c9690d6eabded07160a4c13d5"
+        },
+        "roughness": {
+          "sha256": "915bbb6a27891ef692a614db17d536dc9eca32d0c2dc746d0c9666a6a14b5527"
+        },
+        "faces": {
+          "sha256": "b11cfcae628c10f4d8efa45e582bbf5ccb9383f2355a9e2fd759487ecf5696d0"
+        },
+        "ao": {
+          "sha256": "1e5a09b92bb118166e1e729b8a11c190bab9084ff03dc440cee3aed6377ca242"
+        }
+      }
+    },
+    {
+      "graphic": 3298,
+      "hex": "0CE2",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 178,
+      "scale": 4,
+      "anchor": [
+        -44,
+        -134
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 5,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CE2",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CE2/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "e043e499bbace4b46e4402960451c2c465255d81e5ee3ed9236bcf3d6699c771"
+        },
+        "normal": {
+          "sha256": "9504f2b4d0e666d1007fbc9811f92b25dedabbff8534f6dd080b32357fb7ab58"
+        },
+        "roughness": {
+          "sha256": "393f5906e0134c36a6e8f34f0c61f2136c961ca8905ae25794d461a18715acf2"
+        },
+        "faces": {
+          "sha256": "9b44f7d628b62bd8335985063f9263773fbde92007973ea02f3ce09e304a8e22"
+        },
+        "ao": {
+          "sha256": "531a6d0297e2d09a7b71c2b13aeaa099993d22d94c494c4550f71cc1a27d9fb5"
+        }
+      }
+    },
+    {
+      "graphic": 3301,
+      "hex": "0CE5",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 165,
+      "scale": 4,
+      "anchor": [
+        -45,
+        -121
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 5,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CE5",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CE5/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "4687177438507636b3eac6933415ba36223afc5a645f040e2c5779e0a6d24695"
+        },
+        "normal": {
+          "sha256": "dfd1a92e2a2837a294aa387137080094f40d6043abd3be35a62fe01344eff847"
+        },
+        "roughness": {
+          "sha256": "a5e01da8e9c1e88f431ed1966e76fc12d4a0af49e0fa0c4d3cb6d80daa182479"
+        },
+        "faces": {
+          "sha256": "2a1cc6baebafce27fcb948d7c03c3ff9c5b4a929c95021f6a46755eb5249514a"
+        },
+        "ao": {
+          "sha256": "002aebbcb187ffc215f091cbc2156dd3f088ef1a364e29cb609782065942aff9"
+        }
+      }
+    },
+    {
+      "graphic": 3304,
+      "hex": "0CE8",
+      "name": "willow leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 163,
+      "scale": 4,
+      "anchor": [
+        -45,
+        -119
+      ],
+      "flags": [
+        "Impassable",
+        "Foliage"
+      ],
+      "occurrences": 5,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CE8",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CE8/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "6d668df29ad7aebf5611d6c605159a8a01566791ad1d041731f9edd90a8a99ed"
+        },
+        "normal": {
+          "sha256": "490bca34ce5fe3e260386cc4b543e07de4b141284e74f6b763330e4f02f2e363"
+        },
+        "roughness": {
+          "sha256": "85220001f21e1ae49e0de0b52af0b48885078d85f6d0270ae7cec1bcbc39eeb6"
+        },
+        "faces": {
+          "sha256": "852ca9fda418100daead8a6abb7a8a94eb5e2c4376a857af0ed79738c9414ccd"
+        },
+        "ao": {
+          "sha256": "301313043b00d47b6e1a541af5393c5ac91810655105f37229222de84fdab8f8"
+        }
+      }
+    },
+    {
+      "graphic": 3305,
+      "hex": "0CE9",
+      "name": "sapling",
+      "material": "foliage",
+      "width": 38,
+      "height": 77,
+      "scale": 4,
+      "anchor": [
+        3,
+        -33
+      ],
+      "flags": [
+        "Background",
+        "ArticleA"
+      ],
+      "occurrences": 4,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-06",
+      "productionReview": "art/item/britain-vegetation-hd/batch-06/review.html#0CE9",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0CE9/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "c6f578da6c0b99190a8b93b3c169b7150f5ce884a9a6d9ebf0f4b3eb056ab116"
+        },
+        "normal": {
+          "sha256": "2fb923f7171b95268373cb5e5a2df756df2f00a68cd1b6c98c60e4914da56f39"
+        },
+        "roughness": {
+          "sha256": "97cfa5d14e5b972843a31cb233e6ea0ddc9937b4ab5b9f7f7e593ed9714cf1e4"
+        },
+        "faces": {
+          "sha256": "f97dd1b63d69bca5b1798cb71c198b5256ad791206e4cfcccb6c63d28c2296ca"
+        },
+        "ao": {
+          "sha256": "fd16ee5e20113105a8f2f825880d9209b30695b2c99f5fcf80eefc7819379f69"
+        }
+      }
+    },
+    {
+      "graphic": 3478,
+      "hex": "0D96",
+      "name": "apple tree",
+      "material": "foliage",
+      "width": 113,
+      "height": 149,
+      "scale": 4,
+      "anchor": [
+        -34,
+        -105
+      ],
+      "flags": [
+        "ArticleAn",
+        "Foliage"
+      ],
+      "occurrences": 4,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-07",
+      "productionReview": "art/item/britain-vegetation-hd/batch-07/review.html#0D96",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D96/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "5cb95aa6f92301eb3503d2e7c7145726f143c6129a220152b4f5e38478236f4e"
+        },
+        "normal": {
+          "sha256": "a9ffb1ade770a57402d0e319aaa9b8b63406f3c6abe6387cefee4eb03e557912"
+        },
+        "roughness": {
+          "sha256": "6ee466a5fc530e5b02a761a963be12381737bf68361b48311bc73f67ed1f8a96"
+        },
+        "faces": {
+          "sha256": "bdd8ddcfd46cb442ec1fd19bbdea8c59d87f8319cb212d17bd65f460734134d4"
+        },
+        "ao": {
+          "sha256": "c6891fd6506865d5729a82a2c9e1b98eb5300356ecca77d80f04047eab3260b6"
+        }
+      }
+    },
+    {
+      "graphic": 3482,
+      "hex": "0D9A",
+      "name": "apple tree",
+      "material": "foliage",
+      "width": 132,
+      "height": 159,
+      "scale": 4,
+      "anchor": [
+        -44,
+        -115
+      ],
+      "flags": [
+        "ArticleAn",
+        "Foliage"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-07",
+      "productionReview": "art/item/britain-vegetation-hd/batch-07/review.html#0D9A",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D9A/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "9d282cfec53a213b4bf714c0fb9b3a5dc19efa5630e0d4c2646a06d6b839f1e3"
+        },
+        "normal": {
+          "sha256": "08b86420f29fb79aa2f6d7f8f7eafc263c494d564f822aad3bdff983f9da2408"
+        },
+        "roughness": {
+          "sha256": "cb311766acb5858642d961036e264f07f5739d999931a6c51d900c56f90ab947"
+        },
+        "faces": {
+          "sha256": "365dfa87aed5758de5faa6ebb6a9f79ffb6310e5d62445c17387fb73a245f4ca"
+        },
+        "ao": {
+          "sha256": "da97e9f3ffb07fefb3a0622bf90af7d48b74d86bc5407ab149ae59652d048034"
+        }
+      }
+    },
+    {
+      "graphic": 3488,
+      "hex": "0DA0",
+      "name": "peach tree",
+      "material": "wood",
+      "width": 156,
+      "height": 172,
+      "scale": 4,
+      "anchor": [
+        -56,
+        -128
+      ],
+      "flags": [
+        "Background",
+        "Impassable",
+        "ArticleA"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-07",
+      "productionReview": "art/item/britain-vegetation-hd/batch-07/review.html#0DA0",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DA0/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "da196c7fed151cd6b3b393e64bb618f4ef185cf0aac26fd62e6d9cebe0554448"
+        },
+        "normal": {
+          "sha256": "4a6f7c0318722a06ae37182ba82898d955015a2a3a9b3366578849880a09d49d"
+        },
+        "roughness": {
+          "sha256": "ac00e9eabfd81f62bf54a597f71e4f7008af8dbe778d7830f0fff78ecd50a3eb"
+        },
+        "faces": {
+          "sha256": "3fd976f5954bf53a53cb437432bb4bd3d707bf43fb832798e83b76f0a28c87e6"
+        },
+        "ao": {
+          "sha256": "8642573a5a0274ed615411d0cc95ce2a5a7ce5ab821c50cc7d837ff4f8165270"
+        }
+      }
+    },
+    {
+      "graphic": 3494,
+      "hex": "0DA6",
+      "name": "pear tree",
+      "material": "foliage",
+      "width": 98,
+      "height": 139,
+      "scale": 4,
+      "anchor": [
+        -27,
+        -95
+      ],
+      "flags": [
+        "ArticleA",
+        "Foliage"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-07",
+      "productionReview": "art/item/britain-vegetation-hd/batch-07/review.html#0DA6",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DA6/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "a720e4d7a1dd68a814ffca7d91da328476901eaa954965efca9ec9706c46fde5"
+        },
+        "normal": {
+          "sha256": "a71fe1abce7da1a9b53d9796ce19b6378f588f1a4230568f2df3da58e112ea40"
+        },
+        "roughness": {
+          "sha256": "c4260796029e74ffc81a9fc1be91d90fde38e859212e786a5e3ff85fd54afbfa"
+        },
+        "faces": {
+          "sha256": "00eab760c56b7a6875dfa2db70989adb87e6c98de48b23d59caf3e3f8306a36c"
+        },
+        "ao": {
+          "sha256": "a125f8fc422903a2ab80f155041ea28f0f3f23f79603307b8812337a0dfcf58e"
+        }
+      }
+    },
+    {
+      "graphic": 3496,
+      "hex": "0DA8",
+      "name": "pear tree",
+      "material": "wood",
+      "width": 98,
+      "height": 132,
+      "scale": 4,
+      "anchor": [
+        -27,
+        -88
+      ],
+      "flags": [
+        "Background",
+        "Impassable",
+        "ArticleA"
+      ],
+      "occurrences": 4,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-07",
+      "productionReview": "art/item/britain-vegetation-hd/batch-07/review.html#0DA8",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DA8/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "215d059309792a8bd5787a3755d8b8b9f3f63c8db3302156e33a0376e4a38afb"
+        },
+        "normal": {
+          "sha256": "d906e4b3af088bdabc48ac82cef66068d34553d2c3239eafcf5709ad81abe9da"
+        },
+        "roughness": {
+          "sha256": "49658c58c2d86bee1042d15e2c5b3c0762780523e0e3ff66c72b03abe585cf89"
+        },
+        "faces": {
+          "sha256": "6d46a726a1d01ae05026576e0c33f4ac04abf1b662fff95cda257dc56b5f526d"
+        },
+        "ao": {
+          "sha256": "80078b6b71d967ba0371a0c3fc01eed7d4a38cc50b38a8485df9835e8e6a1850"
+        }
+      }
+    },
+    {
+      "graphic": 3483,
+      "hex": "0D9B",
+      "name": "fall leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 159,
+      "scale": 4,
+      "anchor": [
+        -44,
+        -115
+      ],
+      "flags": [
+        "Foliage"
+      ],
+      "occurrences": 3,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0D9B",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D9B/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "f048f9a0fd9b45be524c5480f3aceaac5741e637b2789b7224bf5d2c5d79c940"
+        },
+        "normal": {
+          "sha256": "03531134115c73e9b7e69307b63391c4f0206c4f9dce20e9f4da6aef8e32d281"
+        },
+        "roughness": {
+          "sha256": "91a90b99c81b205ac59d442896d49a5aa3c26fc635bb21ec34613227b6a4a7c0"
+        },
+        "faces": {
+          "sha256": "dfeb85fd4f86b57b55ae0830d565b1a552780d91f2a6a97368d78a7faac1f04e"
+        },
+        "ao": {
+          "sha256": "83f5a65bb224822a5bbc888eb4cba5100a4bf878965a738e9c98a4cc42775394"
+        }
+      }
+    },
+    {
+      "graphic": 3485,
+      "hex": "0D9D",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 181,
+      "scale": 4,
+      "anchor": [
+        -56,
+        -137
+      ],
+      "flags": [
+        "Foliage"
+      ],
+      "occurrences": 4,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0D9D",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D9D/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "1a6866395f9af59dd6a9686e767ed08cd07ba0128f02b33a724853122efb17b6"
+        },
+        "normal": {
+          "sha256": "8d38752d91e4bb027b63fa4d57e342242762d13d8316a5459d18142f897d96d2"
+        },
+        "roughness": {
+          "sha256": "999f70ff32cfb377dc6d2e4b4510c01294e2abdaf470f99a740a9a0f5e63f925"
+        },
+        "faces": {
+          "sha256": "722487d259bea06e274facbf3c47d36b0b0cad670e57d384ed77c15fd0774dfd"
+        },
+        "ao": {
+          "sha256": "d3f655ac2407083543d90a441309f73ff190f272eeb3fdeca0e5238021a69d7e"
+        }
+      }
+    },
+    {
+      "graphic": 3486,
+      "hex": "0D9E",
+      "name": "peach tree",
+      "material": "foliage",
+      "width": 156,
+      "height": 180,
+      "scale": 4,
+      "anchor": [
+        -56,
+        -136
+      ],
+      "flags": [
+        "ArticleA",
+        "Foliage"
+      ],
+      "occurrences": 2,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0D9E",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D9E/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "8ff8f9883ab6d3ee1524ea46136c6e077ac806dd143eca4332775d39bc659839"
+        },
+        "normal": {
+          "sha256": "42ee95db5fff37646d757523918b99492aa8a797d82c341478f40fe899ea50af"
+        },
+        "roughness": {
+          "sha256": "6d81b7879cdfca68264dea2497d7a7efc4bbd774207cddedbb21a7763ee78c00"
+        },
+        "faces": {
+          "sha256": "af839887e1f5fc342d9b40846964b6e2d78fd2a3f25221b2f5661c4f1e81165e"
+        },
+        "ao": {
+          "sha256": "a26b24ce50a046715b465bfde4a7db467efc93d019343170f6e7b25772ea0347"
+        }
+      }
+    },
+    {
+      "graphic": 3487,
+      "hex": "0D9F",
+      "name": "fall leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 181,
+      "scale": 4,
+      "anchor": [
+        -56,
+        -137
+      ],
+      "flags": [
+        "Foliage"
+      ],
+      "occurrences": 1,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0D9F",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0D9F/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "07e8ee1ddc1f0f5eb71cd3e16a057cd27117af05fe33033114612c6c500ca0f7"
+        },
+        "normal": {
+          "sha256": "037e22fa15daed3471d693f1056ad24e69c24c7f84d9926a9e98585db245eae9"
+        },
+        "roughness": {
+          "sha256": "86576d19838ebe737ba099dad26a54986097752f2a039e57f797fb920efaf784"
+        },
+        "faces": {
+          "sha256": "42971be69cda3a29e405a244da78a90ea005ba1b7423bffccd883114c04d7712"
+        },
+        "ao": {
+          "sha256": "667b529ec7da2d6d4fcfcb5f5bdd51490c5f12a4e46671ed12075fa781cc27ff"
+        }
+      }
+    },
+    {
+      "graphic": 3489,
+      "hex": "0DA1",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 179,
+      "scale": 4,
+      "anchor": [
+        -56,
+        -135
+      ],
+      "flags": [
+        "Foliage"
+      ],
+      "occurrences": 1,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0DA1",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DA1/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "e0c0f294f3993a8e91a5c4a3415e0479d5908273c6136d1bbf1b668d22c6b76e"
+        },
+        "normal": {
+          "sha256": "118269a90f2aa7c45f33516c5f018f5077d656fda0532d1be70fda4011e77ca2"
+        },
+        "roughness": {
+          "sha256": "01ab2cb8d5c23353e8b4f5eaf4e264f89bef3cf32b57ddf546e6312aecba7fc3"
+        },
+        "faces": {
+          "sha256": "47be680a5d51b486b5a61eecfca930aa4493007e33b2bfecd14dc8fc0c2badc0"
+        },
+        "ao": {
+          "sha256": "5387f48e67bd78d84c1d9c5477ad82e53bc3e2aed68f2b72cc63aadfa24f0521"
+        }
+      }
+    },
+    {
+      "graphic": 3497,
+      "hex": "0DA9",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 98,
+      "height": 138,
+      "scale": 4,
+      "anchor": [
+        -27,
+        -94
+      ],
+      "flags": [
+        "Foliage"
+      ],
+      "occurrences": 1,
+      "bucket": "terrain",
+      "bucketLabel": "地表与特效",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0DA9",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DA9/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "57510a2284800ce5736a97d4d429a9934b3c3519b91a4636bf70ffc741b902e6"
+        },
+        "normal": {
+          "sha256": "f15cb5435093ac14e1b32c63c43e3452bda2d5952759e3a62f098a536b1e0386"
+        },
+        "roughness": {
+          "sha256": "3e9a6acfa3c49619c028abb4ba6af9d627921ab8a9969d611a197f3cdbc29aa4"
+        },
+        "faces": {
+          "sha256": "703026c4aea339eeda525ced640b240ec31adb1b76c7561e4f46d72780590780"
+        },
+        "ao": {
+          "sha256": "df6b7b28e2c21c83d59acd84f448163c4c058834564b8d72fdf10ec2be3c8740"
+        }
+      }
+    },
+    {
+      "graphic": 3498,
+      "hex": "0DAA",
+      "name": "pear tree",
+      "material": "foliage",
+      "width": 98,
+      "height": 138,
+      "scale": 4,
+      "anchor": [
+        -27,
+        -94
+      ],
+      "flags": [
+        "ArticleA",
+        "Foliage"
+      ],
+      "occurrences": 3,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-08",
+      "productionReview": "art/item/britain-vegetation-hd/batch-08/review.html#0DAA",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0DAA/master-cell.png",
+      "queue": 123,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "cfe680c37b1791c10cebb86abbccb432dfc2837591f078b69bbf11bfe414d141"
+        },
+        "normal": {
+          "sha256": "509708e722f391a45f87f64bcfdd484392892721438085a36b52747d19dcb8b9"
+        },
+        "roughness": {
+          "sha256": "23ff11e844f344ce8d3c41ecbf0558c8208a73f42a102efce359cb075f75a905"
+        },
+        "faces": {
+          "sha256": "7969cae2275e3ed6b209b9a343923b0c1757cc5f1b57906d9962dd534275227f"
+        },
+        "ao": {
+          "sha256": "258490803ef822c911211b752bf606d85e302f3630f6337090f586ef1c8b0b4b"
+        }
+      }
+    },
+    {
+      "graphic": 4550,
+      "hex": "11C6",
+      "name": "flower pot",
+      "material": "detail",
+      "width": 34,
+      "height": 29,
+      "scale": 4,
+      "anchor": [
+        5,
+        15
+      ],
+      "flags": [
+        "Impassable",
+        "ArticleA"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-10",
+      "productionReview": "art/item/britain-vegetation-hd/batch-10/review.html#11C6",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/11C6/master-cell.png",
+      "queue": 124,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "c6706d6dc0df1f5caa09ef8a043bd5a4200d4402aad59607b1faaa5b06d5a8ef"
+        },
+        "normal": {
+          "sha256": "7a7a646e5906931443a05af67d8b4cc9c9227e87d0516eb58573d26e1f57f505"
+        },
+        "roughness": {
+          "sha256": "1afc8ed34377bcf36a154098dc11683dd37a77ca08525a43092c7fc5fc30e987"
+        },
+        "faces": {
+          "sha256": "5c5cd6e90dc7625f3d1909185b47ef79567a065af3ba97a2096812f9f8516b2c"
+        },
+        "ao": {
+          "sha256": "404e9375616e1cfa7cc073a3e2e40b751b0fd39384c8b74cfe0bac2e8dc9f36d"
+        }
+      }
+    },
+    {
+      "graphic": 4552,
+      "hex": "11C8",
+      "name": "potted tree",
+      "material": "foliage",
+      "width": 44,
+      "height": 60,
+      "scale": 4,
+      "anchor": [
+        0,
+        -16
+      ],
+      "flags": [
+        "Impassable",
+        "ArticleA"
+      ],
+      "occurrences": 3,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-10",
+      "productionReview": "art/item/britain-vegetation-hd/batch-10/review.html#11C8",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/11C8/master-cell.png",
+      "queue": 124,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "d0e79bcd1f5a76ba90b8ad8d43510109dbc71f2690efbe8b8540f09b35071ecf"
+        },
+        "normal": {
+          "sha256": "4c830966cb0eeacb6a76e594873060a1fd5c70b164ebbd663eba6d65d2e3bdac"
+        },
+        "roughness": {
+          "sha256": "a19e2b51a43505c948e79c429e6ed2de08d7f2f2e4b1583cda17d397d54fdb03"
+        },
+        "faces": {
+          "sha256": "af92b3a31a9b3c47cc0a7790940820aee71834cb694d39ee55549719f787ad91"
+        },
+        "ao": {
+          "sha256": "ec381dd5b1d73bfe1454c53e4aa59b03248b84f84a68827b86b6138a2846d41d"
+        }
+      }
+    },
+    {
+      "graphic": 6021,
+      "hex": "1785",
+      "name": "grass",
+      "material": "grass",
+      "width": 44,
+      "height": 44,
+      "scale": 4,
+      "anchor": [
+        0,
+        0
+      ],
+      "flags": [
+        "Surface"
+      ],
+      "occurrences": 4,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-10",
+      "productionReview": "art/item/britain-vegetation-hd/batch-10/review.html#1785",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/1785/master-cell.png",
+      "queue": 124,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "83bc0637557d274db3b53a6b7ea92ab4f766fbb53019e50c661e212b208264b3"
+        },
+        "normal": {
+          "sha256": "005efb78787e6fe5692b6c9f326808eb5010f032517c0f3c2e7138429f78b37b"
+        },
+        "roughness": {
+          "sha256": "af3239f1c39611bd6334b763b31635d3bba9006fada4a7622c0f358375f4a9cf"
+        },
+        "faces": {
+          "sha256": "cff2ee91974659bc43af0d9871096ca9bf4655c626d8c78900183183e7424fae"
+        },
+        "ao": {
+          "sha256": "d78bcf97d8fd1a64afae796213c80d18e2cd49928abcec0be6278bf62eb81ca3"
+        }
+      }
+    },
+    {
+      "graphic": 6023,
+      "hex": "1787",
+      "name": "grass",
+      "material": "grass",
+      "width": 44,
+      "height": 44,
+      "scale": 4,
+      "anchor": [
+        0,
+        0
+      ],
+      "flags": [
+        "Surface"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-10",
+      "productionReview": "art/item/britain-vegetation-hd/batch-10/review.html#1787",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/1787/master-cell.png",
+      "queue": 124,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "0121967eca2362d7309435f1a0d828f958abe373b13e90f564aadf07c7f7acc9"
+        },
+        "normal": {
+          "sha256": "e7209980214b88dfda1404753aa49c1d3e0b381ea73ad086c0af5288143b11e7"
+        },
+        "roughness": {
+          "sha256": "f03519ed867482074f4ffb66261c111dcf5e3e65ad90a4af7f14fd9d0d821b69"
+        },
+        "faces": {
+          "sha256": "1203eccd61c5442d76ed7a7ace83344282afd8ef00cc24ea68108f8a3e83cfbd"
+        },
+        "ao": {
+          "sha256": "a8a990274c426e14ab9d38c86053cc7da6fffdbe25e3cbe87d87080296443360"
+        }
+      }
+    },
+    {
+      "graphic": 9913,
+      "hex": "26B9",
+      "name": "plant bowl",
+      "material": "stone",
+      "width": 44,
+      "height": 34,
+      "scale": 4,
+      "anchor": [
+        0,
+        10
+      ],
+      "flags": [
+        "Generic",
+        "ArticleA"
+      ],
+      "occurrences": 1,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-10",
+      "productionReview": "art/item/britain-vegetation-hd/batch-10/review.html#26B9",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/26B9/master-cell.png",
+      "queue": 124,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "14fa7636e9d83166de932314df706bcac5802c766b60082dec2fd2ce0f38aa8e"
+        },
+        "normal": {
+          "sha256": "9677db700e917a9c27a389cb38a8afafb005ea606f7224950a1d284efd4f3f0b"
+        },
+        "roughness": {
+          "sha256": "834f932189528d76dedb2eb9c771ea53c92e1e785d5933b26323f1fc76d2ce77"
+        },
+        "faces": {
+          "sha256": "3f44cfecce71fdf34bedcbbd8d4c4df7ac9cce5741f0bc985e9dcd1a93450006"
+        },
+        "ao": {
+          "sha256": "156721803310f0a656b6fcac6cee322294db496a8e9d18870e2d44ace54b956d"
+        }
+      }
+    },
+    {
+      "graphic": 3231,
+      "hex": "0C9F",
+      "name": "fern",
+      "material": "foliage",
+      "width": 80,
+      "height": 59,
+      "scale": 4,
+      "anchor": [
+        -18,
+        -15
+      ],
+      "flags": [
+        "ArticleA"
+      ],
+      "occurrences": 6,
+      "bucket": "object",
+      "bucketLabel": "物体",
+      "animation": null,
+      "albedo": null,
+      "worldStatic": true,
+      "status": "verifying",
+      "productionBatch": "art/item/britain-vegetation-hd/batch-02",
+      "productionReview": "art/item/britain-vegetation-hd/batch-02/review.html#0C9F",
+      "master": "/Users/forrrest/projects/TazUO/art/hd-static-review/0C9F/master-cell.png",
+      "queue": 117,
+      "faceNormals": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "channels": {
+        "albedo": {
+          "sha256": "e5de0c0b9c8ff8b19bdfa3c686b348b324b6e1cbd0054469196ae6ab9974ffda"
+        },
+        "normal": {
+          "sha256": "fe69461ffeddcc8c09bc7fff3e6691e0ae47d80b733d62aa6726cc3e37eb9440"
+        },
+        "roughness": {
+          "sha256": "d8bc0e56ac7d19b7376f69bf8a90a8cd5d6e43235cc8de766312e00a1ec29ca0"
+        },
+        "faces": {
+          "sha256": "0d21b71b660b7b5dc16b272398eb66a4c1fb31fc4de10971adeedf3c79884655"
+        },
+        "ao": {
+          "sha256": "ab4d3186abe3d641e4dc19c5e5ae5edaab95b9996bfaec67ab2274a1d9c212c4"
+        }
+      }
     }
   ]
 }

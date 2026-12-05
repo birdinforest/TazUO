@@ -543,6 +543,7 @@ namespace ClassicUO.Game.Scenes
             DisposeSkaraHouseToggle();
             DisposeSkaraExhibit();
             _lightRenderTarget?.Dispose();
+            _staticWorldModels.Dispose();
             _worldRenderTarget?.Dispose();
             _xbr?.Dispose();
             _xbr = null;
@@ -635,7 +636,7 @@ namespace ClassicUO.Game.Scenes
         public void AddLight(GameObject obj, GameObject lightObject, int x, int y)
         {
             if (
-                _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
+                _skipComparisonLightCollection || _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
                 || !UseLights && !UseAltLights && !LightingPreview.OverrideLight
                 || obj == null
             )
@@ -1353,7 +1354,7 @@ namespace ClassicUO.Game.Scenes
             // At close zoom the legacy low-resolution world target discards their
             // extra pixels before the final viewport upscale can display them.
             bool hasHdSprites = HdAnimationFrames.Enabled && HdAnimationFrames.AvailableFrameCount > 0;
-            _worldRasterScale = SkaraSample.Hd.UsesLandLevels || hasHdSprites
+            _worldRasterScale = SkaraSample.Hd.Enabled || hasHdSprites
                 ? Math.Max(1f, 1f / Camera.Zoom) : 1f;
             SkaraSample.Hd.SetLandZoom(zoom, ProfileManager.CurrentProfile.SkaraLandResolutionAtZoomOne);
 
@@ -1438,6 +1439,8 @@ namespace ClassicUO.Game.Scenes
 
             var scene = new ScreenOverlaySource(_worldRenderTarget, _worldSrcRect);
             ScreenOverlayManager.DrawViewportOverlays(batcher, Camera.Bounds, scene);
+            if (WorldComparisonActive)
+                DrawWorldComparisonDivider(batcher);
             Profiler.ExitContext("ScreenDecorations");
 
             Profiler.ExitContext("GameSceneDraw");
@@ -1573,7 +1576,10 @@ namespace ClassicUO.Game.Scenes
             if (!rotated)
             {
                 PrepareSkaraOrbitLight(batcher, matrix, rotated: false);
-                DrawWorldObjects(batcher);
+                if (WorldComparisonActive)
+                    DrawWorldComparison(batcher, crop);
+                else
+                    DrawWorldObjects(batcher);
                 DrawSkaraNativeOrbitShadow(batcher);
             }
 

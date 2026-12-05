@@ -10,6 +10,7 @@ namespace ClassicUO.Game.Managers
     public sealed class EffectManager : LinkedObject
     {
         private readonly World _world;
+        private FrostwardAssets _frostwardAssets;
 
         public EffectManager(World world)
         {
@@ -58,6 +59,17 @@ namespace ClassicUO.Game.Managers
             if (hasparticles)
             {
                 Log.Warn("Unhandled particles in an effects packet.");
+            }
+
+            if (type == GraphicEffectType.FixedXYZ && graphic == FrostwardEffect.EffectGraphic &&
+                hue == 0x0481 && speed == 10 && duration == 15)
+            {
+                _frostwardAssets ??= FrostwardAssets.Load(Client.Game.GraphicsDevice);
+                bool useMesh = Configuration.ProfileManager.CurrentProfile?.WorldModels3D == true;
+                var frostward = new FrostwardEffect(_world, this, _frostwardAssets, useMesh);
+                frostward.SetSource(srcX, srcY, srcZ);
+                PushToBack(frostward);
+                return;
             }
 
             GameEffect effect;
@@ -238,6 +250,8 @@ namespace ClassicUO.Game.Managers
             }
 
             Items = null;
+            _frostwardAssets?.Dispose();
+            _frostwardAssets = null;
         }
     }
 }

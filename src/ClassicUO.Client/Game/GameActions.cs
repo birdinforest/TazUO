@@ -740,6 +740,9 @@ internal static class GameActions
 
     internal static void Say(string message, ushort hue = 0xFFFF, MessageType type = MessageType.Regular, byte font = 3)
     {
+        if (type == MessageType.Regular && string.Equals(message?.Trim(), "[quests", StringComparison.OrdinalIgnoreCase))
+            Network.PacketHandlers.Helpers.QuestJournalPackets.OpenCached();
+
             // Record action for script recording (only for regular speech)
             switch (type)
             {
