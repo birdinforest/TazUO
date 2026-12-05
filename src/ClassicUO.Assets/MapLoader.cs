@@ -14,14 +14,14 @@ namespace ClassicUO.Assets
 {
     public class MapLoader : UOFileLoader
     {
-        private const int FrostAndEmberMapIndex = 1;
+        private readonly HashSet<int> _loadedFrostAndEmberMaps = new();
+        private readonly HashSet<int> _patchedFrostAndEmberMaps = new();
         private Dictionary<uint, IndexMap>[] _unpatchedBlocks;
         private UOFileMul[] _mapDif;
         private UOFileMul[] _mapDifl;
         private UOFileMul[] _staDif;
         private UOFileMul[] _staDifi;
         private UOFileMul[] _staDifl;
-        private bool _hasFrostAndEmberMapFiles;
 
         // cannot be a const, due to UOLive implementation
         public static int MAPS_COUNT = 6;
@@ -62,7 +62,7 @@ namespace ClassicUO.Assets
                 }
             };
 
-        public bool HasAppliedFrostAndEmberMapPatch { get; private set; }
+        public bool HasAppliedFrostAndEmberMapPatch(int map) => _patchedFrostAndEmberMaps.Contains(map);
         public int PatchesCount { get; private set; }
         public int[] MapPatchCount { get; private set; }
         public int[] StaticPatchCount { get; private set; }
@@ -99,8 +99,8 @@ namespace ClassicUO.Assets
 
         protected void Initialize()
         {
-            HasAppliedFrostAndEmberMapPatch = false;
-            _hasFrostAndEmberMapFiles = false;
+            _loadedFrostAndEmberMaps.Clear();
+            _patchedFrostAndEmberMaps.Clear();
             _unpatchedBlocks = new Dictionary<uint, IndexMap>[MAPS_COUNT];
             _filesMap = new FileReader[MAPS_COUNT];
             _filesStatics = new FileReader[MAPS_COUNT];
@@ -309,9 +309,9 @@ namespace ClassicUO.Assets
             _staDifi[map] = new UOFileMul(staticLookup);
             _staDif[map] = new UOFileMul(staticData);
 
-            if (map == FrostAndEmberMapIndex)
+            if (frostAndEmberFiles && _filesMap[map]?.Length > 0)
             {
-                _hasFrostAndEmberMapFiles = frostAndEmberFiles && _filesMap[map]?.Length > 0;
+                _loadedFrostAndEmberMaps.Add(map);
             }
         }
 
@@ -592,7 +592,7 @@ namespace ClassicUO.Assets
 
         public unsafe bool ApplyPatches(ref StackDataReader reader)
         {
-            HasAppliedFrostAndEmberMapPatch = false;
+            _patchedFrostAndEmberMaps.Clear();
             bool result = false;
             for (int i = 0; i < MAPS_COUNT; i++)
             {
@@ -653,11 +653,11 @@ namespace ClassicUO.Assets
                 (int landBlocks, int staticBlocks) = ApplyMapPatches(i);
                 result |= landBlocks > 0 || staticBlocks > 0;
 
-                if (i == FrostAndEmberMapIndex && _hasFrostAndEmberMapFiles)
+                if (_loadedFrostAndEmberMaps.Contains(i) &&
+                    landBlocks > 0 && landBlocks == mapPatchesCount &&
+                    staticBlocks > 0 && staticBlocks == staticPatchesCount)
                 {
-                    HasAppliedFrostAndEmberMapPatch =
-                        landBlocks > 0 && landBlocks == mapPatchesCount &&
-                        staticBlocks > 0 && staticBlocks == staticPatchesCount;
+                    _patchedFrostAndEmberMaps.Add(i);
                 }
             }
 

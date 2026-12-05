@@ -52,20 +52,30 @@ internal static class EnhancedOutgoingPackets
 
     public static void SendFrostAndEmberMapReady(this AsyncNetClient socket, UOFileManager files)
     {
-        if (!EnhancedPacketHandler.Enabled || !files.Maps.HasAppliedFrostAndEmberMapPatch ||
-            !files.HasAppliedFrostAndEmberTileData)
+        if (!EnhancedPacketHandler.Enabled || !files.HasAppliedFrostAndEmberTileData)
         {
             return;
         }
 
-        const ushort capabilityVersion = 1;
+        const int sosaria = 1;
+        const int serpentIsland = 3;
+
+        if (files.Maps.HasAppliedFrostAndEmberMapPatch(sosaria))
+            SendFrostAndEmberMapCapability(socket, sosaria, capability: 1);
+
+        if (files.Maps.HasAppliedFrostAndEmberMapPatch(serpentIsland))
+            SendFrostAndEmberMapCapability(socket, serpentIsland, capability: 2);
+    }
+
+    private static void SendFrostAndEmberMapCapability(AsyncNetClient socket, int map, ushort capability)
+    {
         var writer = Extensions.GetWriter(EnhancedPacketType.FrostAndEmberMapReady);
         try
         {
-            writer.WriteUInt16BE(capabilityVersion);
+            writer.WriteUInt16BE(capability);
             writer.FinalLength();
             socket.Send(writer.BufferWritten, true);
-            Log.Info("Reported Frost and Ember map readiness.");
+            Log.Info($"Reported Frost and Ember map readiness for map {map}.");
         }
         finally
         {

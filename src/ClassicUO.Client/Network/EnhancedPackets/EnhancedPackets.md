@@ -107,9 +107,10 @@ usual request header and dragon serial with one gesture byte. Ground gestures
 run while stopped. Hover supports the fire pose. A change of movement phase
 cancels the gesture.
 
-## Frost and Ember map readiness (ID 6, version 1)
+## Frost and Ember map readiness (ID 6)
 
-The client sends this message after login completes when it applied the full
-Frost and Ember land and statics patches requested for map 1 and loaded the
-Frost and Ember tiledata patch. The payload is a single big-endian ushort
-with value 1. It describes the data available in the active connection.
+After login the client reports each map for which it applied all requested
+Frost and Ember land and statics patches, provided the Frost and Ember
+tiledata patch also loaded. Each report contains one big-endian ushort
+after the outgoing header. Value 1 reports Sosaria (map 1), and value 2
+reports Serpent Island (map 3). The reports are independent.
