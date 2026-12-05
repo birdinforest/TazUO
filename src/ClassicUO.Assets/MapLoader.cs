@@ -14,12 +14,14 @@ namespace ClassicUO.Assets
 {
     public class MapLoader : UOFileLoader
     {
+        private const int FrostAndEmberMapIndex = 1;
         private Dictionary<uint, IndexMap>[] _unpatchedBlocks;
         private UOFileMul[] _mapDif;
         private UOFileMul[] _mapDifl;
         private UOFileMul[] _staDif;
         private UOFileMul[] _staDifi;
         private UOFileMul[] _staDifl;
+        private bool _hasFrostAndEmberMapFiles;
 
         // cannot be a const, due to UOLive implementation
         public static int MAPS_COUNT = 6;
@@ -60,6 +62,7 @@ namespace ClassicUO.Assets
                 }
             };
 
+        public bool HasAppliedFrostAndEmberMapPatch { get; private set; }
         public int PatchesCount { get; private set; }
         public int[] MapPatchCount { get; private set; }
         public int[] StaticPatchCount { get; private set; }
@@ -96,6 +99,8 @@ namespace ClassicUO.Assets
 
         protected void Initialize()
         {
+            HasAppliedFrostAndEmberMapPatch = false;
+            _hasFrostAndEmberMapFiles = false;
             _unpatchedBlocks = new Dictionary<uint, IndexMap>[MAPS_COUNT];
             _filesMap = new FileReader[MAPS_COUNT];
             _filesStatics = new FileReader[MAPS_COUNT];
@@ -273,8 +278,9 @@ namespace ClassicUO.Assets
             string staticLookup = FileManager.GetUOFilePath($"fe-stadifi{map}.mul");
             string staticData = FileManager.GetUOFilePath($"fe-stadif{map}.mul");
 
-            if (File.Exists(mapIndex) || File.Exists(mapData) || File.Exists(staticIndex) ||
-                File.Exists(staticLookup) || File.Exists(staticData))
+            bool frostAndEmberFiles = File.Exists(mapIndex) || File.Exists(mapData) || File.Exists(staticIndex) ||
+                File.Exists(staticLookup) || File.Exists(staticData);
+            if (frostAndEmberFiles)
             {
                 if (!File.Exists(mapIndex) || !File.Exists(mapData) || !File.Exists(staticIndex) ||
                     !File.Exists(staticLookup) || !File.Exists(staticData))
@@ -302,6 +308,11 @@ namespace ClassicUO.Assets
             _staDifl[map] = new UOFileMul(staticIndex);
             _staDifi[map] = new UOFileMul(staticLookup);
             _staDif[map] = new UOFileMul(staticData);
+
+            if (map == FrostAndEmberMapIndex)
+            {
+                _hasFrostAndEmberMapFiles = frostAndEmberFiles && _filesMap[map]?.Length > 0;
+            }
         }
 
         protected static int GetMapCount((int index, int width, int height)[] defs)
@@ -581,6 +592,7 @@ namespace ClassicUO.Assets
 
         public unsafe bool ApplyPatches(ref StackDataReader reader)
         {
+            HasAppliedFrostAndEmberMapPatch = false;
             bool result = false;
             for (int i = 0; i < MAPS_COUNT; i++)
             {
@@ -638,15 +650,24 @@ namespace ClassicUO.Assets
 
                 MapPatchCount[i] = mapPatchesCount;
                 StaticPatchCount[i] = staticPatchesCount;
-                result |= ApplyMapPatches(i);
+                (int landBlocks, int staticBlocks) = ApplyMapPatches(i);
+                result |= landBlocks > 0 || staticBlocks > 0;
+
+                if (i == FrostAndEmberMapIndex && _hasFrostAndEmberMapFiles)
+                {
+                    HasAppliedFrostAndEmberMapPatch =
+                        landBlocks > 0 && landBlocks == mapPatchesCount &&
+                        staticBlocks > 0 && staticBlocks == staticPatchesCount;
+                }
             }
 
             return result;
         }
 
-        private unsafe bool ApplyMapPatches(int i)
+        private unsafe (int LandBlocks, int StaticBlocks) ApplyMapPatches(int i)
         {
-            bool result = false;
+            int landBlocks = 0;
+            int staticBlocks = 0;
             int mapPatchesCount = MapPatchCount[i];
             int staticPatchesCount = StaticPatchCount[i];
             IndexMap[] blocks = BlockData[i];
@@ -664,7 +685,7 @@ namespace ClassicUO.Assets
                         (_unpatchedBlocks[i] ??= new Dictionary<uint, IndexMap>()).TryAdd(blockIndex, blocks[blockIndex]);
                         blocks[blockIndex].MapFile = landData;
                         blocks[blockIndex].MapAddress = (ulong)j * (ulong)sizeof(MapBlock);
-                        result = true;
+                        landBlocks++;
                     }
                 }
             }
@@ -699,11 +720,11 @@ namespace ClassicUO.Assets
                     blocks[blockIndex].StaticFile = staticCount > 0 ? staticData : blocks[blockIndex].StaticFile;
                     blocks[blockIndex].StaticAddress = staticCount > 0 ? entry.Position : 0;
                     blocks[blockIndex].StaticCount = staticCount;
-                    result = true;
+                    staticBlocks++;
                 }
             }
 
-            return result;
+            return (landBlocks, staticBlocks);
         }
 
         public void SanitizeMapIndex(ref int map)

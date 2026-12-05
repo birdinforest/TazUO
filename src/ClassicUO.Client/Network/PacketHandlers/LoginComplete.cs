@@ -21,6 +21,7 @@ internal static class LoginComplete
             LoginScene.Instance?.Dispose();
             LoginGump.Instance?.Dispose();
 
+            AsyncNetClient.Socket.SendFrostAndEmberMapReady(Client.Game.UO.FileManager);
             DragonFlightPacket.Send(Game.WorldModels.DragonFlightCommand.Subscribe);
 
             GameActions.RequestMobileStatus(world, world.Player);

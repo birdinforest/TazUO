@@ -6,5 +6,6 @@ public enum EnhancedPacketType : ushort
     EnableEnhancedPacket,
     TazUO_Identifier,
     DisableFeatures,
-    DragonFlight
+    DragonFlight,
+    FrostAndEmberMapReady = 6
 }

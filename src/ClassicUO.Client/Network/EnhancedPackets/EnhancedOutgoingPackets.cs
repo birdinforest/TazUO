@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using ClassicUO.Assets;
 using ClassicUO.IO;
+using ClassicUO.Utility.Logging;
 
 namespace ClassicUO.Network;
 
@@ -46,6 +48,29 @@ internal static class EnhancedOutgoingPackets
 
         socket.Send(writer.BufferWritten, true);
         writer.Dispose();
+    }
+
+    public static void SendFrostAndEmberMapReady(this AsyncNetClient socket, UOFileManager files)
+    {
+        if (!EnhancedPacketHandler.Enabled || !files.Maps.HasAppliedFrostAndEmberMapPatch ||
+            !files.HasAppliedFrostAndEmberTileData)
+        {
+            return;
+        }
+
+        const ushort capabilityVersion = 1;
+        var writer = Extensions.GetWriter(EnhancedPacketType.FrostAndEmberMapReady);
+        try
+        {
+            writer.WriteUInt16BE(capabilityVersion);
+            writer.FinalLength();
+            socket.Send(writer.BufferWritten, true);
+            Log.Info("Reported Frost and Ember map readiness.");
+        }
+        finally
+        {
+            writer.Dispose();
+        }
     }
 
     public static void SendEnhancedPacket(this AsyncNetClient socket)
