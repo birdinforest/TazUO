@@ -63,6 +63,9 @@ def prepare_target(review: Path, graphic: str, world_enabled: bool):
     if manifest["frameCount"] != len(manifest["frames"]):
         raise ValueError(f"Frame count mismatch in {manifest_path}")
     runtime_graphic = graphic_text(manifest.get("runtimeGraphic", graphic))
+    preferred_density = manifest.get("preferredDensity", 2)
+    if preferred_density not in (2, 4):
+        raise ValueError(f"Unsupported preferred density: {preferred_density}")
     rows = []
     files = []
     seen = set()
@@ -76,10 +79,15 @@ def prepare_target(review: Path, graphic: str, world_enabled: bool):
         row = {"group": group, "direction": direction, "frame": number}
         for density in (2, 4):
             variant = frame[f"{density}x"]
-            expected_size = [frame["width"] * density, frame["height"] * density]
-            expected_center = [frame["centerX"] * density, frame["centerY"] * density]
-            if variant["size"] != expected_size or variant["center"] != expected_center:
-                raise ValueError(f"Size or anchor mismatch: {graphic} {key} at {density}x")
+            expected_size = variant["size"]
+            expected_center = variant["center"]
+            if (len(expected_size) != 2 or len(expected_center) != 2 or
+                    any(not isinstance(value, int) for value in expected_size + expected_center) or
+                    any(value <= 0 or value > 4094 for value in expected_size)):
+                raise ValueError(f"Invalid size or anchor: {graphic} {key} at {density}x")
+            if density == 2 and (expected_size != [frame["width"] * 2, frame["height"] * 2] or
+                                 expected_center != [frame["centerX"] * 2, frame["centerY"] * 2]):
+                raise ValueError(f"2x source geometry mismatch: {graphic} {key}")
             path = Path(variant["file"])
             if path.is_absolute() or ".." in path.parts or path.name != basename or \
                     path.parts[0] != f"frames-{density}x":
@@ -98,6 +106,7 @@ def prepare_target(review: Path, graphic: str, world_enabled: bool):
         rows.append(row)
     target = {"graphic": graphic, "runtimeGraphic": runtime_graphic,
               "assetVersion": manifest["assetVersion"],
+              "preferredDensity": preferred_density,
               "sourceManifestSha256": hashlib.sha256(raw).hexdigest(),
               "worldEnabled": world_enabled, "frameCount": len(rows), "frames": rows}
     return target, files

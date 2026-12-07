@@ -1,0 +1,27 @@
+{
+  "graphic": "0005",
+  "version": "orthographic-v2",
+  "front": "../0005-front-v2/front-spec.json",
+  "axes": { "x": "span, toward right arm", "y": "height above support", "z": "front (+) to back (-)" },
+  "dimensionsM": { "halfSpan": 0.520, "height": 1.512, "depth": 0.219, "matingPlaneX": 0 },
+  "placement": { "pivot": [0, 0, 0], "yawDeg": 90, "heightZ": 12 },
+  "sideAndPlan": {
+    "assumption": "Symmetric dressed-stone depth, carried over from the 0002–0004 stonework dimensions. Both face planes are flat; lofted chamfers cut the exposed edges. The ring is open through Z.",
+    "highBevelM": 0.012,
+    "lowBevelM": 0.008,
+    "soleSpanM": 0.116,
+    "soleDepthM": 0.195,
+    "crownAtM": [0, 1.512, 0]
+  },
+  "reference": {
+    "sprite": "../0005-hd-first-v1/source-reference.png",
+    "sizePx": [44, 89], "bboxPx": [0, 1, 24, 73], "worldAnchorPx": [22, 67],
+    "fittedMatingFootPx": [5, 70],
+    "fittedProjectionPerM": { "span": [34, 25], "depth": [-35, 20], "height": [0, -45] },
+    "note": "Approximate screen axes fitted to the visible base, source inclination and sprite scale. The original paint perspective and exact cropping cannot be recovered uniquely."
+  },
+  "material": {
+    "family": "stone", "maps": "albedo, normal, ORM", "resolution": {"high": 1024, "low": 256},
+    "condition": ["new", "aged"], "hue": "Stone albedo luminance and base color only"
+  }
+}

@@ -268,7 +268,7 @@ function staggerInteriorStairJoints(part, m, stairFaces) {
   }
 }
 
-function completeJoinery({ data, structure, roof, materials: m }) {
+function completeJoinery({ data, structure, roof, materials: m }, saveAlternate) {
   const originalLayout = roofLayout(data);
   const originalEaves = topsAtRoof(roof, originalLayout);
   const upper = data.instances.filter(p => p.z === 25 && data.graphics[p.graphic].kind.startsWith('timber'));
@@ -297,7 +297,10 @@ function completeJoinery({ data, structure, roof, materials: m }) {
       && x === rightX && data.graphics[graphic].axis === 'x'
       && Math.abs(part.position.z + half - walls.north) < .001;
     // The north return repeats above the plinth; its buried copy protrudes into the front elevation.
-    if (kind === 'gable-fill' || overlappingFrontReturn) part.clear();
+    if (kind === 'gable-fill' || overlappingFrontReturn) {
+      saveAlternate?.(part);
+      part.clear();
+    }
     if (kind === 'footing' && floors.has(`${x}/${y}/${z + 5}`)) {
       // Legacy statics have stone tops and floorboards at the very same height.
       for (const stone of part.children) {
@@ -327,7 +330,10 @@ function completeJoinery({ data, structure, roof, materials: m }) {
   const eaveHeight = (originalEaves(originalLayout.north) + originalEaves(originalLayout.south)) / 2;
   const eaves = z => ridgeHeight - Math.abs(z - axis) / halfSpan * (ridgeHeight - eaveHeight);
   roof.userData.frontAxis = axis;
-  for (const part of roof.children) part.clear();
+  for (const part of roof.children) {
+    saveAlternate?.(part);
+    part.clear();
+  }
   mirrorEntranceElevation(structure, rightX, axisY, m);
   finishWallTops(structure, data, m);
   closeRoof(structure, roof, layout, eaves, walls, m);
@@ -359,11 +365,11 @@ function completeJoinery({ data, structure, roof, materials: m }) {
   }
 }
 
-export function buildPbrBuilding(data, materials, furnish) {
+export function buildPbrBuilding(data, materials, furnish, { assemble, saveAlternate } = {}) {
   const prepare = layout => {
-    completeJoinery(layout);
+    completeJoinery(layout, saveAlternate);
     return furnish?.(layout);
   };
-  const building = buildMapModel(data, materials, { prepare, mapGeometry: updateBakedGeometry, wallTiles: true });
+  const building = buildMapModel(data, materials, { prepare, mapGeometry: updateBakedGeometry, wallTiles: true, assemble });
   return { ...building, frontAxis: building.source[1].userData.frontAxis };
 }

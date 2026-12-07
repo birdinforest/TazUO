@@ -3,43 +3,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildPbrBuilding } from './pbr-building.mjs';
 import { referenceCamera, referenceViews } from './reference-camera.mjs';
-import { furnishHouse, layerNames, interiorTexturePath, loadInteriorTextures } from './interior-layout.mjs';
+import { furnishHouse, layerNames, loadInteriorTextures } from './interior-layout.mjs';
 
-const surfaceLabels = {
-  south: '南坡木瓦',
-  north: '北坡木瓦',
-  plaster: '灰泥墙',
-  oak: '橡木梁与窗框',
-  floor: '老木地板',
-  stone: '石基',
-  quoin: '墙角砂岩',
-  stair: '原色石阶',
-  'stair-hue': '染色石阶',
-  glass: '浅蓝窗玻璃',
-};
+import { surfaceLabels, interiorLabels, texturePath, loadPbrMaterials } from './map-pbr-materials.mjs';
+
 const scanSize = matchMedia('(max-width: 760px)').matches ? 1024 : 2048;
-const interiorSurfaces = {
-  plaster: 'lime-render', oak: 'joinery', floor: 'old-planks', stair: 'granite', 'stair-hue': 'granite',
-};
-const scanGroups = { stone: 'stone', quoin: 'quoin' };
-const specular = { oak: .24, floor: .28, plaster: .28, quoin: .34, stair: .39, 'stair-hue': .39 };
-const interiorLabels = {
-  'blue-rug': '蓝地毯', 'red-rug': '红地毯', brocade: '床罩暗纹',
-  'woven-linen': '亚麻与椅面', 'cast-metal': '铸铜与铁件', 'hide-paper': '书皮与纸页',
-};
-const scanScale = {
-  plaster: [1.73, 1.73], oak: [.30, 1.61], floor: [.46, 3.15],
-  stone: [.88, .88], stair: [.76, .76], 'stair-hue': [.76, .76], quoin: [.71, .71],
-};
-function texturePath(key, role) {
-  const root = './assets/map-building';
-  if (interiorLabels[key]) return interiorTexturePath(key, role, scanSize);
-  const surface = interiorSurfaces[key];
-  if (surface) return interiorTexturePath(surface, role, scanSize);
-  const scan = scanGroups[key];
-  if (!scan) return `${root}/pbr/${key}-${role}.png`;
-  return `${root}/pbr-scans/${scanSize / 1024}k/${role === 'color' ? key : scan}-${role}.webp`;
-}
 const selectedMaterial = document.querySelector('#material');
 const channelButtons = [...document.querySelectorAll('[data-channel]')];
 const texturePreview = document.querySelector('#texture');
@@ -54,7 +22,7 @@ function updatePreview() {
     orm: 'R 遮蔽 · G 粗糙度 · B 金属度',
   }[channel];
   const key = selectedMaterial.value;
-  texturePreview.src = texturePath(key, channel);
+  texturePreview.src = texturePath(key, channel, scanSize);
   texturePreview.alt = `${label} ${description}`;
   textureCaption.textContent = description;
   for (const button of channelButtons) {
@@ -73,62 +41,6 @@ for (const button of channelButtons) {
   });
 }
 updatePreview();
-
-async function loadPbrMaterials(anisotropy) {
-  const loader = new THREE.TextureLoader();
-  const textures = new Map();
-  function load(key, role) {
-    const path = texturePath(key, role);
-    if (!textures.has(path)) textures.set(path, loader.loadAsync(path));
-    return textures.get(path);
-  }
-  const pairs = await Promise.all(Object.keys(surfaceLabels).map(async key => {
-    const [color, normal, orm] = await Promise.all(['color', 'normal', 'orm'].map(role => load(key, role)));
-    color.colorSpace = THREE.SRGBColorSpace;
-    const uvGroup = key === 'glass' ? 'authored' : key === 'south' || key === 'north' ? 'shingle'
-      : key === 'oak' || key === 'floor' ? 'wood' : 'mineral';
-    for (const texture of [color, normal, orm]) {
-      if (uvGroup !== 'authored') texture.wrapS = THREE.RepeatWrapping;
-      if (uvGroup === 'wood' || uvGroup === 'mineral') texture.wrapT = THREE.RepeatWrapping;
-      texture.anisotropy = Math.min(16, anisotropy);
-    }
-    const maps = { name: `Skara HD ${key}`, map: color, normalMap: normal,
-      aoMap: orm, roughnessMap: orm, metalnessMap: orm, aoMapIntensity: .81, metalness: 0 };
-    const material = key === 'glass'
-      ? new THREE.MeshPhysicalMaterial({ ...maps, clearcoat: .25, clearcoatRoughness: .37,
-        transparent: true, opacity: .84, depthWrite: false, side: THREE.DoubleSide,
-        emissive: '#95c6d0', emissiveMap: color, emissiveIntensity: .095 })
-      : new THREE.MeshPhysicalMaterial({ ...maps, specularIntensity: specular[key] ?? .5 });
-    material.userData.uvGroup = uvGroup;
-    if (key === 'glass') material.userData.wear = 'glass';
-    if (scanScale[key]) material.userData.uvSize = scanScale[key];
-    if (key === 'oak') material.color.set('#644739');
-    if (key === 'stair-hue') material.color.set('#acb0a4');
-    if (key === 'plaster') {
-      material.normalScale.setScalar(.96);
-      material.color.setRGB(1.13, 1.12, 1.10);
-    }
-    if (key === 'oak') material.normalScale.setScalar(1.28);
-    if (key === 'floor') material.normalScale.setScalar(.74);
-    // A continuous lime facade should cast from the finished surface, not the internal bay edges.
-    if (key === 'plaster') material.shadowSide = THREE.FrontSide;
-    return [key, material];
-  }));
-  const materials = Object.fromEntries(pairs);
-  materials.iron = new THREE.MeshStandardMaterial({
-    name: 'Forged iron door hardware', color: '#3f3730', metalness: .70, roughness: .82,
-    userData: { wear: 'metal' },
-  });
-  for (const key of ['oak', 'floor', 'stone', 'south', 'north']) {
-    materials[`${key}Tones`] = [materials[key], ...(key === 'floor' ? [.80, .91, 1.10] : [.87, .96, 1.07]).map((tone, index) => {
-      const material = materials[key].clone();
-      material.name = `Skara HD ${key} variant ${index + 1}`;
-      material.color.multiplyScalar(tone);
-      return material;
-    })];
-  }
-  return materials;
-}
 
 const stage = document.querySelector('#stage');
 const referenceFloor = new URLSearchParams(location.search).get('reference');
@@ -161,7 +73,7 @@ try {
       if (!response.ok) throw new Error(`Map payload HTTP ${response.status}`);
       return response.json();
     }),
-    loadPbrMaterials(renderer.capabilities.getMaxAnisotropy()),
+    loadPbrMaterials(renderer.capabilities.getMaxAnisotropy(), scanSize),
     loadInteriorTextures(renderer.capabilities.getMaxAnisotropy(), scanSize),
   ]);
   const { model, frontAxis, parts } = buildPbrBuilding(data, materials, setup => furnishHouse(setup, interiorTextures));

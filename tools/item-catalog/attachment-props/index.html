@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三件高清附件 · 三维模型</title>
+<link rel="stylesheet" href="../../house-3d/style.css">
+<style>
+main{max-width:1100px;margin:auto}
+nav, .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+.controls label{display:inline-flex;gap:6px;align-items:center}
+#comparison img{width:100%;display:block}
+#stage{position:relative;inset:auto;width:auto;height:clamp(315px,54vh,560px);overflow:hidden;border:1px solid #51564e}
+.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin-top:20px}
+.details img{width:100%;display:block}
+</style>
+<script type="importmap">{"imports":{"three":"../../house-3d/node_modules/three/build/three.module.js","three/addons/":"../../house-3d/node_modules/three/examples/jsm/"}}</script>
+<main>
+<h1>三件高清附件 · 三维模型</h1>
+<nav><label>物品 <select id="item"></select></label><a href="#live">旋转与试染</a><a id="reference">附件 PNG</a><a href="../../../art/item/attachment-props-v1/manifest.json">模型清单</a></nav>
+<a id="comparison"><img alt="附件、陈旧高模和崭新高模并排对照"></a>
+<section id="live">
+<h2>Three.js 模型</h2>
+<div class="controls">
+<label>细节 <select id="lod"><option value="high">高模</option><option value="low">低模</option></select></label>
+<label>表面 <select id="state"><option value="aged">陈旧</option><option value="new">崭新</option></select></label>
+<label>Hue <input id="color" type="color" value="#5279aa"></label>
+<label><input id="dye" type="checkbox">应用试染</label>
+<button id="download" disabled>下载 GLB</button>
+</div>
+<div id="stage"></div>
+<p role="status" id="status"></p>
+</section>
+<div class="details"><a id="bare"><img alt="素模等距回投"></a><a id="views"><img alt="正侧顶底四视图"></a></div>
+</main>
+<script type="module">if(!new URLSearchParams(location.search).has('render'))import('./preview.mjs');</script>
+</html>

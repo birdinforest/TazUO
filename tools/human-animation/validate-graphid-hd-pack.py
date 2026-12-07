@@ -28,6 +28,7 @@ def validate(pack: Path, reference: Path | None = None):
         assert runtime_graphic not in seen_runtime_graphics
         seen_runtime_graphics.add(runtime_graphic)
         assert target["frameCount"] == len(target["frames"])
+        assert target.get("preferredDensity", 2) in (2, 4)
         for frame in target["frames"]:
             key = (runtime_graphic, frame["group"], frame["direction"], frame["frame"])
             assert key not in seen_keys, key
@@ -43,9 +44,8 @@ def validate(pack: Path, reference: Path | None = None):
                 assert relative.name == expected_name
                 assert relative not in listed_files
                 listed_files.add(relative)
-                if density == 4:
-                    for field in ("width", "height", "centerX", "centerY"):
-                        assert variant[field] == frame[field] * 2
+                assert 0 < variant["width"] <= 4094
+                assert 0 < variant["height"] <= 4094
                 path = pack / relative
                 with Image.open(path) as image:
                     assert image.mode == "RGBA"

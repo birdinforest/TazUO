@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Skara · 第二批物品</title>
+  <link rel="stylesheet" href="../../house-3d/style.css">
+  <style>
+    .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    .controls label { display: grid; gap: 5px; }
+    select, input[type=color] { min-height: 35px; }
+    details { margin-bottom: 12px; }
+    #stage { position: relative; inset: auto; width: auto; height: clamp(340px, 65vh, 800px); border: 1px solid #4b5551; border-radius: 7px; overflow: hidden; }
+    #stage canvas { display: block; touch-action: none; }
+    #status { color: var(--muted); min-height: 1.4em; }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"../../house-3d/node_modules/three/build/three.module.js","three/addons/":"../../house-3d/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span>TazUO</span><span>Skara</span></div>
+    <a href="../first-five/">查看首批</a>
+  </header>
+  <main>
+    <h1>第二批物品模型</h1>
+    <div class="controls">
+      <label>Graphic <select id="graphic" disabled></select></label>
+      <label>模型 <select id="lod"><option value="high">高模</option><option value="low">低模</option></select></label>
+      <label>磨损 <select id="condition"><option value="new">崭新</option><option value="aged">陈旧</option></select></label>
+      <label>Hue 范围 <select id="family"><option value="">原色</option><option value="wood">木料</option><option value="stone">砌体</option><option value="metal">金属</option><option value="glass">玻璃</option></select></label>
+      <label>Hue 颜色 <input id="color" type="color" value="#7096bf"></label>
+      <button id="export" class="export" type="button" disabled>导出当前 GLB</button>
+    </div>
+    <details>
+      <summary>按 UO Hue 编号取色</summary>
+      <div class="controls">
+        <label>本机色表 <input id="hue-file" type="file" accept=".mul"></label>
+        <label>Hue 编号 <input id="hue-id" type="text" placeholder="2915"></label>
+        <button id="hue-apply" type="button" class="export">取色</button>
+      </div>
+    </details>
+    <div id="stage"></div>
+    <p role="status" id="status">正在载入模型…</p>
+  </main>
+  <script type="module" src="./preview.mjs"></script>
+</body>
+</html>

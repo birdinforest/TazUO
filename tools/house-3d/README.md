@@ -207,3 +207,19 @@ G 层陈列架使用淡蓝透明钟形罩，带卷边和窄反光。细长青蓝
 入口木门使用不等宽门板、深色拼缝底板、收尖的锻铁铰链及凸起环形拉手。门边使用六道交错砂岩砖，室外石阶保留踏步尺寸，重点加深踏口的旧崩边。两层复拍沿用相同机位、比例和灯位。三栏依次为原图、上一版和本次细化。
 
 [墙体与入口原比例细节](output/skara-wall-entrance-close-comparison.png) · [G 层](output/skara-wall-entrance-comparison-ground.png) · [第 1 层](output/skara-wall-entrance-comparison-upper.png) · [新版 GLB](output/skara-wall-entrance-details.glb) · [上一版源码与素材](output/skara-display-sign-brazier-source.tar.gz)
+
+### Skara 房屋构件库
+
+在本目录运行 `npm run preview`，打开 [构件库](http://127.0.0.1:4175/catalog.html)。先选楼层或类别，再选构件。选中单件后，预览和「导出当前 GLB」会以该件的挂点为原点，并内嵌使用的 PBR 贴图。选择「全部 / 重组整屋」可导出按清单恢复位置的整屋。
+
+本地制作包在 `output/skara-modular-v1/`，包括 `house.glb`、`alternates.glb`、`manifest.json` 和 `checksums.json`。GLB 中每件的节点名是清单的 `id`。地图件还记录了 Graphic、坐标、Hue 和朝向。家具位置来自项目的室内布局记录。挂点使用米，Three.js 的 X、Y、Z 分别对应地图 X、高度、地图 Y。单件网格已包含建模时使用的尺寸及朝向，按清单的 `position` 平移即可复原。当前整屋的长地板逐板保留，屋面单元按所覆盖的地图格收纳瓦片。屋脊、山墙和檐口的连续结构作为独立拼装件。备用地图构件可单独导出，拼装时跳过 `placed: false` 的条目。
+
+导出时先在「全部 / 重组整屋」保存 `house.glb`，然后在「备用地图构件」下保存 `alternates.glb`，再导出同一页面的 `manifest.json`。在本目录运行 `python3 validate-component-pack.py output/skara-modular-v1 --seal` 登记校验值。验证已有包时省略 `--seal`。此包用于 Three.js 制作预览，旧整屋 GLB 和客户端运行时资源继续使用各自的既有路径。
+
+### 奇幻风格与 Hue
+
+[奇幻构件库](http://127.0.0.1:4175/catalog.html)以样屋的暖色瓦片、深木料、浅灰泥与青蓝玻璃作为配色参考。屋瓦厚度、橡木木构、拱窗楔形石与石阶踏口使用新版几何，沿用现有的构件挂点和地图摆放。点击[查看保留版](http://127.0.0.1:4175/catalog.html?style=classic)可以打开此前的模型。
+
+先选择 Hue 的材质类别，再选择颜色。底色图转换成保留亮度细节的染色底图，几何与法线、粗糙度和遮蔽贴图继续参与光照。选择「原材质」可恢复。使用自己的 `hues.mul` 时，在本机选取文件，输入十进制或十六进制 Hue 编号。3D 材质取该色阶的亮中调作为染色颜色，色表文件不上传。
+
+「导出当前 GLB」会保存当前染色后的底色和 PBR 材质。奇幻原色制作包位于 `output/skara-fantasy-v1/`。导出或重新校验时，使用上一节的流程，把目录参数改为 `output/skara-fantasy-v1`。需打包原色版时，导出前先将染色范围选为「原材质」。

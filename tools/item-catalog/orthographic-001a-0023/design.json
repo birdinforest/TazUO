@@ -1,0 +1,17 @@
+{
+  "version": "orthographic-v2", "tileM": 1.16, "heightM": 2.52, "zUnitM": 0.126,
+  "courseHeightsM": [0.302, 0.386, 0.346, 0.383, 0.349, 0.361, 0.393],
+  "windowM": {"bottom": 1.034, "top": 1.766, "halfWidth": 0.228, "jamb": 0.122},
+  "items": {
+    "001A": {"label":"错缝转角石墙","axes":["x","z"],"corner":true,"depth":0.284,"stone":[119,115,101],"wear":1.08},
+    "001B": {"label":"平石墙 · 地图 Y","axes":["z"],"depth":0.277,"stone":[109,105,91],"wear":0.88},
+    "001C": {"label":"平石墙 · 地图 X","axes":["x"],"depth":0.282,"stone":[125,120,105],"wear":1.00},
+    "001D": {"label":"独立石柱","axes":[],"pier":true,"depth":0.316,"stone":[120,117,104],"wear":1.15},
+    "001E": {"label":"远端木柱石墙 · 地图 X","axes":["x"],"end":-1,"depth":0.280,"stone":[124,118,101],"oak":[113,80,59],"wear":1.02},
+    "001F": {"label":"远端木柱石墙 · 地图 Y","axes":["z"],"end":-1,"depth":0.268,"stone":[111,107,91],"oak":[112,78,56],"wear":0.91},
+    "0020": {"label":"近端木柱石墙 · 地图 Y","axes":["z"],"end":1,"depth":0.281,"stone":[111,108,94],"oak":[114,77,57],"wear":1.04},
+    "0021": {"label":"近端木柱石墙 · 地图 X","axes":["x"],"end":1,"depth":0.282,"stone":[124,120,104],"oak":[118,83,61],"wear":1.08},
+    "0022": {"label":"矩形贯通石窗 · 地图 X","axes":["x"],"window":true,"depth":0.302,"stone":[125,121,104],"dressing":[161,157,139],"wear":1.11},
+    "0023": {"label":"矩形贯通石窗 · 地图 Y","axes":["z"],"window":true,"depth":0.286,"stone":[109,106,92],"dressing":[153,149,130],"wear":0.97}
+  }
+}
