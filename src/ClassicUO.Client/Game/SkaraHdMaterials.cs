@@ -16,8 +16,8 @@ namespace ClassicUO.Game;
 internal sealed partial class SkaraHdMaterials : IDisposable
 {
     private const int Scale = 4;
-    internal const int DefaultAtlasPageSize = 2048;
-    private const int LargeAtlasPageSize = 4096;
+    internal const int DefaultAtlasPageSize = 4096;
+    private const int SmallAtlasPageSize = 2048;
     private const int DefaultTilePixels = 176;
     private const int Period = 4;
     private const string Folder = "Data/WorldMaterials/SkaraHD";
@@ -64,9 +64,9 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal static readonly string[] AtlasPageSizeLabels = ["2048 × 2048", "4096 × 4096"];
 
-    internal static int AtlasPageSizeIndex(int size) => size == LargeAtlasPageSize ? 1 : 0;
+    internal static int AtlasPageSizeIndex(int size) => size == DefaultAtlasPageSize ? 1 : 0;
 
-    internal static int AtlasPageSizeForIndex(int index) => index == 1 ? LargeAtlasPageSize : DefaultAtlasPageSize;
+    internal static int AtlasPageSizeForIndex(int index) => index == 1 ? DefaultAtlasPageSize : SmallAtlasPageSize;
 
     private static readonly int[] LandResolutions = [44, 88, 176, 252];
     internal static readonly string[] LandResolutionLabels = ["44 × 44", "88 × 88", "176 × 176", "252 × 252"];
@@ -113,11 +113,11 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         {
             // The rotated Skara exhibit also retains page textures and their UVs.
             // Keep the selected size for this world scene so those references stay valid.
-            _atlasPageSize = DefaultAtlasPageSize;
-            if (profile.WorldHdAtlasPageSize == LargeAtlasPageSize)
+            _atlasPageSize = SmallAtlasPageSize;
+            if (profile.WorldHdAtlasPageSize == DefaultAtlasPageSize)
             {
                 if (SupportsLargeAtlas())
-                    _atlasPageSize = LargeAtlasPageSize;
+                    _atlasPageSize = DefaultAtlasPageSize;
                 else
                     Log.Warn("HD world atlas: 4096 pages are unsupported on this device. Using 2048 pages.");
             }
@@ -390,7 +390,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
         ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
         atlas ??= new TextureAtlas(_batcher.GraphicsDevice, _atlasPageSize, _atlasPageSize, SurfaceFormat.Color,
-            _atlasPageSize == LargeAtlasPageSize ? CreateAtlasPage : null);
+            _atlasPageSize == DefaultAtlasPageSize ? CreateAtlasPage : null);
         var texture = atlas.AddSprite(padded, stride, paddedHeight, out var rect);
         if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
         if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
@@ -417,7 +417,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             return false;
 
         Marshal.GetDelegateForFunctionPointer<GetGlInteger>(getInteger)(maxTextureSize, out int size);
-        return size >= LargeAtlasPageSize;
+        return size >= DefaultAtlasPageSize;
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Winapi)]
@@ -425,8 +425,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     private Texture2D CreateAtlasPage()
     {
-        if (_atlasPageSize != LargeAtlasPageSize)
-            return new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+        if (_atlasPageSize != DefaultAtlasPageSize)
+            return new Texture2D(_batcher.GraphicsDevice, SmallAtlasPageSize, SmallAtlasPageSize);
 
         Texture2D albedo = null;
         Texture2D surface = null;
@@ -437,9 +437,9 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         FNALoggerEXT.LogError += OnAllocationError;
         try
         {
-            albedo = new Texture2D(_batcher.GraphicsDevice, LargeAtlasPageSize, LargeAtlasPageSize);
+            albedo = new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
             if (allocationError == null)
-                surface = new Texture2D(_batcher.GraphicsDevice, LargeAtlasPageSize, LargeAtlasPageSize);
+                surface = new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or
             NotSupportedException or OutOfMemoryException)
@@ -459,9 +459,9 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
         surface?.Dispose();
         albedo?.Dispose();
-        _atlasPageSize = DefaultAtlasPageSize;
+        _atlasPageSize = SmallAtlasPageSize;
         Log.Warn($"HD world atlas: unable to allocate 4096 colour and material pages. New pages will be 2048. {allocationError}");
-        return new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+        return new Texture2D(_batcher.GraphicsDevice, SmallAtlasPageSize, SmallAtlasPageSize);
 
         void OnAllocationError(string message)
         {
