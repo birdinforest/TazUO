@@ -8,6 +8,9 @@ namespace ClassicUO.Game;
 
 internal sealed partial class SkaraHdMaterials
 {
+    // Reserve large pages as a pair so a failed material allocation can fall
+    // back before the albedo page enters the atlas. Bind only when maps are used.
+    private readonly Dictionary<Texture2D, Texture2D> _reservedSurfacePages = new();
     private readonly Dictionary<Texture2D, Texture2D> _surfacePages = new();
     internal Texture2D GetSurfacePage(Texture2D albedo) => _surfacePages.GetValueOrDefault(albedo);
     private readonly Dictionary<(string, int), Color[]> _landSurfaceSwatches = new();
@@ -26,7 +29,8 @@ internal sealed partial class SkaraHdMaterials
     {
         if (!_surfacePages.TryGetValue(albedo, out var page))
         {
-            page = new Texture2D(_batcher.GraphicsDevice, albedo.Width, albedo.Height, false, SurfaceFormat.Color);
+            if (!_reservedSurfacePages.Remove(albedo, out page))
+                page = new Texture2D(_batcher.GraphicsDevice, albedo.Width, albedo.Height, false, SurfaceFormat.Color);
             _surfacePages.Add(albedo, page);
             _batcher.SetSurfaceMaps(albedo, page);
         }
@@ -47,6 +51,9 @@ internal sealed partial class SkaraHdMaterials
     private void ReleaseAtlasPage(Texture2D texture)
     {
         _batcher.SetTextureLinearSampling(texture, false);
+        if (_reservedSurfacePages.Remove(texture, out var reserved))
+            reserved.Dispose();
+
         if (_surfacePages.Remove(texture, out var maps))
         {
             _batcher.SetSurfaceMaps(texture, null);

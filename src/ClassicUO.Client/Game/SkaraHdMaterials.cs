@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using ClassicUO.Configuration;
 using ClassicUO.Game.GameObjects;
@@ -8,12 +9,15 @@ using ClassicUO.Renderer;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using SDL3;
 
 namespace ClassicUO.Game;
 
 internal sealed partial class SkaraHdMaterials : IDisposable
 {
     private const int Scale = 4;
+    internal const int DefaultAtlasPageSize = 2048;
+    private const int LargeAtlasPageSize = 4096;
     private const int DefaultTilePixels = 176;
     private const int Period = 4;
     private const string Folder = "Data/WorldMaterials/SkaraHD";
@@ -37,6 +41,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     internal bool DrawOriginal { get; set; }
     private readonly HashSet<Texture2D> _textures = new();
     private TextureAtlas _atlas;
+    private int _atlasPageSize;
     private UltimaBatcher2D _batcher;
     private Rectangle _bounds;
     private string _directory;
@@ -56,6 +61,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     }
 
     internal bool UsesLandLevels => Enabled && _landLevels != null;
+
+    internal static readonly string[] AtlasPageSizeLabels = ["2048 × 2048", "4096 × 4096"];
+
+    internal static int AtlasPageSizeIndex(int size) => size == LargeAtlasPageSize ? 1 : 0;
+
+    internal static int AtlasPageSizeForIndex(int index) => index == 1 ? LargeAtlasPageSize : DefaultAtlasPageSize;
 
     private static readonly int[] LandResolutions = [44, 88, 176, 252];
     internal static readonly string[] LandResolutionLabels = ["44 × 44", "88 × 88", "176 × 176", "252 × 252"];
@@ -98,6 +109,19 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     {
         if (enabled && !_loaded) Load();
         _batcher = batcher;
+        if (_atlasPageSize == 0)
+        {
+            // The rotated Skara exhibit also retains page textures and their UVs.
+            // Keep the selected size for this world scene so those references stay valid.
+            _atlasPageSize = DefaultAtlasPageSize;
+            if (profile.WorldHdAtlasPageSize == LargeAtlasPageSize)
+            {
+                if (SupportsLargeAtlas())
+                    _atlasPageSize = LargeAtlasPageSize;
+                else
+                    Log.Warn("HD world atlas: 4096 pages are unsupported on this device. Using 2048 pages.");
+            }
+        }
         _global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
         _map = map;
         _enabled = enabled && _tiles.Count > 0 && (_global || map == 0 && _bounds != Rectangle.Empty);
@@ -365,7 +389,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         }
 
         ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
-        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, 2048, 2048, SurfaceFormat.Color);
+        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, _atlasPageSize, _atlasPageSize, SurfaceFormat.Color,
+            _atlasPageSize == LargeAtlasPageSize ? CreateAtlasPage : null);
         var texture = atlas.AddSprite(padded, stride, paddedHeight, out var rect);
         if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
         if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
@@ -377,6 +402,72 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             HasFarVariant = far != null,
             HasSurfaceMaps = maps != null
         };
+    }
+
+    private static bool SupportsLargeAtlas()
+    {
+        // FNA does not expose the OpenGL limit through GraphicsAdapter.
+        // Other backends report allocation failure when a page is created.
+        if (SDL.SDL_GL_GetCurrentContext() == IntPtr.Zero)
+            return true;
+
+        const uint maxTextureSize = 0x0D33;
+        IntPtr getInteger = SDL.SDL_GL_GetProcAddress("glGetIntegerv");
+        if (getInteger == IntPtr.Zero)
+            return false;
+
+        Marshal.GetDelegateForFunctionPointer<GetGlInteger>(getInteger)(maxTextureSize, out int size);
+        return size >= LargeAtlasPageSize;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate void GetGlInteger(uint name, out int value);
+
+    private Texture2D CreateAtlasPage()
+    {
+        if (_atlasPageSize != LargeAtlasPageSize)
+            return new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+
+        Texture2D albedo = null;
+        Texture2D surface = null;
+        string allocationError = null;
+        int renderThread = Environment.CurrentManagedThreadId;
+        // Some FNA backends report failed native allocations through the logger
+        // and still return a managed Texture2D wrapper.
+        FNALoggerEXT.LogError += OnAllocationError;
+        try
+        {
+            albedo = new Texture2D(_batcher.GraphicsDevice, LargeAtlasPageSize, LargeAtlasPageSize);
+            if (allocationError == null)
+                surface = new Texture2D(_batcher.GraphicsDevice, LargeAtlasPageSize, LargeAtlasPageSize);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or
+            NotSupportedException or OutOfMemoryException)
+        {
+            allocationError = error.Message;
+        }
+        finally
+        {
+            FNALoggerEXT.LogError -= OnAllocationError;
+        }
+
+        if (allocationError == null)
+        {
+            _reservedSurfacePages.Add(albedo, surface);
+            return albedo;
+        }
+
+        surface?.Dispose();
+        albedo?.Dispose();
+        _atlasPageSize = DefaultAtlasPageSize;
+        Log.Warn($"HD world atlas: unable to allocate 4096 colour and material pages. New pages will be 2048. {allocationError}");
+        return new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+
+        void OnAllocationError(string message)
+        {
+            if (Environment.CurrentManagedThreadId == renderThread)
+                allocationError = message;
+        }
     }
 
     private static int[] FlatLandEdgeSamples(Color[] pixels, int width, int height)

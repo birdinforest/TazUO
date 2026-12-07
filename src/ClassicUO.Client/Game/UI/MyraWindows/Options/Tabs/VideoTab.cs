@@ -62,6 +62,9 @@ public static class VideoTab
         return OptionsUi.VisualContainer(
             new VisualContainerProps { LabelText = TazLang.Get("mog_videotab_gamewindow_rendererlabel") },
             Option.Checkbox(TazLang.Get("video_world_hd_assets", "HD world assets"), new Accessor<bool>(() => profile.WorldHdAssets)),
+            Option.ComboBox(TazLang.Get("video_world_hd_atlas_size", "HD atlas page size (re-enter world)"),
+                SkaraHdMaterials.AtlasPageSizeIndex(profile.WorldHdAtlasPageSize),
+                SkaraHdMaterials.AtlasPageSizeLabels, i => profile.WorldHdAtlasPageSize = SkaraHdMaterials.AtlasPageSizeForIndex(i)),
             Option.Checkbox(TazLang.Get("video_world_models", "3D world models"), new Accessor<bool>(() => profile.WorldModels3D)),
             OptionsUi.CheckBoxGroup(
                 new PropertyBinder(new Accessor<bool>(() => profile.SkaraCompareMaterials),

@@ -1289,6 +1289,10 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("video_world_hd_assets", "HD world assets"),
                 isChecked: profile.WorldHdAssets, valueChanged: b => profile.WorldHdAssets = b), true, page);
+            content.AddToRight(new ComboBoxWithLabel(World, TazLang.Get("video_world_hd_atlas_size", "HD atlas page size (re-enter world)"), 250,
+                ThemeSettings.COMBO_BOX_WIDTH, SkaraHdMaterials.AtlasPageSizeLabels,
+                SkaraHdMaterials.AtlasPageSizeIndex(profile.WorldHdAtlasPageSize),
+                (i, _) => profile.WorldHdAtlasPageSize = SkaraHdMaterials.AtlasPageSizeForIndex(i), autoSortComboboxItems: false), true, page);
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("video_world_models", "3D world models"),
                 isChecked: profile.WorldModels3D, valueChanged: b => profile.WorldModels3D = b), true, page);
             content.AddToRight(new CheckboxWithLabel(TazLang.Get("video_hd_comparison", "Original / HD comparison slider"),
