@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -66,9 +65,9 @@ internal sealed partial class SkaraHdMaterials
         if (_landSurfaceSwatches.TryGetValue((name, pixels), out var cached)) return cached;
         var swatch = _materials[name];
         int width = pixels * Period;
-        var normal = ReadChannel(swatch.Normal);
-        var roughness = ReadChannel(swatch.Roughness);
-        var ao = ReadChannel(swatch.Occlusion);
+        var normal = Read(swatch.Normal, width, width);
+        var roughness = Read(swatch.Roughness, width, width);
+        var ao = Read(swatch.Occlusion, width, width);
         float strength = name == "road" ? _roadRelief / 100f : 1f;
         byte roughDefault = Encode(MaterialRoughness(name));
         var packed = new Color[width * width];
@@ -81,32 +80,6 @@ internal sealed partial class SkaraHdMaterials
         }
         _landSurfaceSwatches.Add((name, pixels), packed);
         return packed;
-
-        Color[] ReadChannel(string file)
-        {
-            if (!SafeFileName(file)) return null;
-            string level = LevelFile(file, pixels);
-            if (File.Exists(Path.Combine(_directory, level)))
-                return Read(level, width, width);
-
-            int originalWidth = DefaultTilePixels * Period;
-            var original = Read(file, originalWidth, originalWidth);
-            if (original == null || width == originalWidth) return original;
-            var result = new Color[width * width];
-            for (int y = 0; y < width; y++)
-            for (int x = 0; x < width; x++)
-            {
-                float sx = (x + .5f) * originalWidth / width - .5f;
-                float sy = (y + .5f) * originalWidth / width - .5f;
-                int ix = (int)MathF.Floor(sx), iy = (int)MathF.Floor(sy);
-                int left = (ix + originalWidth) % originalWidth, right = (left + 1) % originalWidth;
-                int top = (iy + originalWidth) % originalWidth, bottom = (top + 1) % originalWidth;
-                result[y * width + x] = Color.Lerp(
-                    Color.Lerp(original[top * originalWidth + left], original[top * originalWidth + right], sx - ix),
-                    Color.Lerp(original[bottom * originalWidth + left], original[bottom * originalWidth + right], sx - ix), sy - iy);
-            }
-            return result;
-        }
     }
 
     private static Color[] DeriveLandSurface(Color[] albedo, int width, bool slope, float roughness)

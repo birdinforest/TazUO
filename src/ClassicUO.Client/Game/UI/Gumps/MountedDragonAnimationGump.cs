@@ -17,8 +17,7 @@ internal sealed class MountedDragonAnimationGump : Gump
         Add(new AlphaBlendControl(.88f) { Width = Width, Height = Height });
         Add(new Label("Mounted dragon 0x0249", true, 0x0481) { X = 10, Y = 8 });
         Add(new NiceButton(10, 32, 92, 24, ButtonAction.Activate, "Original") { ButtonParameter = 1 });
-        Add(new NiceButton(109, 32, 92, 24, ButtonAction.Activate, "2x HD") { ButtonParameter = 2 });
-        Add(new NiceButton(208, 32, 92, 24, ButtonAction.Activate, "4x HD")
+        Add(new NiceButton(109, 32, 92, 24, ButtonAction.Activate, "4x HD")
         {
             ButtonParameter = 4,
             IsEnabled = HdAnimationFrames.HasMounted4x
@@ -32,9 +31,9 @@ internal sealed class MountedDragonAnimationGump : Gump
 
     public override void OnButtonClick(int buttonID)
     {
-        if (buttonID is not (1 or 2 or 4))
+        if (buttonID is not (1 or 4))
             return;
-        HdAnimationFrames.MountedDensity = buttonID;
+        HdAnimationFrames.DrawOriginalMounted = buttonID == 1;
         if (buttonID > 1)
             HdAnimationFrames.Enabled = true;
         Refresh();
@@ -48,8 +47,7 @@ internal sealed class MountedDragonAnimationGump : Gump
 
     private void Refresh()
     {
-        string selected = HdAnimationFrames.MountedDensity == 1
-            ? "Original" : $"{HdAnimationFrames.MountedDensity}x HD";
+        string selected = HdAnimationFrames.DrawOriginalMounted ? "Original" : "4x HD";
         string rendering = HdAnimationFrames.ActiveMountedDensity switch
         {
             0 => "Waiting for player to ride 0x0249",

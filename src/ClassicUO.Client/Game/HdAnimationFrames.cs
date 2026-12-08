@@ -11,22 +11,23 @@ using Microsoft.Xna.Framework.Graphics;
 namespace ClassicUO.Game;
 
 /// <summary>
-/// Optional, source-registered 2x/4x animation packs. Frames are uploaded only
-/// when first encountered; missing or invalid files leave the MUL path intact.
+/// Optional, source-registered 4x animation frames. Each PNG is uploaded on first use.
+/// Missing or invalid files leave the original animation path intact.
 /// </summary>
 internal static class HdAnimationFrames
 {
     private readonly record struct FrameMeta(string Path, int CenterX, int CenterY, int Width, int Height);
+    private readonly record struct AtlasRegion(Texture2D Texture, Rectangle UV);
 
+    private const int AtlasSize = 4096;
     private static readonly Dictionary<ulong, FrameMeta> _index = new();
-    private static readonly Dictionary<ulong, SpriteInfo> _cache = new();
-    private static readonly HashSet<ulong> _failed = new();
+    private static readonly Dictionary<string, AtlasRegion> _images = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> _failedImages = new(StringComparer.Ordinal);
+    private static readonly HashSet<ulong> _invalidFrames = new();
     private static readonly HashSet<ushort> _worldGraphics = new();
-    private static readonly Dictionary<ushort, int> _preferredDensities = new();
     private static readonly HashSet<Texture2D> _filteredTextures = new();
     private static TextureAtlas _atlas;
     private static bool _initialized;
-    private static int _standardFrameCount;
     private static long _lastDrawTime;
     private static long _lastDragonDrawTime;
     private static string _dragonVersion;
@@ -49,7 +50,8 @@ internal static class HdAnimationFrames
         }
     }
     internal const ushort MountedDragon = 0x0249;
-    internal static int MountedDensity { get; set; } = 2;
+    internal const int Density = 4;
+    internal static bool DrawOriginalMounted { get; set; }
     internal static int ActiveMountedDensity =>
         _lastMountedDraw != 0 && Environment.TickCount64 - _lastMountedDraw < 1000 ? _lastMountedDensity : 0;
     internal static bool HasMounted4x
@@ -60,7 +62,12 @@ internal static class HdAnimationFrames
     {
         get { Initialize(); return _mountedDragonVersion ?? "unversioned"; }
     }
-    internal static int LoadedFrameCount => _cache.Count;
+    internal static int PngDecodeCount { get; private set; }
+    internal static int AtlasUploadCount { get; private set; }
+    internal static int AtlasPageCount => _atlas?.TexturesCount ?? 0;
+    internal static long AtlasUploadedPixels { get; private set; }
+    internal static double AtlasOccupancy => AtlasPageCount == 0 ? 0 :
+        (double)AtlasUploadedPixels / ((long)AtlasPageCount * AtlasSize * AtlasSize);
     internal static string DragonVersion
     {
         get
@@ -93,7 +100,7 @@ internal static class HdAnimationFrames
         get
         {
             Initialize();
-            return _standardFrameCount;
+            return _index.Count;
         }
     }
 
@@ -101,12 +108,6 @@ internal static class HdAnimationFrames
     {
         Initialize();
         return graphic == 0x003D || _worldGraphics.Contains(graphic);
-    }
-
-    internal static int PreferredDensity(ushort graphic)
-    {
-        Initialize();
-        return _preferredDensities.TryGetValue(graphic, out int density) ? density : 2;
     }
 
     internal static void RecordMountedDraw(int density, byte group, byte direction, byte frame)
@@ -120,27 +121,47 @@ internal static class HdAnimationFrames
         Log.Info($"Mounted dragon 0x0249 {MountedDragonVersion} drawn at {density}x: group {group}, direction {direction}, frame {frame}");
     }
 
-    private static ulong Key(ushort id, byte action, byte direction, byte frame, int density) =>
-        ((ulong)density << 40) | ((ulong)id << 24) | ((ulong)action << 16) | ((ulong)direction << 8) | frame;
+    private static ulong Key(ushort id, byte action, byte direction, byte frame) =>
+        ((ulong)id << 24) | ((ulong)action << 16) | ((ulong)direction << 8) | frame;
 
     internal static bool TryGet(UltimaBatcher2D batcher, ushort id, byte action, byte direction,
-        byte frame, out SpriteInfo sprite, int density = 2)
+        byte frame, out SpriteInfo sprite)
     {
         sprite = default;
-        if (!Enabled || density == 1) return false;
+        if (!Enabled) return false;
         Initialize();
-        ulong key = Key(id, action, direction, frame, density);
-        if (!_index.TryGetValue(key, out FrameMeta meta) || _failed.Contains(key)) return false;
-        if (_cache.TryGetValue(key, out sprite)) return true;
+        ulong key = Key(id, action, direction, frame);
+        if (!_index.TryGetValue(key, out FrameMeta meta) || _invalidFrames.Contains(key))
+            return false;
 
+        if (!_images.TryGetValue(meta.Path, out AtlasRegion region) &&
+            (_failedImages.Contains(meta.Path) || !TryUploadImage(batcher, key, meta, out region)))
+            return false;
+        if (region.UV.Width != meta.Width || region.UV.Height != meta.Height)
+            return RejectFrameDimensions(key, meta);
+
+        sprite = new SpriteInfo
+        {
+            Texture = region.Texture,
+            UV = region.UV,
+            Center = new Point(meta.CenterX, meta.CenterY)
+        };
+        return true;
+    }
+
+    private static bool TryUploadImage(UltimaBatcher2D batcher, ulong key, FrameMeta meta, out AtlasRegion region)
+    {
+        region = default;
         try
         {
             using var input = File.OpenRead(meta.Path);
+            ++PngDecodeCount;
             Texture2D.TextureDataFromStreamEXT(input, out int width, out int height, out byte[] pixels);
-            const int atlasSize = 4096;
-            if (width != meta.Width || height != meta.Height || width <= 0 || height <= 0 ||
-                width > atlasSize - 2 || height > atlasSize - 2 || pixels.Length != width * height * 4)
-                throw new InvalidDataException("Unexpected HD frame dimensions");
+            if (width <= 0 || height <= 0 || width > AtlasSize - 2 || height > AtlasSize - 2 ||
+                pixels.Length != width * height * 4)
+                throw new InvalidDataException("Invalid HD animation PNG dimensions");
+            if (width != meta.Width || height != meta.Height)
+                return RejectFrameDimensions(key, meta);
 
             // The PNG contains straight RGBA. AlphaBlend and the hue shader
             // both expect premultiplied color when filtering the silhouette.
@@ -158,21 +179,30 @@ internal static class HdAnimationFrames
                         pixels[source], pixels[source + 1], pixels[source + 2], pixels[source + 3]).PackedValue;
                 }
             }
-            _atlas ??= new TextureAtlas(batcher.GraphicsDevice, atlasSize, atlasSize, SurfaceFormat.Color);
-            sprite.Texture = _atlas.AddSprite(packed, stride, height + 2, out Rectangle padded);
-            sprite.UV = new Rectangle(padded.X + 1, padded.Y + 1, width, height);
-            if (_filteredTextures.Add(sprite.Texture))
-                batcher.SetTextureLinearSampling(sprite.Texture, true);
-            sprite.Center = new Point(meta.CenterX, meta.CenterY);
-            _cache.Add(key, sprite);
+            _atlas ??= new TextureAtlas(batcher.GraphicsDevice, AtlasSize, AtlasSize, SurfaceFormat.Color);
+            Texture2D texture = _atlas.AddSprite(packed, stride, height + 2, out Rectangle padded);
+            ++AtlasUploadCount;
+            AtlasUploadedPixels += packed.Length;
+            if (_filteredTextures.Add(texture))
+                batcher.SetTextureLinearSampling(texture, true);
+
+            region = new AtlasRegion(texture, new Rectangle(padded.X + 1, padded.Y + 1, width, height));
+            _images.Add(meta.Path, region);
             return true;
         }
         catch (Exception ex)
         {
-            _failed.Add(key);
+            _failedImages.Add(meta.Path);
             Log.Warn($"HD animation frame {meta.Path}: {ex.Message}");
             return false;
         }
+    }
+
+    private static bool RejectFrameDimensions(ulong key, FrameMeta meta)
+    {
+        _invalidFrames.Add(key);
+        Log.Warn($"HD animation frame {meta.Path}: expected {meta.Width}x{meta.Height} for frame {key:X}");
+        return false;
     }
 
     private static void Initialize()
@@ -180,17 +210,7 @@ internal static class HdAnimationFrames
         if (_initialized) return;
         _initialized = true;
         string directory = Path.Combine(AppContext.BaseDirectory, "Data", "HDAnimations");
-        LoadManifest(Path.Combine(directory, "manifest.json"));
-        // The GraphID pack is an overlay. Its keys replace older label-based
-        // resources without changing the existing character/equipment pack.
         LoadManifest(Path.Combine(directory, "GraphID", "manifest.json"));
-        foreach (ulong key in _index.Keys)
-        {
-            int density = (int)(key >> 40);
-            ushort graphic = (ushort)(key >> 24);
-            if (density == 2) _standardFrameCount++;
-            if (density == 4 && graphic == MountedDragon) _mount4xFrames++;
-        }
     }
 
     private static void LoadManifest(string manifest)
@@ -201,18 +221,12 @@ internal static class HdAnimationFrames
             string directory = Path.GetDirectoryName(manifest);
             var entries = new Dictionary<ulong, FrameMeta>();
             var worldGraphics = new HashSet<ushort>();
-            var preferredDensities = new Dictionary<ushort, int>();
             string dragonVersion = null;
             string mountedVersion = null;
             using var json = JsonDocument.Parse(File.ReadAllText(manifest));
             foreach (JsonElement target in json.RootElement.GetProperty("targets").EnumerateArray())
             {
                 if (!TryGetRuntimeGraphic(target, out ushort id)) continue;
-                int preferredDensity = target.TryGetProperty("preferredDensity", out var preferred)
-                    ? preferred.GetInt32() : 2;
-                if (preferredDensity is not (2 or 4))
-                    throw new InvalidDataException($"Invalid preferred density for 0x{id:X4}");
-                preferredDensities[id] = preferredDensity;
                 if (target.TryGetProperty("worldEnabled", out var world) &&
                     world.ValueKind == JsonValueKind.True)
                     worldGraphics.Add(id);
@@ -231,22 +245,17 @@ internal static class HdAnimationFrames
                     byte action = frame.GetProperty("group").GetByte();
                     byte direction = frame.GetProperty("direction").GetByte();
                     byte number = frame.GetProperty("frame").GetByte();
-                    if (!TryReadFrame(frame, directory, out FrameMeta standard))
-                        throw new InvalidDataException($"Invalid 2x frame for 0x{id:X4}");
-                    if (!entries.TryAdd(Key(id, action, direction, number, 2), standard))
-                        throw new InvalidDataException($"Duplicate frame for 0x{id:X4}");
-                    if (frame.TryGetProperty("4x", out var variant))
-                    {
-                        if (!TryReadFrame(variant, directory, out FrameMeta high))
-                            throw new InvalidDataException($"Invalid 4x frame for 0x{id:X4}");
-                        if (!entries.TryAdd(Key(id, action, direction, number, 4), high))
-                            throw new InvalidDataException($"Duplicate 4x frame for 0x{id:X4}");
-                    }
+                    if (!frame.TryGetProperty("4x", out var variant) ||
+                        !TryReadFrame(variant, directory, out FrameMeta high))
+                        continue;
+                    if (!entries.TryAdd(Key(id, action, direction, number), high))
+                        throw new InvalidDataException($"Duplicate 4x frame for 0x{id:X4}");
                 }
             }
             foreach (var entry in entries) _index[entry.Key] = entry.Value;
             _worldGraphics.UnionWith(worldGraphics);
-            foreach (var entry in preferredDensities) _preferredDensities[entry.Key] = entry.Value;
+            foreach (ulong key in entries.Keys)
+                if ((ushort)(key >> 24) == MountedDragon) _mount4xFrames++;
             if (dragonVersion != null) _dragonVersion = dragonVersion;
             if (mountedVersion != null) _mountedDragonVersion = mountedVersion;
         }
@@ -293,18 +302,29 @@ internal static class HdAnimationFrames
     private static bool TryReadFrame(JsonElement frame, string directory, out FrameMeta meta)
     {
         meta = default;
-        string path = frame.GetProperty("file").GetString();
+        if (frame.ValueKind != JsonValueKind.Object ||
+            !frame.TryGetProperty("file", out var file) || file.ValueKind != JsonValueKind.String ||
+            !TryReadInt(frame, "width", out int width) ||
+            !TryReadInt(frame, "height", out int height) ||
+            !TryReadInt(frame, "centerX", out int centerX) ||
+            !TryReadInt(frame, "centerY", out int centerY))
+            return false;
+        string path = file.GetString();
         if (string.IsNullOrEmpty(path) || Path.IsPathRooted(path) ||
             Array.IndexOf(path.Replace('\\', '/').Split('/'), "..") >= 0)
             return false;
         string fullPath = Path.GetFullPath(Path.Combine(directory, path));
         if (!fullPath.StartsWith(Path.GetFullPath(directory) + Path.DirectorySeparatorChar,
                 StringComparison.Ordinal)) return false;
-        int width = frame.GetProperty("width").GetInt32();
-        int height = frame.GetProperty("height").GetInt32();
         if (width <= 0 || height <= 0) return false;
-        meta = new FrameMeta(fullPath, frame.GetProperty("centerX").GetInt32(),
-            frame.GetProperty("centerY").GetInt32(), width, height);
+        meta = new FrameMeta(fullPath, centerX, centerY, width, height);
         return true;
+    }
+
+    private static bool TryReadInt(JsonElement frame, string property, out int value)
+    {
+        value = 0;
+        return frame.TryGetProperty(property, out var element) &&
+               element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out value);
     }
 }

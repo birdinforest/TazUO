@@ -25,11 +25,10 @@
 
 | 资源 | 本地源/工作目录 | 构建后的运行时目录 | 当前连接方式 |
 |---|---|---|---|
-| 玩家/装备高清动画基础包 | `art/human-animation/player-hd-v1/hd-2x/` | `Data/HDAnimations/` | `ClassicUO.Client.csproj` 通过 `Link` 复制；清单记录帧路径、尺寸和锚点 |
-| 按 GraphID 的高清动画帧 | `art/human-animation/graphid-hd-runtime/` | `Data/HDAnimations/GraphID/` | 项目文件复制；`manifest.json` 用 `graphic`、`runtimeGraphic`、动作、方向、帧号索引 |
+| 按 GraphID 的高清动画帧 | `art/human-animation/graphid-hd-runtime/` | `Data/HDAnimations/GraphID/` | 项目文件复制 4× PNG 和清单；`manifest.json` 用 `graphic`、`runtimeGraphic`、动作、方向、帧号索引 |
 | PixelFX 霜护激活 | `art/item/frost-and-ember-dual-route-medallion-effects-v1/` | `Data/Frostward/` | 项目文件复制旧版雪花图集、3D 网格与授权。Launcher 安装至客户端根。打包见 [PixelFX效果添加](PixelFX效果添加.md) |
 | 高清动画制作、评审、母本与旧版归档 | `art/human-animation/player-hd-v1/` 及 `art/human-animation/<任务名>/` | 不直接加载 | 由安装脚本把选定版本写入上面的运行包；`review-*`、`masters`、`previews` 不应被运行时扫描 |
-| Skara 高清地表/静态材质 | `src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/` | `Data/WorldMaterials/SkaraHD/` | 项目文件把 `Data/WorldMaterials/**/*` 复制到构建/发布目录；`SkaraHD/manifest.json` 索引贴图文件 |
+| Skara 高清地表/静态材质 | `src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/` | `Data/WorldMaterials/SkaraHD/` | 项目文件复制 4× 运行贴图；`SkaraHD/manifest.json` 索引贴图文件 |
 | 全地图静态物品高清材质 | 物品的图形编号及配准贴图 | `Data/WorldMaterials/SkaraHD/world-statics.json` 与同目录 PNG | 在 Video 开启高清或对比后按 Graphic 匹配；保持原静态画布和锚点 |
 | 全地图静态物品 3D | 物品 GLB 及底色纹理 | `Data/WorldModels/Statics/manifest.json` 与同目录网格和 PNG | 在 Video 开启 3D 后按 Graphic 匹配；有 Hue 或缺资源时使用原精灵路径 |
 | Skara 3D 房屋与实验场景 | `src/ClassicUO.Client/Data/SkaraHybridLab/` | `Data/SkaraHybridLab/` | 项目文件复制整个目录；场景、模型索引和房屋 JSON 决定加载内容 |
@@ -68,11 +67,10 @@ human-animation/
   graphid-hd-runtime/
     manifest.json
     0x003D/
-      frames-2x/group-00/direction-0/0x003D-g00-d0-f00.png
       frames-4x/group-00/direction-0/0x003D-g00-d0-f00.png
 ```
 
-每帧清单至少记录来源 Graphic、`runtimeGraphic`、`group`、`direction`、`frame`、实际宽高、逻辑锚点和素材版本。4× 与兼容 2× 帧分别放入 `frames-4x`、`frames-2x`；不能只改目录名冒充分辨率。更完整的命名、安装参数和逐帧锚点规定见动画指南。
+每帧清单至少记录来源 Graphic、`runtimeGraphic`、`group`、`direction`、`frame`、实际宽高、逻辑锚点和素材版本。运行包使用 `frames-4x` 中的 4× PNG。制作目录可保留 2× 对照。更完整的命名、安装参数和逐帧锚点规定见动画指南。
 
 ### 3D 建筑模型
 

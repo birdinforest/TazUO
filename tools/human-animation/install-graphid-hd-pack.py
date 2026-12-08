@@ -1,4 +1,4 @@
-"""Install versioned review frames into the client GraphID animation overlay."""
+"""Install 4x review frames into the client GraphID animation pack."""
 
 from __future__ import annotations
 
@@ -63,9 +63,6 @@ def prepare_target(review: Path, graphic: str, world_enabled: bool):
     if manifest["frameCount"] != len(manifest["frames"]):
         raise ValueError(f"Frame count mismatch in {manifest_path}")
     runtime_graphic = graphic_text(manifest.get("runtimeGraphic", graphic))
-    preferred_density = manifest.get("preferredDensity", 2)
-    if preferred_density not in (2, 4):
-        raise ValueError(f"Unsupported preferred density: {preferred_density}")
     rows = []
     files = []
     seen = set()
@@ -76,37 +73,30 @@ def prepare_target(review: Path, graphic: str, world_enabled: bool):
         seen.add(key)
         group, direction, number = key
         basename = f"{graphic}-g{group:02d}-d{direction}-f{number:02d}.png"
-        row = {"group": group, "direction": direction, "frame": number}
-        for density in (2, 4):
-            variant = frame[f"{density}x"]
-            expected_size = variant["size"]
-            expected_center = variant["center"]
-            if (len(expected_size) != 2 or len(expected_center) != 2 or
-                    any(not isinstance(value, int) for value in expected_size + expected_center) or
-                    any(value <= 0 or value > 4094 for value in expected_size)):
-                raise ValueError(f"Invalid size or anchor: {graphic} {key} at {density}x")
-            if density == 2 and (expected_size != [frame["width"] * 2, frame["height"] * 2] or
-                                 expected_center != [frame["centerX"] * 2, frame["centerY"] * 2]):
-                raise ValueError(f"2x source geometry mismatch: {graphic} {key}")
-            path = Path(variant["file"])
-            if path.is_absolute() or ".." in path.parts or path.name != basename or \
-                    path.parts[0] != f"frames-{density}x":
-                raise ValueError(f"Non-GraphID frame path: {path}")
-            source = review / graphic / path
-            checked_frame(source, expected_size)
-            relative = Path(graphic) / path
-            metadata = {"file": relative.as_posix(), "width": expected_size[0],
-                        "height": expected_size[1], "centerX": expected_center[0],
-                        "centerY": expected_center[1]}
-            if density == 2:
-                row.update(metadata)
-            else:
-                row["4x"] = metadata
-            files.append((source, relative))
-        rows.append(row)
+        variant = frame.get("4x")
+        if variant is None:
+            continue
+        expected_size = variant["size"]
+        expected_center = variant["center"]
+        if (len(expected_size) != 2 or len(expected_center) != 2 or
+                any(type(value) is not int for value in expected_size + expected_center) or
+                any(value <= 0 or value > 4094 for value in expected_size)):
+            raise ValueError(f"Invalid 4x size or anchor: {graphic} {key}")
+        path = Path(variant["file"])
+        if (path.is_absolute() or ".." in path.parts or path.name != basename or
+                path.parts[0] != "frames-4x"):
+            raise ValueError(f"Non-GraphID 4x frame path: {path}")
+        source = review / graphic / path
+        checked_frame(source, expected_size)
+        relative = Path(graphic) / path
+        rows.append({"group": group, "direction": direction, "frame": number,
+                     "4x": {"file": relative.as_posix(), "width": expected_size[0],
+                            "height": expected_size[1], "centerX": expected_center[0],
+                            "centerY": expected_center[1]}})
+        files.append((source, relative))
     target = {"graphic": graphic, "runtimeGraphic": runtime_graphic,
               "assetVersion": manifest["assetVersion"],
-              "preferredDensity": preferred_density,
+              "preferredDensity": 4,
               "sourceManifestSha256": hashlib.sha256(raw).hexdigest(),
               "worldEnabled": world_enabled, "frameCount": len(rows), "frames": rows}
     return target, files
@@ -121,8 +111,14 @@ def install(review: Path, runtime: Path, graphics: list[str], world_enabled: boo
     current = {"schemaVersion": 1, "targets": []}
     if runtime.exists():
         current = json.loads((runtime / "manifest.json").read_text())
-    untouched = [target for target in current["targets"]
-                 if graphic_text(target["graphic"]) not in prepared]
+    untouched = []
+    for target in current["targets"]:
+        if graphic_text(target["graphic"]) in prepared:
+            continue
+        frames = [{key: frame[key] for key in ("group", "direction", "frame", "4x")}
+                  for frame in target["frames"] if "4x" in frame]
+        untouched.append({**target, "preferredDensity": 4, "frames": frames,
+                          "frameCount": len(frames)})
     combined = untouched + [target for target, _ in prepared.values()]
     runtime_ids = [graphic_text(target["runtimeGraphic"]) for target in combined]
     if len(set(runtime_ids)) != len(runtime_ids):
@@ -140,6 +136,8 @@ def install(review: Path, runtime: Path, graphics: list[str], world_enabled: boo
             shutil.rmtree(stage / graphic, ignore_errors=True)
             for source, relative in files:
                 copy_frame(source, stage / relative)
+        for legacy_frames in stage.glob("*/frames-2x"):
+            shutil.rmtree(legacy_frames)
         manifest_file = stage / "manifest.json"
         if manifest_file.exists():
             manifest_file.unlink()

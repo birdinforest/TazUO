@@ -845,21 +845,15 @@ namespace ClassicUO.Game.GameObjects
             SpriteInfo hdSprite = default;
             bool drawOriginalAnimation = GameScene.Instance?.DrawOriginalAnimation ?? false;
             bool testingMount = isMount && owner.IsPlayer && id == HdAnimationFrames.MountedDragon;
-            int density = testingMount ? HdAnimationFrames.MountedDensity : HdAnimationFrames.PreferredDensity(id);
+            const int density = HdAnimationFrames.Density;
             byte hdFrameIndex = frames.Length > 0
                 ? (byte)Math.Min(frameIndex, frames.Length - 1)
                 : frameIndex;
             bool useHd = !drawOriginalAnimation && !hasShadow && !charIsSitting &&
+                         !(testingMount && HdAnimationFrames.DrawOriginalMounted) &&
                          (owner.IsPlayer || HdAnimationFrames.WorldEnabled(id)) &&
                          HdAnimationFrames.TryGet(batcher, id, animGroup, dir,
-                             hdFrameIndex, out hdSprite, density);
-            if (!useHd && !drawOriginalAnimation && density == 4 && !testingMount && !hasShadow && !charIsSitting &&
-                (owner.IsPlayer || HdAnimationFrames.WorldEnabled(id)))
-            {
-                density = 2;
-                useHd = HdAnimationFrames.TryGet(batcher, id, animGroup, dir,
-                    hdFrameIndex, out hdSprite, density);
-            }
+                             hdFrameIndex, out hdSprite);
 
             if (frames.Length == 0 && !useHd)
             {

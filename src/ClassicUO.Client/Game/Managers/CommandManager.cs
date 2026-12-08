@@ -373,7 +373,9 @@ namespace ClassicUO.Game.Managers
                         return;
                 }
 
-                GameActions.Print(_world, $"HD animation pack: {(HdAnimationFrames.Enabled ? "on" : "off")}; {HdAnimationFrames.AvailableFrameCount} available; {HdAnimationFrames.LoadedFrameCount} cached; {HdAnimationFrames.DrawStatus}; 0x003D {HdAnimationFrames.DragonVersion}; 0x0249 {HdAnimationFrames.MountedDragonVersion}");
+                GameActions.Print(_world, $"HD animation pack: {(HdAnimationFrames.Enabled ? "on" : "off")}; {HdAnimationFrames.AvailableFrameCount} available; {HdAnimationFrames.DrawStatus}; 0x003D {HdAnimationFrames.DragonVersion}; 0x0249 {HdAnimationFrames.MountedDragonVersion}");
+                if (mode == "status")
+                    GameActions.Print(_world, $"HD animation atlas: {HdAnimationFrames.PngDecodeCount} PNG decodes; {HdAnimationFrames.AtlasUploadCount} uploads; {HdAnimationFrames.AtlasPageCount} pages; {HdAnimationFrames.AtlasOccupancy:P1} occupied");
             });
 
             Register("syncfps", (_) =>
