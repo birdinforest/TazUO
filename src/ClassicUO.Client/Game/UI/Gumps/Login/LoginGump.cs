@@ -1,5 +1,7 @@
 ﻿// SPDX-License-Identifier: BSD-2-Clause
 
+using System;
+using System.Linq;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Scenes;
@@ -98,7 +100,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 // Login to ultima online
                 Add
                 (
-                    new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000038), false, HUE, font: 2)
+                    new Label(TazLang.GetClientUiCliloc(3000038, "logingump_login_to_ultima_online"), false, HUE, font: 2, clientUi: true)
                     {
                         X = 253,
                         Y = 305
@@ -107,7 +109,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("account"), false, HUE, font: 2)
+                    new Label(TazLang.Get("account"), false, HUE, font: 2, clientUi: true)
                     {
                         X = 183,
                         Y = 345
@@ -116,7 +118,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("password"), false, HUE, font: 2)
+                    new Label(TazLang.Get("password"), false, HUE, font: 2, clientUi: true)
                     {
                         X = 183,
                         Y = 385
@@ -148,7 +150,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         TazLang.Get("autologin"),
                         1,
                         0x0386,
-                        false
+                        false,
+                        clientUi: true
                     )
                     {
                         X = 150,
@@ -165,7 +168,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         TazLang.Get("save_account"),
                         1,
                         0x0386,
-                        false
+                        false,
+                        clientUi: true
                     )
                     {
                         X = _checkboxAutologin.X + _checkboxAutologin.Width + 10,
@@ -224,7 +228,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 {
                     Add
                     (
-                        new Label(TazLang.Get("eventineshard"), false, 0xFFFF, font: 9)
+                        new Label(TazLang.Get("eventineshard"), false, 0xFFFF, font: 9, clientUi: true)
                         {
                             X = 242,
                             Y = 5
@@ -241,7 +245,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         TazLang.Get("autologin"),
                         9,
                         0x0481,
-                        false
+                        false,
+                        clientUi: true
                     )
                     {
                         X = 150,
@@ -258,7 +263,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         TazLang.Get("save_account"),
                         9,
                         0x0481,
-                        false
+                        false,
+                        clientUi: true
                     )
                     {
                         X = _checkboxAutologin.X + _checkboxAutologin.Width + 10,
@@ -312,11 +318,11 @@ namespace ClassicUO.Game.UI.Gumps.Login
                     X = offsetX,
                     Y = offsetY,
                     Width = 190,
-                    Height = 25,
-                    PlaceHolderText=TazLang.Get("accountname")
+                    Height = 25
                 }
             );
 
+            _textboxAccount.SetPlaceholderText(TazLang.Get("accountname"), clientUi: true);
             _textboxAccount.SetText(Settings.GlobalSettings.Username);
 
             Add
@@ -375,7 +381,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 TazLang.Get("music"),
                 font,
                 hue,
-                false
+                false,
+                clientUi: true
             )
             {
                 X = _checkboxSaveAccount.X + _checkboxSaveAccount.Width + 10,
@@ -453,7 +460,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             Add
             (
-                new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9)
+                new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9, clientUi: true)
                 {
                     X = 286,
                     Y = 453
@@ -466,14 +473,14 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             Add
             (
-                new Label(productVersionLabel, false, 0x034E, font: 9)
+                new Label(productVersionLabel, false, 0x034E, font: 9, clientUi: true)
                 {
                     X = 286,
                     Y = 465
                 }
             );
 
-            var optionsButton = new NiceButton(5, 5, 80, 30, ButtonAction.Default, TazLang.Get("options")) { IsSelectable = false, BackgroundColor = new Color(0.7f, 0.7f, 0.7f, 0.7f) };
+            var optionsButton = new NiceButton(5, 5, 80, 30, ButtonAction.Default, TazLang.Get("options"), clientUi: true) { IsSelectable = false, BackgroundColor = new Color(0.7f, 0.7f, 0.7f, 0.7f) };
             optionsButton.MouseDown += (s,e) =>
             {
                 ContextMenuControl c = GenOptionsContext();
@@ -485,7 +492,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
         private ContextMenuControl GenOptionsContext()
         {
-            var c = new ContextMenuControl(this);
+            var c = new ContextMenuControl(this, clientUi: true);
             c.Add(new ContextMenuItemEntry(TazLang.Get("skipserverselectdesc"), () =>
             {
                 ProfileManager.GlobalSettings.SkipServerSelection = !ProfileManager.GlobalSettings.SkipServerSelection;
@@ -565,20 +572,23 @@ namespace ClassicUO.Game.UI.Gumps.Login
             w.AddLabel(TazLang.Get("forcedriverwarning"));
 
             string[] langs = TazLang.GetAvailableLanguages();
-            int langIdx = System.Array.IndexOf(langs, s.UILanguage ?? "EN");
+            int langIdx = Array.FindIndex(langs, code => code.Equals(s.UILanguage, StringComparison.OrdinalIgnoreCase));
             w.AddDropdown(
                 TazLang.Get("uilangentry"),
-                langs,
-                langIdx >= 0 ? langIdx : 0,
+                langs.Select(code => code == TazLang.SimplifiedChinese
+                    ? TazLang.Get("uilang_simplified_chinese", "Chinese (Simplified)")
+                    : code).ToArray(),
+                langIdx >= 0 ? langIdx : Array.IndexOf(langs, "EN"),
                 i =>
                 {
                     s.UILanguage = langs[i];
-                    s.Save();
+                    ProfileManager.GlobalSettings.Save();
 
-                    // Reload the language strings and rebuild the login screen so the
-                    // selection takes effect live without requiring a restart.
                     TazLang.Load(langs[i]);
+                    MyraStyle.SetDefault();
+                    w.Dispose();
                     Client.Game.GetScene<LoginScene>()?.RebuildLoginGump();
+                    Instance?.OpenEditSettings();
                 },
                 TazLang.Get("uilangtooltip")
             );

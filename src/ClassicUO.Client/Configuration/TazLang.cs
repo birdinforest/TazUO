@@ -9,6 +9,13 @@ namespace ClassicUO.Configuration
 {
     public static class TazLang
     {
+        public const string SimplifiedChinese = "ZH";
+        private const string ChineseResource = "ClassicUO.Configuration.language.ZH.ini";
+        private static readonly bool HasBundledChinese =
+            typeof(TazLang).Assembly.GetManifestResourceInfo(ChineseResource) != null;
+
+        internal static bool IsSimplifiedChinese { get; private set; }
+
         private static Dictionary<string, string> _strings = new(StringComparer.Ordinal);
 
         /// <summary>
@@ -16,6 +23,13 @@ namespace ClassicUO.Configuration
         /// <paramref name="fallback"/> if the key is not found.
         /// </summary>
         public static string Get(string key, string fallback = "") => _strings.GetValueOrDefault(key, fallback);
+
+        /// <summary>Prefers the selected UI translation for legacy, client-owned screens.</summary>
+        internal static string GetClientUiCliloc(int id, string key, string fallback = "")
+        {
+            string text = Get(key, fallback);
+            return IsSimplifiedChinese ? text : Client.Game.UO.FileManager.Clilocs.GetString(id, text);
+        }
 
         /// <summary>
         /// Returns the localized string for <paramref name="key"/> with formatted values, or an empty
@@ -50,10 +64,10 @@ namespace ClassicUO.Configuration
         }
 
         /// <summary>
-        /// Loads language strings from <c>Data/language.{langCode}.ini</c> into <see cref="Get(string, string)"/>.
-        /// Falls back to <c>language.EN.ini</c> if the requested file does not exist.
+        /// Loads the requested UI catalog. Expedition's bundled ZH catalog inherits missing keys
+        /// from embedded English and can be overridden by <c>Data/language.ZH.ini</c>.
+        /// Other catalogs load from <c>Data/language.{langCode}.ini</c> and fall back to EN.
         /// Creates <c>Data/language.EN.ini</c> from the embedded resource on first run.
-        /// Missing keys are auto-appended from the embedded EN resource when the version is stale.
         /// </summary>
         /// <param name="langCode">Language code matching a <c>language.{code}.ini</c> filename (e.g. <c>"EN"</c>, <c>"DE"</c>). Defaults to <c>"EN"</c>.</param>
         public static void Load(string langCode = "EN")
@@ -74,6 +88,12 @@ namespace ClassicUO.Configuration
                 return;
             }
 
+            if (HasBundledChinese && langCode.Equals(SimplifiedChinese, StringComparison.OrdinalIgnoreCase))
+            {
+                LoadBundledChinese(dataDir);
+                return;
+            }
+
             string target = Path.Combine(dataDir, $"language.{langCode}.ini");
             if (!File.Exists(target))
             {
@@ -87,20 +107,50 @@ namespace ClassicUO.Configuration
 
             dict.Remove("_version");
             _strings = dict;
+            IsSimplifiedChinese = false;
+        }
+
+        private static void LoadBundledChinese(string dataDir)
+        {
+            Dictionary<string, string> strings = LangIniSerializer.ReadEmbedded();
+            ApplyTranslation(LangIniSerializer.ReadEmbedded(ChineseResource));
+
+            string overridePath = Path.Combine(dataDir, $"language.{SimplifiedChinese}.ini");
+            if (!File.Exists(overridePath))
+            {
+                overridePath = Directory.EnumerateFiles(dataDir, "language.*.ini")
+                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .FirstOrDefault(path => Path.GetFileName(path).Equals("language.ZH.ini", StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (overridePath != null)
+                ApplyTranslation(LangIniSerializer.Parse(FileSystemHelper.ReadAllTextShared(overridePath)));
+
+            strings.Remove("_version");
+            _strings = strings;
+            IsSimplifiedChinese = true;
+
+            void ApplyTranslation(Dictionary<string, string> translation)
+            {
+                foreach ((string key, string value) in translation)
+                {
+                    if (strings.ContainsKey(key))
+                        strings[key] = value;
+                }
+            }
         }
 
         /// <summary>
-        /// Returns the language codes available in the <c>Data/</c> directory,
-        /// derived from files matching <c>language.*.ini</c>.
+        /// Returns sorted codes for built-in UI languages and catalogs in the <c>Data/</c> directory.
         /// </summary>
-        /// <returns>Sorted array of language codes (e.g. <c>["DE", "EN", "FR"]</c>). Returns <c>["EN"]</c> if no files are found.</returns>
         public static string[] GetAvailableLanguages()
         {
             string dataDir = Path.Combine(CUOEnviroment.ExecutablePath, "Data");
-            if (!Directory.Exists(dataDir))
-                return new[] { "EN" };
+            var files = Directory.Exists(dataDir)
+                ? Directory.EnumerateFiles(dataDir, "language.*.ini")
+                : Enumerable.Empty<string>();
 
-            string[] codes = Directory.GetFiles(dataDir, "language.*.ini")
+            var codes = files
                 .Select(f =>
                 {
                     string name = Path.GetFileNameWithoutExtension(f);
@@ -108,10 +158,17 @@ namespace ClassicUO.Configuration
                     return parts.Length == 2 ? parts[1] : null;
                 })
                 .Where(c => c != null)
+                .Select(c => HasBundledChinese && c.Equals(SimplifiedChinese, StringComparison.OrdinalIgnoreCase)
+                    ? SimplifiedChinese
+                    : c)
+                .Append("EN");
+
+            if (HasBundledChinese)
+                codes = codes.Append(SimplifiedChinese);
+
+            return codes.Distinct(StringComparer.Ordinal)
                 .OrderBy(c => c, StringComparer.Ordinal)
                 .ToArray();
-
-            return codes.Length > 0 ? codes : new[] { "EN" };
         }
     }
 }

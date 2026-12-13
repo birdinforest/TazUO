@@ -20,7 +20,8 @@ namespace ClassicUO.Game.UI.Controls
             byte font = 0xFF,
             FontStyle style = FontStyle.None,
             TEXT_ALIGN_TYPE align = TEXT_ALIGN_TYPE.TS_LEFT,
-            bool ishtml = false
+            bool ishtml = false,
+            bool clientUi = false
         )
         {
             _gText = RenderedText.Create
@@ -32,7 +33,8 @@ namespace ClassicUO.Game.UI.Controls
                 style,
                 align,
                 maxwidth,
-                isHTML: ishtml
+                isHTML: ishtml,
+                clientUi: clientUi
             );
 
             AcceptMouseInput = false;

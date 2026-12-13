@@ -334,27 +334,27 @@ namespace ClassicUO.Game.Scenes
                 switch (CurrentLoginStep)
                 {
                     case LoginSteps.Connecting:
-                        labelText = Client.Game.UO.FileManager.Clilocs.GetString(3000002, TazLang.Get("connecting")); // "Connecting..."
+                        labelText = TazLang.GetClientUiCliloc(3000002, "connecting"); // "Connecting..."
 
                         showButtons = LoginButtons.Cancel;
 
                         break;
 
                     case LoginSteps.VerifyingAccount:
-                        labelText = Client.Game.UO.FileManager.Clilocs.GetString(3000003, TazLang.Get("verifying_account")); // "Verifying Account..."
+                        labelText = TazLang.GetClientUiCliloc(3000003, "verifying_account"); // "Verifying Account..."
 
                         showButtons = LoginButtons.Cancel;
 
                         break;
 
                     case LoginSteps.LoginInToServer:
-                        labelText = Client.Game.UO.FileManager.Clilocs.GetString(3000053, TazLang.Get("logging_into_shard")); // logging into shard
+                        labelText = TazLang.GetClientUiCliloc(3000053, "logging_into_shard"); // logging into shard
 
                         showButtons = LoginButtons.Cancel;
                         break;
 
                     case LoginSteps.EnteringBritania:
-                        labelText = Client.Game.UO.FileManager.Clilocs.GetString(3000001, TazLang.Get("entering_britannia")); // Entering Britania...
+                        labelText = TazLang.GetClientUiCliloc(3000001, "entering_britannia"); // Entering Britania...
 
                         break;
 

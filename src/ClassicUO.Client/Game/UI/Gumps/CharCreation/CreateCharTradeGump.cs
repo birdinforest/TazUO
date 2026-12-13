@@ -61,7 +61,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             //TextLabelAscii(AControl parent, int x, int y, int font, int hue, string text, int width = 400)
             Add
             (
-                new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000326), unicode, hue, font: font)
+                new Label(TazLang.GetClientUiCliloc(3000326, "charcreate_choose_trade"), unicode, hue, font: font, clientUi: true)
                 {
                     X = 148, Y = 132
                 }
@@ -70,7 +70,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             // strength, dexterity, intelligence
             Add
             (
-                new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000111), unicode, 1, font: 1)
+                new Label(TazLang.GetClientUiCliloc(3000111, "charcreate_strength"), unicode, 1, font: 1, clientUi: true)
                 {
                     X = 158, Y = 170
                 }
@@ -78,7 +78,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             Add
             (
-                new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000112), unicode, 1, font: 1)
+                new Label(TazLang.GetClientUiCliloc(3000112, "charcreate_dexterity"), unicode, 1, font: 1, clientUi: true)
                 {
                     X = 158, Y = 250
                 }
@@ -86,7 +86,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             Add
             (
-                new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000113), unicode, 1, font: 1)
+                new Label(TazLang.GetClientUiCliloc(3000113, "charcreate_intelligence"), unicode, 1, font: 1, clientUi: true)
                 {
                     X = 158, Y = 330
                 }

@@ -42,7 +42,7 @@ public class QuickOptionsWindow : MyraControl
     {
         foreach (IGui g in UIManager.Gumps)
         {
-            if (g is QuickOptionsWindow ow && !ow.IsDisposed && ow.Title == title)
+            if (g is QuickOptionsWindow ow && !ow.IsDisposed && !ow._disposeRequested && ow.Title == title)
                 return ow;
         }
 

@@ -39,10 +39,10 @@ namespace ClassicUO.Configuration
             return dict;
         }
 
-        public static Dictionary<string, string> ReadEmbedded()
+        public static Dictionary<string, string> ReadEmbedded(string resourceName = EMBEDDED_RESOURCE)
         {
             Assembly assembly = typeof(TazLang).Assembly;
-            using Stream stream = assembly.GetManifestResourceStream(EMBEDDED_RESOURCE);
+            using Stream stream = assembly.GetManifestResourceStream(resourceName);
 
             if (stream == null)
                 return new Dictionary<string, string>(StringComparer.Ordinal);

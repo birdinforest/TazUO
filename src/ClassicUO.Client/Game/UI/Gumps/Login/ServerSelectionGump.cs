@@ -45,7 +45,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(Client.Game.UO.FileManager.Clilocs.GetString(1044579), true, textColor, font: 1)
+                    new Label(TazLang.GetClientUiCliloc(1044579, "select_which_shard_to_play_on"), true, textColor, font: 1, clientUi: true)
                     {
                         X = 155, Y = 70
                     }
@@ -55,7 +55,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 {
                     Add
                     (
-                        new Label(Client.Game.UO.FileManager.Clilocs.GetString(1044577), true, textColor, font: 1)
+                        new Label(TazLang.GetClientUiCliloc(1044577, "latency"), true, textColor, font: 1, clientUi: true)
                         {
                             X = 400, Y = 70
                         }
@@ -63,7 +63,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                     Add
                     (
-                        new Label(Client.Game.UO.FileManager.Clilocs.GetString(1044578), true, textColor, font: 1)
+                        new Label(TazLang.GetClientUiCliloc(1044578, "packet_loss"), true, textColor, font: 1, clientUi: true)
                         {
                             X = 470, Y = 70
                         }
@@ -72,7 +72,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(Client.Game.UO.FileManager.Clilocs.GetString(1044580), true, textColor, font: 1)
+                    new Label(TazLang.GetClientUiCliloc(1044580, "sort_by"), true, textColor, font: 1, clientUi: true)
                     {
                         X = 153, Y = 368
                     }
@@ -84,7 +84,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("select_which_shard_to_play_on"), false, textColor, font: 9)
+                    new Label(TazLang.Get("select_which_shard_to_play_on"), false, textColor, font: 9, clientUi: true)
                     {
                         X = 155, Y = 70
                     }
@@ -92,7 +92,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("latency"), false, textColor, font: 9)
+                    new Label(TazLang.Get("latency"), false, textColor, font: 9, clientUi: true)
                     {
                         X = 400, Y = 70
                     }
@@ -100,7 +100,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("packet_loss"), false, textColor, font: 9)
+                    new Label(TazLang.Get("packet_loss"), false, textColor, font: 9, clientUi: true)
                     {
                         X = 470, Y = 70
                     }
@@ -108,7 +108,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 Add
                 (
-                    new Label(TazLang.Get("sort_by"), false, textColor, font: 9)
+                    new Label(TazLang.Get("sort_by"), false, textColor, font: 9, clientUi: true)
                     {
                         X = 153, Y = 368
                     }
@@ -333,7 +333,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         normal_hue,
                         selected_hue,
                         selected_hue,
-                        font: font
+                        font: font,
+                        clientUi: true
                     )
                     {
                         X = 250,

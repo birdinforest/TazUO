@@ -42,7 +42,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 hue,
                 326,
                 font,
-                align: TEXT_ALIGN_TYPE.TS_CENTER
+                align: TEXT_ALIGN_TYPE.TS_CENTER,
+                clientUi: true
             )
             {
                 X = 162,

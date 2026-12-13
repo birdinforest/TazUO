@@ -24,6 +24,26 @@ namespace ClassicUO.Game.UI.Gumps.Login
         protected const ushort SELECTED_COLOR = 0x0021;
         protected const ushort NORMAL_COLOR = 0x034F;
 
+        protected Control CreateCharacterActionButton(Buttons action, int x, int y)
+        {
+            bool isNew = action == Buttons.New;
+            if (TazLang.IsSimplifiedChinese)
+            {
+                string label = TazLang.Get(isNew ? "characterselection_new" : "characterselection_delete");
+                return new NiceButton(x, y, 48, 22, ButtonAction.Activate, label, clientUi: true)
+                {
+                    ButtonParameter = (int)action,
+                    IsSelectable = false,
+                    DisplayBorder = true,
+                    BackgroundColor = new Color(35, 28, 20)
+                };
+            }
+
+            return isNew
+                ? new Button((int)action, 0x159D, 0x159F, 0x159E) { X = x, Y = y, ButtonAction = ButtonAction.Activate }
+                : new Button((int)action, 0x159A, 0x159C, 0x159B) { X = x, Y = y, ButtonAction = ButtonAction.Activate };
+        }
+
         protected uint _selectedCharacter;
 
         /// <summary>Character indices in display order, used for arrow/wheel cycling.</summary>

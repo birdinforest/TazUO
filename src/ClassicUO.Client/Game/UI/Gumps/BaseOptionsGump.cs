@@ -249,6 +249,9 @@ public class BaseOptionsGump : Gump
         public static string FONT {
             get
             {
+                if (TazLang.IsSimplifiedChinese)
+                    return EmbeddedFontNames.NOTO_SANS_CJK_SC;
+
                 if (ProfileManager.CurrentProfile != null)
                     return ProfileManager.CurrentProfile.OptionsFont;
 

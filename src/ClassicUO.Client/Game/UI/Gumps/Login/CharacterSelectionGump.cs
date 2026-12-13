@@ -53,7 +53,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             Add
             (
-                new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000050, "Character Selection"), unicode, hue, font: font)
+                new Label(TazLang.GetClientUiCliloc(3000050, "characterselection", "Character Selection"),
+                    unicode, hue, font: font, clientUi: true)
                 {
                     X = 267,
                     Y = listTitleY
@@ -89,24 +90,14 @@ namespace ClassicUO.Game.UI.Gumps.Login
             {
                 Add
                 (
-                    new Button((int)Buttons.New, 0x159D, 0x159F, 0x159E)
-                    {
-                        X = 224,
-                        Y = 350 + yBonus,
-                        ButtonAction = ButtonAction.Activate
-                    },
+                    CreateCharacterActionButton(Buttons.New, 224, 350 + yBonus),
                     1
                 );
             }
 
             Add
             (
-                new Button((int)Buttons.Delete, 0x159A, 0x159C, 0x159B)
-                {
-                    X = 442,
-                    Y = 350 + yBonus,
-                    ButtonAction = ButtonAction.Activate
-                },
+                CreateCharacterActionButton(Buttons.Delete, 442, 350 + yBonus),
                 1
             );
 
@@ -135,7 +126,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
             // Live switch to the campfire-style selection screen.
             Add
             (
-                new NiceButton(10, 445, 120, 25, ButtonAction.Activate, TazLang.Get("modernview"))
+                new NiceButton(10, 445, 120, 25, ButtonAction.Activate, TazLang.Get("modernview"), clientUi: true)
                 {
                     ButtonParameter = (int)Buttons.ToggleStyle,
                     IsSelectable = false,

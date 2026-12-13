@@ -28,7 +28,8 @@ namespace ClassicUO.Game.UI.Controls
             TEXT_ALIGN_TYPE align = TEXT_ALIGN_TYPE.TS_CENTER,
             ushort hue = 0xFFFF,
             bool unicode = true,
-            byte font = 0xFF
+            byte font = 0xFF,
+            bool clientUi = false
         ) : base(x, y, w, h)
         {
             _action = action;
@@ -43,7 +44,8 @@ namespace ClassicUO.Game.UI.Controls
                     w,
                     font,
                     FontStyle.BlackBorder | FontStyle.Cropped,
-                    align
+                    align,
+                    clientUi: clientUi
                 )
             );
 

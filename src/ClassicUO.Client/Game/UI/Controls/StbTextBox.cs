@@ -292,29 +292,33 @@ namespace ClassicUO.Game.UI.Controls
                 if (_rendererPlaceholder != null) return _rendererPlaceholder.Text;
                 return string.Empty;
             }
-            set
+            set => SetPlaceholderText(value);
+        }
+
+        internal void SetPlaceholderText(string value, bool clientUi = false)
+        {
+            if (value == null)
             {
-                if (value == null)
-                {
-                    _rendererPlaceholder?.Destroy();
-                    _rendererPlaceholder = null;
-                }
-                else if (!string.IsNullOrEmpty(value))
-                {
-                    _rendererPlaceholder =
-                        RenderedText.Create
-                        (
-                            value,
-                            _rendererText.Hue,
-                            _rendererText.Font,
-                            _rendererText.IsUnicode,
-                            _rendererText.FontStyle,
-                            _rendererText.Align,
-                            _rendererText.MaxWidth
-                        );
-                }
+                _rendererPlaceholder?.Destroy();
+                _rendererPlaceholder = null;
+            }
+            else if (!string.IsNullOrEmpty(value))
+            {
+                _rendererPlaceholder =
+                    RenderedText.Create
+                    (
+                        value,
+                        _rendererText.Hue,
+                        _rendererText.Font,
+                        _rendererText.IsUnicode,
+                        _rendererText.FontStyle,
+                        _rendererText.Align,
+                        _rendererText.MaxWidth,
+                        clientUi: clientUi
+                    );
             }
         }
+
         public event EventHandler TextChanged;
 
         public MultilinesFontInfo CalculateFontInfo(string text, bool countret = true)

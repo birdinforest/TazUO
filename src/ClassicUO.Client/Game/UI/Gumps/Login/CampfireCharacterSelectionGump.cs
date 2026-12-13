@@ -71,11 +71,20 @@ namespace ClassicUO.Game.UI.Gumps.Login
                     BaseColor = Color.White }, 
                 1);
 
+            bool chineseTitle = TazLang.IsSimplifiedChinese;
             Add
             (
-                new Label(TazLang.Get("characterselection"), true, 0, font: 1)
+                new Label(
+                    TazLang.Get("characterselection"),
+                    true,
+                    chineseTitle ? (ushort)0x0386 : (ushort)0,
+                    maxwidth: chineseTitle ? 160 : 0,
+                    font: 1,
+                    align: chineseTitle ? TEXT_ALIGN_TYPE.TS_CENTER : TEXT_ALIGN_TYPE.TS_LEFT,
+                    clientUi: true
+                )
                 {
-                    X = (int)(centerX - 60),
+                    X = (int)(centerX - (chineseTitle ? 80 : 60)),
                     Y = AREA_Y + 12
                 },
                 1
@@ -139,24 +148,14 @@ namespace ClassicUO.Game.UI.Gumps.Login
             {
                 Add
                 (
-                    new Button((int)Buttons.New, 0x159D, 0x159F, 0x159E)
-                    {
-                        X = AREA_X + 30,
-                        Y = btnY,
-                        ButtonAction = ButtonAction.Activate
-                    },
+                    CreateCharacterActionButton(Buttons.New, AREA_X + 30, btnY),
                     1
                 );
             }
 
             Add
             (
-                new Button((int)Buttons.Delete, 0x159A, 0x159C, 0x159B)
-                {
-                    X = AREA_X + 80,
-                    Y = btnY,
-                    ButtonAction = ButtonAction.Activate
-                },
+                CreateCharacterActionButton(Buttons.Delete, AREA_X + 80, btnY),
                 1
             );
 
@@ -185,7 +184,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
             // Live switch back to the classic list-style selection screen.
             Add
             (
-                new NiceButton((int)(centerX - 60), btnY + 2, 120, 25, ButtonAction.Activate, TazLang.Get("classicview"))
+                new NiceButton((int)(centerX - 60), btnY + 2, 120, 25, ButtonAction.Activate, TazLang.Get("classicview"), clientUi: true)
                 {
                     ButtonParameter = (int)Buttons.ToggleStyle,
                     IsSelectable = false,

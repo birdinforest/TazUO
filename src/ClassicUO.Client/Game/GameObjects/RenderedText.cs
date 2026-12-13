@@ -2,6 +2,9 @@
 
 using ClassicUO.IO;
 using ClassicUO.Assets;
+using ClassicUO.Configuration;
+using ClassicUO.Game.UI.Controls;
+using FontStashSharp.RichText;
 using ClassicUO.Renderer;
 using ClassicUO.Utility;
 using Microsoft.Xna.Framework;
@@ -45,6 +48,8 @@ namespace ClassicUO.Game
 
         private MultilinesFontInfo _info;
         private string _text;
+        private bool _useClientUiFont;
+        private RichTextLayout _clientUiLayout;
 
         public bool IsUnicode { get; set; }
 
@@ -95,6 +100,7 @@ namespace ClassicUO.Game
 
                     if (string.IsNullOrEmpty(value))
                     {
+                        _clientUiLayout = null;
                         Width = 0;
                         Height = 0;
 
@@ -112,7 +118,7 @@ namespace ClassicUO.Game
                     {
                         CreateTexture();
 
-                        if (Client.Game?.UO?.FileManager?.Fonts != null)
+                        if (!_useClientUiFont && Client.Game?.UO?.FileManager?.Fonts != null)
                         {
                             if (IsUnicode)
                             {
@@ -169,7 +175,8 @@ namespace ClassicUO.Game
             byte cell = 30,
             bool isHTML = false,
             bool recalculateWidthByInfo = false,
-            bool saveHitmap = false
+            bool saveHitmap = false,
+            bool clientUi = false
         )
         {
             text ??= string.Empty;
@@ -195,6 +202,7 @@ namespace ClassicUO.Game
             r.Width = 0;
             r.Height = 0;
             r.SaveHitMap = saveHitmap;
+            r._useClientUiFont = clientUi && TazLang.IsSimplifiedChinese;
             r.HTMLColor = 0xFFFF_FFFF;
             r.HasBackgroundColor = false;
 
@@ -596,6 +604,34 @@ namespace ClassicUO.Game
 
         public bool Draw(UltimaBatcher2D batcher, int x, int y, double scale, float alpha = 1, ushort hue = 0)
         {
+            if (_clientUiLayout != null && !IsDestroyed)
+            {
+                TextHorizontalAlignment alignment = Align switch
+                {
+                    TEXT_ALIGN_TYPE.TS_CENTER => TextHorizontalAlignment.Center,
+                    TEXT_ALIGN_TYPE.TS_RIGHT => TextHorizontalAlignment.Right,
+                    _ => TextHorizontalAlignment.Left
+                };
+                float anchor = alignment switch
+                {
+                    TextHorizontalAlignment.Center => Width * (float)scale / 2,
+                    TextHorizontalAlignment.Right => Width * (float)scale,
+                    _ => 0
+                };
+                var position = new Vector2(x + anchor, y);
+                var textScale = new Vector2((float)scale);
+                ushort textHue = hue == 0 ? Hue : hue;
+
+                // The original login captions use a dark tone on the stone panel.
+                // The brightest color in that palette is too light for thin CJK strokes.
+                Color color = textHue == 0x0386 ? new Color(41, 40, 43) : TextBox.ConvertHueToColor(textHue);
+                if ((FontStyle & FontStyle.BlackBorder) != 0)
+                    _clientUiLayout.Draw(batcher, position + textScale, Color.Black * alpha, scale: textScale, horizontalAlignment: alignment);
+
+                _clientUiLayout.Draw(batcher, position, color * alpha, scale: textScale, horizontalAlignment: alignment);
+                return true;
+            }
+
             if (string.IsNullOrEmpty(Text) || Texture == null || IsDestroyed || Texture.IsDisposed)
             {
                 return false;
@@ -645,6 +681,23 @@ namespace ClassicUO.Game
 
         public unsafe void CreateTexture()
         {
+            if (_useClientUiFont)
+            {
+                if (string.IsNullOrEmpty(Text))
+                    return;
+
+                _clientUiLayout = new RichTextLayout
+                {
+                    Font = TrueTypeLoader.Instance.GetFont(EmbeddedFontNames.NOTO_SANS_CJK_SC, 17),
+                    Text = Text,
+                    SupportsCommands = false,
+                    Width = MaxWidth > 0 ? MaxWidth : null
+                };
+                Width = MaxWidth > 0 ? MaxWidth : _clientUiLayout.Size.X;
+                Height = _clientUiLayout.Size.Y;
+                return;
+            }
+
             if (Texture != null && !Texture.IsDisposed)
             {
                 Texture.Dispose();
@@ -771,6 +824,8 @@ namespace ClassicUO.Game
             }
 
             IsDestroyed = true;
+            _clientUiLayout = null;
+            _info = null;
 
             if (Texture != null && !Texture.IsDisposed)
             {

@@ -18,10 +18,13 @@ namespace ClassicUO.Game.UI.Controls
         private readonly List<ContextMenuItemEntry> _items;
         private readonly Gump _gump;
 
-        public ContextMenuControl(Gump gump)
+        private readonly bool _clientUi;
+
+        public ContextMenuControl(Gump gump, bool clientUi = false)
         {
             _items = new List<ContextMenuItemEntry>();
             _gump = gump;
+            _clientUi = clientUi;
         }
 
         public void Add(string text, Action action, bool canBeSelected = false, bool defaultValue = false) => _items.Add(new ContextMenuItemEntry(text, action, canBeSelected, defaultValue));
@@ -47,7 +50,7 @@ namespace ClassicUO.Game.UI.Controls
 
             UIManager.ShowContextMenu
             (
-                new ContextMenuShowMenu(_gump.World, _items)
+                new ContextMenuShowMenu(_gump.World, _items, _clientUi)
             );
         }
 
@@ -116,8 +119,11 @@ namespace ClassicUO.Game.UI.Controls
         internal int MenuHeight => _background.Height;
 
 
-        public ContextMenuShowMenu(World world, List<ContextMenuItemEntry> list) : base(world, 0, 0)
+        private readonly bool _clientUi;
+
+        public ContextMenuShowMenu(World world, List<ContextMenuItemEntry> list, bool clientUi = false) : base(world, 0, 0)
         {
+            _clientUi = clientUi;
             WantUpdateSize = true;
             ModalClickOutsideAreaClosesThisControl = true;
             IsModal = true;
@@ -458,7 +464,8 @@ namespace ClassicUO.Game.UI.Controls
                     true,
                     0xFFFF,
                     0,
-                    style: FontStyle.BlackBorder
+                    style: FontStyle.BlackBorder,
+                    clientUi: parent._clientUi
                 )
                 {
                     X = 25
@@ -523,7 +530,7 @@ namespace ClassicUO.Game.UI.Controls
                 // it is a bit tricky, but works :D
                 if (_entry.Items != null && _entry.Items.Count != 0)
                 {
-                    _subMenu = new ContextMenuShowMenu(_gump.World, _entry.Items);
+                    _subMenu = new ContextMenuShowMenu(_gump.World, _entry.Items, _gump._clientUi);
 
                     // Submenus stay hidden until the mouse hovers this item; they are
                     // no longer toggled by mouse bounds, so start them closed.

@@ -4504,13 +4504,16 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.AddToRight
             (
-                GenerateFontSelector(
-                    availableFonts,
-                    maxFontNameLength,
-                    TazLang.Get("mog_tazuo_optionsfont"),
-                    CurrentProfile.OptionsFont,
-                    (i, s) => { CurrentProfile.OptionsFont = s; }
-                ),
+                TazLang.IsSimplifiedChinese
+                    ? TextBox.GetOne(TazLang.Get("optionsfont_chinese_ui"), ThemeSettings.FONT, ThemeSettings.STANDARD_TEXT_SIZE,
+                        ThemeSettings.TEXT_FONT_COLOR, TextBox.RTLOptions.Default())
+                    : GenerateFontSelector(
+                        availableFonts,
+                        maxFontNameLength,
+                        TazLang.Get("mog_tazuo_optionsfont"),
+                        CurrentProfile.OptionsFont,
+                        (i, s) => { CurrentProfile.OptionsFont = s; }
+                    ),
                 true, page
             );
 

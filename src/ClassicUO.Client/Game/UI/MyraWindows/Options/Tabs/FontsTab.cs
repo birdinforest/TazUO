@@ -62,7 +62,8 @@ public static class FontsTab
                 CreateFontSelectorFragment(
                     TazLang.Get("mog_chattab_fonttab_optionsfont"),
                     new Accessor<string>(() => profile.OptionsFont),
-                    new Accessor<int>(() => profile.OptionsFontSize)
+                    new Accessor<int>(() => profile.OptionsFontSize),
+                    useChineseUiFont: TazLang.IsSimplifiedChinese
                 )
             )
         ).WithSearch(new SearchMetadata(TazLang.Get("mog_chattab_fonttab_fontslabel"), Keywords: [TazLang.Get("mog_kw_font"), TazLang.Get("mog_kw_text"), TazLang.Get("mog_kw_style")], Tags: [TazLang.Get("mog_kw_font"), TazLang.Get("mog_kw_style")]));
@@ -88,7 +89,8 @@ public static class FontsTab
         string label,
         Accessor<string> fontProp,
         Accessor<int> fontSizeProp,
-        Action onAfterUpdate = null
+        Action onAfterUpdate = null,
+        bool useChineseUiFont = false
     )
     {
         Accessor<string> fontPropToUse;
@@ -121,7 +123,9 @@ public static class FontsTab
 
         return OptionsUi.VisualContainer(
             new VisualContainerProps { LabelText = label },
-            Option.FontSelector(TazLang.Get("mog_chattab_fonttab_fontlabel"), fontPropToUse, search: new SearchMetadata(label, Keywords: [TazLang.Get("mog_kw_font")])),
+            useChineseUiFont
+                ? Option.Custom(() => new MyraLabel(TazLang.Get("optionsfont_chinese_ui"), MyraLabel.TextStyle.P))
+                : Option.FontSelector(TazLang.Get("mog_chattab_fonttab_fontlabel"), fontPropToUse, search: new SearchMetadata(label, Keywords: [TazLang.Get("mog_kw_font")])),
             Option.Slider(
                 TazLang.Get("mog_chattab_fonttab_size"),
                 5,

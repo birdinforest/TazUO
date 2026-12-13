@@ -26,7 +26,10 @@ public static class MyraStyle
 
     public static int UiFontSize => ProfileManager.CurrentProfile == null ? 16 : ProfileManager.CurrentProfile.OptionsFontSize;
     public static SpriteFontBase GetUiFont(int sizeOffset) =>
-        TrueTypeLoader.Instance.GetFont(ProfileManager.CurrentProfile == null ? EmbeddedFontNames.IBM_PLEX : ProfileManager.CurrentProfile.OptionsFont, UiFontSize + sizeOffset);
+        GetLocalizedFont(ProfileManager.CurrentProfile?.OptionsFont ?? EmbeddedFontNames.IBM_PLEX, UiFontSize + sizeOffset);
+
+    private static SpriteFontBase GetLocalizedFont(string font, int size) =>
+        TrueTypeLoader.Instance.GetFont(TazLang.IsSimplifiedChinese ? EmbeddedFontNames.NOTO_SANS_CJK_SC : font, size);
 
     private static Color TazUO_Orange = new (0.306f, 0.271f, 0.251f, 0.9f);
 
@@ -72,7 +75,7 @@ public static class MyraStyle
         _skillDownButton = new TextureRegion(ModernUIConstants.ModernUISkillDown);
         _skillLockBtn = new TextureRegion(ModernUIConstants.ModernUISkillLock);
 
-        _uiFont = TrueTypeLoader.Instance.GetFont(ProfileManager.CurrentProfile == null ? EmbeddedFontNames.IBM_PLEX : ProfileManager.CurrentProfile.OptionsFont, UiFontSize);
+        _uiFont = GetUiFont(0);
 
         //Window style
         WindowStyle style = Stylesheet.Current.WindowStyle;
@@ -80,7 +83,7 @@ public static class MyraStyle
         style.Background = _ninePatchPanel;
         style.Padding = new Thickness(6);
         style.TitleStyle.Padding = new Thickness(3);
-        style.TitleStyle.Font = TrueTypeLoader.Instance.GetFont(EmbeddedFontNames.IBM_PLEX, 18);
+        style.TitleStyle.Font = GetLocalizedFont(EmbeddedFontNames.IBM_PLEX, 18);
 
         //Labels
         Stylesheet.Current.LabelStyle.Font = _uiFont;
