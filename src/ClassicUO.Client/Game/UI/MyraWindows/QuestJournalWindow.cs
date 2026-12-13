@@ -202,17 +202,37 @@ internal sealed class QuestJournalWindow : MyraControl
 
     private static readonly string[] ChineseFontFamilies =
     [
+        EmbeddedFontNames.NOTO_SANS_CJK_SC,
         "Arial Unicode MS", "STHeiti", "PingFang SC", "Microsoft YaHei",
         "Microsoft YaHei UI", "Noto Sans CJK SC", "Noto Sans SC", "Hiragino Sans GB W3"
     ];
+    private static readonly Lazy<string> ChineseFontFamily = new(FindChineseFontFamily);
 
-    internal static SpriteFontBase ChineseFont(int sizeOffset)
+    private static string FindChineseFontFamily()
     {
         var loader = TrueTypeLoader.Instance;
         var names = loader.GetSortedFontNames().Names;
-        string family = ChineseFontFamilies.FirstOrDefault(name => names.Contains(name, StringComparer.Ordinal));
-        return family == null ? null : loader.GetFont(family, MyraStyle.UiFontSize + sizeOffset);
+        string[] samples = ["险", "线", "现", "烬"];
+        foreach (string family in ChineseFontFamilies)
+        {
+            if (!names.Contains(family, StringComparer.Ordinal))
+                continue;
+
+            // GetFont can fall back to Roboto after a system font fails to load. Missing glyphs use a space.
+            var font = loader.GetFont(family, 24);
+            if (font == null)
+                continue;
+
+            float missingGlyphWidth = font.MeasureString(" ").X;
+            if (samples.All(sample => font.MeasureString(sample).X > missingGlyphWidth))
+                return family;
+        }
+        return null;
     }
+
+    internal static SpriteFontBase ChineseFont(int sizeOffset) => ChineseFontFamily.Value is { } family
+        ? TrueTypeLoader.Instance.GetFont(family, MyraStyle.UiFontSize + sizeOffset)
+        : null;
 
     private static bool ContainsHan(string text) => text.Any(ch => ch is >= '㐀' and <= '鿿');
 

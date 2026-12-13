@@ -82,6 +82,11 @@ internal static class QuestJournalPackets
             try
             {
                 var (chinese, canManage, rows) = Decode(line.AsSpan(prefix.Length), compressed, update);
+                if (!update && chinese && QuestJournalWindow.ChineseFont(0) == null)
+                {
+                    Log.Warn("No Chinese font could be loaded for the Quest Log; showing the classic journal.");
+                    return false;
+                }
 
                 if (update)
                 {

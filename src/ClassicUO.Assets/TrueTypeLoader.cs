@@ -59,6 +59,7 @@ public static class EmbeddedFontNames
     public const string ROBOTO_BOLD = "Roboto-Bold";
     public const string ROBOTO_MONO = "Roboto-Mono";
     public const string NOTO_SANS_2_SYMBOLS = "NotoSansSymbols2-Regular";
+    public const string NOTO_SANS_CJK_SC = "NotoSansCJKsc-Regular";
     public const string IBM_PLEX = "ibm-plex";
     public const string ALAGARD = "alagard";
     public const string AVADONIAN = "avadonian";

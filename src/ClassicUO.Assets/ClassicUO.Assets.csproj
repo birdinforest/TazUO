@@ -14,6 +14,21 @@
     <EmbeddedResource Include="fonts\*.ttf" />
   </ItemGroup>
 
+  <PropertyGroup Condition="'$(ExpeditionBuild)' == 'true'">
+    <ExpeditionQuestJournalFont>Data/QuestJournal/NotoSansCJKsc-Regular.otf</ExpeditionQuestJournalFont>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ExpeditionBuild)' == 'true'">
+    <EmbeddedResource Include="$(ExpeditionQuestJournalFont)" LogicalName="ClassicUO.Assets.fonts.NotoSansCJKsc-Regular.otf" />
+    <EmbeddedResource Include="licenses/NotoSansCJKsc-OFL.txt" LogicalName="ClassicUO.Assets.licenses.NotoSansCJKsc-OFL.txt" />
+  </ItemGroup>
+
+  <Target Name="CheckExpeditionQuestJournalFont"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(ExpeditionBuild)' == 'true' And !Exists('$(ExpeditionQuestJournalFont)')">
+    <Error Text="Install the Expedition Quest Log font with: python3 tools/install-fe-journal-assets.py --font-only" />
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\..\external\FontStashSharp\src\XNA\FontStashSharp.FNA.Core.csproj" />
     <ProjectReference Include="..\ClassicUO.IO\ClassicUO.IO.csproj" />
