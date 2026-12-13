@@ -273,7 +273,7 @@ namespace ClassicUO
                 if (ProfileManager.GlobalSettings.MigrationVersion < 4)
                 {
                     ProfileManager.GlobalSettings.UseCampfireCharacterSelect = Settings.Get(SettingsScope.Global, Constants.SqlSettings.CAMPFIRE_CHAR_SELECT, false);
-                    string uiLanguage = Settings.Get(SettingsScope.Global, Constants.SqlSettings.UI_LANGUAGE, "EN");
+                    string uiLanguage = Settings.Get<string>(SettingsScope.Global, Constants.SqlSettings.UI_LANGUAGE, null);
                     if (!string.IsNullOrWhiteSpace(uiLanguage))
                         ProfileManager.GlobalSettings.UILanguage = uiLanguage;
                     ProfileManager.GlobalSettings.MigrationVersion = 4;

@@ -103,7 +103,7 @@ namespace ClassicUO.Configuration
         public bool UseCampfireCharacterSelect { get; set => SetProperty(ref field, value); }
 
         /// <summary>UI language code used for TazLang strings. Defaults to <c>"EN"</c>.</summary>
-        public string UILanguage { get; set => SetProperty(ref field, value); } = "EN";
+        public string UILanguage { get; set => SetProperty(ref field, value); } = TazLang.DefaultLanguage;
 
         /// <summary>
         /// When true, an unhandled exception uploads its crash report to the configured webhook. The report

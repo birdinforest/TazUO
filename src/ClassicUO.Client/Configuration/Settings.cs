@@ -120,12 +120,16 @@ namespace ClassicUO.Configuration
 
         /// <summary>
         /// UI language code used for TazLang strings, backed by <see cref="GlobalSettingsSave.UILanguage"/>.
-        /// Defaults to <c>"EN"</c> when no value is stored.
+        /// Uses the build language when no preference is stored.
         /// </summary>
         [JsonIgnore]
         public string UILanguage
         {
-            get => ProfileManager.GlobalSettings?.UILanguage ?? "EN";
+            get
+            {
+                string language = ProfileManager.GlobalSettings?.UILanguage;
+                return string.IsNullOrWhiteSpace(language) ? TazLang.DefaultLanguage : language;
+            }
             set
             {
                 if (ProfileManager.GlobalSettings != null)

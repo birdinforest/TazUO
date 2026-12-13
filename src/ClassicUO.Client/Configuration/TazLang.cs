@@ -14,6 +14,8 @@ namespace ClassicUO.Configuration
         private static readonly bool HasBundledChinese =
             typeof(TazLang).Assembly.GetManifestResourceInfo(ChineseResource) != null;
 
+        internal static string DefaultLanguage => HasBundledChinese ? SimplifiedChinese : "EN";
+
         internal static bool IsSimplifiedChinese { get; private set; }
 
         private static Dictionary<string, string> _strings = new(StringComparer.Ordinal);
@@ -69,11 +71,11 @@ namespace ClassicUO.Configuration
         /// Other catalogs load from <c>Data/language.{langCode}.ini</c> and fall back to EN.
         /// Creates <c>Data/language.EN.ini</c> from the embedded resource on first run.
         /// </summary>
-        /// <param name="langCode">Language code matching a <c>language.{code}.ini</c> filename (e.g. <c>"EN"</c>, <c>"DE"</c>). Defaults to <c>"EN"</c>.</param>
-        public static void Load(string langCode = "EN")
+        /// <param name="langCode">Language code matching a <c>language.{code}.ini</c> filename (e.g. <c>"EN"</c>, <c>"DE"</c>). Defaults to the build language when omitted or blank.</param>
+        public static void Load(string langCode = null)
         {
             if (string.IsNullOrWhiteSpace(langCode))
-                langCode = "EN";
+                langCode = DefaultLanguage;
 
             string dataDir = Path.Combine(CUOEnviroment.ExecutablePath, "Data");
             Directory.CreateDirectory(dataDir);
