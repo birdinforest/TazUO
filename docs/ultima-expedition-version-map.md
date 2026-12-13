@@ -16,6 +16,7 @@ Ultima Expedition 使用自己的产品版本号。每一版同时记录 TazUO �
 ## Windows 构建
 
 ```sh
+python3 tools/install-fe-journal-assets.py --font-only
 dotnet publish src/ClassicUO.Client/ClassicUO.Client.csproj \
   -c Release -r win-x64 --self-contained true -p:ExpeditionBuild=true \
   -o bin/expedition-1.0.0-win-x64
