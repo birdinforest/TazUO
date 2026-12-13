@@ -460,9 +460,13 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 }
             );
 
+            string productVersionLabel = CUOEnviroment.ProductName == "TazUO"
+                ? TazLang.Get("tazuoversion", [CUOEnviroment.Version])
+                : $"{CUOEnviroment.ProductName} {CUOEnviroment.Version}";
+
             Add
             (
-                new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, 0x034E, font: 9)
+                new Label(productVersionLabel, false, 0x034E, font: 9)
                 {
                     X = 286,
                     Y = 465

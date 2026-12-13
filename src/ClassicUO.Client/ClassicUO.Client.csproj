@@ -13,6 +13,13 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(ExpeditionBuild)' == 'true'">
+    <Version>5.31.2-expedition.1</Version>
+    <AssemblyVersion>5.31.2.1</AssemblyVersion>
+    <FileVersion>5.31.2.1</FileVersion>
+    <Product>Ultima Expedition</Product>
+  </PropertyGroup>
+
   <PropertyGroup>
     <!-- Forces generated sources (incl. source generators) to be written to disk -->
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
