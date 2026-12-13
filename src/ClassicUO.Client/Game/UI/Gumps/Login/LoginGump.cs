@@ -17,7 +17,7 @@ using ClassicUO.Utility.Platforms;
 
 namespace ClassicUO.Game.UI.Gumps.Login
 {
-    public class LoginGump : Gump
+    public partial class LoginGump : Gump
     {
         private readonly ushort _buttonNormal;
         private readonly ushort _buttonOver;
@@ -44,7 +44,20 @@ namespace ClassicUO.Game.UI.Gumps.Login
             byte font;
             ushort hue;
 
-            if (Client.Game.UO.Version < ClientVersion.CV_706400)
+            if (CUOEnviroment.IsExpedition)
+            {
+                BuildExpeditionPanel();
+
+                offsetX = 266;
+                offsetY = 301;
+                offtextY = 34;
+                font = 1;
+                hue = ushort.MaxValue;
+
+                _checkboxSaveAccount = CreateExpeditionCheckbox(TazLang.Get("logingump_remember_account"), 166, 373);
+                _checkboxAutologin = CreateExpeditionCheckbox(TazLang.Get("autologin"), 323, 373);
+            }
+            else if (Client.Game.UO.Version < ClientVersion.CV_706400)
             {
                 _buttonNormal = 0x15A4;
                 _buttonOver = 0x15A5;
@@ -277,31 +290,26 @@ namespace ClassicUO.Game.UI.Gumps.Login
             }
 
 
-            // Account Text Input Background
-            Add
-            (
-                new ResizePic(0x0BB8)
-                {
-                    X = offsetX,
-                    Y = offsetY,
-                    Width = 210,
-                    Height = 30
-                }
-            );
-
-            // Password Text Input Background
-            Add
-            (
-                new ResizePic(0x0BB8)
-                {
-                    X = offsetX,
-                    Y = offsetY + offtextY,
-                    Width = 210,
-                    Height = 30
-                }
-            );
+            if (CUOEnviroment.IsExpedition)
+            {
+                Add(new ExpeditionPanel(offsetX, offsetY, EXPEDITION_INPUT_WIDTH, EXPEDITION_INPUT_HEIGHT,
+                    ExpeditionPalette.Field, () => _textboxAccount.HasKeyboardFocus)
+                    { FocusInput = () => _textboxAccount.SetKeyboardFocus() });
+                Add(new ExpeditionPanel(offsetX, offsetY + offtextY, EXPEDITION_INPUT_WIDTH, EXPEDITION_INPUT_HEIGHT,
+                    ExpeditionPalette.Field, () => _passwordFake.HasKeyboardFocus)
+                    { FocusInput = () => _passwordFake.SetKeyboardFocus() });
+            }
+            else
+            {
+                Add(new ResizePic(0x0BB8) { X = offsetX, Y = offsetY, Width = 210, Height = 30 });
+                Add(new ResizePic(0x0BB8) { X = offsetX, Y = offsetY + offtextY, Width = 210, Height = 30 });
+            }
 
             offsetX += 7;
+            int textboxY = offsetY + (CUOEnviroment.IsExpedition ? 5 : 0);
+            ushort textboxHue = CUOEnviroment.IsExpedition ? (ushort)0x0481 : (ushort)0x034F;
+            int textboxHeight = CUOEnviroment.IsExpedition ? EXPEDITION_INPUT_HEIGHT - 5 : 25;
+            int textboxWidth = CUOEnviroment.IsExpedition ? EXPEDITION_INPUT_WIDTH - 14 : 190;
 
             // Text Inputs
             Add
@@ -310,15 +318,15 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 (
                     5,
                     16,
-                    190,
+                    textboxWidth,
                     false,
-                    hue: 0x034F
+                    hue: textboxHue
                 )
                 {
                     X = offsetX,
-                    Y = offsetY,
-                    Width = 190,
-                    Height = 25
+                    Y = textboxY,
+                    Width = textboxWidth,
+                    Height = textboxHeight
                 }
             );
 
@@ -331,15 +339,15 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 (
                     5,
                     16,
-                    190,
+                    textboxWidth,
                     false,
-                    hue: 0x034F
+                    hue: textboxHue
                 )
                 {
                     X = offsetX,
-                    Y = offsetY + offtextY + 2,
-                    Width = 190,
-                    Height = 25
+                    Y = textboxY + offtextY + (CUOEnviroment.IsExpedition ? 0 : 2),
+                    Width = textboxWidth,
+                    Height = textboxHeight
                 }
             );
 
@@ -374,23 +382,22 @@ namespace ClassicUO.Game.UI.Gumps.Login
             _checkboxSaveAccount.IsChecked = Settings.GlobalSettings.SaveAccount;
             _checkboxAutologin.IsChecked = Settings.GlobalSettings.AutoLogin;
 
-            var loginmusic_checkbox = new Checkbox
-            (
-                0x00D2,
-                0x00D3,
-                TazLang.Get("music"),
-                font,
-                hue,
-                false,
-                clientUi: true
-            )
+            Checkbox loginmusic_checkbox;
+            if (CUOEnviroment.IsExpedition)
             {
-                X = _checkboxSaveAccount.X + _checkboxSaveAccount.Width + 10,
-                Y = 417,
-                IsChecked = Settings.GlobalSettings.LoginMusic
-            };
+                loginmusic_checkbox = CreateExpeditionCheckbox(TazLang.Get("music"), 20, 456);
+            }
+            else
+            {
+                loginmusic_checkbox = new Checkbox(0x00D2, 0x00D3, TazLang.Get("music"), font, hue, false, clientUi: true)
+                {
+                    X = _checkboxSaveAccount.X + _checkboxSaveAccount.Width + 10,
+                    Y = 417
+                };
+                Add(loginmusic_checkbox);
+            }
 
-            Add(loginmusic_checkbox);
+            loginmusic_checkbox.IsChecked = Settings.GlobalSettings.LoginMusic;
 
             var login_music = new HSliderBar
             (
@@ -452,40 +459,53 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 font: 9
             )
             {
-                Y = 5
+                Y = CUOEnviroment.IsExpedition ? 38 : 5
             };
             loadTimeLabel.X = 640 - loadTimeLabel.Width - 5;
             Add(loadTimeLabel);
 #endif
 
-            Add
-            (
-                new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9, clientUi: true)
+            if (CUOEnviroment.IsExpedition)
+            {
+                string protocolVersion = TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]);
+                AddExpeditionText($"{CUOEnviroment.ProductVersion}  ·  {protocolVersion}", 148, 458, 344, 14,
+                    ExpeditionPalette.MutedText, centered: true);
+            }
+            else
+            {
+                Add(new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9)
                 {
                     X = 286,
                     Y = 453
-                }
-            );
-
-            string productVersionLabel = CUOEnviroment.ProductName == "TazUO"
-                ? TazLang.Get("tazuoversion", [CUOEnviroment.Version])
-                : $"{CUOEnviroment.ProductName} {CUOEnviroment.ProductVersion}";
-
-            Add
-            (
-                new Label(productVersionLabel, false, 0x034E, font: 9, clientUi: true)
+                });
+                string version = CUOEnviroment.ProductName == "TazUO"
+                    ? TazLang.Get("tazuoversion", [CUOEnviroment.Version])
+                    : $"{CUOEnviroment.ProductName} {CUOEnviroment.ProductVersion}";
+                Add(new Label(version, false, 0x034E, font: 9)
                 {
                     X = 286,
                     Y = 465
-                }
-            );
+                });
+            }
 
-            var optionsButton = new NiceButton(5, 5, 80, 30, ButtonAction.Default, TazLang.Get("options"), clientUi: true) { IsSelectable = false, BackgroundColor = new Color(0.7f, 0.7f, 0.7f, 0.7f) };
-            optionsButton.MouseDown += (s,e) =>
+            Control optionsButton = CUOEnviroment.IsExpedition
+                ? new ExpeditionButton(LOGIN_WIDTH - 92, 12, 78, 30, TazLang.Get("options"), primary: false)
+                : new NiceButton(5, 5, 80, 30, ButtonAction.Default, TazLang.Get("options"), clientUi: true)
+                    { IsSelectable = false, BackgroundColor = new Color(0.7f, 0.7f, 0.7f, 0.7f) };
+
+            optionsButton.MouseDown += (sender, e) =>
             {
-                ContextMenuControl c = GenOptionsContext();
-                optionsButton.ContextMenu = c;
-                c.Show();
+                if (CUOEnviroment.IsExpedition && e.Button != MouseButtonType.Left)
+                    return;
+
+                ContextMenuControl menu = GenOptionsContext();
+                optionsButton.ContextMenu = menu;
+                menu.Show();
+                if (CUOEnviroment.IsExpedition && UIManager.ContextMenu is ContextMenuShowMenu shown)
+                {
+                    shown.X = Math.Max(0, optionsButton.X + optionsButton.Width - shown.MenuWidth);
+                    shown.Y = optionsButton.Y + optionsButton.Height + 4;
+                }
             };
             Add(optionsButton);
         }
@@ -516,6 +536,12 @@ namespace ClassicUO.Game.UI.Gumps.Login
             {
                 PlatformHelper.LaunchBrowser("https://www.classicuo.eu");
             }, true, false));
+
+            if (CUOEnviroment.IsExpedition)
+            {
+                c.Add(TazLang.Get("logingump_credits"), () => OnButtonClick((int)Buttons.Credits));
+                c.Add(TazLang.Get("logingump_quit"), () => OnButtonClick((int)Buttons.Quit));
+            }
 
             return c;
         }
@@ -643,12 +669,15 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             base.Update();
 
-            if (_time < Time.Ticks)
+            if (_nextArrow0 != null && _time < Time.Ticks)
             {
                 _time = (float)Time.Ticks + 1000;
 
                 _nextArrow0.ButtonGraphicNormal = _nextArrow0.ButtonGraphicNormal == _buttonNormal ? _buttonOver : _buttonNormal;
             }
+
+            if (CUOEnviroment.IsExpedition)
+                return;
 
             if (_passwordFake.HasKeyboardFocus)
             {

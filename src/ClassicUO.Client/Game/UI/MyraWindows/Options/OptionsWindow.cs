@@ -7,6 +7,7 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.ScreenDecorations.Manager;
 using ClassicUO.Game.UI.Controls;
+using ClassicUO.Game.UI.Controls.ResizableComponents;
 using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Utility;
@@ -41,6 +42,7 @@ public class OptionsWindow : MyraControl
     private readonly Dictionary<string, List<IOptionSource>> _optionSources = new();
     private readonly Dictionary<string, List<OptionEntry>> _searchIndex = new();
     private readonly MyraGrid _mainArea = new();
+    private readonly ExpeditionOptionsStyle? _expeditionStyle;
 
     #endregion
 
@@ -57,6 +59,8 @@ public class OptionsWindow : MyraControl
     private double _searchDebounceTimer;
     private bool _searchPending;
     private Point? _resultsBudget;
+    private MyraLabel? _categoryHeading;
+    private ScrollViewer? _optionsViewport;
 
     #endregion
 
@@ -115,10 +119,15 @@ public class OptionsWindow : MyraControl
                 w.Dispose();
         });
 
+        _expeditionStyle = CUOEnviroment.IsExpedition ? new ExpeditionOptionsStyle() : null;
+        if (_expeditionStyle != null)
+            _rootWindow.Props.Resize.ScrollerMode = ScrollViewerMode.None;
+
         SetupOptions();
         Build();
 
-        CenterInViewPort();
+        if (_expeditionStyle == null)
+            CenterInViewPort();
 
         _rootWindow.Props.Resize.MinHeight = MIN_HEIGHT;
         _rootWindow.Props.Resize.MinWidth = MIN_WIDTH;
@@ -141,6 +150,17 @@ public class OptionsWindow : MyraControl
             );
 
         _rootWindow.SizeChanged += (_, _) => _resultsBudget = null;
+
+        if (_expeditionStyle != null)
+        {
+            int availableWidth = Math.Clamp(ScaleHelper.LogicalWindowWidth - 24, MIN_WIDTH, MAX_WIDTH);
+            int availableHeight = Math.Clamp(ScaleHelper.LogicalWindowHeight - 24, MIN_HEIGHT, MAX_HEIGHT);
+            _rootWindow.Width = Math.Clamp(_rootWindow.Width ?? 720, MIN_WIDTH, availableWidth);
+            _rootWindow.Height = Math.Clamp(_rootWindow.Height ?? 520, MIN_HEIGHT, availableHeight);
+            _expeditionStyle.ApplyWindow(_rootWindow, _searchField);
+            ShowPage(TazLang.Get("mog_kw_interface"));
+            CenterInScreen();
+        }
     }
 
     #endregion
@@ -198,8 +218,16 @@ public class OptionsWindow : MyraControl
 
     private void Build()
     {
-        _mainArea.MinWidth = 400;
-        _mainArea.MinHeight = 400;
+        if (_expeditionStyle == null)
+        {
+            _mainArea.MinWidth = 400;
+            _mainArea.MinHeight = 400;
+        }
+        else
+        {
+            _mainArea.ColumnSpacing = 0;
+            _mainArea.RowSpacing = 6;
+        }
 
         _mainArea.AddColumn(Proportion.Auto);
         _mainArea.AddColumn(Proportion.Fill);
@@ -210,15 +238,41 @@ public class OptionsWindow : MyraControl
         _searchField.TextChangedByUser += SearchFieldOnTextChangedByUser;
         _mainArea.AddWidget(_searchField, 0, 0, null, 2);
 
-        WrapPanel categoryPanel = new()
+        Container categoryPanel;
+        if (_expeditionStyle == null)
         {
-            Orientation = Orientation.Vertical, HorizontalSpacing = MyraStyle.STANDARD_SPACING, VerticalSpacing = MyraStyle.STANDARD_SPACING
-        };
+            categoryPanel = new WrapPanel
+            {
+                Orientation = Orientation.Vertical,
+                HorizontalSpacing = MyraStyle.STANDARD_SPACING,
+                VerticalSpacing = MyraStyle.STANDARD_SPACING
+            };
+            _mainArea.AddWidget(categoryPanel.WrapInScroll(MAX_HEIGHT), 1, 0);
+            _mainArea.AddWidget(_optionsStack, 1, 1);
+        }
+        else
+        {
+            categoryPanel = new VerticalStackPanel { Spacing = 2, Padding = new Thickness(3) };
+            var navigation = categoryPanel.WrapInScroll(MAX_HEIGHT);
+            navigation.ShowHorizontalScrollBar = false;
+            navigation.Background = ExpeditionOptionsStyle.Field;
+            navigation.Border = ExpeditionOptionsStyle.Edge;
+            navigation.BorderThickness = new Thickness(0, 0, 1, 0);
+            _mainArea.AddWidget(navigation, 1, 0);
 
-        _mainArea.AddWidget(categoryPanel.WrapInScroll(MAX_HEIGHT), 1, 0);
+            _categoryHeading = new MyraLabel(string.Empty, MyraLabel.TextStyle.H2) { TextColor = ExpeditionPalette.Text };
+            _optionsViewport = new ScrollViewer { Content = _optionsStack };
+            var content = new MyraGrid([Proportion.Fill], [Proportion.Auto, Proportion.Fill])
+            {
+                Padding = new Thickness(8, 3, 0, 0),
+                RowSpacing = 4
+            };
+            content.AddWidget(_categoryHeading, 0, 0);
+            content.AddWidget(_optionsViewport, 1, 0);
+            _mainArea.AddWidget(content, 1, 1);
+        }
 
         _optionsStack.Widgets.Add(_optionsPanel);
-        _mainArea.AddWidget(_optionsStack, 1, 1);
 
         foreach (string category in _optionSources.Keys)
             categoryPanel.Widgets.Add(GetCategoryButton(category));
@@ -232,6 +286,9 @@ public class OptionsWindow : MyraControl
 
         // Each button listens to the category selection event and updates its pressed state accordingly
         SelectedCategoryChanged += (_, _) => unstyledButton.IsPressed = _lastCategory == category;
+
+        if (_expeditionStyle != null)
+            return _expeditionStyle.ApplyCategoryButton(unstyledButton);
 
         return ApplyTabStyleToButton(unstyledButton);
     }
@@ -249,6 +306,7 @@ public class OptionsWindow : MyraControl
         {
             _optionsStack.Widgets.Clear();
             _optionsStack.Widgets.Add(_optionsPanel);
+            UpdateExpeditionHeading(_lastCategory);
 
             if (_lastCategory.NotNullNotEmpty())
                 ShowPage(_lastCategory);
@@ -259,6 +317,7 @@ public class OptionsWindow : MyraControl
         List<Widget> matches = CollectSearchMatches(searchText);
 
         _optionsStack.Widgets.Clear();
+        UpdateExpeditionHeading(TazLang.Get("mog_kw_search"));
         _optionsStack.Widgets.Add(BuildPagedResults(matches));
     }
 
@@ -269,7 +328,7 @@ public class OptionsWindow : MyraControl
         foreach ((string _, List<OptionEntry> entries) in _searchIndex)
         foreach (OptionEntry entry in entries)
         foreach (OptionEntry match in entry.Match(new SearchMetadata(searchText)))
-            matches.Add(match.Render());
+            matches.Add(RenderOption(match));
 
         return matches;
     }
@@ -336,6 +395,9 @@ public class OptionsWindow : MyraControl
     /// </summary>
     private Point ComputeResultsBudget()
     {
+        if (_optionsViewport is { ActualBounds: { Width: > 0, Height: > 0 } viewportBounds })
+            return new Point(viewportBounds.Width, viewportBounds.Height);
+
         Rectangle mainBounds = _mainArea.ActualBounds;
         Rectangle searchBounds = _searchField.ActualBounds;
         int width = _optionsStack.ActualBounds.Width;
@@ -475,9 +537,12 @@ public class OptionsWindow : MyraControl
             {
                 // Rebuilding the category would reset nested tabs to their first page.
                 if (_optionsPanel.Widgets[i] is MyraTabControl tabs)
+                {
                     tabs.RefreshSelectedContent();
+                    _expeditionStyle?.ApplyContent(tabs);
+                }
                 else
-                    _optionsPanel.Widgets[i] = sources[i].Render();
+                    _optionsPanel.Widgets[i] = RenderOption(sources[i]);
             }
         }
     }
@@ -497,13 +562,30 @@ public class OptionsWindow : MyraControl
         _optionsPanel.Widgets.Clear();
 
         _lastCategory = category;
+        UpdateExpeditionHeading(category);
 
         if (!_optionSources.TryGetValue(category, out List<IOptionSource>? sources))
             return;
         foreach (IOptionSource source in sources)
-            _optionsPanel.Widgets.Add(source.Render());
+            _optionsPanel.Widgets.Add(RenderOption(source));
 
         SelectedCategoryChanged?.Invoke(this, category);
+    }
+
+    private Widget RenderOption(IOptionSource source)
+    {
+        Widget widget = source.Render();
+        _expeditionStyle?.ApplyContent(widget);
+        return widget;
+    }
+
+    private void UpdateExpeditionHeading(string heading)
+    {
+        if (_categoryHeading == null || _optionsViewport == null)
+            return;
+
+        _categoryHeading.Text = heading;
+        _optionsViewport.ScrollPosition = Point.Zero;
     }
 
     /// <summary>
