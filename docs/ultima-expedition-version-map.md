@@ -11,9 +11,7 @@ Ultima Expedition 使用自己的产品版本号。每一版同时记录 TazUO �
 
 ## 开发基线
 
-建议从眼下跑通 FE 的 `codex/fe-expedition-client` 建立长期客户端分支 `expedition-client-dev`。服务端沿用 `birdinforest-server-dev`。配套地图已通过上版测试预览的 Launcher 公网更新验证，`1.0.0` 通过 Windows 本地客户端复验了普通玩家登录与新总部显示。之后的 FE 工作从对应仓库的开发基线开短分支。
-
-`feature/memento-world-rendering` 继续作为独立渲染开发线。需要引入的渲染提交先在 FE 客户端基线上验证地图显示和登录，再纳入远征开发分支。
+客户端从当前 `codex/fe-expedition-client` 的 `ceb8a84cc` 建立长期分支 `expedition-client-dev`，服务端沿用已合并迁址的 `birdinforest-server-dev`。这两个提交与 FE 地图已有联调证据。`feature/memento-world-rendering` 继续独立开发，需要引入的渲染提交先在 FE 基线上实测，再合入远征客户端。
 
 ## Windows 构建
 
