@@ -14,9 +14,8 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ExpeditionBuild)' == 'true'">
-    <Version>5.31.2-expedition.1</Version>
-    <AssemblyVersion>5.31.2.1</AssemblyVersion>
-    <FileVersion>5.31.2.1</FileVersion>
+    <Version>1.0.0</Version>
+    <FileVersion>$(Version).0</FileVersion>
     <Product>Ultima Expedition</Product>
   </PropertyGroup>
 

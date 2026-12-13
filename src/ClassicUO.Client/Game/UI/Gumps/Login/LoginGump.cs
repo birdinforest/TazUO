@@ -462,7 +462,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             string productVersionLabel = CUOEnviroment.ProductName == "TazUO"
                 ? TazLang.Get("tazuoversion", [CUOEnviroment.Version])
-                : $"{CUOEnviroment.ProductName} {CUOEnviroment.Version}";
+                : $"{CUOEnviroment.ProductName} {CUOEnviroment.ProductVersion}";
 
             Add
             (

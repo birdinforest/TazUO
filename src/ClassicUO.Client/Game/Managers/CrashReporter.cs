@@ -84,9 +84,9 @@ public class CrashReporter
     {
         var sb = new StringBuilder();
 #if DEV_BUILD || DEBUG
-        sb.Append($"[TazUO - DEV (DEBUG: {CUOEnviroment.Debug}) - {CUOEnviroment.Version} - {DateTime.Now}]");
+        sb.Append($"[{CUOEnviroment.ProductName} - DEV (DEBUG: {CUOEnviroment.Debug}) - {CUOEnviroment.ProductVersion} - {DateTime.Now}]");
 #else
-        sb.Append($"[TazUO [STANDARD_BUILD] - {CUOEnviroment.Version} - {DateTime.Now}]");
+        sb.Append($"[{CUOEnviroment.ProductName} [STANDARD_BUILD] - {CUOEnviroment.ProductVersion} - {DateTime.Now}]");
 #endif
         sb.Append($" [{RuntimeInformation.FrameworkDescription}] [{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})]");
         sb.Append($" [{Thread.CurrentThread.Name}]");

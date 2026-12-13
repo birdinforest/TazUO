@@ -70,7 +70,7 @@ namespace ClassicUO
         }
 #endif
 
-        private static string DefaultWindowTitle => $"[{CUOEnviroment.ProductName} - {CUOEnviroment.Version}]";
+        private static string DefaultWindowTitle => $"[{CUOEnviroment.ProductName} - {CUOEnviroment.ProductVersion}]";
 
         public GameController(IPluginHost pluginHost)
         {
@@ -315,7 +315,7 @@ namespace ClassicUO
             if (string.IsNullOrEmpty(title))
             {
 #if DEV_BUILD
-                Window.Title = $"{CUOEnviroment.ProductName} [dev] - {CUOEnviroment.Version}";
+                Window.Title = $"{CUOEnviroment.ProductName} [dev] - {CUOEnviroment.ProductVersion}";
 #else
                 Window.Title = DefaultWindowTitle;
 #endif
@@ -323,7 +323,7 @@ namespace ClassicUO
             else
             {
 #if DEV_BUILD
-                Window.Title = $"{title} - {CUOEnviroment.ProductName} [dev] - {CUOEnviroment.Version}";
+                Window.Title = $"{title} - {CUOEnviroment.ProductName} [dev] - {CUOEnviroment.ProductVersion}";
 #else
                 Window.Title = $"{title} - {DefaultWindowTitle}";
 #endif
