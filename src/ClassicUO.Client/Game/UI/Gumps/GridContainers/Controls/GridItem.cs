@@ -1137,7 +1137,8 @@ public class GridItem : Control
             }
         }
 
-        batcher.Draw(_texture, destination, source, hueVector);
+        if (!StillheartArt.Draw(batcher, _item.DisplayedGraphic, destination, hueVector, _rect))
+            batcher.Draw(_texture, destination, source, hueVector);
 
         _count?.Draw(batcher, x + _count.X, y + _count.Y);
 

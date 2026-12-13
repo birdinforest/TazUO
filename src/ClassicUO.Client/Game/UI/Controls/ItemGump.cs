@@ -132,7 +132,8 @@ namespace ClassicUO.Game.UI.Controls
             {
                 var rect = new Rectangle(x, y, Width, Height);
 
-                batcher.Draw(spriteInfo.Texture, rect, spriteInfo.UV, hueVector);
+                if (_is_gump || !StillheartArt.Draw(batcher, Graphic, rect, hueVector))
+                    batcher.Draw(spriteInfo.Texture, rect, spriteInfo.UV, hueVector);
 
                 Item item = _gump.World.Items.Get(LocalSerial);
 

@@ -83,7 +83,8 @@ namespace ClassicUO.Game.UI.Controls
 
             ref readonly SpriteInfo artInfo = ref Client.Game.UO.Arts.GetArt(Graphic);
 
-            if (artInfo.Texture != null)
+            if (artInfo.Texture != null &&
+                !StillheartArt.Draw(batcher, Graphic, new Rectangle(x, y, Width, Height), hueVector))
             {
                 batcher.Draw(
                     artInfo.Texture,
