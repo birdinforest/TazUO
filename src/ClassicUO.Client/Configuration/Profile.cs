@@ -711,6 +711,7 @@ namespace ClassicUO.Configuration
         public uint SavedOffHandSerial { get; set => SetProperty(ref field, value); } = 0;
 
         public bool UseModernShopGump { get; set => SetProperty(ref field, value); } = false;
+        public bool UseNewQuestLog { get; set => SetProperty(ref field, value); } = true;
 
         public int MaxJournalEntries { get; set => SetProperty(ref field, value); } = 250;
         public int MaxSoundEntries { get; set => SetProperty(ref field, value); } = 250;

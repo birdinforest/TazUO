@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using ClassicUO.Configuration;
 using ClassicUO.Game;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.UI.MyraWindows;
@@ -26,16 +27,28 @@ internal static class QuestJournalPackets
     private static List<QuestJournalEntry> _snapshot;
     private static bool _chinese, _canManage;
 
+    private static bool UseNewQuestLog => ProfileManager.CurrentProfile?.UseNewQuestLog == true;
+
+    static QuestJournalPackets()
+    {
+        ProfileManager.CurrentProfilePropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(Profile.UseNewQuestLog) && !UseNewQuestLog)
+                Clear();
+        };
+    }
+
     internal static void Clear()
     {
         _snapshot = null;
         UIManager.GetGump<QuestJournalWindow>()?.Dispose();
         UIManager.GetGump<QuestJournalDetail>()?.Dispose();
+        UIManager.ForEach<QuestJournalConfirm>(static confirm => confirm.Dispose());
     }
 
     internal static void OpenCached()
     {
-        if (_snapshot != null)
+        if (UseNewQuestLog && _snapshot != null)
             QuestJournalWindow.Open(new List<QuestJournalEntry>(_snapshot), _chinese, _canManage);
     }
 
@@ -57,6 +70,14 @@ internal static class QuestJournalPackets
             string prefix = compressed ? compressedPrefix : plainPrefix;
             if (!compressed && !line.StartsWith(plainPrefix, StringComparison.Ordinal))
                 continue;
+
+            if (!UseNewQuestLog)
+            {
+                // A connection subscribed before the toggle may still receive hidden story gumps.
+                if (update)
+                    AsyncNetClient.Socket.Send_GumpResponse(world, serial, type, 0, null, null);
+                return update;
+            }
 
             try
             {

@@ -474,6 +474,15 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.AddToRight
             (
+                new CheckboxWithLabel(TazLang.Get("mog_gumpstab_usenewquestlog", "Use the new Quest Log"),
+                    isChecked: profile.UseNewQuestLog, valueChanged: enabled => profile.UseNewQuestLog = enabled),
+                true, page
+            );
+
+            content.BlankLine();
+
+            content.AddToRight
+            (
                 new ComboBoxWithLabel
                 (
                     World,

@@ -43,6 +43,11 @@ internal static class GumpsTab
                 null,
                 new SearchMetadata(TazLang.Get("mog_gumpstab_originalskillsgump"), Keywords: [TazLang.Get("mog_kw_skill"), TazLang.Get("mog_kw_old"), TazLang.Get("mog_kw_original")])
             ),
+            Option.Checkbox(
+                TazLang.Get("mog_gumpstab_usenewquestlog", "Use the new Quest Log"),
+                new Accessor<bool>(() => profile.UseNewQuestLog),
+                search: new SearchMetadata(TazLang.Get("mog_gumpstab_usenewquestlog", "Use the new Quest Log"), Keywords: [TazLang.Get("mog_kw_journal")])
+            ),
             Option.LComboBox<StatusGumpStyle>(
                 TazLang.Get("mog_gumpstab_statusgumpstyle"),
                 new Accessor<StatusGumpStyle>(
