@@ -39,7 +39,7 @@ dotnet test tests/ClassicUO.UnitTests -c Release
 
 ## 内嵌图字切换
 
-远征客户端的 425 张候选图中，20 类共 399 张 Gump、439 个文字区域支持图片字幕，逐项见 [GumpCaptions.tsv](../src/ClassicUO.Client/Configuration/GumpCaptions.tsv)。英文原图、其他语言和外部 PNG 仍使用原始图集。全局界面语言为简体中文时，首次显示按图号、原尺寸及解码后 RGBA 的 SHA-256 前 8 字节匹配。版本不符或字体不可用时显示原图。对应图集缓存随客户端进程保留，切换时复用，点击判定沿用原图。
+远征客户端的 426 张候选图中，21 类共 400 张 Gump、440 个文字区域支持图片字幕，逐项见 [GumpCaptions.tsv](../src/ClassicUO.Client/Configuration/GumpCaptions.tsv)。英文原图、其他语言和外部 PNG 仍使用原始图集。全局界面语言为简体中文时，首次显示按图号、原尺寸及解码后 RGBA 的 SHA-256 前 8 字节匹配。版本不符或字体不可用时显示原图。对应图集缓存随客户端进程保留，切换时复用，点击判定沿用原图。
 
 图内字使用内置 Noto Sans CJK SC，按原始文字框和材质设置字号、颜色、倾角及投影，4 倍采样后写入原尺寸图集。独立于动态文字的字号滑块，以免越过按钮边界。INFO 译为信息，不变更其任务日志动作。保留 OK、STR、DEX、INT、STAM、H/M/S、Amt.、Avail. 及罗盘字母。两套塔罗牌共 100 张只替换牌名，保留编号、符号和画面。另有 6 张状态牌、2 张通缉令和 1 张公告板，公告板保留装饰笔迹。26 张原样保留，包括 17 张缩写、7 张标识、历史角色图 7037 和手册第 73 页。
 
@@ -58,6 +58,15 @@ dotnet test tests/ClassicUO.UnitTests -c Release
 ```sh
 GUMP_DATA="$PWD/bin/Expedition/Data Files" dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true --filter FullyQualifiedName~GumpCaptionTests
 ```
+
+## 技能与魔法书
+
+在界面语言里选择简体中文，纸娃娃「技能」可打开技能卷轴。在设置中切换「使用原版技能窗口」可对照进阶列表。法术书从背包双击打开，单击法术名查看配方。在「更多 + → 工具 → 快速施法」输入「火球」或 Heal 可搜索原法术。回车会执行当前结果，检查文字时只输入，不按回车。
+
+- [技能显示表](../src/ClassicUO.Client/Configuration/SkillDisplay.cs) 按原始名称匹配，兼容同一技能序号在不同服务器代表不同技能的情况。默认组名仅在显示时翻译。与默认名称完全相同的自定义分组也会显示译名，编辑仍使用原名。技能卷轴底部的两行英文说明属于图片 0x0836。
+- [法术显示表](../src/ClassicUO.Client/Configuration/SpellDisplayNames.cs) 覆盖 214 个定义，其中 32 个属于 Eventine 的两个扩展法术系，只在对应服务器设置下加入快速搜索。远征版在中英文界面均可按中文或英文搜索，结果名称跟随界面语言，完整名称优先于部分匹配。没有匹配时清空旧结果。
+- [法术书文字](../src/ClassicUO.Client/Configuration/SpellUi.cs) 包括八个环级和施法材料。保留原始施法咒语、符文、法术编号及脚本名称。悬停提示保留原词库说明，前置中文名称。服务器自定义且未登记的名称沿用原显示名。
+- 检查语言切换时保留已打开的书页，并核对技能拖出按钮、法术快捷图标、助手技能页、快捷栏菜单和搜索结果。自动化覆盖见 [SkillSpellLanguageTests](../tests/ClassicUO.UnitTests/Configuration/SkillSpellLanguageTests.cs)。传入 GUMP_DATA 可一并检查本地 skills.mul。
 
 ## 发布前最后阶段待办 · 低配置电脑性能
 

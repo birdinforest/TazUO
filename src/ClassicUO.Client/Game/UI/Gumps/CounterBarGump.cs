@@ -86,6 +86,12 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override GumpType GumpType => GumpType.CounterBar;
 
+        internal void RefreshLanguage()
+        {
+            foreach (var cell in GetControls<CounterItem>())
+                cell.RefreshLanguage();
+        }
+
         private void BuildGump()
         {
             CanMove = true;
@@ -570,6 +576,13 @@ namespace ClassicUO.Game.UI.Gumps
                     IsVisible = false
                 });
 
+                RefreshLanguage();
+            }
+
+            internal void RefreshLanguage()
+            {
+                if (HasAction)
+                    RefreshSlotVisual();
                 ContextMenu = new ContextMenuControl(_gump);
                 ContextMenu.Add(TazLang.Get("use_object"), Use);
                 ContextMenu.Add(TazLang.Get("remove"), RemoveItem);
@@ -657,7 +670,7 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     // Icon-less actions (and graphic-less macros) fall back to a short text label.
                     _image.ChangeGraphic(0, 0, true);
-                    _image.SetAmount(StringHelper.AbbreviateToInitials(_slot.SlotLabel));
+                    _image.SetAmount(_slot.ShortLabel);
                 }
 
                 if (_slot.TryGetTooltip(_gump.World, out string tip) && !string.IsNullOrEmpty(tip))
@@ -791,7 +804,7 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     var entry = new ContextMenuItemEntry(label);
                     foreach (SpellDefinition spell in spells)
-                        entry.Add(new ContextMenuItemEntry(spell.GetLocalizedName(), () => SetSlot(CounterBarSlot.FromSpell(spell))));
+                        entry.Add(new ContextMenuItemEntry(SpellDisplayNames.Name(spell), () => SetSlot(CounterBarSlot.FromSpell(spell))));
                     list.Add(entry);
                 }
 
@@ -847,7 +860,7 @@ namespace ClassicUO.Game.UI.Gumps
                         continue;
 
                     int index = skill.Index;
-                    parent.Add(new ContextMenuItemEntry(skill.Name, () => SetSlot(CounterBarSlot.FromSkill(index))));
+                    parent.Add(new ContextMenuItemEntry(SkillDisplay.Name(skill.Name), () => SetSlot(CounterBarSlot.FromSkill(index))));
                 }
             }
 

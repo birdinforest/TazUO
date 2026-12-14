@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Game.Managers;
@@ -19,12 +20,19 @@ public class SkillsTabContent : VerticalStackPanel
     private MyraLabel? _totalLabel;
     private Skill[]? _skills;
 
-    public SkillsTabContent()
+    private int _sortColIndex = 1;
+    private bool _sortAscending = true;
+    private bool _showGroups;
+
+    public SkillsTabContent() => RefreshLanguage();
+
+    internal void RefreshLanguage()
     {
         Skill[]? skills = World.Instance?.Player?.Skills;
         if (skills == null)
             return;
 
+        Widgets.Clear();
         Spacing = MyraStyle.STANDARD_SPACING;
 
         _skills = skills;
@@ -34,9 +42,7 @@ public class SkillsTabContent : VerticalStackPanel
         int[] sortedIndices = new int[count];
         for (int i = 0; i < count; i++) sortedIndices[i] = i;
 
-        int sortColIndex = 1;
-        bool sortAscending = true;
-        bool showGroups = false;
+        bool zh = TazLang.IsSimplifiedChinese;
 
         var gridPanel = new VerticalStackPanel();
 
@@ -47,7 +53,7 @@ public class SkillsTabContent : VerticalStackPanel
                 Skill? sa = skills[a];
                 Skill? sb = skills[b];
                 if (sa == null || sb == null) return 0;
-                int cmp = sortColIndex switch
+                int cmp = _sortColIndex switch
                 {
                     1 => string.Compare(sa.Name, sb.Name, StringComparison.OrdinalIgnoreCase),
                     2 => sa.Value.CompareTo(sb.Value),
@@ -57,28 +63,29 @@ public class SkillsTabContent : VerticalStackPanel
                     6 => ((byte)sa.Lock).CompareTo((byte)sb.Lock),
                     _ => 0
                 };
-                return sortAscending ? cmp : -cmp;
+                return _sortAscending ? cmp : -cmp;
             });
 
         void AddSkillRow(Skill? skill, int row, MyraGrid grid)
         {
             if (skill == null) return;
+            string displayName = SkillDisplay.Name(skill.Name);
 
             if (skill.IsClickable)
             {
                 int capturedIdx = skill.Index;
                 grid.AddWidget(
-                    new MyraButton("Use", () => GameActions.UseSkill(capturedIdx))
-                        { Tooltip = $"Use {skill.Name}" },
+                    new MyraButton(zh ? "使用" : "Use", () => GameActions.UseSkill(capturedIdx))
+                        { Tooltip = zh ? $"使用「{displayName}」" : $"Use {displayName}" },
                     row, 0);
             }
 
-            var name = new MyraLabel(skill.Name, MyraLabel.TextStyle.P);
+            var name = new MyraLabel(displayName, MyraLabel.TextStyle.P);
             if (skill.IsClickable)
             {
                 name.TouchDoubleClick += (_, _) => UIManager.Add(new SkillButtonGump(World.Instance, skill,
                     Input.Mouse.Position.X, Input.Mouse.Position.Y));
-                name.Tooltip = $"Double click to create a skill button for {skill.Name}";
+                name.Tooltip = zh ? $"双击创建「{displayName}」快捷按钮" : $"Double click to create a skill button for {displayName}";
             }
             grid.AddWidget(name, row, 1);
             grid.AddWidget(new MyraLabel(skill.Value.ToString("F1"), MyraLabel.TextStyle.P), row, 2);
@@ -106,7 +113,12 @@ public class SkillsTabContent : VerticalStackPanel
                     AsyncNetClient.Socket.Send_SkillsRequest(player.Serial);
                     BuildLockBtn();
                 });
-                btn.Tooltip = $"Lock: {skill.Lock}. Click to cycle.";
+                btn.Tooltip = zh ? skill.Lock switch
+                {
+                    Lock.Up => "允许上升，点击切换为下降",
+                    Lock.Down => "允许下降，点击锁定",
+                    _ => "已锁定，点击切换为上升"
+                } : $"Lock: {skill.Lock}. Click to cycle.";
                 lockWrapper.Widgets.Add(MyraStyle.ApplySkillButtonStyle(btn, skill.Lock));
             }
             BuildLockBtn();
@@ -141,7 +153,7 @@ public class SkillsTabContent : VerticalStackPanel
                     Skill? sa = skills[a];
                     Skill? sb = skills[b];
                     if (sa == null || sb == null) return 0;
-                    int cmp = sortColIndex switch
+                    int cmp = _sortColIndex switch
                     {
                         1 => string.Compare(sa.Name, sb.Name, StringComparison.OrdinalIgnoreCase),
                         2 => sa.Value.CompareTo(sb.Value),
@@ -151,10 +163,10 @@ public class SkillsTabContent : VerticalStackPanel
                         6 => ((byte)sa.Lock).CompareTo((byte)sb.Lock),
                         _ => 0
                     };
-                    return sortAscending ? cmp : -cmp;
+                    return _sortAscending ? cmp : -cmp;
                 });
 
-                var groupHeader = new MyraLabel($"── {group.Name} ({groupTotal:F1}) ──", MyraLabel.TextStyle.H3);
+                var groupHeader = new MyraLabel($"── {SkillDisplay.GroupName(group.Name)} ({groupTotal:F1}) ──", MyraLabel.TextStyle.H3);
                 mainGrid.AddWidget(groupHeader, dataRow, 0);
                 Grid.SetColumnSpan(groupHeader, 7);
                 dataRow++;
@@ -177,28 +189,28 @@ public class SkillsTabContent : VerticalStackPanel
             grid.AddColumn(null, 5);
             MyraStyle.ApplyStandardGridStyling(grid);
 
-            grid.AddWidget(new MyraLabel("Use", MyraLabel.TextStyle.TableHeader), 0, 0);
+            grid.AddWidget(new MyraLabel(zh ? "使用" : "Use", MyraLabel.TextStyle.TableHeader), 0, 0);
 
             void AddSortHeader(string name, int col, int gridCol)
             {
-                string indicator = sortColIndex == col ? (sortAscending ? " ↑" : " ↓") : "";
+                string indicator = _sortColIndex == col ? (_sortAscending ? " ↑" : " ↓") : "";
                 grid.AddWidget(new MyraButton(name + indicator, () =>
                 {
-                    if (sortColIndex == col) sortAscending = !sortAscending;
-                    else { sortColIndex = col; sortAscending = true; }
+                    if (_sortColIndex == col) _sortAscending = !_sortAscending;
+                    else { _sortColIndex = col; _sortAscending = true; }
                     SortSkills();
                     BuildGrid();
                 }), 0, gridCol);
             }
 
-            AddSortHeader("Name",  1, 1);
-            AddSortHeader("Value", 2, 2);
-            AddSortHeader("Base",  3, 3);
-            AddSortHeader("Cap",   4, 4);
+            AddSortHeader(zh ? "技能名称" : "Name",  1, 1);
+            AddSortHeader(zh ? "当前" : "Value", 2, 2);
+            AddSortHeader(zh ? "基础" : "Base",  3, 3);
+            AddSortHeader(zh ? "上限" : "Cap",   4, 4);
             AddSortHeader("+/-",   5, 5);
-            AddSortHeader("Lock",  6, 6);
+            AddSortHeader(zh ? "锁定" : "Lock",  6, 6);
 
-            if (showGroups)
+            if (_showGroups)
                 BuildGroupedRows(grid);
             else
                 for (int i = 0; i < sortedIndices.Length; i++)
@@ -210,7 +222,7 @@ public class SkillsTabContent : VerticalStackPanel
         // ── Toolbar ─────────────────────────────────────────────────────────
         var toolbar = new HorizontalStackPanel { Spacing = 4 };
 
-        toolbar.Widgets.Add(new MyraButton("All Up", () =>
+        toolbar.Widgets.Add(new MyraButton(zh ? "全升" : "All Up", () =>
         {
             for (int i = 0; i < skills.Length; i++)
                 if(skills[i].Lock != Lock.Up)
@@ -218,7 +230,7 @@ public class SkillsTabContent : VerticalStackPanel
             AsyncNetClient.Socket.Send_SkillsRequest(player.Serial);
         }));
 
-        toolbar.Widgets.Add(new MyraButton("All Down", () =>
+        toolbar.Widgets.Add(new MyraButton(zh ? "全降" : "All Down", () =>
         {
             for (int i = 0; i < skills.Length; i++)
                 if(skills[i].Lock != Lock.Down)
@@ -226,7 +238,7 @@ public class SkillsTabContent : VerticalStackPanel
             AsyncNetClient.Socket.Send_SkillsRequest(player.Serial);
         }));
 
-        toolbar.Widgets.Add(new MyraButton("All Lock", () =>
+        toolbar.Widgets.Add(new MyraButton(zh ? "全锁" : "All Lock", () =>
         {
             for (int i = 0; i < skills.Length; i++)
                 if(skills[i].Lock != Lock.Locked)
@@ -236,14 +248,14 @@ public class SkillsTabContent : VerticalStackPanel
 
         toolbar.Widgets.Add(new MyraLabel("|", MyraLabel.TextStyle.P));
 
-        toolbar.Widgets.Add(new MyraButton("Reset +/-", () =>
+        toolbar.Widgets.Add(new MyraButton(zh ? "重置增减" : "Reset +/-", () =>
         {
             for (int i = 0; i < skills.Length; i++)
                 if (skills[i] != null) skills[i].BaseAtLogin = skills[i].Base;
             BuildGrid();
-        }) { Tooltip = "Reset the +/- column baseline to current values" });
+        }) { Tooltip = zh ? "以当前基础值为基准，重新统计技能增减" : "Reset the +/- column baseline to current values" });
 
-        toolbar.Widgets.Add(new MyraButton("Copy All", () =>
+        toolbar.Widgets.Add(new MyraButton(zh ? "复制全部" : "Copy All", () =>
         {
             var sb = new StringBuilder();
             sb.AppendLine("Name\tValue\tBase\tCap\t+/-\tLock");
@@ -264,16 +276,16 @@ public class SkillsTabContent : VerticalStackPanel
                 sb.AppendLine($"{skill.Name}\t{skill.Value:F1}\t{skill.Base:F1}\t{skill.Cap:F1}\t{d:F1}\t{lockStr}");
             }
             sb.ToString().CopyToClipboard();
-            GameActions.Print("Skills copied to clipboard.", Constants.HUE_SUCCESS);
-        }) { Tooltip = "Copy all skills to clipboard as tab-separated text" });
+            GameActions.Print(zh ? "技能已复制到剪贴板。" : "Skills copied to clipboard.", Constants.HUE_SUCCESS);
+        }) { Tooltip = zh ? "以制表符分隔的英文格式复制全部技能" : "Copy all skills to clipboard as tab-separated text" });
 
         toolbar.Widgets.Add(new MyraLabel("|", MyraLabel.TextStyle.P));
 
-        toolbar.Widgets.Add(MyraCheckButton.CreateWithCallback(false, b =>
+        toolbar.Widgets.Add(MyraCheckButton.CreateWithCallback(_showGroups, b =>
         {
-            showGroups = b;
+            _showGroups = b;
             BuildGrid();
-        }, "Show Groups"));
+        }, zh ? "显示分组" : "Show Groups"));
 
         toolbar.Widgets.Add(new MyraLabel("|", MyraLabel.TextStyle.P));
 
@@ -286,12 +298,15 @@ public class SkillsTabContent : VerticalStackPanel
         float baseSum = 0f, capSum = 0f;
         for (int i = 0; i < skills.Length; i++)
             if (skills[i] != null) { baseSum += skills[i].Base; capSum += skills[i].Cap; }
-        _totalLabel = new MyraLabel($"Total: {baseSum:F1} / {capSum:F1}", MyraLabel.TextStyle.P);
+        _totalLabel = new MyraLabel(Total(baseSum, capSum), MyraLabel.TextStyle.P);
         toolbar.Widgets.Add(_totalLabel);
 
         Widgets.Add(toolbar);
         Widgets.Add(new ScrollViewer { MaxHeight = 500, Content = gridPanel });
     }
+
+    private static string Total(float value, float cap) =>
+        TazLang.IsSimplifiedChinese ? $"合计 {value:F1} / {cap:F1}" : $"Total: {value:F1} / {cap:F1}";
 
     public void UpdateSkills()
     {
@@ -303,7 +318,7 @@ public class SkillsTabContent : VerticalStackPanel
             float baseSum = 0f, capSum = 0f;
             for (int i = 0; i < _skills.Length; i++)
                 if (_skills[i] != null) { baseSum += _skills[i].Base; capSum += _skills[i].Cap; }
-            _totalLabel.Text = $"Total: {baseSum:F1} / {capSum:F1}";
+            _totalLabel.Text = Total(baseSum, capSum);
         }
     }
 }

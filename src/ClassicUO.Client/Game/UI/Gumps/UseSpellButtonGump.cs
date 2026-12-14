@@ -53,16 +53,24 @@ namespace ClassicUO.Game.UI.Gumps
             set => _background.Hue = value;
         }
 
+        internal void RefreshLanguage()
+        {
+            if (_spell == null)
+                return;
+            int id = GetSpellTooltip(_spell.ID);
+            string original = id != 0 ? Client.Game.UO.FileManager.Clilocs.GetString(id) : null;
+            string tooltip = SpellUi.Tooltip(_spell, original);
+            if (string.IsNullOrEmpty(tooltip))
+                ClearTooltip();
+            else
+                SetTooltip(tooltip);
+        }
+
         private void BuildGump()
         {
             Add(_background = new GumpPic(0, 0, (ushort)_spell.GumpIconSmallID, 0) { AcceptMouseInput = false, Width = Width, Height = Height });
 
-            int cliloc = GetSpellTooltip(_spell.ID);
-
-            if (cliloc != 0)
-            {
-                SetTooltip(Client.Game.UO.FileManager.Clilocs.GetString(cliloc));
-            }
+            RefreshLanguage();
 
             if (ProfileManager.CurrentProfile.SpellIcon_DisplayHotkey)
             {

@@ -22,6 +22,7 @@ namespace ClassicUO.Game.UI.Gumps
         private HitBox _hitBox;
         private bool _isMinimized;
         private int _maxPage;
+        private static ushort BookInk => TazLang.IsSimplifiedChinese ? (ushort)0x0386 : (ushort)0x0288;
         private GumpPic _pageCornerLeft,
             _pageCornerRight,
             _picBase;
@@ -171,7 +172,13 @@ namespace ClassicUO.Game.UI.Gumps
             base.Dispose();
         }
 
-        private void CreateBook()
+        internal void RefreshLanguage()
+        {
+            if (_dataBox != null && !IsDisposed)
+                CreateBook(_dataBox.ActivePage);
+        }
+
+        private void CreateBook(int pageToShow = 1)
         {
             _dataBox.Clear();
             _dataBox.WantUpdateSize = true;
@@ -320,15 +327,15 @@ namespace ClassicUO.Game.UI.Gumps
                         var tithingStr = Client.Game.UO.FileManager.Clilocs?.GetString(1062102);
                         var availStr = Client.Game.UO.FileManager.Clilocs?.GetString(1062103);
                         string tithingLabel;
-                        if (!string.IsNullOrEmpty(tithingStr) && !string.IsNullOrEmpty(availStr))
+                        if (!TazLang.IsSimplifiedChinese && !string.IsNullOrEmpty(tithingStr) && !string.IsNullOrEmpty(availStr))
                             tithingLabel = $"{tithingStr}\n{availStr}";
                         else
                             tithingLabel = TazLang.Get("tithing_points_available");
                         var label = new Label(
                             $"{tithingLabel} {World.Player.TithingPoints}",
                             false,
-                            0x0288,
-                            font: 6
+                            BookInk,
+                            font: 6, clientUi: true, clientUiSize: 15
                         )
                         {
                             X = 62,
@@ -348,7 +355,7 @@ namespace ClassicUO.Game.UI.Gumps
                         dataX = 225;
                     }
 
-                    var text = new Label(TazLang.Get("index"), false, 0x0288, font: 6)
+                    var text = new Label(TazLang.Get("index"), false, BookInk, font: 6, clientUi: true, clientUiSize: 15)
                     {
                         X = indexX,
                         Y = 10
@@ -358,7 +365,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                     if (_spellBookType == SpellBookType.Mastery && j >= 1)
                     {
-                        text = new Label(TazLang.Get("abilities"), false, 0x0288, font: 6)
+                        text = new Label(TazLang.Get("abilities"), false, BookInk, font: 6, clientUi: true, clientUiSize: 15)
                         {
                             X = dataX,
                             Y = 30
@@ -394,7 +401,7 @@ namespace ClassicUO.Game.UI.Gumps
                                 icon.MouseDoubleClick += OnIconDoubleClick;
                                 icon.DragBegin += OnIconDragBegin;
 
-                                text = new Label(spell.GetLocalizedName(), false, 0x0288, 80, 6)
+                                text = new Label(SpellDisplayNames.Name(spell), false, BookInk, 80, 6, clientUi: true, clientUiSize: 15)
                                 {
                                     X = 225 + 44 + 4,
                                     Y = iconMY + 2
@@ -411,7 +418,7 @@ namespace ClassicUO.Game.UI.Gumps
                                             toolTipCliloc
                                         );
 
-                                    icon.SetTooltip(tooltip);
+                                    icon.SetTooltip(SpellUi.Tooltip(spell, tooltip));
                                 }
                             }
                         }
@@ -422,10 +429,10 @@ namespace ClassicUO.Game.UI.Gumps
                     if (_spellBookType == SpellBookType.Magery)
                     {
                         text = new Label(
-                            SpellsMagery.CircleNames[(page - 1) * 2 + j % 2],
+                            SpellUi.Circle((page - 1) * 2 + j % 2),
                             false,
-                            0x0288,
-                            font: 6
+                            BookInk,
+                            font: 6, clientUi: true, clientUiSize: 15
                         )
                         {
                             X = dataX,
@@ -439,8 +446,8 @@ namespace ClassicUO.Game.UI.Gumps
                         text = new Label(
                             page == pagesToFill ? TazLang.Get("passive") : TazLang.Get("activated"),
                             false,
-                            0x0288,
-                            font: 6
+                            BookInk,
+                            font: 6, clientUi: true, clientUiSize: 15
                         )
                         {
                             X = dataX,
@@ -479,12 +486,13 @@ namespace ClassicUO.Game.UI.Gumps
                                 text = new HoveredLabel(
                                     name,
                                     false,
-                                    0x0288,
+                                    BookInk,
                                     0x33,
-                                    0x0288,
+                                    BookInk,
                                     font: 9,
                                     maxwidth: 130,
-                                    style: FontStyle.Cropped
+                                    style: FontStyle.Cropped,
+                                    clientUi: true, clientUiSize: 15
                                 )
                                 {
                                     X = dataX,
@@ -526,12 +534,13 @@ namespace ClassicUO.Game.UI.Gumps
                                 text = new HoveredLabel(
                                     name,
                                     false,
-                                    0x0288,
+                                    BookInk,
                                     0x33,
-                                    0x0288,
+                                    BookInk,
                                     font: 9,
                                     maxwidth: 130,
-                                    style: FontStyle.Cropped
+                                    style: FontStyle.Cropped,
+                                    clientUi: true, clientUiSize: 15
                                 )
                                 {
                                     X = dataX,
@@ -592,10 +601,10 @@ namespace ClassicUO.Game.UI.Gumps
                     case SpellBookType.Magery:
                         {
                             var text = new Label(
-                                SpellsMagery.CircleNames[i >> 3],
+                                SpellUi.Circle(i >> 3),
                                 false,
-                                0x0288,
-                                font: 6
+                                BookInk,
+                                font: 6, clientUi: true, clientUiSize: 15
                             )
                             {
                                 X = topTextX,
@@ -604,7 +613,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                             _dataBox.Add(text, page1);
 
-                            text = new Label(name, false, 0x0288, 80, 6) { X = iconTextX, Y = 34 };
+                            text = new Label(name, false, BookInk, 80, 6, clientUi: true, clientUiSize: 15) { X = iconTextX, Y = 34 };
 
                             _dataBox.Add(text, page1);
                             int abbreviatureY = 26;
@@ -630,10 +639,10 @@ namespace ClassicUO.Game.UI.Gumps
                     case SpellBookType.Mastery:
                         {
                             var text = new Label(
-                                SpellsMastery.GetMasteryGroupByID(i + 1),
+                                SpellUi.MasteryGroup(i + 1),
                                 false,
-                                0x0288,
-                                font: 6
+                                BookInk,
+                                font: 6, clientUi: true, clientUiSize: 15
                             )
                             {
                                 X = topTextX,
@@ -642,7 +651,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                             _dataBox.Add(text, page1);
 
-                            text = new Label(name, false, 0x0288, 80, 6) { X = iconTextX, Y = 34 };
+                            text = new Label(name, false, BookInk, 80, 6, clientUi: true, clientUiSize: 15) { X = iconTextX, Y = 34 };
 
                             _dataBox.Add(text, page1);
 
@@ -671,7 +680,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                     default:
                         {
-                            var text = new Label(name, false, 0x0288, font: 6)
+                            var text = new Label(name, false, BookInk, font: 6, clientUi: true, clientUiSize: 15)
                             {
                                 X = topTextX,
                                 Y = topTextY
@@ -728,7 +737,7 @@ namespace ClassicUO.Game.UI.Gumps
                 if (toolTipCliloc > 0)
                 {
                     string tooltip = Client.Game.UO.FileManager.Clilocs.GetString(toolTipCliloc + i);
-                    icon.SetTooltip(tooltip);
+                    icon.SetTooltip(SpellUi.Tooltip(spellDef, tooltip));
                 }
 
                 icon.MouseDoubleClick += OnIconDoubleClick;
@@ -743,8 +752,8 @@ namespace ClassicUO.Game.UI.Gumps
                         _dataBox.Add(new GumpPicTiled(iconX, 88, 120, 5, 0x0835), page1);
                     }
 
-                    var reagentsLabel = Client.Game.UO.FileManager.Clilocs?.GetString(3001017) ?? TazLang.Get("reagents");
-                    var text = new Label(reagentsLabel, false, 0x0288, font: 6)
+                    var reagentsLabel = TazLang.GetClientUiCliloc(3001017, "reagents");
+                    var text = new Label(reagentsLabel, false, BookInk, font: 6, clientUi: true, clientUiSize: 15)
                     {
                         X = iconX,
                         Y = 92
@@ -752,16 +761,32 @@ namespace ClassicUO.Game.UI.Gumps
 
                     _dataBox.Add(text, page1);
 
-                    text = new Label(reagents, false, 0x0288, font: 9) { X = iconX, Y = 114 };
+                    // Other schools reserve the bottom 2–3 lines for costs. Keep
+                    // longer recipes in two columns above the first cost at y=148.
+                    string[] ingredients = TazLang.IsSimplifiedChinese && _spellBookType != SpellBookType.Magery
+                        ? reagents.Split('\n') : null;
+                    if (ingredients is { Length: > 2 })
+                    {
+                        AddIngredients(string.Join("\n", ingredients, 0, 2), iconX);
+                        AddIngredients(string.Join("\n", ingredients, 2, ingredients.Length - 2), iconX + 61);
+                    }
+                    else
+                        AddIngredients(reagents, iconX);
 
-                    _dataBox.Add(text, page1);
+                    void AddIngredients(string lines, int x)
+                    {
+                        var label = new Label(lines, false, BookInk, font: 9, clientUi: true, clientUiSize: 15);
+                        label.X = x;
+                        label.Y = 114;
+                        _dataBox.Add(label, page1);
+                    }
                 }
 
                 if (_spellBookType != SpellBookType.Magery)
                 {
                     GetSpellRequires(i, out int requiriesY, out string requires);
 
-                    var text = new Label(requires, false, 0x0288, font: 6)
+                    var text = new Label(requires, false, BookInk, font: 6, clientUi: true, clientUiSize: 15)
                     {
                         X = iconX,
                         Y = requiriesY
@@ -771,7 +796,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             }
 
-            SetActivePage(1);
+            SetActivePage(pageToShow);
         }
 
         protected override void UpdateContents()
@@ -1126,23 +1151,23 @@ namespace ClassicUO.Game.UI.Gumps
                 default:
                 case SpellBookType.Magery:
                     SpellDefinition def = SpellsMagery.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = SpellsMagery.SpecialReagentsChars[offset];
-                    reagents = def.CreateReagentListString("\n");
+                    reagents = SpellUi.Materials(def);
 
                     break;
 
                 case SpellBookType.Necromancy:
                     def = SpellsNecromancy.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
-                    reagents = def.CreateReagentListString("\n");
+                    reagents = SpellUi.Materials(def);
 
                     break;
 
                 case SpellBookType.Chivalry:
                     def = SpellsChivalry.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
                     reagents = string.Empty;
 
@@ -1150,7 +1175,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 case SpellBookType.Bushido:
                     def = SpellsBushido.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
                     reagents = string.Empty;
 
@@ -1158,7 +1183,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 case SpellBookType.Ninjitsu:
                     def = SpellsNinjitsu.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
                     reagents = string.Empty;
 
@@ -1166,7 +1191,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 case SpellBookType.Spellweaving:
                     def = SpellsSpellweaving.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
                     reagents = string.Empty;
 
@@ -1174,31 +1199,31 @@ namespace ClassicUO.Game.UI.Gumps
 
                 case SpellBookType.Mysticism:
                     def = SpellsMysticism.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
-                    reagents = def.CreateReagentListString("\n");
+                    reagents = SpellUi.Materials(def);
 
                     break;
 
                 case SpellBookType.Mastery:
                     def = SpellsMastery.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
-                    reagents = def.CreateReagentListString("\n");
+                    reagents = SpellUi.Materials(def);
 
                     break;
 
                 case SpellBookType.Druidic when Settings.GlobalSettings.CustomServer == Settings.CustomServers.Eventine:
                     def = SpellsDruid.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
-                    reagents = def.CreateReagentListString("\n");
+                    reagents = SpellUi.Materials(def);
 
                     break;
 
                 case SpellBookType.Cleric when Settings.GlobalSettings.CustomServer == Settings.CustomServers.Eventine:
                     def = SpellsCleric.GetSpell(offset + 1);
-                    name = def.GetLocalizedName();
+                    name = SpellDisplayNames.Name(def);
                     abbreviature = def.PowerWords;
                     reagents = string.Empty;
 

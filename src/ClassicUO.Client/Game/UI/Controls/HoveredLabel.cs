@@ -22,7 +22,8 @@ namespace ClassicUO.Game.UI.Controls
             byte font = 255,
             FontStyle style = FontStyle.None,
             TEXT_ALIGN_TYPE align = TEXT_ALIGN_TYPE.TS_LEFT,
-            bool clientUi = false
+            bool clientUi = false,
+            int clientUiSize = 17
         ) : base
         (
             $" {text}",
@@ -32,7 +33,8 @@ namespace ClassicUO.Game.UI.Controls
             font,
             style,
             align,
-            clientUi: clientUi
+            clientUi: clientUi,
+                clientUiSize: clientUiSize
         )
         {
             _overHue = overHue;

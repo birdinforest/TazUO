@@ -93,8 +93,15 @@ public static class GeneralTabContent
                 if (b) World.Instance?.Weather.Reset();
             }, TazLang.Get("assistant_disableweather"), TazLang.Get("assistant_disableweather_tooltip")));
 
-        var healLabel = new MyraLabel(SpellDefinition.FullIndexGetSpell(profile.QuickHealSpell)?.Name ??
-                                      profile.QuickHealSpell.ToString(), MyraLabel.TextStyle.P) { Tooltip = TazLang.Get("assistant_quickspelltooltip") };
+        static string QuickSpellName(int id)
+        {
+            var spell = SpellDefinition.FullIndexGetSpell(id);
+            if (spell == null || spell == SpellDefinition.EmptySpell)
+                return id.ToString();
+            return TazLang.IsSimplifiedChinese ? SpellDisplayNames.Name(spell) : spell.Name;
+        }
+
+        var healLabel = new MyraLabel(QuickSpellName(profile.QuickHealSpell), MyraLabel.TextStyle.P) { Tooltip = TazLang.Get("assistant_quickspelltooltip") };
 
         rightSide.Widgets.Add(new MyraButton(TazLang.Get("assistant_setquickhealspell"), () =>
         {
@@ -102,21 +109,20 @@ public static class GeneralTabContent
             {
                 if (s != null)
                 {
-                    healLabel.Text = s.Name;
+                    healLabel.Text = QuickSpellName(s.ID);
                     profile.QuickHealSpell = s.ID;
                 }
             }, true).CenterInViewPort());
         }).PlaceBefore(healLabel));
 
-        var cureLabel = new MyraLabel(SpellDefinition.FullIndexGetSpell(profile.QuickCureSpell)?.Name ??
-                                      profile.QuickCureSpell.ToString(), MyraLabel.TextStyle.P) { Tooltip = TazLang.Get("assistant_quickspelltooltip") };
+        var cureLabel = new MyraLabel(QuickSpellName(profile.QuickCureSpell), MyraLabel.TextStyle.P) { Tooltip = TazLang.Get("assistant_quickspelltooltip") };
         rightSide.Widgets.Add(new MyraButton(TazLang.Get("assistant_setquickcurespell"), () =>
         {
             UIManager.Add(new SpellQuickSearch(World.Instance, 0, 0, s =>
             {
                 if (s != null)
                 {
-                    cureLabel.Text = s.Name;
+                    cureLabel.Text = QuickSpellName(s.ID);
                     profile.QuickCureSpell = s.ID;
                 }
             }, true).CenterInViewPort());

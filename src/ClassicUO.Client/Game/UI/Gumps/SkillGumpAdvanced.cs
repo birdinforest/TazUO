@@ -107,91 +107,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             area.Add(_databox);
 
-            NiceButton _;
-            Add
-            (_ =
-                new NiceButton
-                (
-                    5,
-                    5,
-                    180,
-                    25,
-                    ButtonAction.Activate,
-                    TazLang.Get("name")
-                )
-                {
-                    ButtonParameter = (int)Buttons.SortName,
-                    IsSelected = last_button == (int)Buttons.SortName
-                }
-            );
-
-            Add
-            (_ =
-                new NiceButton
-                (
-                    _.X + _.Width + 10,
-                    _.Y,
-                    50,
-                    25,
-                    ButtonAction.Activate,
-                    TazLang.Get("real")
-                )
-                {
-                    ButtonParameter = (int)Buttons.SortReal,
-                    IsSelected = last_button == (int)Buttons.SortReal
-                }
-            );
-
-            Add
-            (_ =
-                new NiceButton
-                (
-                    _.X + _.Width,
-                    _.Y,
-                    50,
-                    25,
-                    ButtonAction.Activate,
-                    TazLang.Get("base")
-                )
-                {
-                    ButtonParameter = (int)Buttons.SortBase,
-                    IsSelected = last_button == (int)Buttons.SortBase
-                }
-            );
-
-            Add
-            (_ =
-                new NiceButton
-                (
-                    _.X + _.Width,
-                    _.Y,
-                    50,
-                    25,
-                    ButtonAction.Activate,
-                    TazLang.Get("cap")
-                )
-                {
-                    ButtonParameter = (int)Buttons.SortCap,
-                    IsSelected = last_button == (int)Buttons.SortCap
-                }
-            );
-
-            Add
-            (_ =
-                new NiceButton
-                (
-                    _.X + _.Width,
-                    _.Y,
-                    50,
-                    25,
-                    ButtonAction.Activate,
-                    "Lock"
-                )
-                {
-                    ButtonParameter = (int)Buttons.SortLock,
-                    IsSelected = last_button == (int)Buttons.SortLock
-                }
-            );
+            AddHeaders();
 
             Add
             (
@@ -215,26 +131,7 @@ namespace ClassicUO.Game.UI.Gumps
                 Width = WIDTH,
                 Height = 20
             };
-            Checkbox showGrp;
-            BottomArea.Add(showGrp = new Checkbox
-            (
-                0x00D2,
-                0x00D3,
-                "Show Groups",
-                0xFF,
-                1153
-            ));
-            showGrp.IsChecked = World.SkillsGroupManager.IsActive;
-            showGrp.ValueChanged += (sender, e) =>
-            {
-                World.SkillsGroupManager.IsActive = showGrp.IsChecked;
-                ForceUpdate();
-                World.SkillsGroupManager.Save();
-            };
-
-
-
-
+            AddGroupToggle();
             Add(BottomArea);
 
             Add(_sortOrderIndicator = new GumpPic(0, 0, 0x985, 0));
@@ -255,6 +152,68 @@ namespace ClassicUO.Game.UI.Gumps
                 ApplyScaleRecursive(c, scaleRootPosition: true);
 
             SetSortIndicatorPosition();
+            ForceUpdate();
+        }
+
+        private void AddHeaders()
+        {
+            AddHeader(Buttons.SortName, 5, 180, TazLang.Get("skill_name", TazLang.Get("name")));
+            AddHeader(Buttons.SortReal, 195, 50, TazLang.Get("skill_real", TazLang.Get("real")));
+            AddHeader(Buttons.SortBase, 245, 50, TazLang.Get("skill_total", TazLang.Get("base")));
+            AddHeader(Buttons.SortCap, 295, 50, TazLang.Get("skill_cap", TazLang.Get("cap")));
+            AddHeader(Buttons.SortLock, 345, 50, TazLang.Get("skill_lock", "Lock"));
+
+            void AddHeader(Buttons field, int x, int width, string title)
+            {
+                var header = new NiceButton(x, 5, width, 25, ButtonAction.Activate, title, clientUi: true)
+                {
+                    ButtonParameter = (int)field,
+                    IsSelected = last_button == (int)field
+                };
+                if (TazLang.IsSimplifiedChinese && field != Buttons.SortName)
+                    header.TextLabel.X -= 5;
+                Add(header);
+            }
+        }
+
+        private void AddGroupToggle()
+        {
+            Checkbox showGrp;
+            BottomArea.Add(showGrp = new Checkbox
+            (
+                0x00D2,
+                0x00D3,
+                TazLang.Get("skill_show_groups", "Show Groups"),
+                0xFF,
+                1153, clientUi: true
+            ));
+            showGrp.IsChecked = World.SkillsGroupManager.IsActive;
+            showGrp.ValueChanged += (sender, e) =>
+            {
+                World.SkillsGroupManager.IsActive = showGrp.IsChecked;
+                ForceUpdate();
+                World.SkillsGroupManager.Save();
+            };
+        }
+
+        internal void RefreshLanguage()
+        {
+            foreach (var header in GetControls<NiceButton>())
+            {
+                Remove(header);
+                header.Dispose();
+            }
+            foreach (var toggle in BottomArea.GetControls<Checkbox>())
+            {
+                BottomArea.Remove(toggle);
+                toggle.Dispose();
+            }
+            AddHeaders();
+            AddGroupToggle();
+            foreach (var header in GetControls<NiceButton>())
+                ApplyScaleRecursive(header);
+            foreach (var toggle in BottomArea.GetControls<Checkbox>())
+                ApplyScaleRecursive(toggle);
             ForceUpdate();
         }
 
@@ -407,17 +366,10 @@ namespace ClassicUO.Game.UI.Gumps
                                 Height = 22
                             }
                     );
-                    StbTextBox _textbox;
+                    SkillGroupEditor _textbox;
                     a.Add
                     (
-                        _textbox = new StbTextBox
-                        (
-                            3,
-                            -1,
-                            200,
-                            false,
-                            FontStyle.Fixed
-                        )
+                        _textbox = new SkillGroupEditor(3, 200)
                         {
                             X = 5,
                             Y = 3,
@@ -428,7 +380,7 @@ namespace ClassicUO.Game.UI.Gumps
                     );
 
                     _textbox.SetText(g.Name);
-                    _textbox.IsEditable = false;
+                    _textbox.RefreshCaption();
 
                     _textbox.MouseDown += (s, e) =>
                     {
@@ -446,6 +398,7 @@ namespace ClassicUO.Game.UI.Gumps
                     {
                         _textbox.IsEditable = false;
                         _textbox.AllowSelection = false;
+                        _textbox.RefreshCaption();
                         UIManager.KeyboardFocusControl = null;
                         UIManager.SystemChat.SetFocus();
                     };
@@ -612,7 +565,7 @@ namespace ClassicUO.Game.UI.Gumps
         {
             _gump = gump;
             Height = 20;
-            var skillName = new Label(skill.Name, true, 1153, font: 3) {AcceptMouseInput = skill.IsClickable, CanMove = true};
+            var skillName = new Label(SkillDisplay.Name(skill.Name), true, 1153, font: 3, clientUi: true) {AcceptMouseInput = skill.IsClickable, CanMove = true};
             if(skill.IsClickable)
             {
                 skillName.MouseDoubleClick += skillDoubleClick;

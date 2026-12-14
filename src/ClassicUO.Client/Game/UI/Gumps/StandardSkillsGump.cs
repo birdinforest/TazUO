@@ -40,7 +40,7 @@ namespace ClassicUO.Game.UI.Gumps
 
         private readonly List<SkillsGroupControl> _skillsControl = new List<SkillsGroupControl>();
         private readonly Label _skillsLabelSum;
-        private readonly NiceButton _resetGroups;
+        private NiceButton _resetGroups;
 
         private static int last_x = 100, last_y = 100;
 
@@ -128,6 +128,23 @@ namespace ClassicUO.Game.UI.Gumps
             );
             _newGroupButton.ApplyScale(GumpScale, scalePosition: false);
 
+            AddLanguageControls(false, false);
+            LoadSkills();
+
+            _hitBox = new HitBox(S(160), 0, S(23), S(24));
+            Add(_hitBox);
+            _hitBox.MouseUp += _hitBox_MouseUp;
+
+            RepositionElements();
+
+            _container.ReArrangeChildren();
+
+            X = last_x;
+            Y = last_y;
+        }
+
+        private void AddLanguageControls(bool showReal, bool showCaps)
+        {
             Add
             (
                 _checkReal = new Checkbox
@@ -137,7 +154,7 @@ namespace ClassicUO.Game.UI.Gumps
                     TazLang.Get("show_real"),
                     1,
                     0x0386,
-                    false
+                    false, clientUi: true
                 ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y - S(6) }
             );
             _checkReal.ApplyScale(GumpScale, scalePosition: false);
@@ -151,21 +168,21 @@ namespace ClassicUO.Game.UI.Gumps
                     TazLang.Get("show_caps"),
                     1,
                     0x0386,
-                    false
+                    false, clientUi: true
                 ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y + S(7) }
             );
             _checkCaps.ApplyScale(GumpScale, scalePosition: false);
 
+            _checkReal.IsChecked = showReal;
+            _checkCaps.IsChecked = showCaps;
             _checkReal.ValueChanged += UpdateSkillsValues;
             _checkCaps.ValueChanged += UpdateSkillsValues;
 
-
-            LoadSkills();
-
             Add(_resetGroups = new NiceButton(_scrollArea.X + S(25), _scrollArea.Y + S(7), S(100), S(18),
                                               ButtonAction.Activate, TazLang.Get("reset_groups"),
+                                              hue: TazLang.IsSimplifiedChinese ? (ushort)0x0386 : (ushort)0xffff,
                                               unicode: false,
-                                              font: 6)
+                                              font: 6, clientUi: true)
             {
                 ButtonParameter = 1,
                 IsSelectable = false,
@@ -174,17 +191,19 @@ namespace ClassicUO.Game.UI.Gumps
             // NiceButton renders its label through a child control; scale that subtree (size only,
             // the position above is already in scaled space).
             ApplyScaleRecursive(_resetGroups, scaleRootPosition: false);
+        }
 
-            _hitBox = new HitBox(S(160), 0, S(23), S(24));
-            Add(_hitBox);
-            _hitBox.MouseUp += _hitBox_MouseUp;
-
+        internal void RefreshLanguage()
+        {
+            bool real = _checkReal.IsChecked, caps = _checkCaps.IsChecked;
+            _checkReal.Dispose();
+            _checkCaps.Dispose();
+            _resetGroups.Dispose();
+            AddLanguageControls(real, caps);
+            _checkReal.IsVisible = _checkCaps.IsVisible = _resetGroups.IsVisible = !IsMinimized;
+            foreach (var group in _skillsControl)
+                group.RefreshLanguage();
             RepositionElements();
-
-            _container.ReArrangeChildren();
-
-            X = last_x;
-            Y = last_y;
         }
 
         protected override void OnMove(int x, int y)
@@ -272,7 +291,7 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 UIManager.Add(
                     new MessageBoxGump(World, 300, 200,
-                                       "Skills will be placed in default groups.\nDo you want reset all groups?",
+                                       TazLang.Get("skill_reset_confirm", "Skills will be placed in default groups.\nDo you want reset all groups?"),
                                                b =>
                                                {
                                                    if (b)
@@ -333,8 +352,8 @@ namespace ClassicUO.Game.UI.Gumps
             _area.Height = Height - S(150 + _diffY);
             _newGroupButton.Y = Height - S(52);
             _skillsLabelSum.Y = _bottomComment.Y + S(2);
-            _checkReal.Y = _newGroupButton.Y - S(6);
-            _checkCaps.Y = _newGroupButton.Y + S(7);
+            _checkReal.Y = _newGroupButton.Y - S(TazLang.IsSimplifiedChinese ? 11 : 6);
+            _checkCaps.Y = _newGroupButton.Y + S(TazLang.IsSimplifiedChinese ? 3 : 7);
         }
 
         public override void Update()
@@ -422,7 +441,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             private readonly List<SkillItemControl> _skills = new List<SkillItemControl>();
             private byte _status;
-            private readonly StbTextBox _textbox;
+            private readonly SkillGroupEditor _textbox;
 
             private int S(int v) => ScaleHelper.Scaled(v, _gump.UIScale);
 
@@ -451,18 +470,9 @@ namespace ClassicUO.Game.UI.Gumps
                 Add(_button);
                 _button.ApplyScale(_gump.UIScale, scalePosition: false);
 
-                int width = Client.Game.UO.FileManager.Fonts.GetWidthASCII(6, group.Name);
-
                 Add
                 (
-                    _textbox = new StbTextBox
-                    (
-                        6,
-                        -1,
-                        S(200),
-                        false,
-                        FontStyle.Fixed
-                    )
+                    _textbox = new SkillGroupEditor(6, S(200))
                     {
                         X = S(16),
                         Y = S(-3),
@@ -475,17 +485,13 @@ namespace ClassicUO.Game.UI.Gumps
                 _textbox.SetInternalScale(_gump.UIScale);
                 _textbox.SetText(group.Name);
 
-                int xx = width + 11 + 16;
-
                 _gumpPic = new GumpPicTiled(0x0835)
                 {
-                    X = S(xx),
                     Y = S(5),
-                    Width = S(215 - xx),
                     AcceptMouseInput = false
                 };
-
                 Add(_gumpPic);
+                UpdateCaption();
 
                 Add(_box = new DataBox(0, 0, 0, 0));
 
@@ -547,6 +553,20 @@ namespace ClassicUO.Game.UI.Gumps
                 };
             }
 
+
+            private void UpdateCaption()
+            {
+                _textbox.RefreshCaption();
+                _gumpPic.X = Math.Min(S(215), _textbox.CaptionWidth + S(27));
+                _gumpPic.Width = S(215) - _gumpPic.X;
+            }
+
+            public void RefreshLanguage()
+            {
+                UpdateCaption();
+                foreach (var skill in _skills)
+                    skill.RefreshLanguage();
+            }
 
             public int Count => _skills.Count;
 
@@ -681,20 +701,7 @@ namespace ClassicUO.Game.UI.Gumps
                     _textbox.SetText(text);
                 }
 
-                int width = Client.Game.UO.FileManager.Fonts.GetWidthASCII(6, text);
-                int xx = width + 11 + 16;
-
-                if (xx > 0)
-                {
-                    _gumpPic.IsVisible = true;
-                    _gumpPic.X = S(xx);
-                    _gumpPic.Width = S(215 - xx);
-                }
-                else
-                {
-                    _gumpPic.IsVisible = false;
-                }
-
+                UpdateCaption();
                 UIManager.KeyboardFocusControl = null;
                 UIManager.SystemChat.SetFocus();
 
@@ -811,6 +818,7 @@ namespace ClassicUO.Game.UI.Gumps
             private readonly Button _buttonStatus;
             private Lock _status;
             private readonly Label _value;
+            private Label _name;
 
 
             private int S(int v) => ScaleHelper.Scaled(v, _gump.UIScale);
@@ -859,10 +867,7 @@ namespace ClassicUO.Game.UI.Gumps
                     Add(_buttonStatus);
                     _buttonStatus.ApplyScale(_gump.UIScale, scalePosition: false);
 
-                    Label name;
-                    Add(name = new Label(skill.Name, false, 0x0288, font: 9));
-                    name.X = S(22);
-                    name.SetInternalScale(_gump.UIScale);
+                    RefreshLanguage();
 
                     Add(_value = new Label("", false, 0x0288, font: 9));
                     _value.SetInternalScale(_gump.UIScale);
@@ -882,6 +887,17 @@ namespace ClassicUO.Game.UI.Gumps
                 WantUpdateSize = true;
                 AcceptMouseInput = true;
                 CanMove = false;
+            }
+
+            public void RefreshLanguage()
+            {
+                _name?.Dispose();
+                string name = SkillDisplay.Name(_gump.World.Player.Skills[Index].Name);
+                _name = Add(new Label(name, false, (ushort)(TazLang.IsSimplifiedChinese ? 0x0386 : 0x0288), font: 9, clientUi: true));
+                _name.ApplyScale(_gump.UIScale, scalePosition: false);
+                _name.X = S(22);
+                if (TazLang.IsSimplifiedChinese)
+                    _name.Y = (S(17) - _name.Height) / 2;
             }
 
             public readonly int Index;
@@ -1035,6 +1051,51 @@ namespace ClassicUO.Game.UI.Gumps
 
                 return base.Draw(batcher, x, y);
             }
+        }
+    }
+
+    // The editor always contains the saved name. A display-only caption can
+    // change language without firing TextChanged or rewriting a user profile.
+    internal sealed class SkillGroupEditor : StbTextBox
+    {
+        private Label _caption;
+
+        internal SkillGroupEditor(byte font, int width) : base(font, -1, width, TazLang.IsSimplifiedChinese, FontStyle.Fixed)
+        {
+            IsEditable = false;
+        }
+
+        internal int CaptionWidth => (int)(_caption.Width * InternalScale);
+
+        internal void RefreshCaption()
+        {
+            _caption?.Dispose();
+            string name = SkillDisplay.GroupName(Text);
+            bool useUnicode = name != null && name.Any(c => c > 127);
+            _caption = new Label(name, useUnicode, (ushort)(TazLang.IsSimplifiedChinese ? 0x0386 : 0),
+                font: useUnicode ? (byte)1 : _rendererText.Font, clientUi: true);
+            _caption.SetInternalScale(InternalScale);
+        }
+
+        public override bool Draw(UltimaBatcher2D batcher, int x, int y)
+        {
+            if (IsEditable || _caption == null)
+                return base.Draw(batcher, x, y);
+
+            _caption.SetInternalScale(InternalScale);
+            if (batcher.ClipBegin(x, y, Width, Height))
+            {
+                _caption.Draw(batcher, x, y);
+                batcher.ClipEnd();
+            }
+            return true;
+        }
+
+        public override void Dispose()
+        {
+            _caption?.Dispose();
+            _caption = null;
+            base.Dispose();
         }
     }
 }

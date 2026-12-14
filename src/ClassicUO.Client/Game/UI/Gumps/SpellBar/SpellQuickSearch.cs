@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
@@ -29,9 +30,20 @@ public class SpellQuickSearch : NineSliceGump
 
     public override bool AcceptMouseInput { get; set; } = true;
 
+    // Keep the input readable if the player switches to English mid-query.
+    private static bool Bilingual => TazLang.DefaultLanguage == TazLang.SimplifiedChinese;
+    private static string SearchFont => Bilingual ? EmbeddedFontNames.NOTO_SANS_CJK_SC : TrueTypeLoader.EMBEDDED_FONT;
+
+    internal void RefreshLanguage()
+    {
+        searchField.SetPlaceholder(null);
+        searchField.SetPlaceholder(TazLang.Get("spellbar_search"));
+        SearchTextChanged(this, EventArgs.Empty);
+    }
+
     private void Build()
     {
-        Add(searchField = new TTFTextInputField(Width - 10, 25, Width - 10){Y = 49, X = 5});
+        Add(searchField = new TTFTextInputField(Width - 10, 25, Width - 10, fontName: SearchFont) { Y = 49, X = 5 });
         searchField.SetPlaceholder(TazLang.Get("spellbar_search"));
         searchField.SetFocus();
 
@@ -58,15 +70,20 @@ public class SpellQuickSearch : NineSliceGump
         if (IsDisposed)
             return;
 
-        if(searchField?.Text.Length > 0)
-        {
-            if (SpellDefinition.TryGetSpellFromName(searchField?.Text, out SpellDefinition spell))
-                spellDisplay.SetSpell(spell);
-        }
-        else
+        if (string.IsNullOrWhiteSpace(searchField.Text))
         {
             spellDisplay.ClearSpell();
+            return;
         }
+
+        var spells = SpellDefinition.GetAllSpells().AsEnumerable();
+        if (Settings.GlobalSettings.CustomServer == Settings.CustomServers.Eventine)
+            spells = spells.Concat(SpellsDruid.GetAllSpells.Values).Concat(SpellsCleric.GetAllSpells.Values);
+        var result = SpellUi.Find(searchField.Text, spells, Bilingual, static spell => spell.GetLocalizedName());
+        if (result == null)
+            spellDisplay.ClearSpell();
+        else
+            spellDisplay.SetSpell(result);
     }
 
     private class SpellDisplay : Control
@@ -100,7 +117,11 @@ public class SpellQuickSearch : NineSliceGump
                 Parent?.Dispose();
         }
 
-        public void InvokeAction() => onClick?.Invoke(Spell);
+        public void InvokeAction()
+        {
+            if (Spell != null)
+                onClick?.Invoke(Spell);
+        }
 
         public void ClearSpell()
         {
@@ -125,7 +146,7 @@ public class SpellQuickSearch : NineSliceGump
             }
 
             text?.Dispose();
-            Add(text = TextBox.GetOne(spell.GetLocalizedName(), TrueTypeLoader.EMBEDDED_FONT, 18, color, TextBox.RTLOptions.Default(Width - Height)));
+            Add(text = TextBox.GetOne(SpellDisplayNames.Name(spell), SearchFont, 18, color, TextBox.RTLOptions.Default(Width - Height)));
             text.X = Height;
             text.Y = (Height - text.Height) >> 1;
         }

@@ -40,6 +40,8 @@ public class AssistantWindow : MyraControl
         EventSink.SkillCapChangedEvent += EventSkillUpdated;
     }
 
+    internal void RefreshSkillLanguage() => _skillsTabContent?.RefreshLanguage();
+
     private void EventSkillUpdated(object sender, SkillChangeArgs e) => _skillsTabContent?.UpdateSkills();
 
     public override void Dispose()

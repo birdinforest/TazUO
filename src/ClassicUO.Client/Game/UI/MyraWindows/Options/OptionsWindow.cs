@@ -1,6 +1,8 @@
 #nullable enable
 
 using System;
+using System.Linq;
+using ClassicUO.Game.UI.Gumps.SpellBar;
 using System.Collections.Generic;
 using ClassicUO.Common;
 using ClassicUO.Configuration;
@@ -217,6 +219,23 @@ public class OptionsWindow : MyraControl
             TazLang.Load(code);
             MyraStyle.SetDefault();
             TopBarGump.RefreshLanguage();
+            foreach (var window in UIManager.Gumps.ToArray())
+            {
+                if (window.IsDisposed)
+                    continue;
+                switch (window)
+                {
+                    case StandardSkillsGump skills: skills.RefreshLanguage(); break;
+                    case SkillGumpAdvanced advanced: advanced.RefreshLanguage(); break;
+                    case SkillButtonGump skill: skill.RefreshLanguage(); break;
+                    case SpellbookGump book: book.RefreshLanguage(); break;
+                    case UseSpellButtonGump spell: spell.RefreshLanguage(); break;
+                    case SpellQuickSearch search: search.RefreshLanguage(); break;
+                    case Gumps.SpellBar.SpellBar bar: bar.Build(); break;
+                    case CounterBarGump counter: counter.RefreshLanguage(); break;
+                    case AssistantWindow assistant: assistant.RefreshSkillLanguage(); break;
+                }
+            }
 
             var options = new OptionsWindow();
             options.ShowPage(TazLang.Get("mog_language"));

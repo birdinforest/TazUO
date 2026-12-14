@@ -30,7 +30,8 @@ namespace ClassicUO.Game.UI.Controls
             bool numbersOnly = false,
             bool multiline = false,
             bool convertHtmlColors = true,
-            float fontSize = 20
+            float fontSize = 20,
+            string fontName = TrueTypeLoader.EMBEDDED_FONT
         )
         {
             WantUpdateSize = false;
@@ -38,7 +39,7 @@ namespace ClassicUO.Game.UI.Controls
             Width = width;
             Height = height;
 
-            TextBox = new StbTextBox(maxCharsCount, maxWidthText, multiline, fontSize)
+            TextBox = new StbTextBox(maxCharsCount, maxWidthText, multiline, fontSize, fontName)
             {
                 X = 4,
                 Width = width - 8,
@@ -118,6 +119,7 @@ namespace ClassicUO.Game.UI.Controls
             protected static readonly Color SELECTION_COLOR = new Color() { PackedValue = 0x80a06020 };
             private readonly int _maxCharCount = -1;
             private int _maxWidth;
+            private readonly string _fontName;
             private float _fontSize = 20;
             private TextBox _placeHolder;
             private string _placeHolderText;
@@ -129,7 +131,8 @@ namespace ClassicUO.Game.UI.Controls
                 int max_char_count = -1,
                 int maxWidth = 0,
                 bool multiline = false,
-                float fontSize = 20
+                float fontSize = 20,
+                string fontName = TrueTypeLoader.EMBEDDED_FONT
             )
             {
                 AcceptKeyboardInput = true;
@@ -137,6 +140,7 @@ namespace ClassicUO.Game.UI.Controls
                 CanMove = false;
                 IsEditable = true;
 
+                _fontName = fontName;
                 _maxCharCount = max_char_count;
                 _maxWidth = maxWidth;
                 _fontSize = fontSize;
@@ -144,10 +148,10 @@ namespace ClassicUO.Game.UI.Controls
                 Stb = new TextEdit(this);
 
                 Stb.SingleLine = !multiline;
-                _rendererText = Controls.TextBox.GetOne(string.Empty, TrueTypeLoader.EMBEDDED_FONT, _fontSize, Color.White,
+                _rendererText = Controls.TextBox.GetOne(string.Empty, _fontName, _fontSize, Color.White,
                     new TextBox.RTLOptions() { Width = maxWidth > 0 ? maxWidth : null, SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true, MultiLine = true });
 
-                _rendererCaret = Controls.TextBox.GetOne("_", TrueTypeLoader.EMBEDDED_FONT, _fontSize, Color.White, new TextBox.RTLOptions(){SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true});
+                _rendererCaret = Controls.TextBox.GetOne("_", _fontName, _fontSize, Color.White, new TextBox.RTLOptions(){SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true});
 
                 Height = _rendererCaret.Height;
                 LoseFocusOnEscapeKey = true;
@@ -170,13 +174,13 @@ namespace ClassicUO.Game.UI.Controls
                 _rendererText?.Dispose();
                 _rendererCaret?.Dispose();
 
-                _rendererText = Controls.TextBox.GetOne(text, TrueTypeLoader.EMBEDDED_FONT, _fontSize, Color.White,
+                _rendererText = Controls.TextBox.GetOne(text, _fontName, _fontSize, Color.White,
                     new TextBox.RTLOptions() { Width = _maxWidth > 0 ? _maxWidth : null, SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true, MultiLine = true, ConvertHtmlColors = convertHtmlColors });
 
                 _rendererText.Width = width;
                 _rendererText.Height = height;
 
-                _rendererCaret = Controls.TextBox.GetOne("_", TrueTypeLoader.EMBEDDED_FONT, _fontSize, Color.White, new TextBox.RTLOptions(){SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true});
+                _rendererCaret = Controls.TextBox.GetOne("_", _fontName, _fontSize, Color.White, new TextBox.RTLOptions(){SupportsCommands = false, IgnoreColorCommands = true, CalculateGlyphs = true});
 
                 if (_placeHolderText != null)
                     SetPlaceholder(_placeHolderText);
@@ -201,7 +205,7 @@ namespace ClassicUO.Game.UI.Controls
                 }
 
                 _placeHolderText = text;
-                _placeHolder = Controls.TextBox.GetOne(text, TrueTypeLoader.EMBEDDED_FONT, _fontSize, Color.Gray, Controls.TextBox.RTLOptions.Default());
+                _placeHolder = Controls.TextBox.GetOne(text, _fontName, _fontSize, Color.Gray, Controls.TextBox.RTLOptions.Default());
                 _placeHolder.Alpha = 0.75f;
             }
 

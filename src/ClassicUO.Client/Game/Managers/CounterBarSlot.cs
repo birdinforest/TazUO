@@ -81,7 +81,7 @@ public class CounterBarSlot
 
             foreach (SkillEntry s in skills)
                 if (s.Index == SkillIndex)
-                    return s.Name;
+                    return SkillDisplay.Name(s.Name);
 
             return string.Empty;
         }
@@ -101,6 +101,18 @@ public class CounterBarSlot
     }
 
     /// <summary>The short in-slot label text for icon-less slots, or null for other types.</summary>
+    [JsonIgnore]
+    public string ShortLabel
+    {
+        get
+        {
+            string name = SlotLabel;
+            if (Type == CounterBarSlotType.Skill && TazLang.IsSimplifiedChinese && !string.IsNullOrEmpty(name) && name[0] >= 0x4E00)
+                return name[..System.Math.Min(2, name.Length)];
+            return ClassicUO.Utility.StringHelper.AbbreviateToInitials(name);
+        }
+    }
+
     [JsonIgnore]
     public string SlotLabel => Type switch
     {
@@ -291,7 +303,8 @@ public class CounterBarSlot
             case CounterBarSlotType.Spell:
                 int cliloc = GetSpellTooltip(SpellId);
                 text = cliloc != 0 ? Client.Game.UO.FileManager.Clilocs.GetString(cliloc) : string.Empty;
-                return cliloc != 0;
+                text = SpellUi.Tooltip(Spell, text);
+                return !string.IsNullOrEmpty(text);
 
             case CounterBarSlotType.Macro:
                 text = MacroName ?? string.Empty;

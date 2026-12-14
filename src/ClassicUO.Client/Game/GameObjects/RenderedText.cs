@@ -86,6 +86,7 @@ namespace ClassicUO.Game
             return true;
         }
         private RichTextLayout _clientUiLayout;
+        private int _clientUiSize;
 
         public bool IsUnicode { get; set; }
 
@@ -212,7 +213,8 @@ namespace ClassicUO.Game
             bool isHTML = false,
             bool recalculateWidthByInfo = false,
             bool saveHitmap = false,
-            bool clientUi = false
+            bool clientUi = false,
+            int clientUiSize = 17
         )
         {
             text ??= string.Empty;
@@ -238,6 +240,7 @@ namespace ClassicUO.Game
             r.Width = 0;
             r.Height = 0;
             r.SaveHitMap = saveHitmap;
+            r._clientUiSize = clientUiSize;
             r._useClientUiFont = clientUi && TazLang.IsSimplifiedChinese;
             r.HTMLColor = 0xFFFF_FFFF;
             r.HasBackgroundColor = false;
@@ -726,7 +729,7 @@ namespace ClassicUO.Game
 
                 _clientUiLayout = new RichTextLayout
                 {
-                    Font = TrueTypeLoader.Instance.GetFont(EmbeddedFontNames.NOTO_SANS_CJK_SC, 17),
+                    Font = TrueTypeLoader.Instance.GetFont(EmbeddedFontNames.NOTO_SANS_CJK_SC, _clientUiSize),
                     Text = Text,
                     SupportsCommands = false,
                     Width = MaxWidth > 0 ? MaxWidth : null

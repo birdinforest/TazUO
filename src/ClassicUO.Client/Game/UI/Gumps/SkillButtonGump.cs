@@ -14,6 +14,7 @@ namespace ClassicUO.Game.UI.Gumps
     public class SkillButtonGump : AnchorableGump
     {
         private Skill _skill;
+        private Label _label;
 
         public SkillButtonGump(World world, Skill skill, int x, int y) : this(world)
         {
@@ -58,19 +59,27 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             );
 
-            Label label;
+            RefreshLanguage();
+        }
+
+        internal void RefreshLanguage()
+        {
+            if (_skill == null)
+                return;
+            _label?.Dispose();
 
             Add
             (
-                label = new Label
+                _label = new Label
                 (
-                    _skill.Name,
+                    SkillDisplay.Name(_skill.Name),
                     true,
                     0,
                     Width - 8,
                     1,
                     FontStyle.None,
-                    TEXT_ALIGN_TYPE.TS_CENTER
+                    TEXT_ALIGN_TYPE.TS_CENTER,
+                    clientUi: true
                 )
                 {
                     X = 4,
@@ -81,7 +90,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             );
 
-            label.Y = (Height >> 1) - (label.Height >> 1);
+            _label.Y = (Height - _label.Height) >> 1;
         }
 
 
