@@ -1,7 +1,6 @@
 ﻿// SPDX-License-Identifier: BSD-2-Clause
 
 
-using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.UI.Controls;
@@ -65,16 +64,16 @@ namespace ClassicUO.Game.UI.Gumps
                 new[] { 1, (int) Buttons.UOStore },
             };
 
-            ClilocLoader cliloc = Client.Game.UO.FileManager.Clilocs;
-
+            // The toolbar follows the selected UI language even when the UO
+            // installation only contains English clilocs.
             string[] texts =
             {
-                cliloc.GetString(3000133, TazLang.Get("paperdoll")),
-                cliloc.GetString(3000431, TazLang.Get("inventory")),
-                cliloc.GetString(3000129, TazLang.Get("journal")),
-                cliloc.GetString(3000131, TazLang.Get("chat")),
-                StringHelper.CapitalizeAllWords(cliloc.GetString(1015233, TazLang.Get("world_map"))),
-                cliloc.GetString(1158008, TazLang.Get("uostore")),
+                TazLang.Get("topbargump_character", "Character"),
+                TazLang.Get("inventory"),
+                TazLang.Get("journal"),
+                TazLang.Get("chat"),
+                TazLang.Get("world_map"),
+                TazLang.Get("uostore"),
             };
 
             bool hasUOStore = Client.Game.UO.Version >= ClientVersion.CV_706400;
@@ -225,12 +224,12 @@ namespace ClassicUO.Game.UI.Gumps
             );
             moreMenu.ContextMenu = new ContextMenuControl(this);
             moreMenu.MouseUp += (s, e) => { moreMenu.ContextMenu?.Show(); };
-            //moreMenu.ContextMenu.Add(new ContextMenuItemEntry("TazUO Chat", () => { MyraWindows.TazUOChatWindow.Show(); }));
+            moreMenu.ContextMenu.Add(TazLang.Get("mog_kw_options"), GameActions.ShowNewOptionsGump);
             moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_commandsentry"), () =>
             {
                 UIManager.Add(new CommandsGump(world));
             }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(1079449, TazLang.Get("info")), () =>
+            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_info", "Object info"), () =>
             {
                 if (World.TargetManager.IsTargeting)
                 {
@@ -239,7 +238,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 World.TargetManager.SetTargeting(CursorTarget.SetTargetClientSide, CursorType.Target, TargetType.Neutral);
             }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(1042237, TazLang.Get("debug")), () =>
+            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("debug"), () =>
             {
                 DebugGump debugGump = UIManager.GetGump<DebugGump>();
 
@@ -254,7 +253,7 @@ namespace ClassicUO.Game.UI.Gumps
                     debugGump.SetInScreen();
                 }
             }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(3000169, TazLang.Get("net_stats")), () =>
+            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("net_stats"), () =>
             {
                 NetworkStatsGump netstatsgump = UIManager.GetGump<NetworkStatsGump>();
 
@@ -269,7 +268,7 @@ namespace ClassicUO.Game.UI.Gumps
                     netstatsgump.SetInScreen();
                 }
             }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(3000134, TazLang.Get("help")), () => { GameActions.RequestHelp(); }));
+            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("help"), () => { GameActions.RequestHelp(); }));
 
             moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_togglenameplates", "Toggle nameplates"), () => { World.NameOverHeadManager.ToggleOverheads(); }));
 
@@ -390,6 +389,19 @@ namespace ClassicUO.Game.UI.Gumps
 
             var reload = new ContextMenuItemEntry(TazLang.Get("topbargump_reload", "Reload"), RefreshXmlGumps);
             XmlGumps.ContextMenu.Add(reload);
+        }
+
+        internal static void RefreshLanguage()
+        {
+            var bar = UIManager.GetGump<TopBarGump>();
+            if (bar == null)
+                return;
+
+            var replacement = new TopBarGump(bar.World) { Location = bar.Location, IsVisible = bar.IsVisible };
+            if (bar.IsMinimized)
+                replacement.ChangePage(2);
+            bar.Dispose();
+            UIManager.Add(replacement);
         }
 
         public static void Create(World world)

@@ -8,6 +8,7 @@ using ClassicUO.Game.Managers;
 using ClassicUO.Game.ScreenDecorations.Manager;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Game.UI.Controls.ResizableComponents;
+using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Utility;
@@ -195,6 +196,33 @@ public class OptionsWindow : MyraControl
         AddOptionSource(TazLang.Get("mog_soundtab_label"), SoundsTab.GetContent());
         AddOptionSource(TazLang.Get("mog_misctab_label"), MiscTab.GetContent());
         AddOptionSource(TazLang.Get("mog_kw_profile"), ProfileTab.GetContent());
+        string[] languages = TazLang.GetAvailableLanguages();
+        if (languages.Length > 1)
+            AddOptionSource(TazLang.Get("mog_language"), LanguageTab.GetContent(languages, ChangeLanguage));
+    }
+
+    private void ChangeLanguage(string code)
+    {
+        if (string.Equals(Settings.GlobalSettings.UILanguage, code, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        // Let Myra close the selector before replacing its window and the translated search index.
+        MainThreadQueue.EnqueueAction(() =>
+        {
+            if (IsDisposed || _disposeRequested)
+                return;
+
+            Settings.GlobalSettings.UILanguage = code;
+            ProfileManager.GlobalSettings.Save();
+            TazLang.Load(code);
+            MyraStyle.SetDefault();
+            TopBarGump.RefreshLanguage();
+
+            var options = new OptionsWindow();
+            options.ShowPage(TazLang.Get("mog_language"));
+            options.SetPosition(X, Y);
+            UIManager.Add(options);
+        });
     }
 
     private void AddOptionSource(string category, IOptionSource source)
