@@ -72,6 +72,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Game\Managers\DefaultSpellIndicatorConfig.json" />
     <EmbeddedResource Include="Configuration\language.ini" />
+    <EmbeddedResource Include="Configuration/GumpCaptions.tsv" Condition="'$(ExpeditionBuild)' == 'true'"
+                      LogicalName="ClassicUO.Configuration.GumpCaptions.tsv" />
     <EmbeddedResource Include="Configuration/language.ZH.ini"
                       Condition="'$(ExpeditionBuild)' == 'true'"
                       WithCulture="false"

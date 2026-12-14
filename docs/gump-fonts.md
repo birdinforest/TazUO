@@ -36,3 +36,15 @@ dotnet publish src/ClassicUO.Client -p:ExpeditionBuild=true -c Release -r win-x6
 dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true
 dotnet test tests/ClassicUO.UnitTests -c Release
 ```
+
+## 内嵌图字切换
+
+在 ed1f553b7 上增加远征客户端的图片字幕。角色面板、商店等 15 类共 193 张 Gump、230 个文字区域，逐项见 [GumpCaptions.tsv](../src/ClassicUO.Client/Configuration/GumpCaptions.tsv)。英文原图、其他语言和外部 PNG 仍使用原始图集。全局界面语言为简体中文时，首次显示按图号、原尺寸及解码后 RGBA 的 SHA-256 前 8 字节匹配。版本不符或字体不可用时显示原图。对应图集缓存随客户端进程保留，切换时复用，点击判定沿用原图。
+
+图内字使用内置 Noto Sans CJK SC，按原始文字框和材质设置字号、颜色、倾角及投影，4 倍采样后写入原尺寸图集。独立于动态文字的字号滑块，以免越过按钮边界。INFO 译为信息，不变更其任务日志动作。保留 OK、STR、DEX、INT、STAM、H/M/S、Amt.、Avail. 及罗盘字母。牌面、手册、封面、插画和品牌未纳入本次替换。
+
+测试目录通过 GUMP_DATA 指定，指向含 Gumpart.mul 和 Gumpidx.mul 的远征数据目录。远征构建执行下列命令可检查清单、原图匹配、所有字幕框生效、框外像素一致和同编号陌生图片回退。未提供目录时只做清单与回退检查。经典构建检查未包含远征字幕清单。
+
+```sh
+GUMP_DATA="$PWD/bin/Expedition/Data Files" dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true --filter FullyQualifiedName~GumpCaptionTests
+```
