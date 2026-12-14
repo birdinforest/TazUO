@@ -22,6 +22,19 @@ public class GumpCaptionTests
             return;
         }
         Assert.Contains(2006u, GumpCaptions.Entries.Keys);
+        for (uint page = 1; page <= 98; page++)
+        {
+            uint id = 23015 + page;
+            if (page == 73) // Full-page shop screenshot, no prose.
+            {
+                Assert.False(GumpCaptions.Entries.ContainsKey(id));
+                continue;
+            }
+            var entry = Assert.Single(GumpCaptions.Entries[id]);
+            Assert.Equal("Manual", entry.Style);
+            Assert.True(entry.Box.Bottom <= 566);
+            Assert.All(entry.Illustrations, rect => Assert.True(entry.Box.Contains(rect)));
+        }
         foreach (var (id, labels) in GumpCaptions.Entries)
         {
             var first = labels.First();
@@ -58,6 +71,13 @@ public class GumpCaptionTests
             foreach (var label in labels)
             {
                 var box = label.Box;
+                foreach (var art in label.Illustrations)
+                for (int row = art.Top; row < art.Bottom; row++)
+                {
+                    int start = row * image.Width + art.Left;
+                    Assert.True(image.Pixels.Slice(start, art.Width).SequenceEqual(original.AsSpan(start, art.Width)),
+                        $"Handbook illustration changed at {id}, row {row}");
+                }
                 int changed = 0;
                 for (int y = box.Top; y < box.Bottom; y++)
                 for (int x = box.Left; x < box.Right; x++)

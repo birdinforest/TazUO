@@ -269,6 +269,8 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             }));
             moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("help"), () => { GameActions.RequestHelp(); }));
+            if (LegacyHandbookGump.IsAvailable())
+                moreMenu.ContextMenu.Add(new ContextMenuItemEntry(LegacyHandbookGump.Title, () => LegacyHandbookGump.Open(world)));
 
             moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_togglenameplates", "Toggle nameplates"), () => { World.NameOverHeadManager.ToggleOverheads(); }));
 

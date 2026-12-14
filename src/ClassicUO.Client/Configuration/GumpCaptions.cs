@@ -16,7 +16,7 @@ namespace ClassicUO.Configuration;
 internal static class GumpCaptions
 {
     internal sealed record Caption(string Text, int Width, int Height, Rectangle Box, int Em,
-        int Angle, string Style, string Prefix);
+        int Angle, string Style, string Prefix, Rectangle[] Illustrations);
 
     internal static readonly Dictionary<uint, List<Caption>> Entries = Read();
     private static readonly Lazy<IFontSource> Face = new(LoadFont);
@@ -38,7 +38,12 @@ internal static class GumpCaptions
             if (!result.TryGetValue(id, out var labels))
                 result.Add(id, labels = new());
             labels.Add(new Caption(f[3], Number(4), Number(5),
-                new Rectangle(Number(6), Number(7), Number(8), Number(9)), Number(10), Number(11), f[12], f[13]));
+                new Rectangle(Number(6), Number(7), Number(8), Number(9)), Number(10), Number(11), f[12], f[13],
+                f.Length == 14 ? Array.Empty<Rectangle>() : f[14].Split(';').Select(value =>
+                {
+                    var a = value.Split(',').Select(int.Parse).ToArray();
+                    return new Rectangle(a[0], a[1], a[2] - a[0], a[3] - a[1]);
+                }).ToArray()));
         }
         return result;
     }
@@ -76,6 +81,9 @@ internal static class GumpCaptions
                 return false;
         }
 
+        if (first.Style == "Manual")
+            return DrawPage(image, first);
+
         var original = image.Pixels.ToArray();
         foreach (var label in labels)
         {
@@ -83,6 +91,104 @@ internal static class GumpCaptions
             Draw(image, label);
         }
         return true;
+    }
+
+    // The handbook shares the original transparent canvas with its screenshots and folio.
+    // Flow paragraphs around the protected rectangles before touching any pixels.
+    private static bool DrawPage(GumpInfo image, Caption page)
+    {
+        var lines = new List<Caption>();
+        var pictures = page.Illustrations;
+        for (int em = page.Em; em >= 12; em--)
+        {
+            lines.Clear();
+            int y = 29;
+            bool fits = true;
+            foreach (string block in page.Text.Split('|'))
+            {
+                // Contents rows use a common column independent of Latin letter widths.
+                int column = block.IndexOf('>');
+                if (column >= 0)
+                {
+                    lines.Add(page with { Text = block[..column], Box = new Rectangle(48, y, 320, em + 2), Em = em });
+                    lines.Add(page with { Text = block[(column + 1)..], Box = new Rectangle(402, y, 40, em + 2), Em = em });
+                    y += 30;
+                    continue;
+                }
+                bool title = block.StartsWith('#');
+                string text = title ? block[1..] : block;
+                int size = title ? em + 5 : em;
+                if (text.StartsWith("https", StringComparison.Ordinal))
+                    size = Math.Min(size, 15);
+                int spacing = size + (em >= 16 ? 6 : 4);
+                while (text.Length > 0)
+                {
+                    int left = 48, right = 442, next = int.MaxValue;
+                    foreach (var pic in pictures)
+                    {
+                        if (pic.Top >= y + size + 3 || pic.Bottom + 2 <= y)
+                            continue;
+                        next = Math.Min(next, pic.Bottom + 3);
+                        if (pic.Left - left > right - pic.Right)
+                            right = Math.Min(right, pic.Left - 8);
+                        else
+                            left = Math.Max(left, pic.Right + 8);
+                    }
+                    if (right - left < 6 * size)
+                    {
+                        y = next;
+                        continue;
+                    }
+                    if (y + size + 2 > page.Box.Bottom)
+                    {
+                        fits = false;
+                        break;
+                    }
+                    int count = 0;
+                    float width = 0;
+                    foreach (char c in text)
+                    {
+                        width += c < 128 ? (char.IsUpper(c) ? .76f : .59f) : 1;
+                        if (width * size > right - left)
+                            break;
+                        count++;
+                    }
+                    if (count < text.Length)
+                    {
+                        int split = count;
+                        while (split > 1 && ("，。！？、；：」）”".Contains(text[split]) ||
+                            "「（“".Contains(text[split - 1]) ||
+                            (char.IsAsciiLetterOrDigit(text[split]) && char.IsAsciiLetterOrDigit(text[split - 1]))))
+                            split--;
+                        if (split > 1)
+                            count = split;
+                    }
+                    lines.Add(page with { Text = text[..count], Em = size,
+                        Box = new Rectangle(left, y, right - left, size + 2) });
+                    text = text[count..].TrimStart();
+                    y += spacing;
+                }
+                if (!fits)
+                    break;
+                y += em >= 16 ? 7 : 3;
+            }
+            if (!fits)
+                continue;
+
+            var source = image.Pixels.ToArray();
+            for (int row = page.Box.Top; row < page.Box.Bottom; row++)
+                image.Pixels.Slice(row * image.Width + page.Box.Left, page.Box.Width).Clear();
+            foreach (var pic in pictures)
+                for (int row = pic.Top; row < pic.Bottom; row++)
+                {
+                    int start = row * image.Width + pic.Left;
+                    source.AsSpan(start, pic.Width).CopyTo(image.Pixels.Slice(start, pic.Width));
+                }
+            foreach (var line in lines)
+                Draw(image, line);
+            return true;
+        }
+        return false;
     }
 
     // Select clean substrate by material, so shadows and highlights of the Latin glyphs
@@ -112,6 +218,44 @@ internal static class GumpCaptions
         for (int x = b.Left; x < b.Right; x++)
         {
             int p = y * width + x;
+            if (label.Style == "Tarot" && (src[p] & 255) > 199)
+                continue;
+            if (label.Style is "Banner" or "Tarot")
+            {
+                int sx = label.Style == "Banner" ? 64 + (x + y * 3) % 10 : -1;
+                int sy = width == 250 ? 355 + (x + 7 * y) % 4 : 284 + (x + 5 * y) % 3;
+                image.Pixels[p] = sx >= 0 ? src[y * width + sx] : src[sy * width + x];
+                continue;
+            }
+            // Keep the sloping wooden edges and the pin above the bounty notice.
+            if (label.Style == "Board" &&
+                (b.Top == 20 && Math.Abs(y - 38 + (x - 277) / 14) > 11 ||
+                 b.Top == 262 && Math.Abs(y - 275 + (x - 305) / 9) > 9))
+                continue;
+            if (label.Style is "Wanted" or "Poster" or "Board" or "Notice")
+            {
+                // Sample nearby unlettered paper in both axes. Repeating a single
+                // vertical strip creates visible streaks above the portraits.
+                int grain = (x * 1973 ^ y * 9277 ^ x * y * 101) & 255;
+                int sx = Math.Clamp(x + grain % 23 - 11, b.Left, b.Right - 1);
+                if (label.Style is "Wanted" or "Poster")
+                {
+                    int sy = 42 + grain % 4;
+                    var patch = new Color { PackedValue = src[sy * width + sx] };
+                    var nearby = new Color { PackedValue = src[(45 - grain % 4) * width + x] };
+                    var paper = label.Style == "Wanted" ? new Color(82, 57, 36) : new Color(233, 209, 155);
+                    var tone = Color.Lerp(patch, nearby, .5f);
+                    image.Pixels[p] = Color.Lerp(paper, tone, label.Style == "Wanted" ? .35f : .48f).PackedValue;
+                }
+                else
+                {
+                    int baseRed = b.Top switch { 20 => 37, 58 => 65, 72 => 74, _ => 68 };
+                    var paper = b.Top == 262 ? new Color(74, 32, 4) : new Color(baseRed, baseRed * 3 / 5, baseRed / 4);
+                    var patch = new Color { PackedValue = src[y * width + sx] };
+                    image.Pixels[p] = Color.Lerp(paper, patch, .23f).PackedValue;
+                }
+                continue;
+            }
             if (label.Style is "Blue" or "Red" or "Sea" or "Silver" or "Green")
             {
                 image.Pixels[p] = 0;
@@ -237,6 +381,9 @@ internal static class GumpCaptions
     private static Color Ink(string style) => style switch
     {
         "Ivory" or "Slate" or "Gem" or "Amber" or "Jade" or "Badge" or "Trade" => new Color(248, 240, 220),
+        "Manual" => new Color(255, 205, 32),
+        "Banner" => new Color(9, 5, 26),
+        "Board" or "Notice" => new Color(9, 3, 0),
         "Silver" => new Color(229, 225, 215),
         "Gold" => new Color(255, 218, 65),
         "Dim" => new Color(164, 135, 39),
@@ -280,7 +427,8 @@ internal static class GumpCaptions
 
         float factor = Math.Max(samples, Math.Max((pen * cos + height * Math.Abs(sin)) / b.Width,
             (height * cos + pen * Math.Abs(sin)) / b.Height));
-        Color ink = Ink(label.Style);
+        Color ink = label.Style == "Manual" && label.Text.StartsWith("https", StringComparison.Ordinal)
+            ? new Color(253, 133, 62) : Ink(label.Style);
         for (int y = 0; y < b.Height; y++)
         for (int x = 0; x < b.Width; x++)
         {
@@ -290,7 +438,7 @@ internal static class GumpCaptions
             {
                 float dx = x + (i + .5f) / samples - b.Width / 2f;
                 float dy = y + (j + .5f) / samples - b.Height / 2f;
-                int u = (int)MathF.Floor((dx * cos + dy * sin) * factor + stride / 2f);
+                int u = (int)MathF.Floor((dx * cos + dy * sin) * factor + (label.Style == "Manual" ? b.Width * factor / 2 : stride / 2f));
                 int v = (int)MathF.Floor((dy * cos - dx * sin) * factor + height / 2f);
                 if ((uint)u < stride && (uint)v < height)
                     sum += mask[v * stride + u];
