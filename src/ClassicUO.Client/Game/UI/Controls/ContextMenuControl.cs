@@ -473,6 +473,19 @@ namespace ClassicUO.Game.UI.Controls
 
                 _label.ApplyScale(_scale);
 
+                // Measure the actual caption before the parent sizes and positions its
+                // scroll area. The classic bitmap width can be much smaller at 20px.
+                if (!parent._clientUi && _scale > 0)
+                {
+                    int available = (int)(ScaleHelper.LogicalWindowWidth / _scale) - 50 - ScrollArea.SCROLLBAR_WIDTH;
+                    var caption = FeGumpText.Create(entry.Text, available, 25, Color.White, false,
+                        false, TEXT_ALIGN_TYPE.TS_LEFT);
+                    if (caption != null)
+                    {
+                        _label.Width = Math.Max(_label.Width, (int)Math.Ceiling((caption.Width + 2) * _scale));
+                        _label.Height = ScaleHelper.Scaled(25, _scale);
+                    }
+                }
                 Add(_label);
 
 
