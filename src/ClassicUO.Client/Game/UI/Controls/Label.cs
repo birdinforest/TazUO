@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+using System;
 using System.Collections.Generic;
+using ClassicUO.Configuration;
 using ClassicUO.Assets;
 using ClassicUO.Renderer;
 using ClassicUO.Utility;
@@ -101,6 +103,32 @@ namespace ClassicUO.Game.UI.Controls
 
         public bool Unicode => _gText.IsUnicode;
 
+        private (int Revision, int X, int Y, int Width, int Height, int Page, int ParentWidth) _rowKey;
+        private int _rowWidth;
+
+        private int AvailableWidth()
+        {
+            // Server "text" packets carry an origin, not a clipping rectangle.
+            // Give larger fonts the free space up to the next control on this row.
+            if (!IsFromServer || Parent == null || _gText.MaxWidth > 0 ||
+                ProfileManager.CurrentProfile?.GumpFontMode == "Classic")
+                return Width;
+            var key = (FeGumpText.Revision, X, Y, Width, Height, Parent.ActivePage, Parent.Width);
+            if (key == _rowKey) return _rowWidth;
+            _rowKey = key;
+            int right = Parent.Width;
+            var controls = Parent.Children;
+            for (int i = 0; i < controls.Count; i++)
+            {
+                var other = controls[i];
+                if (other == null || !other.IsVisible || other.IsDisposed ||
+                    (other.Page != 0 && other.Page != Parent.ActivePage)) continue;
+                if (other.X > X && other.Y < Y + Height && other.Y + other.Height > Y)
+                    right = Math.Min(right, other.X - 2);
+            }
+            return _rowWidth = Math.Max(Width, right - X);
+        }
+
         public override bool Draw(UltimaBatcher2D batcher, int x, int y)
         {
             if (IsDisposed)
@@ -108,7 +136,11 @@ namespace ClassicUO.Game.UI.Controls
                 return false;
             }
 
-            _gText.Draw(batcher, x, y, InternalScale, Alpha);
+            int lineHeight = Height;
+            if (IsFromServer && ProfileManager.CurrentProfile is { GumpFontAutoFit: false } profile)
+                lineHeight = Math.Max(lineHeight, (int)((profile.GumpFontSize + 1) * InternalScale));
+            if (!_gText.DrawGump(batcher, x, y, AvailableWidth(), lineHeight, InternalScale, Alpha))
+                _gText.Draw(batcher, x, y, InternalScale, Alpha);
 
             return base.Draw(batcher, x, y);
         }

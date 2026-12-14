@@ -218,9 +218,13 @@ namespace ClassicUO.Game.UI.Controls
 
             if (!string.IsNullOrEmpty(_caption))
             {
-                RenderedText textTexture = _fontTexture[_entered ? 1 : 0];
+                RenderedText textTexture = _fontTexture[_entered ? 1 : 0] ?? _fontTexture[0];
 
                 double scale = InternalScale;
+
+                if (textTexture.DrawGump(batcher, x, y + (IsClicked ? 1 : 0), Width, Height,
+                    scale, Alpha, FontCenter, Parent is Gumps.TopBarGump))
+                    return base.Draw(batcher, x, y);
 
                 if (FontCenter)
                 {

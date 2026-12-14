@@ -49,6 +49,42 @@ namespace ClassicUO.Game
         private MultilinesFontInfo _info;
         private string _text;
         private bool _useClientUiFont;
+        private FeGumpText _gumpLayout;
+        private (int Revision, int Width, int Height, bool Center, bool Menu) _gumpKey;
+        private bool _gumpMeasured;
+
+        // Only Gump controls call this path. Keep the original texture and metrics for
+        // hit testing, classic mode and unsupported styles. World text is unaffected.
+        internal bool DrawGump(UltimaBatcher2D batcher, int x, int y, int width, int height,
+            double scale, float alpha, bool center = false, bool menu = false)
+        {
+            if (IsDestroyed || _useClientUiFont || string.IsNullOrEmpty(Text) || width <= 0 || height <= 0 || scale <= 0 ||
+                (FontStyle & (FontStyle.Italic | FontStyle.Underline | FontStyle.Indention)) != 0)
+                return false;
+
+            var key = (FeGumpText.Revision, width, height, center, menu);
+            if (!_gumpMeasured || _gumpKey != key)
+            {
+                _gumpKey = key;
+                _gumpMeasured = true;
+                Color color = Hue == 0xffff ? Color.White : new Color
+                {
+                    PackedValue = Client.Game.UO.FileManager.Hues.GetPolygoneColor(Cell, Hue) | 0xff000000
+                };
+                int logicalWidth = (int)Math.Round(width / scale);
+                int logicalHeight = (int)Math.Round(height / scale);
+                _gumpLayout = FeGumpText.Create(Text, logicalWidth, logicalHeight, color, IsHTML, false,
+                    center ? TEXT_ALIGN_TYPE.TS_CENTER : Align, menu ? "menu" : "plain",
+                    (FontStyle & FontStyle.BlackBorder) != 0);
+            }
+            if (_gumpLayout == null) return false;
+            if (batcher.ClipBegin(x, y, width, height))
+            {
+                _gumpLayout.Draw(batcher, x, y, height, scale, alpha, false);
+                batcher.ClipEnd();
+            }
+            return true;
+        }
         private RichTextLayout _clientUiLayout;
 
         public bool IsUnicode { get; set; }
@@ -681,6 +717,8 @@ namespace ClassicUO.Game
 
         public unsafe void CreateTexture()
         {
+            _gumpLayout = null;
+            _gumpMeasured = false;
             if (_useClientUiFont)
             {
                 if (string.IsNullOrEmpty(Text))
@@ -824,6 +862,8 @@ namespace ClassicUO.Game
             }
 
             IsDestroyed = true;
+            _gumpLayout = null;
+            _gumpMeasured = false;
             _clientUiLayout = null;
             _info = null;
 

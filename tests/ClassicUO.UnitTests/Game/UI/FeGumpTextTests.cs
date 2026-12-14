@@ -64,6 +64,8 @@ public sealed class FeGumpTextTests
             bool scroll = fields[7] == "1";
             int width = int.Parse(fields[5]) - (scroll ? 32 : 0);
             var layout = new FeGumpText(role, text, color, width, size => fonts.GetFont(size));
+            Assert.True(FeGumpText.Covers(fonts.GetFont(32), text), row);
+            Assert.True(layout.Width <= width, row);
             Assert.True(scroll || layout.Height <= int.Parse(fields[6]), row);
             foreach (var line in layout.Lines)
                 Assert.DoesNotMatch("^[，。！？、；：）】》]", line);

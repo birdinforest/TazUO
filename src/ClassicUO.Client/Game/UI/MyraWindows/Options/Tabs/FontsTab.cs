@@ -22,7 +22,7 @@ public static class FontsTab
     {
         Profile profile = ProfileManager.CurrentProfile;
 
-        return OptionsUi.Vertical(
+        return FontSections(
             Option.Custom(() => GumpFonts(profile), new SearchMetadata(
                 TazLang.IsSimplifiedChinese ? "游戏窗口字体" : "Gump fonts",
                 Keywords: ["Gump", "Chinese", "English", "font", "size", "中文", "英文", "字体", "字号", "抗锯齿", "自动适配"])),
@@ -77,6 +77,17 @@ public static class FontsTab
         ).WithSearch(new SearchMetadata(TazLang.Get("mog_chattab_fonttab_fontslabel"), Keywords: [TazLang.Get("mog_kw_font"), TazLang.Get("mog_kw_text"), TazLang.Get("mog_kw_style")], Tags: [TazLang.Get("mog_kw_font"), TazLang.Get("mog_kw_style")]));
     }
 
+    // Keep the Gump controls above the other selectors even in a 1024px window.
+    private static OptionFragment FontSections(params OptionContent[] children) =>
+        new(() =>
+        {
+            var stack = new VerticalStackPanel { Spacing = 4 };
+            foreach (var child in children)
+                if (child.Render() is { } widget)
+                    stack.Widgets.Add(widget);
+            return stack;
+        }, children);
+
     private static readonly string[] Modes = ["Classic", "Auto", "Modern", "Custom"];
 
     private static Widget GumpFonts(Profile profile)
@@ -129,7 +140,7 @@ public static class FontsTab
 
         Preview();
         return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = zh ? "游戏窗口字体 · Gump" : "Gump fonts" },
+            new VisualContainerProps { Spacing = VisualContainerSpacing.Dense, LabelText = zh ? "游戏窗口字体 · Gump" : "Gump fonts" },
             Option.ComboBox(zh ? "渲染模式" : "Mode", Array.IndexOf(Modes, profile.GumpFontMode),
                 zh ? ["经典", "自动", "高清", "自定义"] : Modes,
                 index => { profile.GumpFontMode = Modes[index]; Apply(); }),
@@ -207,9 +218,7 @@ public static class FontsTab
                 WrapPanel panel = OptionTabCommons.StyledHorizontalWrapPanel(widgets);
                 panel.UniformSizing = true;
                 panel.VerticalAlignment = VerticalAlignment.Center;
-                // Cap to 1000; Wrapping is not perfect, so this sorta forces
-                // a 2-column display by default which generally fits better.
-                panel.MaxWidth = 1000;
+                panel.MaxWidth = 540;
                 return panel;
             },
             children

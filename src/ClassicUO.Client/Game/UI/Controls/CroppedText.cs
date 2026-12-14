@@ -37,7 +37,8 @@ namespace ClassicUO.Game.UI.Controls
 
         public override bool Draw(UltimaBatcher2D batcher, int x, int y)
         {
-            _gameText.Draw(batcher, x, y, InternalScale);
+            if (!_gameText.DrawGump(batcher, x, y, Width, Height, InternalScale, Alpha))
+                _gameText.Draw(batcher, x, y, InternalScale);
 
             return base.Draw(batcher, x, y);
         }

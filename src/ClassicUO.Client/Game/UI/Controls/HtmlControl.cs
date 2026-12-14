@@ -19,6 +19,8 @@ namespace ClassicUO.Game.UI.Controls
         private ScrollBarBase _scrollBar;
         private FeGumpText _panel;
         private string _source;
+        private int _revision;
+        private int _logicalWidth, _logicalHeight;
         private int PanelPadding => HasBackground ? (int)Math.Round(5 * InternalScale) : 0;
         private int ScrollRange => _panel == null
             ? (int)(_gameText.Height * InternalScale) - Height + (HasBackground ? 8 : 0)
@@ -115,18 +117,38 @@ namespace ClassicUO.Game.UI.Controls
             get => _source ?? _gameText.Text;
             set
             {
-                if (_panel != null)
-                {
-                    _panel = null;
-                    _source = null;
-                    WantUpdateSize = true;
-                }
-                _gameText.Text = value;
+                _source = value;
+                Reflow();
+            }
+        }
+
+        private void Reflow()
+        {
+            _revision = FeGumpText.Revision;
+            int width = _logicalWidth - (HasScrollbar ? 16 : 0) - (HasBackground ? 16 : 0);
+            int height = _logicalHeight - (HasBackground ? 10 : 0);
+            Color color = _gameText.IsHTML
+                ? new Color { PackedValue = (_gameText.HTMLColor >> 8) | 0xff000000 }
+                : TextBox.ConvertHueToColor(_gameText.Hue);
+
+            _panel = FeGumpText.Create(_source, width, height, color, _gameText.IsHTML,
+                HasScrollbar, _gameText.Align, shadow: (_gameText.FontStyle & FontStyle.BlackBorder) != 0);
+            string fallback = _source;
+            if (fallback?.StartsWith("<FEUI ", StringComparison.Ordinal) == true)
+                fallback = fallback.Substring(fallback.IndexOf('>') + 1);
+            _gameText.Text = _panel == null ? fallback : string.Empty;
+            if (_scrollBar != null)
+            {
+                _scrollBar.MaxValue = ScrollRange;
+                ScrollY = _scrollBar.Value;
             }
         }
 
         private void InternalBuild(string text, int hue)
         {
+            _logicalWidth = Width;
+            _logicalHeight = Height;
+            _revision = FeGumpText.Revision;
             if (!string.IsNullOrEmpty(text))
             {
                 if (_gameText.IsHTML)
@@ -169,16 +191,8 @@ namespace ClassicUO.Game.UI.Controls
                 }
 
                 _gameText.HasBackgroundColor = !HasBackground;
-                if (IsFromServer && text.StartsWith("<FEUI ", StringComparison.Ordinal))
-                {
-                    _panel = FeGumpText.Create(text, Width - (HasScrollbar ? 16 : 0) - (HasBackground ? 16 : 0));
-                    if (_panel != null)
-                        _source = text;
-                    else
-                        text = text.Substring(text.IndexOf('>') + 1);
-                }
-                if (_panel == null)
-                    _gameText.Text = text;
+                _source = text;
+                Reflow();
             }
 
             if (HasBackground)
@@ -294,6 +308,9 @@ namespace ClassicUO.Game.UI.Controls
                 return false;
             }
 
+            if (_revision != FeGumpText.Revision && _source != null)
+                Reflow();
+
             if (batcher.ClipBegin(x, y, Width, Height))
             {
                 base.Draw(batcher, x, y);
@@ -306,7 +323,7 @@ namespace ClassicUO.Game.UI.Controls
                     int innerHeight = Height - 2 * PanelPadding;
                     if (batcher.ClipBegin(x + inset, y + PanelPadding, Width - 2 * inset - (HasScrollbar ? 16 : 0), innerHeight))
                     {
-                        _panel.Draw(batcher, x + inset - ScrollX, y + PanelPadding - ScrollY, innerHeight, InternalScale, Alpha, HasScrollbar);
+                        _panel.Draw(batcher, x + inset - ScrollX, y + PanelPadding, innerHeight, InternalScale, Alpha, HasScrollbar, ScrollY);
                         batcher.ClipEnd();
                     }
                 }
