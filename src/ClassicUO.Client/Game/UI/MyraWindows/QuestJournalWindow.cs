@@ -116,7 +116,7 @@ internal sealed class QuestJournalWindow : MyraControl
                  !entry.Summary.Contains(search, StringComparison.OrdinalIgnoreCase)))
                 continue;
 
-            bool fe = entry.Id == "fe";
+            bool fe = entry.Id is "fe" or "stillheart";
             var icon = MyraLabel.Symbol(IconFor(entry.Id), 52,
                 fe ? new Color(185, 224, 224) : new Color(195, 164, 111));
             icon.Width = 63;
@@ -166,6 +166,12 @@ internal sealed class QuestJournalWindow : MyraControl
 
     private void OpenEntry(QuestJournalEntry entry)
     {
+        if (entry.Id == "stillheart")
+        {
+            GameActions.Say("[questjournalaction open stillheart", 0);
+            Dispose();
+            return;
+        }
         var detail = UIManager.GetGump<QuestJournalDetail>();
         if (detail == null)
         {

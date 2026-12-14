@@ -32,6 +32,10 @@ for app in ('Mac','TazUO'):
             w,h=struct.unpack_from('<HH',raw,4)
             tile,=[t for t in registry if t['graphic']==graphic]
             assert (tile['width'],tile['height'],tile['scale'])==(w,h,4)
+            if graphic >= 0x7820:
+                with Image.open(hd/f'{graphic:04x}-world-icon.png') as icon:
+                    assert icon.size==(w,h)
+                    icon.verify()
             for key in ('albedo','farAlbedo','normal','roughness','occlusion','faces'):
                 with Image.open(hd/tile[key]) as img:
                     assert img.size==(w*4,h*4)

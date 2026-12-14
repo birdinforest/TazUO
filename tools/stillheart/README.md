@@ -27,4 +27,14 @@ dotnet publish src/ClassicUO.Client -c Release -r osx-arm64 --self-contained fal
 python3 tools/stillheart/verify.py
 ```
 
-服务器 UO_FE_MAP_PATCH_DIRECTORY 使用同版 fe-verdata.mul、fe-tiledata-base.sha256 和 FE 地图差异。只更新服务器会使旧数据包看不到新图形。当前两个平台各验 8 个图形与 48 张通道图。交互实机截图在 ../fe-relic-qa/。特效用服务端已有固定效果包，霜为 374A 染色 481，烬为 3709 原色。代码提交不含本地大文件。
+服务器 UO_FE_MAP_PATCH_DIRECTORY 使用同版 fe-verdata.mul、fe-tiledata-base.sha256 和 FE 地图差异。只更新服务器会使旧数据包看不到新图形。当前两个平台各验 8 个图形与 48 张通道图。交互实机截图在 ../fe-relic-qa/。代码提交不含本地大文件。
+
+## 第二版 · 任务日志和动态特效
+
+右击顶栏 Journal → Quest Journal → 进行中 → 永心共鸣。服务端在任务快照中加入 stillheart 卡片，客户端使用现有任务日志操作通道，服务端复核通关资格。经典任务窗口使用回复 27102。顶栏左击仍打开普通日志。
+
+运行 build.cjs 时同时生成六张原生尺寸的 Lanczos 图标。UI 加载时执行透明度预乘，避免白边。世界贴图保留 4×，网格裁剪沿用原高清坐标。素材备份为 bin/Stillheart-source-v2.zip，包含 SHA256.json。verify.py 同时检查图标尺寸。
+
+与霜护章相同，EffectManager 按 FixedXYZ 特征匹配。Graphic 0x7820–0x7825，速度 10、时长字段 15，色号 0x480 + 2 × 事件编号 + 火相位。事件 0–6 依次为共鸣、轻击、领取、联结、铭刻、回收和爆发。只在完整匹配时分流。新效果由 StillheartEffect 在世界坐标绘制投影环、三角面、光晕与粒子，2D/混合模式共用，无新增模型文件。轻击 330ms、爆发 650ms、领取 1560ms、其他 1120ms。共享纹理随 EffectManager.Clear 释放。
+
+配套服务器与客户端同时更新。原版客户端不能解读新事件，可能显示静态物品图。Mac 证据在 ../fe-relic-qa/。gallery5.png 为客户端收到隔离服逐项发送的事件后的截图裁切，行序为霜、烬、轻击、爆发，列序同上表。包括仅用于校对的组合，工匠印在玩法中没有攻击。

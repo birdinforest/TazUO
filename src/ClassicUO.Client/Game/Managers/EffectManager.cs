@@ -11,6 +11,7 @@ namespace ClassicUO.Game.Managers
     {
         private readonly World _world;
         private FrostwardAssets _frostwardAssets;
+        private StillheartBrush _relicBrush;
 
         public EffectManager(World world)
         {
@@ -69,6 +70,16 @@ namespace ClassicUO.Game.Managers
                 var frostward = new FrostwardEffect(_world, this, _frostwardAssets, useMesh);
                 frostward.SetSource(srcX, srcY, srcZ);
                 PushToBack(frostward);
+                return;
+            }
+
+            if (type == GraphicEffectType.FixedXYZ && graphic is >= 0x7820 and <= 0x7825 &&
+                hue is >= 0x480 and <= 0x48D && speed == 10 && duration == 15)
+            {
+                _relicBrush ??= new StillheartBrush(Client.Game.GraphicsDevice);
+                var relic = new StillheartEffect(_world, this, _relicBrush, graphic, hue - 0x480);
+                relic.SetSource(srcX, srcY, srcZ);
+                PushToBack(relic);
                 return;
             }
 
@@ -250,6 +261,8 @@ namespace ClassicUO.Game.Managers
             }
 
             Items = null;
+            _relicBrush?.Dispose();
+            _relicBrush = null;
             _frostwardAssets?.Dispose();
             _frostwardAssets = null;
         }

@@ -139,6 +139,10 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 journalButton.ContextMenu = new ContextMenuControl(this);
                 journalButton.ContextMenu.Add(
+                    TazLang.Get("topbargump_questjournal", "Quest Journal"),
+                    () => GameActions.RequestQuestMenu(world)
+                );
+                journalButton.ContextMenu.Add(
                     TazLang.Get("topbargump_openoriginaljournal", "Open original journal"),
                     () => UIManager.Add(new JournalGump(world))
                 );

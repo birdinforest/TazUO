@@ -10,24 +10,37 @@ namespace ClassicUO.Game.UI.Controls
     internal static class StillheartArt
     {
         private const int First = 0x7820;
-        private static readonly Texture2D[] Icons = new Texture2D[6];
-        private static readonly bool[] Missing = new bool[6];
+        private static readonly Texture2D[] Icons = new Texture2D[12];
+        private static readonly bool[] Missing = new bool[12];
 
         internal static bool Draw(UltimaBatcher2D batcher, ushort graphic, Rectangle bounds, Vector3 hue, Rectangle? crop = null)
         {
             int index = graphic - First;
-            if ((uint)index >= Icons.Length || Missing[index])
+            if ((uint)index >= 6) return false;
+            bool native = !crop.HasValue && bounds.Width == bounds.Height &&
+                bounds.Width == (index switch { 0 => 48, 1 => 38, 2 => 30, 4 => 26, _ => 24 });
+            if (native) index += 6;
+            if (Missing[index])
                 return false;
 
             var texture = Icons[index];
             if (texture == null || texture.IsDisposed)
             {
                 string path = Path.Combine(AppContext.BaseDirectory, "Data", "WorldMaterials",
-                    "SkaraHD", $"{graphic:X4}-world-albedo.png");
+                    "SkaraHD", $"{graphic:X4}-world-{(native ? "icon" : "albedo")}.png");
                 try
                 {
                     using var stream = File.OpenRead(path);
                     texture = Texture2D.FromStream(Client.Game.GraphicsDevice, stream);
+                    // PNG stores straight alpha, but the UI batch expects premultiplied edges.
+                    var pixels = new Color[texture.Width * texture.Height];
+                    texture.GetData(pixels);
+                    for (int i = 0; i < pixels.Length; i++)
+                    {
+                        Color c = pixels[i];
+                        pixels[i] = Color.FromNonPremultiplied(c.R, c.G, c.B, c.A);
+                    }
+                    texture.SetData(pixels);
                     Icons[index] = texture;
                     Client.Game.GraphicsDevice.Disposing += (_, _) => texture.Dispose();
                 }

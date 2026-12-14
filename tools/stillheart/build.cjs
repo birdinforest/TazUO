@@ -14,6 +14,8 @@ async function build(i){
  const input={raw:{width:n,height:n,channels:4}};
  const sprite=sharp(raw,input);
  await sprite.clone().resize(size,size).png().toFile(dir+graphic+'.png');
+ // Filter at native UI resolution before the point-sampled game batch.
+ await sprite.clone().resize(size,size,{kernel:'lanczos3'}).png().toFile(out+prefix+'icon.png');
  const h=j=>j<0||j>=raw.length?0:(raw[j]+raw[j+1]+raw[j+2])/765*raw[j+3]/255;
  for(const channel of ['albedo','farAlbedo','normal','roughness','occlusion','faces']){
   const buf=Buffer.from(raw);
