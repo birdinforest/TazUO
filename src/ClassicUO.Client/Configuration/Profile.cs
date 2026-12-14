@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+using EmbeddedFontNames = ClassicUO.Assets.EmbeddedFontNames;
 using ClassicUO.Configuration.Json;
 using ClassicUO.Game;
 using ClassicUO.Game.Data;
@@ -675,6 +676,35 @@ namespace ClassicUO.Configuration
         public bool DisplayPartyChatOverhead { get; set => SetProperty(ref field, value); } = true;
 
         public bool HideMacroTargetMessage { get; set => SetProperty(ref field, value); } = false;
+
+        public string GumpFontMode
+        {
+            get;
+            set => SetProperty(ref field, value is "Classic" or "Modern" or "Custom" ? value : "Auto");
+        } = "Auto";
+        public string GumpChineseFont
+        {
+            get;
+            set => SetProperty(ref field, string.IsNullOrWhiteSpace(value) ? EmbeddedFontNames.NOTO_SANS_CJK_SC : value);
+        } = EmbeddedFontNames.NOTO_SANS_CJK_SC;
+        public string GumpEnglishFont
+        {
+            get;
+            set => SetProperty(ref field, string.IsNullOrWhiteSpace(value) ? EmbeddedFontNames.ROBOTO : value);
+        } = EmbeddedFontNames.ROBOTO;
+        public int GumpFontSize { get; set => SetProperty(ref field, Math.Clamp(value, 12, 20)); } = 15;
+        public bool GumpFontAntialias { get; set => SetProperty(ref field, value); } = true;
+        public bool GumpFontAutoFit { get; set => SetProperty(ref field, value); } = true;
+
+        internal void ResetGumpFonts()
+        {
+            GumpFontMode = DefaultPreviewProfile.GumpFontMode;
+            GumpChineseFont = DefaultPreviewProfile.GumpChineseFont;
+            GumpEnglishFont = DefaultPreviewProfile.GumpEnglishFont;
+            GumpFontSize = DefaultPreviewProfile.GumpFontSize;
+            GumpFontAntialias = DefaultPreviewProfile.GumpFontAntialias;
+            GumpFontAutoFit = DefaultPreviewProfile.GumpFontAutoFit;
+        }
 
         public string SelectedTTFJournalFont { get; set => SetProperty(ref field, value); } = "avadonian";
         public int SelectedJournalFontSize { get; set => SetProperty(ref field, value); } = 20;
