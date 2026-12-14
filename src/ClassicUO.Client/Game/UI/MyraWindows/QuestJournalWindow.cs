@@ -240,6 +240,9 @@ internal sealed class QuestJournalWindow : MyraControl
         ? TrueTypeLoader.Instance.GetFont(family, MyraStyle.UiFontSize + sizeOffset)
         : null;
 
+    internal static string TooltipFont(string text, string preferred) =>
+        ContainsHan(text) ? ChineseFontFamily.Value ?? preferred : preferred;
+
     private static bool ContainsHan(string text) => text.Any(ch => ch is >= '㐀' and <= '鿿');
 
     internal static void ApplyTitleFont(HorizontalStackPanel panel, string text)

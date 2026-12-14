@@ -122,6 +122,8 @@ namespace ClassicUO.Game.UI
                         font = ProfileManager.CurrentProfile.SelectedToolTipFont;
                         fontSize = ProfileManager.CurrentProfile.SelectedToolTipFontSize;
                     }
+                    // The default Latin font substitutes blanks for Han characters.
+                    font = MyraWindows.QuestJournalWindow.TooltipFont(finalString, font);
                     TextBox.RTLOptions tooltipOptions = new() { Align = align, StrokeEffect = true };
                     _textBox = TextBox.GetOne(TextBox.ConvertHtmlToFontStashSharpCommand(finalString).Trim(), font, fontSize, hue, tooltipOptions);
 

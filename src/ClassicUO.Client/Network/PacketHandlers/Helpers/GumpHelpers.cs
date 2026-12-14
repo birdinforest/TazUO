@@ -463,7 +463,13 @@ internal static class GumpHelpers
                     for (int i = 3; i < gparams.Count; i++)
                         args += '\t' + gparams[i];
 
-                    if (args.Length == 0)
+                    // Gump layout is ASCII. Relic tips reference the Unicode string table.
+                    if (gump.Children.Count > 0 &&
+                        gump.Children[^1] is StaticPic { Graphic: >= 0x7820 and <= 0x7825 } &&
+                        args.StartsWith("FETIP:", StringComparison.Ordinal) &&
+                        int.TryParse(args.AsSpan(6), out int lineIndex) && (uint)lineIndex < lines.Length)
+                        text = lines[lineIndex];
+                    else if (args.Length == 0)
                     {
                         text = Client.Game.UO.FileManager.Clilocs.GetString(int.Parse(gparams[1]));
                         Log.Error(

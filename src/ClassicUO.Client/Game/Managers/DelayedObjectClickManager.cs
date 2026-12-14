@@ -38,7 +38,8 @@ namespace ClassicUO.Game.Managers
 
                 if (_world.ClientFeatures.PopupEnabled)
                 {
-                    GameActions.OpenPopupMenu(Serial);
+                    // Relics expose conversion on an ordinary click even with shift-only context menus.
+                    GameActions.OpenPopupMenu(Serial, entity is Item { Graphic: >= 0x7820 and <= 0x7825 });
                 }
             }
 

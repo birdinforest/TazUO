@@ -46,7 +46,12 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 ref PopupMenuItem item = ref data.Items[i];
 
-                string text = Client.Game.UO.FileManager.Clilocs.GetString(item.Cliloc);
+                string text = item.Cliloc switch
+                {
+                    3065210 => "转换",
+                    3065211 => "Change relic",
+                    _ => Client.Game.UO.FileManager.Clilocs.GetString(item.Cliloc)
+                };
 
                 ushort hue = item.Hue;
 
