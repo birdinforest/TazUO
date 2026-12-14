@@ -465,7 +465,7 @@ internal static class GumpHelpers
 
                     // Gump layout is ASCII. Relic tips reference the Unicode string table.
                     if (gump.Children.Count > 0 &&
-                        gump.Children[^1] is StaticPic { Graphic: >= 0x7820 and <= 0x7825 } &&
+                        gump.Children[^1] is StaticPic { Graphic: 0x7818 or 0x7819 or >= 0x7820 and <= 0x7825 } &&
                         args.StartsWith("FETIP:", StringComparison.Ordinal) &&
                         int.TryParse(args.AsSpan(6), out int lineIndex) && (uint)lineIndex < lines.Length)
                         text = lines[lineIndex];

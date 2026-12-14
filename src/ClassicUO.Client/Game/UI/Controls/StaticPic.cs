@@ -98,7 +98,7 @@ namespace ClassicUO.Game.UI.Controls
         }
 
         public override bool Contains(int x, int y) =>
-            HasTooltip && Graphic is >= 0x7820 and <= 0x7825
+            HasTooltip && Graphic is 0x7818 or 0x7819 or >= 0x7820 and <= 0x7825
                 ? x >= 0 && y >= 0 && x < Width && y < Height
                 : Client.Game.UO.Arts.PixelCheck(Graphic, x - Offset.X, y - Offset.Y, InternalScale);
     }

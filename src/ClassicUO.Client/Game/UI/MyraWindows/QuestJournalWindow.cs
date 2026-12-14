@@ -111,20 +111,22 @@ internal sealed class QuestJournalWindow : MyraControl
         string search = _search.Text?.Trim() ?? "";
         foreach (var entry in _entries)
         {
-            if (entry.Completed != _completed ||
+            if ((entry.Id != "stillheart" && entry.Completed != _completed) ||
                 (!entry.Title.Contains(search, StringComparison.OrdinalIgnoreCase) &&
                  !entry.Summary.Contains(search, StringComparison.OrdinalIgnoreCase)))
                 continue;
 
             bool fe = entry.Id is "fe" or "stillheart";
-            var icon = MyraLabel.Symbol(IconFor(entry.Id), 52,
+            bool pending = entry.Id == "stillheart" && entry.Summary.StartsWith("!", StringComparison.Ordinal);
+            var icon = MyraLabel.Symbol(pending ? "!" : IconFor(entry.Id), 52,
+                pending ? new Color(255, 198, 95) :
                 fe ? new Color(185, 224, 224) : new Color(195, 164, 111));
             icon.Width = 63;
             icon.Height = 58;
             var info = new VerticalStackPanel { Width = 274, Spacing = 3 };
             info.Widgets.Add(Heading(entry.Title));
             if (fe && !string.IsNullOrWhiteSpace(entry.Summary))
-                info.Widgets.Add(Label(StoryChapter(entry.Summary), 274));
+                info.Widgets.Add(Label(entry.Id == "stillheart" ? entry.Summary.TrimStart('!', ' ') : StoryChapter(entry.Summary), 274));
             var row = new HorizontalStackPanel { Spacing = 11 };
             row.Widgets.Add(icon);
             row.Widgets.Add(info);
@@ -155,6 +157,7 @@ internal sealed class QuestJournalWindow : MyraControl
     private static string IconFor(string id) => id switch
     {
         "fe" => "❄",
+        "stillheart" => "◆",
         "StandardQuest" => "🛡",
         "FishingQuest" => "🛥",
         "AssassinQuest" => "☠",

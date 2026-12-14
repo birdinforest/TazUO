@@ -50,6 +50,12 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     3065210 => "转换",
                     3065211 => "Change relic",
+                    3065212 => "查看纪念章",
+                    3065213 => "View medallion",
+                    3065214 => "激活霜护",
+                    3065215 => "Activate Frostward",
+                    3065216 => "查看断誓",
+                    3065217 => "View Oathsunder",
                     _ => Client.Game.UO.FileManager.Clilocs.GetString(item.Cliloc)
                 };
 
