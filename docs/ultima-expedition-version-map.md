@@ -15,6 +15,8 @@ Ultima Expedition 使用自己的产品版本号。每一版同时记录 TazUO �
 
 ## Windows 构建
 
+发布前核对[动态图片文字的打包与验证](gump-image-captions.md#发布与验证)和[Gump 字体与语言设置](gump-fonts.md)。
+
 ```sh
 python3 tools/install-fe-journal-assets.py --font-only
 dotnet publish src/ClassicUO.Client/ClassicUO.Client.csproj \

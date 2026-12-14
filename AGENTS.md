@@ -1,5 +1,6 @@
 # TazUO 项目指南
 
+- [Gump 动态图片文字](docs/gump-image-captions.md)。原图识别、中文绘制、手册保护区、缓存与发布验证。另见 [Gump 字体与语言设置](docs/gump-fonts.md)。
 - [项目待办](TODO.md)。记录待验证的功能建议、实施顺序和验收条件。
 - [PixelFX效果添加](docs/PixelFX效果添加.md)。记录霜护激活、离线图集、Launcher 更新及 FE 测试入口。
 - [工作区目录索引](workspace.json)。登记 TazUO 客户端、Memento 服务器、Launcher、客户端数据和美术资源。路径以索引所在目录为基准，目录用途见[工作区路径与资源约定](docs/local-art-assets-and-runtime-layout.md#工作区路径)。
