@@ -2006,6 +2006,8 @@ namespace ClassicUO.Renderer
             else _linearTextures.Remove(texture);
         }
 
+        public SamplerState CurrentSampler => _sampler;
+
         public void SetSampler(SamplerState sampler)
         {
             Flush();

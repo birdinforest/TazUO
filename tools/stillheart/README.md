@@ -18,12 +18,13 @@
 从客户端根目录在新的输出目录构建。若目录已存在，换到新的候选路径，避免覆盖。基准 Client/Data Files 已含 FE 地图补丁，不含纪念章；编号占用或区块重叠会中止。工具依赖 Node/npm、Python Pillow 和 .NET 10。
 
 ```sh
+python3 tools/install-fe-journal-assets.py --font-only
 npm ci --prefix tools/stillheart
 node tools/stillheart/build.cjs
 python3 tools/stillheart/pack.py '../Client/Data Files' 'bin/Stillheart/Data Files'
 python3 ../../TazUO/tools/frostward/install.py 'bin/Stillheart/Data Files' 'bin/Expedition/Data Files' src/ClassicUO.Client
-dotnet publish src/ClassicUO.Client -c Release -r win-x64 --self-contained true -o bin/Expedition/TazUO
-dotnet publish src/ClassicUO.Client -c Release -r osx-arm64 --self-contained false -o bin/Expedition/Mac
+dotnet publish src/ClassicUO.Client -p:ExpeditionBuild=true -c Release -r win-x64 --self-contained true -o bin/Expedition/TazUO
+dotnet publish src/ClassicUO.Client -p:ExpeditionBuild=true -c Release -r osx-arm64 --self-contained false -o bin/Expedition/Mac
 python3 tools/stillheart/verify.py
 ```
 
@@ -57,3 +58,13 @@ python3 tools/stillheart/verify.py
 |65216 / 65217|查看断誓|
 
 未改动 Graphic、材质、FE 地图或特效协议。打包时使用现有 Stillheart-source-v2.zip 与霜护章资源。客户端须配套更新，以识别新菜单编号。服务端交接文档在 ../fe-relic-server/World/Documentation/Stillheart.md。
+
+## 奖励和五选一的文字验收
+
+服务端用 `<FEUI role=note><BASEFONT COLOR=#211B16>…</BASEFONT>` 标记单色文本。支持 title、name、body、note、button 及换行。普通 HTML、链接及无可用中文字体的环境继续使用经典渲染。远征构建内嵌 Noto Sans CJK SC Regular，按全角字宽校准并以约两倍逻辑分辨率生成字形。界面整体缩放仍使用客户端原有设置。
+
+在独立测试服运行 World/Source/Tools/StillheartQA/LayoutProbe.cs，导出两个面板各状态的本地化文本。把下方路径换成实际导出文件即可用随包字体检查固定高度区域及中文断行。实机从 Journal 右键菜单进入 Quest Journal，打开「霜与烬 · 奖励」，检查选择、预览、长说明滚动和确认后的倒计时。
+
+```sh
+STILLHEART_LAYOUT_TSV=/absolute/path/stillheart-layout.tsv dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true
+```

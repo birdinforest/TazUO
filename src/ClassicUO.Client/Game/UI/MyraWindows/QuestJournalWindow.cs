@@ -215,6 +215,7 @@ internal sealed class QuestJournalWindow : MyraControl
         "Arial Unicode MS", "STHeiti", "PingFang SC", "Microsoft YaHei",
         "Microsoft YaHei UI", "Noto Sans CJK SC", "Noto Sans SC", "Hiragino Sans GB W3"
     ];
+    internal static string ChineseFontName => ChineseFontFamily.Value;
     private static readonly Lazy<string> ChineseFontFamily = new(FindChineseFontFamily);
 
     private static string FindChineseFontFamily()

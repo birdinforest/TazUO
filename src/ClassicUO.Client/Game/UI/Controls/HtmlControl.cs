@@ -17,6 +17,12 @@ namespace ClassicUO.Game.UI.Controls
     {
         private RenderedText _gameText;
         private ScrollBarBase _scrollBar;
+        private FeGumpText _panel;
+        private string _source;
+        private int PanelPadding => HasBackground ? (int)Math.Round(5 * InternalScale) : 0;
+        private int ScrollRange => _panel == null
+            ? (int)(_gameText.Height * InternalScale) - Height + (HasBackground ? 8 : 0)
+            : (int)Math.Ceiling(_panel.Height * InternalScale) - Height + 2 * PanelPadding;
 
         public HtmlControl(List<string> parts, string[] lines) : this()
         {
@@ -106,8 +112,17 @@ namespace ClassicUO.Game.UI.Controls
 
         public string Text
         {
-            get => _gameText.Text;
-            set => _gameText.Text = value;
+            get => _source ?? _gameText.Text;
+            set
+            {
+                if (_panel != null)
+                {
+                    _panel = null;
+                    _source = null;
+                    WantUpdateSize = true;
+                }
+                _gameText.Text = value;
+            }
         }
 
         private void InternalBuild(string text, int hue)
@@ -154,7 +169,16 @@ namespace ClassicUO.Game.UI.Controls
                 }
 
                 _gameText.HasBackgroundColor = !HasBackground;
-                _gameText.Text = text;
+                if (IsFromServer && text.StartsWith("<FEUI ", StringComparison.Ordinal))
+                {
+                    _panel = FeGumpText.Create(text, Width - (HasScrollbar ? 16 : 0) - (HasBackground ? 16 : 0));
+                    if (_panel != null)
+                        _source = text;
+                    else
+                        text = text.Substring(text.IndexOf('>') + 1);
+                }
+                if (_panel == null)
+                    _gameText.Text = text;
             }
 
             if (HasBackground)
@@ -186,8 +210,7 @@ namespace ClassicUO.Game.UI.Controls
             _scrollBar.Height = Height;
             _scrollBar.MinValue = 0;
 
-            _scrollBar.MaxValue = /* _gameText.Height*/ /* Children.Sum(s => s.Height) - Height +*/
-                (int)(_gameText.Height * InternalScale) - Height + (HasBackground ? 8 : 0);
+            _scrollBar.MaxValue = ScrollRange;
 
             ScrollY = _scrollBar.Value;
 
@@ -249,8 +272,7 @@ namespace ClassicUO.Game.UI.Controls
                     _scrollBar.Height = Height;
                     _scrollBar.MinValue = 0;
 
-                    _scrollBar.MaxValue = /* _gameText.Height*/ /*Children.Sum(s => s.Height) - Height */
-                        (int)(_gameText.Height * InternalScale) - Height + (HasBackground ? 8 : 0);
+                    _scrollBar.MaxValue = ScrollRange;
                 }
 
                 //_scrollBar.IsVisible = _scrollBar.MaxValue > _scrollBar.MinValue;
@@ -278,7 +300,17 @@ namespace ClassicUO.Game.UI.Controls
 
                 int offset = HasBackground ? 4 : 0;
 
-                if (InternalScale == 1.0)
+                if (_panel != null)
+                {
+                    int inset = HasBackground ? (int)Math.Round(8 * InternalScale) : 0;
+                    int innerHeight = Height - 2 * PanelPadding;
+                    if (batcher.ClipBegin(x + inset, y + PanelPadding, Width - 2 * inset - (HasScrollbar ? 16 : 0), innerHeight))
+                    {
+                        _panel.Draw(batcher, x + inset - ScrollX, y + PanelPadding - ScrollY, innerHeight, InternalScale, Alpha, HasScrollbar);
+                        batcher.ClipEnd();
+                    }
+                }
+                else if (InternalScale == 1.0)
                 {
                     _gameText?.Draw
                     (
