@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../house-3d/style.css">
+<title>0x0005 · 石雕 Ankh</title>
+<style>
+  .controls { display: flex; gap: .8rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
+  .controls label { display: grid; gap: .25rem; }
+  .controls input, .controls select, .controls button { min-height: 2rem; }
+  #stage { position: relative; inset: auto; width: auto; height: clamp(320px, 60vh, 700px); overflow: hidden; border: 1px solid #4a5752; border-radius: 6px; }
+  #stage canvas { display: block; touch-action: none; }
+  .sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+  .sheets img { width: 100%; height: auto; }
+  #status { position: static; min-height: 1.5em; }
+</style>
+<script type="importmap">
+{"imports":{"three":"../../house-3d/node_modules/three/build/three.module.js","three/addons/":"../../house-3d/node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main>
+  <h1>0x0005 · 石雕 Ankh</h1>
+  <div class="controls">
+    <label>模型 <select id="lod"><option value="high">高模</option><option value="low">低模</option></select></label>
+    <label>表面 <select id="condition"><option value="aged">陈旧</option><option value="new">崭新</option><option value="bare">素模</option></select></label>
+    <label>组装 <select id="pair"><option value="single">单件</option><option value="pair">镜像试拼</option></select></label>
+    <label>Hue <input id="color" type="color" value="#709bb1"></label>
+    <label><input id="dye" type="checkbox">应用染色</label>
+    <button id="export" disabled>下载 GLB</button>
+    <button id="reset">复位视角</button>
+  </div>
+  <details><summary>从 UO 色表取色</summary>
+    <div class="controls">
+      <label>hues.mul <input id="hue-file" type="file" accept=".mul"></label>
+      <label>Hue 编号 <input id="hue-id" value="33" size="8"></label>
+      <button id="hue-apply">使用色表颜色</button>
+    </div>
+  </details>
+  <div id="stage" aria-label="可旋转缩放的模型"></div>
+  <p id="status" role="status"></p>
+  <div class="sheets">
+    <a href="../../../art/item/0005-orthographic-v2/four-views.svg"><img alt="正侧顶底四视图" src="../../../art/item/0005-orthographic-v2/four-views.svg"></a>
+    <a href="../../../art/item/0005-orthographic-v2/reprojection.png"><img alt="斜视原图、素模回投与镜像试拼" src="../../../art/item/0005-orthographic-v2/reprojection.png"></a>
+  </div>
+</main>
+<script type="module" src="./preview.mjs"></script>
+</body>
+</html>

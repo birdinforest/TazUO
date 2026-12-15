@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../house-3d/style.css">
+<title>普通物品 · 概念重制 V4</title>
+<style>
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
+  .controls label { display: grid; gap: .25rem; }
+  .controls [hidden] { display: none; }
+  .controls :is(select, button, input) { min-height: 2.1rem; }
+  #stage { position: relative; inset: auto; width: auto; height: clamp(310px, 60vh, 680px); overflow: hidden; border: 1px solid #4a5752; border-radius: 6px; }
+  #status { position: static; }
+  .sheets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .sheets img { width: 100%; }
+</style>
+<script type="importmap">
+{"imports":{"three":"../../house-3d/node_modules/three/build/three.module.js","three/addons/":"../../house-3d/node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main>
+  <h1>普通物品 · 概念重制 V4</h1>
+  <p><a href="../../../art/item/1f1c-1f4d-orthographic-v4/manifest.json">模型清单</a> · <a href="../../../art/item/1f1c-1f4d-orthographic-v4/form-studies.svg">四视图设计稿</a> · <a href="../../../art/item/1f1c-1f4d-orthographic-v4/verification.json">验收记录</a> · <a href="../../../art/item/1f1c-1f4d-orthographic-v4/assembly.json">地图试拼记录</a></p>
+  <div class="controls">
+    <label>部件 <select id="item"></select></label>
+    <label>模型 <select id="lod"><option value="high">高模</option><option value="low">低模</option></select></label>
+    <label>表面 <select id="condition"><option value="aged">陈旧</option><option value="new">崭新</option><option value="bare">素模</option></select></label>
+    <label>Hue <input id="color" type="color" value="#84a6a0"></label>
+    <label><input id="dye" type="checkbox">应用染色</label>
+    <button id="export" disabled>下载 GLB</button>
+    <button id="reset">复位视角</button>
+  </div>
+  <details><summary>从 UO 色表取色</summary><div class="controls">
+    <label>hues.mul <input id="hue-file" type="file" accept=".mul"></label>
+    <label>Hue 编号 <input id="hue-id" value="33" size="8"></label>
+    <button id="palette">使用色表颜色</button>
+  </div></details>
+  <div id="stage"></div>
+  <p id="status" role="status"></p>
+  <div class="sheets">
+    <a id="comparison" href="../../../art/item/1f1c-1f4d-orthographic-v4/comparisons/1F2D.png"><img alt="原图、旧版和新版同视角材质对照" src="../../../art/item/1f1c-1f4d-orthographic-v4/comparisons/1F2D.png"></a>
+    <a id="views" href="../../../art/item/1f1c-1f4d-orthographic-v4/views/1F2D.png"><img alt="各部件的正侧顶底四视图" src="../../../art/item/1f1c-1f4d-orthographic-v4/views/1F2D.png"></a>
+    <a id="bare" href="../../../art/item/1f1c-1f4d-orthographic-v4/bare/1F2D.png"><img alt="原图和素模回投对照" src="../../../art/item/1f1c-1f4d-orthographic-v4/bare/1F2D.png"></a>
+  </div>
+</main>
+<script type="module">
+  if (!new URLSearchParams(location.search).has('review')) import('./preview.mjs');
+</script>
+</body>
+</html>

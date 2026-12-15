@@ -207,34 +207,17 @@ function instantiate(parent, p, spec, m, origin, wallTiles) {
   }
 }
 
-function batch(source, mapGeometry, wallTiles) {
+export function bakeMeshes(result, nodes, origin, mapGeometry) {
   const buckets = new Map();
-  source.updateMatrixWorld(true);
-  const result = group(null, source.name);
-  const origin = new THREE.Vector3();
-  if (source.userData.wallTile) {
-    result.userData = { ...source.userData };
-    source.getWorldPosition(origin);
-    result.position.copy(origin);
+  for (const node of nodes) {
+    const material = node.material;
+    if (!buckets.has(material)) buckets.set(material, []);
+    const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
+    geometry.applyMatrix4(node.matrixWorld);
+    mapGeometry?.(geometry, node);
+    geometry.translate(-origin.x, -origin.y, -origin.z);
+    buckets.get(material).push(geometry);
   }
-  function gather(node) {
-    if (wallTiles && node !== source && node.userData.wallTile) {
-      const tile = batch(node, mapGeometry, wallTiles);
-      if (tile.children.length) result.add(tile);
-      return;
-    }
-    if (node.isMesh) {
-      const material = node.material;
-      if (!buckets.has(material)) buckets.set(material, []);
-      const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
-      geometry.applyMatrix4(node.matrixWorld);
-      mapGeometry?.(geometry, node);
-      geometry.translate(-origin.x, -origin.y, -origin.z);
-      buckets.get(material).push(geometry);
-    }
-    node.children.forEach(gather);
-  }
-  gather(source);
   for (const [material, geometries] of buckets) {
     const combined = mergeGeometries(geometries);
     const mesh = new THREE.Mesh(combined, material);
@@ -245,7 +228,30 @@ function batch(source, mapGeometry, wallTiles) {
   return result;
 }
 
-export function buildMapModel(data, materials, { prepare, mapGeometry, wallTiles = false } = {}) {
+function batch(source, mapGeometry, wallTiles) {
+  source.updateMatrixWorld(true);
+  const result = group(null, source.name);
+  const origin = new THREE.Vector3();
+  if (source.userData.wallTile) {
+    result.userData = { ...source.userData };
+    source.getWorldPosition(origin);
+    result.position.copy(origin);
+  }
+  const meshes = [];
+  function gather(node) {
+    if (wallTiles && node !== source && node.userData.wallTile) {
+      const tile = batch(node, mapGeometry, wallTiles);
+      if (tile.children.length) result.add(tile);
+      return;
+    }
+    if (node.isMesh) meshes.push(node);
+    node.children.forEach(gather);
+  }
+  gather(source);
+  return bakeMeshes(result, meshes, origin, mapGeometry);
+}
+
+export function buildMapModel(data, materials, { prepare, mapGeometry, wallTiles = false, assemble } = {}) {
   const m = {
     ...materials,
     lime: shade(materials.plaster, 'Pale lime plaster', '#fff9eb'),
@@ -279,6 +285,7 @@ export function buildMapModel(data, materials, { prepare, mapGeometry, wallTiles
     instantiate(roofKinds.has(graphic.kind) ? roof : structure, p, graphic, m, data.origin, wallTiles);
   }
   const parts = prepare?.({ data, structure, roof, materials: m }) ?? [structure, roof];
-  const model = group(null, 'Skara map building').add(...parts.map(part => batch(part, mapGeometry, wallTiles)));
+  const model = assemble ? assemble(parts, mapGeometry)
+    : group(null, 'Skara map building').add(...parts.map(part => batch(part, mapGeometry, wallTiles)));
   return { model, source: [structure, roof], parts };
 }

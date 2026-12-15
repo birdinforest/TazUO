@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0x1718 · 原生画格与 Lanczos 4× 侧向移动测试</title>
+  <style>
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101922; color: #e9eef3; }
+    main { max-width: 1190px; margin: 0 auto; padding: 28px 24px 54px; }
+    .eyebrow { color: #8fd7bb; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 10px 0 10px; }
+    .intro { max-width: 810px; color: #b9c7d1; line-height: 1.65; margin: 0 0 25px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 15px 17px; background: #1b2834; border: 1px solid #344451; border-radius: 13px; }
+    button, select { appearance: none; color: #e9eef3; background: #263846; border: 1px solid #4d6270; border-radius: 8px; padding: 9px 12px; font: inherit; cursor: pointer; }
+    button:hover, select:hover { border-color: #89d3b5; }
+    button.primary { color: #092019; background: #8fd7bb; border-color: #8fd7bb; font-weight: 700; min-width: 90px; }
+    label { display: inline-flex; align-items: center; gap: 9px; color: #d0dbe1; font-size: 13px; white-space: nowrap; }
+    input[type=range] { accent-color: #8fd7bb; width: 115px; }
+    output { min-width: 36px; color: #fff; font-variant-numeric: tabular-nums; }
+    .scrub { margin: 14px 0 22px; display: flex; align-items: center; gap: 12px; color: #b9c7d1; font-size: 13px; }
+    .scrub input { flex: 1; }
+    .status { min-width: 122px; text-align: right; font-variant-numeric: tabular-nums; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .card { background: #1b2834; border: 1px solid #344451; border-radius: 13px; overflow: hidden; }
+    .card header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 16px 0; }
+    h2 { margin: 0; font-size: 17px; }
+    .tag { color: #8fd7bb; font-size: 12px; white-space: nowrap; }
+    .card p { margin: 6px 16px 12px; color: #aebec9; font-size: 13px; line-height: 1.5; }
+    .stage { min-height: 240px; display: flex; justify-content: center; align-items: center; overflow: auto; padding: 14px; }
+    canvas { display: block; max-width: none; }
+    .detail { margin-top: 20px; padding: 17px 19px; border: 1px solid #344451; border-radius: 13px; background: #17232e; }
+    .detail h3 { margin: 0 0 7px; font-size: 15px; }
+    .detail p { margin: 0 0 8px; color: #b9c7d1; line-height: 1.6; font-size: 13px; }
+    .detail p:last-child { margin-bottom: 0; }
+    code { color: #d6e5f1; font-size: 12px; }
+    a { color: #9fdec6; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } main { padding: 20px 14px 38px; } .toolbar { gap: 12px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">GraphID 0x1718 · Offline Animation Review</div>
+  <h1>原生画格与 Lanczos 4× 侧向移动测试</h1>
+  <p class="intro">左侧直接播放原生画格，中间把同一画格一次 Lanczos 缩到 4×，右侧是当前 2× 动画帧。三组同步使用原帧锚点；画面放大到相同显示尺寸以比较细节与时序。平滑过渡只发生在页面播放时。</p>
+
+  <div class="toolbar">
+    <button class="primary" id="play" type="button">暂停</button>
+    <label>帧速 <input id="fps" type="range" min="5" max="24" step="1" value="10"><output id="fps-value">10 fps</output></label>
+    <label>过渡时长 <input id="blend" type="range" min="0" max="100" step="5" value="55"><output id="blend-value">55%</output></label>
+    <label>查看倍率 <input id="zoom" type="range" min="75" max="200" step="25" value="100"><output id="zoom-value">100%</output></label>
+    <label>背景 <select id="background"><option value="dark">深色</option><option value="light">浅色</option><option value="checker">棋盘格</option></select></label>
+  </div>
+
+  <div class="scrub">
+    <span>帧</span><input id="scrub" type="range" min="0" max="9" step="1" value="0">
+    <span class="status" id="status">载入中…</span>
+  </div>
+
+  <section class="grid" aria-label="同步动画对照">
+    <div class="card">
+      <header><h2>画格原生像素</h2><span class="tag">直接裁取</span></header>
+      <p>来自 <code>0x1718-paint-001.png</code>，保持板绘透明度、颜色和原生尺寸。</p>
+      <div class="stage"><canvas id="painted" aria-label="原生画格动画"></canvas></div>
+    </div>
+    <div class="card">
+      <header><h2>直接缩小至 4×</h2><span class="tag">Lanczos</span></header>
+      <p>从左侧原生 RGBA 一次缩小；保留完整帽檐和画格自身透明边缘。</p>
+      <div class="stage"><canvas id="four" aria-label="Lanczos 四倍动画"></canvas></div>
+    </div>
+    <div class="card">
+      <header><h2>当前客户端 2× 帧</h2><span class="tag">仅用于比较</span></header>
+      <p>把现有 2× PNG 放大到与左侧相同的屏幕大小；此处没有替换游戏文件。</p>
+      <div class="stage"><canvas id="legacy" aria-label="当前二倍动画对照"></canvas></div>
+    </div>
+  </section>
+
+  <section class="detail">
+    <h3>怎样阅读这组测试</h3>
+    <p>过渡时长设为 0%，可逐张查看完全未经混合的画格；提高数值会在相邻画格之间交叠，改善播放连续性，但可能出现短暂的双影。拖动“帧”滑杆会暂停在指定画格。</p>
+    <p>原生画格和 4× 结果均保留画格自身的轮廓，包含可能存在的红紫色细边。4× PNG 的尺寸约为原帧四倍；本页面为并排比较把它放大显示，磁盘文件没有再次缩小。测试文件不在游戏数据包中。</p>
+    <p id="provenance">正在读取画格来源…</p>
+  </section>
+</main>
+<script>
+  const manifest = __INLINE_MANIFEST__;
+  const rows = manifest.frames;
+  const stageW = manifest.stageSize[0], stageH = manifest.stageSize[1];
+  const state = { phase: 0, playing: true, fps: 10, transition: .55, zoom: 1, background: "dark", lastTime: 0, ready: false };
+  const sources = { painted: [], four: [], legacy: [] };
+  const elements = {
+    painted: document.getElementById("painted"), four: document.getElementById("four"),
+    legacy: document.getElementById("legacy"),
+    play: document.getElementById("play"), fps: document.getElementById("fps"),
+    fpsValue: document.getElementById("fps-value"), blend: document.getElementById("blend"),
+    blendValue: document.getElementById("blend-value"), zoom: document.getElementById("zoom"),
+    zoomValue: document.getElementById("zoom-value"), background: document.getElementById("background"),
+    scrub: document.getElementById("scrub"), status: document.getElementById("status")
+  };
+  const layer = { painted: document.createElement("canvas"),
+                  four: document.createElement("canvas"), legacy: document.createElement("canvas") };
+  for (const canvas of Object.values(layer)) { canvas.width = stageW; canvas.height = stageH; }
+
+  function loadImage(path) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`Cannot load ${path}`));
+      image.src = path;
+    });
+  }
+  function smoothstep(value) { return value * value * (3 - 2 * value); }
+  function blendWeight(fraction) {
+    if (state.transition <= 0) return 0;
+    const start = 1 - state.transition;
+    return smoothstep(Math.max(0, Math.min(1, (fraction - start) / state.transition)));
+  }
+  function drawBackground(ctx) {
+    if (state.background !== "checker") {
+      ctx.fillStyle = state.background === "light" ? "#ebebeb" : "#252f3a";
+      ctx.fillRect(0, 0, stageW, stageH);
+      return;
+    }
+    ctx.fillStyle = "#e8e8e8"; ctx.fillRect(0, 0, stageW, stageH);
+    ctx.fillStyle = "#bfc5ca";
+    for (let y = 0; y < stageH; y += 16)
+      for (let x = (Math.floor(y / 16) % 2) * 16; x < stageW; x += 32)
+        ctx.fillRect(x, y, 16, 16);
+  }
+  function drawSource(ctx, kind, index) {
+    const row = rows[index], image = sources[kind][index];
+    if (kind === "painted") {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, row.stagePosition[0], row.stagePosition[1]);
+    } else if (kind === "four") {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, row.stagePosition[0], row.stagePosition[1],
+                    row.nativeCrop[2], row.nativeCrop[3]);
+    } else {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, row.legacyStagePosition[0], row.legacyStagePosition[1],
+                    image.width * row.legacyScale, image.height * row.legacyScale);
+    }
+  }
+  function drawKind(kind, index, weight) {
+    const offscreen = layer[kind], layerCtx = offscreen.getContext("2d");
+    layerCtx.clearRect(0, 0, stageW, stageH);
+    layerCtx.globalCompositeOperation = "lighter";
+    layerCtx.globalAlpha = 1 - weight;
+    drawSource(layerCtx, kind, index);
+    if (weight > 0) {
+      layerCtx.globalAlpha = weight;
+      drawSource(layerCtx, kind, (index + 1) % rows.length);
+    }
+    layerCtx.globalAlpha = 1;
+    layerCtx.globalCompositeOperation = "source-over";
+
+    const canvas = elements[kind];
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = stageW * state.zoom, cssH = stageH * state.zoom;
+    const pixelW = Math.round(cssW * dpr), pixelH = Math.round(cssH * dpr);
+    if (canvas.width !== pixelW || canvas.height !== pixelH) {
+      canvas.width = pixelW; canvas.height = pixelH;
+      canvas.style.width = `${cssW}px`; canvas.style.height = `${cssH}px`;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(pixelW / stageW, 0, 0, pixelH / stageH, 0, 0);
+    drawBackground(ctx);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(offscreen, 0, 0);
+  }
+  function render(timestamp) {
+    if (!state.ready) return;
+    if (state.playing && state.lastTime) {
+      const delta = Math.min(100, timestamp - state.lastTime);
+      state.phase = (state.phase + delta * state.fps / 1000) % rows.length;
+    }
+    state.lastTime = timestamp;
+    const index = Math.floor(state.phase);
+    const weight = blendWeight(state.phase - index);
+    drawKind("painted", index, weight);
+    drawKind("four", index, weight);
+    drawKind("legacy", index, weight);
+    elements.scrub.value = String(index);
+    elements.status.textContent = `第 ${String(index).padStart(2, "0")} / 09 帧`;
+    requestAnimationFrame(render);
+  }
+  elements.play.onclick = () => {
+    state.playing = !state.playing;
+    state.lastTime = 0;
+    elements.play.textContent = state.playing ? "暂停" : "播放";
+  };
+  elements.fps.oninput = () => {
+    state.fps = Number(elements.fps.value);
+    elements.fpsValue.textContent = `${state.fps} fps`;
+  };
+  elements.blend.oninput = () => {
+    state.transition = Number(elements.blend.value) / 100;
+    elements.blendValue.textContent = `${elements.blend.value}%`;
+  };
+  elements.zoom.oninput = () => {
+    state.zoom = Number(elements.zoom.value) / 100;
+    elements.zoomValue.textContent = `${elements.zoom.value}%`;
+  };
+  elements.background.onchange = () => { state.background = elements.background.value; };
+  elements.scrub.oninput = () => {
+    state.phase = Number(elements.scrub.value);
+    state.playing = false;
+    elements.play.textContent = "播放";
+  };
+  document.addEventListener("keydown", event => {
+    if (event.code === "Space" && event.target.tagName !== "INPUT") {
+      event.preventDefault(); elements.play.click();
+    }
+  });
+  document.getElementById("provenance").innerHTML =
+    `来源：<code>${manifest.board}</code>（${manifest.boardSize.join("×")}）；` +
+    `原生画格约 ${rows[0].nativeCrop[2]}×${rows[0].nativeCrop[3]} 像素。` +
+    `查看 <a href="manifest.json">逐帧裁框与锚点清单</a>、` +
+    `<a href="ten-native-cells.png">十帧静态索引</a>、` +
+    `<a href="frame-00-native-4x-2x.png">第 00 帧深浅背景对照</a>、` +
+    `<a href="walk-native-4x-2x.apng">三组离线动画对照</a>和` +
+    `<a href="quality-audit.json">同尺寸误差指标</a>。`;
+  Promise.all(rows.flatMap(row => [loadImage(row.file), loadImage(row.lanczos4x.file), loadImage(row.legacy2x)]))
+    .then(images => {
+      for (let index = 0; index < rows.length; index++) {
+        sources.painted.push(images[3 * index]);
+        sources.four.push(images[3 * index + 1]);
+        sources.legacy.push(images[3 * index + 2]);
+      }
+      state.ready = true;
+      requestAnimationFrame(render);
+    })
+    .catch(error => { elements.status.textContent = error.message; console.error(error); });
+</script>
+</body>
+</html>

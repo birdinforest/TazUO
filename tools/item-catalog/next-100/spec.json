@@ -1,0 +1,69 @@
+{
+  "assetVersion": "next-100-v1",
+  "first": "0005",
+  "last": "0068",
+  "lod": {"high": {"texturePx": 1024}, "low": {"texturePx": 256}},
+  "palette": {
+    "wood": {
+      "new": {"rgb": [163, 111, 72], "roughness": 0.57, "metalness": 0, "relief": 0.72},
+      "aged": {"rgb": [111, 75, 55], "roughness": 0.87, "metalness": 0, "relief": 1.1}
+    },
+    "stone": {
+      "new": {"rgb": [152, 144, 123], "roughness": 0.71, "metalness": 0, "relief": 0.81},
+      "aged": {"rgb": [104, 100, 84], "roughness": 0.91, "metalness": 0, "relief": 1.20}
+    },
+    "brick": {
+      "new": {"rgb": [170, 112, 85], "roughness": 0.69, "metalness": 0, "relief": 0.76},
+      "aged": {"rgb": [111, 75, 65], "roughness": 0.88, "metalness": 0, "relief": 1.17}
+    }
+  },
+  "groups": [
+    {"family": "ankh", "role": "ankh", "axis": "y", "ids": "0005"},
+    {"family": "wood", "role": "corner", "axis": "xy", "ids": "0006 0010 0014"},
+    {"family": "wood", "role": "wall", "axis": "x", "ids": "0007 0012 0016 0018"},
+    {"family": "wood", "role": "wall", "axis": "y", "ids": "0008 0011 0015 0019"},
+    {"family": "wood", "role": "post", "axis": "point", "ids": "0009 0013 0017"},
+    {"family": "wood", "role": "leading-stud", "axis": "x", "ids": "000A 000C"},
+    {"family": "wood", "role": "trailing-stud", "axis": "y", "ids": "000B 000D"},
+    {"family": "wood", "role": "window", "axis": "x", "ids": "000E"},
+    {"family": "wood", "role": "window", "axis": "y", "ids": "000F"},
+
+    {"family": "stone", "role": "corner", "axis": "xy", "ids": "001A 0024 002D 0059 0061 0065"},
+    {"family": "stone", "role": "wall", "axis": "x", "ids": "001C 0025 0058 005F 0063"},
+    {"family": "stone", "role": "wall", "axis": "y", "ids": "001B 0026 0057 0060 0064"},
+    {"family": "stone", "role": "post", "axis": "point", "ids": "001D 0027 0030 005A 0062 0066 0067 0068"},
+    {"family": "stone", "role": "leading-stud", "axis": "x", "ids": "001E"},
+    {"family": "stone", "role": "trailing-stud", "axis": "x", "ids": "0021"},
+    {"family": "stone", "role": "leading-stud", "axis": "y", "ids": "0020"},
+    {"family": "stone", "role": "trailing-stud", "axis": "y", "ids": "001F"},
+    {"family": "stone", "role": "window", "axis": "x", "ids": "0022 005E"},
+    {"family": "stone", "role": "window", "axis": "y", "ids": "0023 005D"},
+    {"family": "stone", "role": "arrow-loop", "axis": "x", "ids": "005C"},
+    {"family": "stone", "role": "arrow-loop", "axis": "y", "ids": "005B"},
+    {"family": "stone", "role": "arch-corner", "axis": "xy", "ids": "0028"},
+    {"family": "stone", "role": "arch-leg", "axis": "x", "ids": "0029"},
+    {"family": "stone", "role": "arch-leg", "axis": "y", "ids": "002A"},
+    {"family": "stone", "role": "arch-head", "axis": "y", "ids": "002B"},
+    {"family": "stone", "role": "arch-head", "axis": "x", "ids": "002C"},
+    {"family": "stone", "role": "coping", "axis": "x", "ids": "002F 0031"},
+    {"family": "stone", "role": "coping", "axis": "y", "ids": "002E 0032"},
+
+    {"family": "brick", "role": "corner", "axis": "xy", "ids": "0033 003D 0041 0052"},
+    {"family": "brick", "role": "wall", "axis": "x", "ids": "0034 003E 0042 004A 004D"},
+    {"family": "brick", "role": "wall", "axis": "y", "ids": "0035 003F 0043 004B 004C"},
+    {"family": "brick", "role": "post", "axis": "point", "ids": "0036 0040 0044"},
+    {"family": "brick", "role": "leading-stud", "axis": "x", "ids": "0037"},
+    {"family": "brick", "role": "trailing-stud", "axis": "x", "ids": "0039"},
+    {"family": "brick", "role": "leading-stud", "axis": "y", "ids": "003A"},
+    {"family": "brick", "role": "trailing-stud", "axis": "y", "ids": "0038"},
+    {"family": "brick", "role": "window", "axis": "x", "ids": "003B"},
+    {"family": "brick", "role": "window", "axis": "y", "ids": "003C"},
+    {"family": "brick", "role": "arch-corner", "axis": "xy", "ids": "0045"},
+    {"family": "brick", "role": "arch-leg", "axis": "y", "ids": "0046"},
+    {"family": "brick", "role": "arch-leg", "axis": "x", "ids": "0048"},
+    {"family": "brick", "role": "arch-head", "axis": "x", "ids": "0047"},
+    {"family": "brick", "role": "arch-head", "axis": "y", "ids": "0049"},
+    {"family": "brick", "role": "coping", "axis": "x", "ids": "004E 0050 0053 0055"},
+    {"family": "brick", "role": "coping", "axis": "y", "ids": "004F 0051 0054 0056"}
+  ]
+}

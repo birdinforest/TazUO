@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T22:54:44",
+  "generatedAt": "2026-12-05T23:17:25",
   "source": "tools/skara-hd.py authored_statics",
-  "count": 565,
+  "count": 623,
   "items": [
     {
       "graphic": 6,
@@ -362,6 +362,26 @@
       "height": 106,
       "inManifest": true,
       "sourceAlbedo": "0139.png"
+    },
+    {
+      "graphic": 314,
+      "hex": "013A",
+      "name": "window",
+      "material": "detail",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "013A.png"
+    },
+    {
+      "graphic": 315,
+      "hex": "013B",
+      "name": "window",
+      "material": "detail",
+      "width": 44,
+      "height": 106,
+      "inManifest": true,
+      "sourceAlbedo": "013B.png"
     },
     {
       "graphic": 331,
@@ -1594,6 +1614,36 @@
       "sourceAlbedo": "09F2.png"
     },
     {
+      "graphic": 2567,
+      "hex": "0A07",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A07.png"
+    },
+    {
+      "graphic": 2568,
+      "hex": "0A08",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A08.png"
+    },
+    {
+      "graphic": 2569,
+      "hex": "0A09",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A09.png"
+    },
+    {
       "graphic": 2572,
       "hex": "0A0C",
       "name": "wall torch",
@@ -1602,6 +1652,26 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "0A0C.png"
+    },
+    {
+      "graphic": 2573,
+      "hex": "0A0D",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A0D.png"
+    },
+    {
+      "graphic": 2574,
+      "hex": "0A0E",
+      "name": "wall torch",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0A0E.png"
     },
     {
       "graphic": 2578,
@@ -2504,6 +2574,26 @@
       "sourceAlbedo": "0C38.png"
     },
     {
+      "graphic": 3132,
+      "hex": "0C3C",
+      "name": "dried flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 76,
+      "inManifest": true,
+      "sourceAlbedo": "0C3C.png"
+    },
+    {
+      "graphic": 3134,
+      "hex": "0C3E",
+      "name": "dried flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 87,
+      "inManifest": true,
+      "sourceAlbedo": "0C3E.png"
+    },
+    {
       "graphic": 3141,
       "hex": "0C45",
       "name": "flowers",
@@ -2514,6 +2604,16 @@
       "sourceAlbedo": "0C45.png"
     },
     {
+      "graphic": 3142,
+      "hex": "0C46",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "0C46.png"
+    },
+    {
       "graphic": 3143,
       "hex": "0C47",
       "name": "flowers",
@@ -2522,6 +2622,26 @@
       "height": 37,
       "inManifest": true,
       "sourceAlbedo": "0C47.png"
+    },
+    {
+      "graphic": 3144,
+      "hex": "0C48",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0C48.png"
+    },
+    {
+      "graphic": 3145,
+      "hex": "0C49",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "0C49.png"
     },
     {
       "graphic": 3146,
@@ -2554,6 +2674,16 @@
       "sourceAlbedo": "0C4C.png"
     },
     {
+      "graphic": 3149,
+      "hex": "0C4D",
+      "name": "flowers",
+      "material": "foliage",
+      "width": 70,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "0C4D.png"
+    },
+    {
       "graphic": 3150,
       "hex": "0C4E",
       "name": "flowers",
@@ -2564,6 +2694,36 @@
       "sourceAlbedo": "0C4E.png"
     },
     {
+      "graphic": 3203,
+      "hex": "0C83",
+      "name": "campion flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "0C83.png"
+    },
+    {
+      "graphic": 3204,
+      "hex": "0C84",
+      "name": "foxglove flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0C84.png"
+    },
+    {
+      "graphic": 3205,
+      "hex": "0C85",
+      "name": "orfluer flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 39,
+      "inManifest": true,
+      "sourceAlbedo": "0C85.png"
+    },
+    {
       "graphic": 3207,
       "hex": "0C87",
       "name": "campion flowers",
@@ -2572,6 +2732,16 @@
       "height": 61,
       "inManifest": true,
       "sourceAlbedo": "0C87.png"
+    },
+    {
+      "graphic": 3211,
+      "hex": "0C8B",
+      "name": "white flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 62,
+      "inManifest": true,
+      "sourceAlbedo": "0C8B.png"
     },
     {
       "graphic": 3215,
@@ -2594,6 +2764,16 @@
       "sourceAlbedo": "0C97.png"
     },
     {
+      "graphic": 3224,
+      "hex": "0C98",
+      "name": "fan plant",
+      "material": "foliage",
+      "width": 106,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "0C98.png"
+    },
+    {
       "graphic": 3230,
       "hex": "0C9E",
       "name": "tree",
@@ -2612,6 +2792,76 @@
       "height": 59,
       "inManifest": true,
       "sourceAlbedo": "0C9F.png"
+    },
+    {
+      "graphic": 3232,
+      "hex": "0CA0",
+      "name": "fern",
+      "material": "foliage",
+      "width": 68,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "0CA0.png"
+    },
+    {
+      "graphic": 3233,
+      "hex": "0CA1",
+      "name": "large fern",
+      "material": "foliage",
+      "width": 69,
+      "height": 100,
+      "inManifest": true,
+      "sourceAlbedo": "0CA1.png"
+    },
+    {
+      "graphic": 3234,
+      "hex": "0CA2",
+      "name": "fern",
+      "material": "foliage",
+      "width": 120,
+      "height": 81,
+      "inManifest": true,
+      "sourceAlbedo": "0CA2.png"
+    },
+    {
+      "graphic": 3235,
+      "hex": "0CA3",
+      "name": "fern",
+      "material": "foliage",
+      "width": 74,
+      "height": 84,
+      "inManifest": true,
+      "sourceAlbedo": "0CA3.png"
+    },
+    {
+      "graphic": 3236,
+      "hex": "0CA4",
+      "name": "fern",
+      "material": "foliage",
+      "width": 57,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0CA4.png"
+    },
+    {
+      "graphic": 3237,
+      "hex": "0CA5",
+      "name": "pampas grass",
+      "material": "foliage",
+      "width": 56,
+      "height": 67,
+      "inManifest": true,
+      "sourceAlbedo": "0CA5.png"
+    },
+    {
+      "graphic": 3241,
+      "hex": "0CA9",
+      "name": "snake plant",
+      "material": "foliage",
+      "width": 42,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "0CA9.png"
     },
     {
       "graphic": 3244,
@@ -2694,6 +2944,16 @@
       "sourceAlbedo": "0CB6.png"
     },
     {
+      "graphic": 3264,
+      "hex": "0CC0",
+      "name": "orfluer flowers",
+      "material": "foliage",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0CC0.png"
+    },
+    {
       "graphic": 3277,
       "hex": "0CCD",
       "name": "tree",
@@ -2712,6 +2972,16 @@
       "height": 178,
       "inManifest": true,
       "sourceAlbedo": "0CCE.png"
+    },
+    {
+      "graphic": 3279,
+      "hex": "0CCF",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CCF.png"
     },
     {
       "graphic": 3280,
@@ -2734,6 +3004,16 @@
       "sourceAlbedo": "0CD1.png"
     },
     {
+      "graphic": 3282,
+      "hex": "0CD2",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 122,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CD2.png"
+    },
+    {
       "graphic": 3283,
       "hex": "0CD3",
       "name": "tree",
@@ -2752,6 +3032,16 @@
       "height": 179,
       "inManifest": true,
       "sourceAlbedo": "0CD4.png"
+    },
+    {
+      "graphic": 3285,
+      "hex": "0CD5",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 125,
+      "height": 179,
+      "inManifest": true,
+      "sourceAlbedo": "0CD5.png"
     },
     {
       "graphic": 3286,
@@ -2814,6 +3104,16 @@
       "sourceAlbedo": "0CDB.png"
     },
     {
+      "graphic": 3292,
+      "hex": "0CDC",
+      "name": "oak leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 165,
+      "inManifest": true,
+      "sourceAlbedo": "0CDC.png"
+    },
+    {
       "graphic": 3293,
       "hex": "0CDD",
       "name": "oak tree",
@@ -2864,6 +3164,16 @@
       "sourceAlbedo": "0CE1.png"
     },
     {
+      "graphic": 3298,
+      "hex": "0CE2",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 178,
+      "inManifest": true,
+      "sourceAlbedo": "0CE2.png"
+    },
+    {
       "graphic": 3299,
       "hex": "0CE3",
       "name": "walnut tree",
@@ -2884,6 +3194,16 @@
       "sourceAlbedo": "0CE4.png"
     },
     {
+      "graphic": 3301,
+      "hex": "0CE5",
+      "name": "walnut leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 165,
+      "inManifest": true,
+      "sourceAlbedo": "0CE5.png"
+    },
+    {
       "graphic": 3302,
       "hex": "0CE6",
       "name": "willow tree",
@@ -2902,6 +3222,26 @@
       "height": 163,
       "inManifest": true,
       "sourceAlbedo": "0CE7.png"
+    },
+    {
+      "graphic": 3304,
+      "hex": "0CE8",
+      "name": "willow leaves",
+      "material": "foliage",
+      "width": 135,
+      "height": 163,
+      "inManifest": true,
+      "sourceAlbedo": "0CE8.png"
+    },
+    {
+      "graphic": 3305,
+      "hex": "0CE9",
+      "name": "sapling",
+      "material": "foliage",
+      "width": 38,
+      "height": 77,
+      "inManifest": true,
+      "sourceAlbedo": "0CE9.png"
     },
     {
       "graphic": 3306,
@@ -2964,6 +3304,16 @@
       "sourceAlbedo": "0CF7.png"
     },
     {
+      "graphic": 3340,
+      "hex": "0D0C",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0D0C.png"
+    },
+    {
       "graphic": 3341,
       "hex": "0D0D",
       "name": "mushrooms",
@@ -2974,6 +3324,16 @@
       "sourceAlbedo": "0D0D.png"
     },
     {
+      "graphic": 3342,
+      "hex": "0D0E",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0D0E.png"
+    },
+    {
       "graphic": 3343,
       "hex": "0D0F",
       "name": "mushrooms",
@@ -2982,6 +3342,26 @@
       "height": 25,
       "inManifest": true,
       "sourceAlbedo": "0D0F.png"
+    },
+    {
+      "graphic": 3344,
+      "hex": "0D10",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "0D10.png"
+    },
+    {
+      "graphic": 3345,
+      "hex": "0D11",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 27,
+      "inManifest": true,
+      "sourceAlbedo": "0D11.png"
     },
     {
       "graphic": 3346,
@@ -3014,6 +3394,16 @@
       "sourceAlbedo": "0D14.png"
     },
     {
+      "graphic": 3349,
+      "hex": "0D15",
+      "name": "mushrooms",
+      "material": "foliage",
+      "width": 44,
+      "height": 35,
+      "inManifest": true,
+      "sourceAlbedo": "0D15.png"
+    },
+    {
       "graphic": 3350,
       "hex": "0D16",
       "name": "mushroom",
@@ -3032,6 +3422,16 @@
       "height": 28,
       "inManifest": true,
       "sourceAlbedo": "0D17.png"
+    },
+    {
+      "graphic": 3352,
+      "hex": "0D18",
+      "name": "mushroom",
+      "material": "foliage",
+      "width": 44,
+      "height": 26,
+      "inManifest": true,
+      "sourceAlbedo": "0D18.png"
     },
     {
       "graphic": 3353,
@@ -3064,6 +3464,16 @@
       "sourceAlbedo": "0D95.png"
     },
     {
+      "graphic": 3478,
+      "hex": "0D96",
+      "name": "apple tree",
+      "material": "foliage",
+      "width": 113,
+      "height": 149,
+      "inManifest": true,
+      "sourceAlbedo": "0D96.png"
+    },
+    {
       "graphic": 3480,
       "hex": "0D98",
       "name": "apple tree",
@@ -3084,6 +3494,26 @@
       "sourceAlbedo": "0D99.png"
     },
     {
+      "graphic": 3482,
+      "hex": "0D9A",
+      "name": "apple tree",
+      "material": "foliage",
+      "width": 132,
+      "height": 159,
+      "inManifest": true,
+      "sourceAlbedo": "0D9A.png"
+    },
+    {
+      "graphic": 3483,
+      "hex": "0D9B",
+      "name": "fall leaves",
+      "material": "foliage",
+      "width": 132,
+      "height": 159,
+      "inManifest": true,
+      "sourceAlbedo": "0D9B.png"
+    },
+    {
       "graphic": 3484,
       "hex": "0D9C",
       "name": "peach tree",
@@ -3092,6 +3522,56 @@
       "height": 166,
       "inManifest": true,
       "sourceAlbedo": "0D9C.png"
+    },
+    {
+      "graphic": 3485,
+      "hex": "0D9D",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 181,
+      "inManifest": true,
+      "sourceAlbedo": "0D9D.png"
+    },
+    {
+      "graphic": 3486,
+      "hex": "0D9E",
+      "name": "peach tree",
+      "material": "foliage",
+      "width": 156,
+      "height": 180,
+      "inManifest": true,
+      "sourceAlbedo": "0D9E.png"
+    },
+    {
+      "graphic": 3487,
+      "hex": "0D9F",
+      "name": "fall leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 181,
+      "inManifest": true,
+      "sourceAlbedo": "0D9F.png"
+    },
+    {
+      "graphic": 3488,
+      "hex": "0DA0",
+      "name": "peach tree",
+      "material": "wood",
+      "width": 156,
+      "height": 172,
+      "inManifest": true,
+      "sourceAlbedo": "0DA0.png"
+    },
+    {
+      "graphic": 3489,
+      "hex": "0DA1",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 156,
+      "height": 179,
+      "inManifest": true,
+      "sourceAlbedo": "0DA1.png"
     },
     {
       "graphic": 3492,
@@ -3112,6 +3592,46 @@
       "height": 139,
       "inManifest": true,
       "sourceAlbedo": "0DA5.png"
+    },
+    {
+      "graphic": 3494,
+      "hex": "0DA6",
+      "name": "pear tree",
+      "material": "foliage",
+      "width": 98,
+      "height": 139,
+      "inManifest": true,
+      "sourceAlbedo": "0DA6.png"
+    },
+    {
+      "graphic": 3496,
+      "hex": "0DA8",
+      "name": "pear tree",
+      "material": "wood",
+      "width": 98,
+      "height": 132,
+      "inManifest": true,
+      "sourceAlbedo": "0DA8.png"
+    },
+    {
+      "graphic": 3497,
+      "hex": "0DA9",
+      "name": "leaves",
+      "material": "foliage",
+      "width": 98,
+      "height": 138,
+      "inManifest": true,
+      "sourceAlbedo": "0DA9.png"
+    },
+    {
+      "graphic": 3498,
+      "hex": "0DAA",
+      "name": "pear tree",
+      "material": "foliage",
+      "width": 98,
+      "height": 138,
+      "inManifest": true,
+      "sourceAlbedo": "0DAA.png"
     },
     {
       "graphic": 3570,
@@ -3634,6 +4154,16 @@
       "sourceAlbedo": "0F52.png"
     },
     {
+      "graphic": 3963,
+      "hex": "0F7B",
+      "name": "Blood Moss",
+      "material": "foliage",
+      "width": 44,
+      "height": 30,
+      "inManifest": true,
+      "sourceAlbedo": "0F7B.png"
+    },
+    {
       "graphic": 3989,
       "hex": "0F95",
       "name": "bolt of cloth",
@@ -3942,6 +4472,26 @@
       "height": 79,
       "inManifest": true,
       "sourceAlbedo": "118D.png"
+    },
+    {
+      "graphic": 4550,
+      "hex": "11C6",
+      "name": "flower pot",
+      "material": "detail",
+      "width": 34,
+      "height": 29,
+      "inManifest": true,
+      "sourceAlbedo": "11C6.png"
+    },
+    {
+      "graphic": 4552,
+      "hex": "11C8",
+      "name": "potted tree",
+      "material": "foliage",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "11C8.png"
     },
     {
       "graphic": 4554,
@@ -4402,6 +4952,26 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "1781.png"
+    },
+    {
+      "graphic": 6021,
+      "hex": "1785",
+      "name": "grass",
+      "material": "grass",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1785.png"
+    },
+    {
+      "graphic": 6023,
+      "hex": "1787",
+      "name": "grass",
+      "material": "grass",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1787.png"
     },
     {
       "graphic": 6039,
@@ -4872,6 +5442,16 @@
       "height": 42,
       "inManifest": true,
       "sourceAlbedo": "263E.png"
+    },
+    {
+      "graphic": 9913,
+      "hex": "26B9",
+      "name": "plant bowl",
+      "material": "stone",
+      "width": 44,
+      "height": 34,
+      "inManifest": true,
+      "sourceAlbedo": "26B9.png"
     },
     {
       "graphic": 10247,

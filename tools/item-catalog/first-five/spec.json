@@ -1,0 +1,30 @@
+{
+  "assetVersion": "first-five-v1",
+  "houseGrid": {"tileM": 1.16, "heightUnitM": 0.126, "storyM": 2.52},
+  "ankh": {
+    "centerY": 1.18, "outerWidth": 0.316, "outerRise": 0.316, "innerWidth": 0.167,
+    "innerRise": 0.183, "stoneDepth": 0.219, "armReach": 0.52, "baseY": 0,
+    "mountingHeightZ": 12
+  },
+  "items": {
+    "0000": {"label": "Unused slot", "kind": "marker", "markerWidth": 0.24},
+    "0001": {"label": "No-draw slot", "kind": "marker", "markerWidth": 1.16},
+    "0002": {"label": "Ankh half · return axis", "kind": "ankh", "side": -1, "yawDegrees": 90},
+    "0003": {"label": "Ankh half · right", "kind": "ankh", "side": 1, "yawDegrees": 0},
+    "0004": {"label": "Ankh half · left", "kind": "ankh", "side": -1, "yawDegrees": 0}
+  },
+  "lod": {
+    "high": {"ringSegments": 16, "bevelSegments": 3, "bevelM": 0.010, "texturePx": 1024},
+    "low": {"ringSegments": 6, "bevelSegments": 1, "bevelM": 0.006, "texturePx": 256}
+  },
+  "materials": {
+    "stone": {
+      "new": {"rgb": [191, 178, 153], "roughness": 0.69, "metalness": 0, "relief": 0.78},
+      "aged": {"rgb": [127, 113, 93], "roughness": 0.86, "metalness": 0, "relief": 1.15}
+    },
+    "bronze": {
+      "new": {"rgb": [152, 113, 60], "roughness": 0.42, "metalness": 0.78, "relief": 0.58},
+      "aged": {"rgb": [88, 82, 62], "roughness": 0.76, "metalness": 0.54, "relief": 0.94}
+    }
+  }
+}

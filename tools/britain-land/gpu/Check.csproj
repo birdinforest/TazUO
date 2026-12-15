@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="FNA"><HintPath>$(TazBuild)/FNA.dll</HintPath></Reference>
+    <Reference Include="FontStashSharp.FNA"><HintPath>$(TazBuild)/FontStashSharp.FNA.dll</HintPath></Reference>
+    <Reference Include="TazUO"><HintPath>$(TazBuild)/TazUO.dll</HintPath></Reference>
+    <Reference Include="ClassicUO.Renderer"><HintPath>$(TazBuild)/ClassicUO.Renderer.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

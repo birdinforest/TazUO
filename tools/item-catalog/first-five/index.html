@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Skara 物品材质预览</title>
+  <link rel="stylesheet" href="../../house-3d/style.css">
+  <style>
+    .variant-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+    .variant-controls label { display: grid; gap: 5px; }
+    select, input[type=color] { min-height: 35px; }
+    details { margin-bottom: 12px; }
+    #item-stage { height: clamp(380px, 68vh, 850px); border: 1px solid #4b5551; border-radius: 7px; overflow: hidden; }
+    #item-stage canvas { display: block; touch-action: none; }
+    #status { color: var(--muted); min-height: 1.4em; }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"../../house-3d/node_modules/three/build/three.module.js","three/addons/":"../../house-3d/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="masthead"><div class="identity"><span>TazUO</span><span>Skara</span></div></header>
+  <main>
+    <h1>物品模型与材质</h1>
+    <div class="variant-controls">
+      <label>Graphic <select id="graphic"></select></label>
+      <label>模型 <select id="lod"><option value="high">高模</option><option value="low">低模</option></select></label>
+      <label>磨损 <select id="condition"><option value="new">崭新</option><option value="aged">陈旧</option></select></label>
+      <label>Hue 范围 <select id="hue-family"><option value="">原色</option><option value="stone">石材</option><option value="metal">铜饰</option></select></label>
+      <label>Hue 颜色 <input id="hue-color" type="color" value="#7a9dbe"></label>
+      <button id="export" class="export" type="button" disabled>导出当前 GLB</button>
+    </div>
+    <details>
+      <summary>按 UO Hue 编号取色</summary>
+      <div class="variant-controls">
+        <label>本机色表 <input id="hue-file" type="file" accept=".mul"></label>
+        <label>Hue 编号 <input id="hue-id" type="text" placeholder="2915"></label>
+        <button id="hue-apply" type="button" class="export">取色</button>
+      </div>
+    </details>
+    <div id="item-stage"></div>
+    <p role="status" id="status">正在载入模型…</p>
+  </main>
+  <script type="module" src="./preview.mjs"></script>
+</body>
+</html>

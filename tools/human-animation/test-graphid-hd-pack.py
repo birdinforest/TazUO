@@ -50,7 +50,7 @@ class GraphIdPackTest(unittest.TestCase):
             working_pack = root / "working-pack"
             shutil.copytree(source_pack, working_pack, copy_function=os.link)
             installer.install(second, working_pack, ["0x1234"], False)
-            validator.validate(working_pack)
+            validator.validate(working_pack, four_x_only=True)
             self.assertEqual(before,
                              hashlib.sha256((source_pack / "manifest.json").read_bytes()).digest())
             manifest = json.loads((working_pack / "manifest.json").read_text())
@@ -58,6 +58,8 @@ class GraphIdPackTest(unittest.TestCase):
                              ["0x003D", "0x1234"])
             self.assertEqual(manifest["targets"][1]["runtimeGraphic"], "0x4321")
             self.assertFalse(manifest["targets"][1]["worldEnabled"])
+            self.assertNotIn("file", manifest["targets"][0]["frames"][0])
+            self.assertFalse(list(working_pack.rglob("frames-2x")))
 
 
 if __name__ == "__main__":
