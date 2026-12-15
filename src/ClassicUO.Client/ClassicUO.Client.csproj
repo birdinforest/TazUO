@@ -91,6 +91,7 @@
     <None Update="Data/WorldModels/Statics/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/SkaraHybridLab/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../art/human-animation/graphid-hd-runtime/manifest.json;../../art/human-animation/graphid-hd-runtime/**/frames-4x/**/*.png"
+          Condition="Exists('../../art/human-animation/graphid-hd-runtime/manifest.json')"
           Link="Data/HDAnimations/GraphID/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Data/QuestJournal/*.png" CopyToOutputDirectory="PreserveNewest" Link="Data/QuestJournal/%(Filename)%(Extension)" />
