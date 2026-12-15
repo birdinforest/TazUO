@@ -1,4 +1,4 @@
-# Ultima Expedition mapping tazuo.
+# Ultima Expedition 版本与构建
 
 Ultima Expedition 使用自己的产品版本号。每一版同时记录 TazUO 基线提交和远征构建提交，便于复现客户端，以及核对配套的服务端和地图。
 
@@ -11,15 +11,26 @@ Ultima Expedition 使用自己的产品版本号。每一版同时记录 TazUO �
 
 ## 开发基线
 
-客户端从当前 `codex/fe-expedition-client` 的 `ceb8a84cc` 建立长期分支 `expedition-client-dev`，服务端沿用已合并迁址的 `birdinforest-server-dev`。这两个提交与 FE 地图已有联调证据。`feature/memento-world-rendering` 继续独立开发，需要引入的渲染提交先在 FE 基线上实测，再合入远征客户端。
+远征客户端统一在 `~/projects/TazUO` 的 `expedition-client-dev` 开发。服务端沿用 `birdinforest-server-dev`。Unity 完整移植独立使用 `~/projects/TazUO-unity-mvp`。临时工作区在合并、核对独有资源与引用、保存验收证据后逐个清理。
 
-## Windows 构建
+2026-12-15，Derek 确认完成本轮 Launcher 验收。验收客户端为 `b3948a762`，Launcher 为 `ef0a418`。Windows 实测从 Launcher 更新并进入本地 FE，线上由用户自行登录，独立配置产生了角色和界面记录。Mac 实测更新并打开客户端。未发布公网更新或部署服务器。
 
-发布前核对[动态图片文字的打包与验证](gump-image-captions.md#发布与验证)和[Gump 字体与语言设置](gump-fonts.md)。
+`6db7b53e8` 将验收客户端和渲染分支 `10fd95dad` 的完整历史合入产品基线，包含混合渲染、4× 素材加载及配套工具和测试。合并后 `src` 与验收提交相同。两平台重新构建并核对更新清单，受管文件路径与游戏素材一致。重建程序的二进制哈希有变化，原验收包保留。历史版本可从 `archive/fe-launcher-accepted-b3948a762` 和 `archive/memento-world-rendering-10fd95dad` 查找。
+
+## Windows 和 Apple Silicon 构建
+
+在主目录运行。先核对 [Gump 动态图片文字](gump-image-captions.md#发布与验证)和[字体与语言设置](gump-fonts.md)。按 [workspace.json](../workspace.json) 定位 GraphID、SkaraHD 和客户端 Data，保留 QuestJournal、Frostward、WorldModels/Statics 以及 0x7818、0x7819、0x7820–0x7825 的材质和图标。将 FE 项追加到现有 world-statics.json，保留原有静态物。原画按 art/storage.json 在 T5 维护。上述本地资源并非全部由 Git 提供。
 
 ```sh
-python3 tools/install-fe-journal-assets.py --font-only
-dotnet publish src/ClassicUO.Client/ClassicUO.Client.csproj \
-  -c Release -r win-x64 --self-contained true -p:ExpeditionBuild=true \
-  -o bin/expedition-1.0.0-win-x64
+cd ~/projects/TazUO
+git submodule status --recursive
+python3 -B tools/install-fe-journal-assets.py --font-only
+for rid in win-x64 osx-arm64; do
+  dotnet publish src/ClassicUO.Client/ClassicUO.Client.csproj \
+    -c Release -r "$rid" --self-contained true -p:ExpeditionBuild=true \
+    -o "bin/Release/net10.0/$rid/publish" || exit 1
+done
+dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true
 ```
+
+Launcher 使用同级仓库的 `scripts/stage-client-release.py`，将 `--tazuo-root` 指向主目录，`--publish-dir` 指向对应平台的 publish，另传 `--fe-release-dir` 和 `--fe-reward-art`。验收包及个人配置与日常构建输出分开保留。

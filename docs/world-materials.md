@@ -31,15 +31,7 @@ Skara HD 清单可为素材提供 `normal`、`occlusion`、`roughness` 和 `face
 
 ## 构建与复核
 
-从本分支创建干净工作树，按仓库记录的版本初始化递归子模块，用 .NET 10 构建。已有开发目录内的外部依赖可能指向其他版本。
-
-```sh
-git worktree add --detach ../TazUO-render-build feature/memento-world-rendering
-cd ../TazUO-render-build
-git submodule update --init --recursive
-dotnet build src/ClassicUO.Client -c Release
-dotnet test tests/ClassicUO.UnitTests
-```
+渲染已合入远征产品基线。复用主目录和 .NET 10，先检查子模块版本，再按[远征构建说明](ultima-expedition-version-map.md)构建并测试。
 
 验收使用相同视口和角色，分别在八方向平移、经过地块边缘及往返同一位置时观察。检查草地和水面纹样相对地物的位置、树干轮廓、室内外湿润边界、裂隙与选中描边，以及屏幕边缘的灯光。性能用整帧间隔统计，截图回读放在采样窗口之外。
 

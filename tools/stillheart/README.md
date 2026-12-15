@@ -1,6 +1,6 @@
 # FE 永心遗物 · 本地配套构建
 
-基线 expedition-client-dev 5f5778045，配合相邻 fe-relic-server 的 feat/fe-relics。原生 Mac 与 win-x64 使用同一份 FE 数据。原有 WorldModels3D 由角色配置启用，2D 物品通过 SkaraHD 的 world-statics.json 注册。物品栏、网格和 Gump 使用 StillheartArt 缓存，缺贴图回退原生 MUL。纪念章由 TazUO 原有 frostward 工具提供，两个朝向和网格特效都保留。新增六件只制作物品精灵，穿戴沿用原装备的动画索引。
+当前基线为主目录 `expedition-client-dev`，配套服务端为 `birdinforest-server-dev`。下文独立构建记录来自 `5f5778045` 和 `feat/fe-relics`，日常构建请用[产品基线说明](../../docs/ultima-expedition-version-map.md)。原生 Mac 与 win-x64 使用同一份 FE 数据。原有 WorldModels3D 由角色配置启用，2D 物品通过 SkaraHD 的 world-statics.json 注册。物品栏、网格和 Gump 使用 StillheartArt 缓存，缺贴图回退原生 MUL。纪念章由 TazUO 原有 frostward 工具提供，两个朝向和网格特效都保留。新增六件只制作物品精灵，穿戴沿用原装备的动画索引。
 
 本地源图在 art/item/stillheart/。concept.png 是概念稿，master.png 是 1536×1024 RGBA 母图，preview.png 为 4× 排列图。编号、原生边长、4× 边长如下。
 
