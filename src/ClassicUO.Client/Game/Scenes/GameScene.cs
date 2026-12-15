@@ -1356,7 +1356,7 @@ namespace ClassicUO.Game.Scenes
             bool hasHdSprites = HdAnimationFrames.Enabled && HdAnimationFrames.AvailableFrameCount > 0;
             _worldRasterScale = SkaraSample.Hd.Enabled || hasHdSprites
                 ? Math.Max(1f, 1f / Camera.Zoom) : 1f;
-            SkaraSample.Hd.SetLandZoom(zoom, ProfileManager.CurrentProfile.SkaraLandResolutionAtZoomOne);
+            SkaraSample.Hd.SetLandZoom(zoom);
 
             Profiler.EnterContext("EnsureRenderTargets");
             EnsureRenderTargets(gd);

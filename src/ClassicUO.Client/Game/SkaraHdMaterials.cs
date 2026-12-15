@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using ClassicUO.Configuration;
 using ClassicUO.Game.GameObjects;
@@ -8,13 +9,16 @@ using ClassicUO.Renderer;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using SDL3;
 
 namespace ClassicUO.Game;
 
 internal sealed partial class SkaraHdMaterials : IDisposable
 {
     private const int Scale = 4;
-    private const int DefaultTilePixels = 176;
+    internal const int DefaultAtlasPageSize = 4096;
+    private const int SmallAtlasPageSize = 2048;
+    private const int LandTilePixels = 44 * Scale;
     private const int Period = 4;
     private const string Folder = "Data/WorldMaterials/SkaraHD";
     private readonly Dictionary<(string, ushort), Tile> _tiles = new();
@@ -37,12 +41,11 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     internal bool DrawOriginal { get; set; }
     private readonly HashSet<Texture2D> _textures = new();
     private TextureAtlas _atlas;
+    private int _atlasPageSize;
     private UltimaBatcher2D _batcher;
     private Rectangle _bounds;
     private string _directory;
     private string _groundVariant;
-    private int[] _landLevels;
-    private int _landPixels = DefaultTilePixels;
     private float _farBlend;
 
     internal float FarBlend(SpriteInfo sprite) => sprite.HasFarVariant ? _farBlend : 0f;
@@ -50,41 +53,18 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     internal static float FarBlendAtZoom(float zoom)
     {
         // Zoom is inverse camera scale. Fade by projected tile width,
-        // independently of the source resolution chosen for the atlas.
+        // using the same source resolution for near and far textures.
         float progress = Math.Clamp((44f - 44f / zoom) / 20f, 0f, 1f);
         return progress * progress * (3f - 2f * progress);
     }
 
-    internal bool UsesLandLevels => Enabled && _landLevels != null;
+    internal static readonly string[] AtlasPageSizeLabels = ["2048 × 2048", "4096 × 4096"];
 
-    private static readonly int[] LandResolutions = [44, 88, 176, 252];
-    internal static readonly string[] LandResolutionLabels = ["44 × 44", "88 × 88", "176 × 176", "252 × 252"];
+    internal static int AtlasPageSizeIndex(int size) => size == DefaultAtlasPageSize ? 1 : 0;
 
-    internal static int LandResolutionIndex(int pixels) => Math.Max(0, Array.IndexOf(LandResolutions, pixels));
+    internal static int AtlasPageSizeForIndex(int index) => index == 1 ? DefaultAtlasPageSize : SmallAtlasPageSize;
 
-    internal static int LandResolutionAtZoom(float zoom, int basePixels)
-    {
-        const float zoomStep = 1.45f;
-        int index = LandResolutionIndex(basePixels);
-        for (float threshold = 0.8f; index < LandResolutions.Length - 1 && zoom < threshold; threshold /= zoomStep)
-            index++;
-        for (float threshold = 1.25f; index > 0 && zoom > threshold; threshold *= zoomStep)
-            index--;
-        return LandResolutions[index];
-    }
-
-    internal static int LandResolutionForIndex(int index) => LandResolutions[index];
-
-    internal void SetLandZoom(float zoom, int basePixels)
-    {
-        _farBlend = FarBlendAtZoom(zoom);
-        _landPixels = DefaultTilePixels;
-        if (_landLevels == null) return;
-
-        int requested = LandResolutionAtZoom(zoom, basePixels);
-        if (Array.IndexOf(_landLevels, requested) >= 0)
-            _landPixels = requested;
-    }
+    internal void SetLandZoom(float zoom) => _farBlend = FarBlendAtZoom(zoom);
 
     private bool _loaded;
     private bool _enabled;
@@ -98,6 +78,19 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     {
         if (enabled && !_loaded) Load();
         _batcher = batcher;
+        if (_atlasPageSize == 0)
+        {
+            // The rotated Skara exhibit also retains page textures and their UVs.
+            // Keep the selected size for this world scene so those references stay valid.
+            _atlasPageSize = SmallAtlasPageSize;
+            if (profile.WorldHdAtlasPageSize == DefaultAtlasPageSize)
+            {
+                if (SupportsLargeAtlas())
+                    _atlasPageSize = DefaultAtlasPageSize;
+                else
+                    Log.Warn("HD world atlas: 4096 pages are unsupported on this device. Using 2048 pages.");
+            }
+        }
         _global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
         _map = map;
         _enabled = enabled && _tiles.Count > 0 && (_global || map == 0 && _bounds != Rectangle.Empty);
@@ -136,9 +129,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
         int corners = InSample(position) ? _grassBlendCorners.GetValueOrDefault((graphic, position)) : 0;
         int px = position.X % Period, py = position.Y % Period;
-        SpriteInfo replacement = BuildLand(original, tile, px, py, slope, _landPixels, corners);
-        if (replacement.Texture == null && _landPixels != DefaultTilePixels)
-            replacement = BuildLand(original, tile, px, py, slope, DefaultTilePixels, corners);
+        SpriteInfo replacement = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
         return replacement.Texture == null ? original : replacement;
     }
 
@@ -162,7 +153,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         if (tile.Secondary != null)
         {
             second = ReadLandSwatch(tile.Secondary, tilePixels);
-            mask = Read(LevelFile(maskName, tilePixels), tilePixels, tilePixels);
+            mask = Read(maskName, tilePixels, tilePixels);
             if (tile.TransitionSoil != null)
                 soil = ReadLandSwatch(tile.TransitionSoil, tilePixels);
         }
@@ -210,10 +201,10 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         if (sprites.TryGetValue(key, out var cached)) return cached;
 
         string filename = slope ? tile.SlopeAlbedo : tile.Albedo;
-        var near = Read(LevelFile(filename, pixels), pixels, pixels);
+        var near = Read(filename, pixels, pixels);
         if (near == null) return default;
         string farFilename = slope ? tile.FarSlopeAlbedo : tile.FarAlbedo;
-        var far = Read(LevelFile(farFilename, pixels), pixels, pixels);
+        var far = Read(farFilename, pixels, pixels);
         var maps = DeriveLandSurface(near, pixels, slope, MaterialRoughness(tile.Material));
         if (tintBase)
         {
@@ -226,7 +217,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         {
             string form = slope ? "slope" : "flat";
             string maskPrefix = tile.Material == "dirt" ? "grass-bank-edge" : "grass-edge";
-            var mask = Read(LevelFile($"{maskPrefix}-{corners:X}-{form}.png", pixels), pixels, pixels);
+            var mask = Read($"{maskPrefix}-{corners:X}-{form}.png", pixels, pixels);
             var grass = ReadLandSwatch("grass", pixels);
             if (mask != null && grass != null)
             {
@@ -270,11 +261,6 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         Color pixel = mask == null ? first[index] : Color.Lerp(first[index], second[index], mask[target].R / 255f);
         return soil == null ? pixel : Color.Lerp(pixel, soil[index], mask[target].G / 255f);
     }
-
-    private static string LevelFile(string fileName, int pixels) =>
-        pixels == DefaultTilePixels || !SafeFileName(fileName)
-            ? fileName
-            : $"{Path.GetFileNameWithoutExtension(fileName)}-{pixels}.png";
 
     internal SpriteInfo GetStatic(SpriteInfo original, ushort graphic, Point position, int z = int.MinValue)
     {
@@ -365,7 +351,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         }
 
         ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
-        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, 2048, 2048, SurfaceFormat.Color);
+        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, _atlasPageSize, _atlasPageSize, SurfaceFormat.Color,
+            _atlasPageSize == DefaultAtlasPageSize ? CreateAtlasPage : null);
         var texture = atlas.AddSprite(padded, stride, paddedHeight, out var rect);
         if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
         if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
@@ -377,6 +364,72 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             HasFarVariant = far != null,
             HasSurfaceMaps = maps != null
         };
+    }
+
+    private static bool SupportsLargeAtlas()
+    {
+        // FNA does not expose the OpenGL limit through GraphicsAdapter.
+        // Other backends report allocation failure when a page is created.
+        if (SDL.SDL_GL_GetCurrentContext() == IntPtr.Zero)
+            return true;
+
+        const uint maxTextureSize = 0x0D33;
+        IntPtr getInteger = SDL.SDL_GL_GetProcAddress("glGetIntegerv");
+        if (getInteger == IntPtr.Zero)
+            return false;
+
+        Marshal.GetDelegateForFunctionPointer<GetGlInteger>(getInteger)(maxTextureSize, out int size);
+        return size >= DefaultAtlasPageSize;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate void GetGlInteger(uint name, out int value);
+
+    private Texture2D CreateAtlasPage()
+    {
+        if (_atlasPageSize != DefaultAtlasPageSize)
+            return new Texture2D(_batcher.GraphicsDevice, SmallAtlasPageSize, SmallAtlasPageSize);
+
+        Texture2D albedo = null;
+        Texture2D surface = null;
+        string allocationError = null;
+        int renderThread = Environment.CurrentManagedThreadId;
+        // Some FNA backends report failed native allocations through the logger
+        // and still return a managed Texture2D wrapper.
+        FNALoggerEXT.LogError += OnAllocationError;
+        try
+        {
+            albedo = new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+            if (allocationError == null)
+                surface = new Texture2D(_batcher.GraphicsDevice, DefaultAtlasPageSize, DefaultAtlasPageSize);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or
+            NotSupportedException or OutOfMemoryException)
+        {
+            allocationError = error.Message;
+        }
+        finally
+        {
+            FNALoggerEXT.LogError -= OnAllocationError;
+        }
+
+        if (allocationError == null)
+        {
+            _reservedSurfacePages.Add(albedo, surface);
+            return albedo;
+        }
+
+        surface?.Dispose();
+        albedo?.Dispose();
+        _atlasPageSize = SmallAtlasPageSize;
+        Log.Warn($"HD world atlas: unable to allocate 4096 colour and material pages. New pages will be 2048. {allocationError}");
+        return new Texture2D(_batcher.GraphicsDevice, SmallAtlasPageSize, SmallAtlasPageSize);
+
+        void OnAllocationError(string message)
+        {
+            if (Environment.CurrentManagedThreadId == renderThread)
+                allocationError = message;
+        }
     }
 
     private static int[] FlatLandEdgeSamples(Color[] pixels, int width, int height)
@@ -415,7 +468,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         if (_landSwatches.TryGetValue(key, out var cached)) return cached;
 
         int size = tilePixels * Period;
-        var albedo = Read(LevelFile(far ? swatch.FarAlbedo : swatch.Albedo, tilePixels), size, size);
+        var albedo = Read(far ? swatch.FarAlbedo : swatch.Albedo, size, size);
         if (albedo == null) return null;
 
         Vector3 tint = name == _tintMaterial ? _liveTint : Vector3.One;
@@ -428,7 +481,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 Log.Warn($"Skara HD: invalid ground tint for {name}");
         }
 
-        var mask = tint == Vector3.One ? null : Read(LevelFile(swatch.TintMask, tilePixels), size, size);
+        var mask = tint == Vector3.One ? null : Read(swatch.TintMask, size, size);
         var pixels = tint == Vector3.One || (swatch.TintMask != null && mask == null)
             ? albedo : ApplyTint(albedo, tint, mask);
         _landSwatches.Add(key, pixels);
@@ -522,7 +575,6 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 throw new InvalidDataException("Unsupported Skara HD manifest");
 
             _groundVariant = manifest.GroundVariant;
-            _landLevels = manifest.LandLevels;
             foreach (var (key, material) in manifest.Materials)
                 if (material != null && SafeFileName(material.Albedo)) _materials.Add(key, material);
             foreach (var tile in manifest.Tiles)
@@ -625,7 +677,6 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         public int Map { get; set; }
         public int Period { get; set; }
         public string GroundVariant { get; set; }
-        public int[] LandLevels { get; set; }
         public int[] Bounds { get; set; }
         public Dictionary<string, Swatch> Materials { get; set; }
         public Tile[] Tiles { get; set; }

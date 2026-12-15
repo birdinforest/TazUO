@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -8,6 +7,9 @@ namespace ClassicUO.Game;
 
 internal sealed partial class SkaraHdMaterials
 {
+    // Reserve large pages as a pair so a failed material allocation can fall
+    // back before the albedo page enters the atlas. Bind only when maps are used.
+    private readonly Dictionary<Texture2D, Texture2D> _reservedSurfacePages = new();
     private readonly Dictionary<Texture2D, Texture2D> _surfacePages = new();
     internal Texture2D GetSurfacePage(Texture2D albedo) => _surfacePages.GetValueOrDefault(albedo);
     private readonly Dictionary<(string, int), Color[]> _landSurfaceSwatches = new();
@@ -26,7 +28,8 @@ internal sealed partial class SkaraHdMaterials
     {
         if (!_surfacePages.TryGetValue(albedo, out var page))
         {
-            page = new Texture2D(_batcher.GraphicsDevice, albedo.Width, albedo.Height, false, SurfaceFormat.Color);
+            if (!_reservedSurfacePages.Remove(albedo, out page))
+                page = new Texture2D(_batcher.GraphicsDevice, albedo.Width, albedo.Height, false, SurfaceFormat.Color);
             _surfacePages.Add(albedo, page);
             _batcher.SetSurfaceMaps(albedo, page);
         }
@@ -47,6 +50,9 @@ internal sealed partial class SkaraHdMaterials
     private void ReleaseAtlasPage(Texture2D texture)
     {
         _batcher.SetTextureLinearSampling(texture, false);
+        if (_reservedSurfacePages.Remove(texture, out var reserved))
+            reserved.Dispose();
+
         if (_surfacePages.Remove(texture, out var maps))
         {
             _batcher.SetSurfaceMaps(texture, null);
@@ -59,9 +65,9 @@ internal sealed partial class SkaraHdMaterials
         if (_landSurfaceSwatches.TryGetValue((name, pixels), out var cached)) return cached;
         var swatch = _materials[name];
         int width = pixels * Period;
-        var normal = ReadChannel(swatch.Normal);
-        var roughness = ReadChannel(swatch.Roughness);
-        var ao = ReadChannel(swatch.Occlusion);
+        var normal = Read(swatch.Normal, width, width);
+        var roughness = Read(swatch.Roughness, width, width);
+        var ao = Read(swatch.Occlusion, width, width);
         float strength = name == "road" ? _roadRelief / 100f : 1f;
         byte roughDefault = Encode(MaterialRoughness(name));
         var packed = new Color[width * width];
@@ -74,32 +80,6 @@ internal sealed partial class SkaraHdMaterials
         }
         _landSurfaceSwatches.Add((name, pixels), packed);
         return packed;
-
-        Color[] ReadChannel(string file)
-        {
-            if (!SafeFileName(file)) return null;
-            string level = LevelFile(file, pixels);
-            if (File.Exists(Path.Combine(_directory, level)))
-                return Read(level, width, width);
-
-            int originalWidth = DefaultTilePixels * Period;
-            var original = Read(file, originalWidth, originalWidth);
-            if (original == null || width == originalWidth) return original;
-            var result = new Color[width * width];
-            for (int y = 0; y < width; y++)
-            for (int x = 0; x < width; x++)
-            {
-                float sx = (x + .5f) * originalWidth / width - .5f;
-                float sy = (y + .5f) * originalWidth / width - .5f;
-                int ix = (int)MathF.Floor(sx), iy = (int)MathF.Floor(sy);
-                int left = (ix + originalWidth) % originalWidth, right = (left + 1) % originalWidth;
-                int top = (iy + originalWidth) % originalWidth, bottom = (top + 1) % originalWidth;
-                result[y * width + x] = Color.Lerp(
-                    Color.Lerp(original[top * originalWidth + left], original[top * originalWidth + right], sx - ix),
-                    Color.Lerp(original[bottom * originalWidth + left], original[bottom * originalWidth + right], sx - ix), sy - iy);
-            }
-            return result;
-        }
     }
 
     private static Color[] DeriveLandSurface(Color[] albedo, int width, bool slope, float roughness)

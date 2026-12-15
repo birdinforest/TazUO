@@ -18,7 +18,16 @@ internal sealed class StaticWorldModels : IDisposable
     private sealed record Manifest(int Version, Entry[] Models);
     private sealed record Entry(ushort Graphic, float Yaw, float Scale, PartFiles[] Parts);
     private sealed record PartFiles(string Mesh, string Albedo, float Specular = 0f);
-    private sealed record Part(VertexPositionNormalTexture[] Vertices, short[] Indices, Texture2D Albedo, float Specular);
+    private sealed record Mesh(VertexBuffer Vertices, IndexBuffer Indices) : IDisposable
+    {
+        public void Dispose()
+        {
+            Vertices.Dispose();
+            Indices.Dispose();
+        }
+    }
+
+    private sealed record Part(Mesh Geometry, Texture2D Albedo, float Specular);
     private sealed record Model(Part[] Parts, Matrix Pose);
 
     private const float Horizontal = 22f / 1.16f;
@@ -40,8 +49,10 @@ internal sealed class StaticWorldModels : IDisposable
     private readonly Dictionary<ushort, Entry> _index = new();
     private readonly Dictionary<ushort, Model> _models = new();
     private readonly Dictionary<PartFiles, Part> _parts = new();
+    private readonly Dictionary<string, Mesh> _meshes = new(StringComparer.Ordinal);
     private readonly RasterizerState _rasterizer = new() { CullMode = CullMode.None, ScissorTestEnable = true };
     private bool _indexed;
+    private GraphicsDevice _device;
     private BasicEffect _effect;
     private float _ambientLight = DefaultAmbientLight;
     internal bool SpecularEnabled { get; set; } = true;
@@ -59,10 +70,18 @@ internal sealed class StaticWorldModels : IDisposable
 
     internal bool Draw(UltimaBatcher2D batcher, ushort graphic, Vector2 anchor, float depth, Matrix world)
     {
+        var device = batcher.GraphicsDevice;
+        // FNA resets the backbuffer in place. Only a new device requires reloading these resources.
+        if (!ReferenceEquals(_device, device))
+        {
+            if (_device != null)
+                ReleaseDeviceResources();
+            _device = device;
+        }
+
         if (!_indexed)
             ReadIndex();
 
-        var device = batcher.GraphicsDevice;
         if (!_models.TryGetValue(graphic, out var model))
         {
             if (!_index.Remove(graphic, out var entry))
@@ -72,12 +91,11 @@ internal sealed class StaticWorldModels : IDisposable
                 var parts = Array.ConvertAll(entry.Parts, part => LoadPart(device, part));
                 model = new Model(parts, Matrix.CreateScale(entry.Scale) *
                     Matrix.CreateRotationY(MathHelper.ToRadians(entry.Yaw)));
-                _models.Add(graphic, model);
                 _effect ??= CreateEffect(device);
+                _models.Add(graphic, model);
             }
             catch (Exception error)
             {
-                _models.Remove(graphic);
                 Log.Warn($"World model 0x{graphic:X4} unavailable: {error.Message}");
                 return false;
             }
@@ -105,8 +123,12 @@ internal sealed class StaticWorldModels : IDisposable
                 _effect.DirectionalLight1.Enabled = part.Specular > 0f;
                 _effect.DirectionalLight1.SpecularColor = SpecularEnabled ? SpecularTint * part.Specular : Vector3.Zero;
                 _effect.CurrentTechnique.Passes[0].Apply();
-                device.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, part.Vertices, 0, part.Vertices.Length,
-                    part.Indices, 0, part.Indices.Length / 3);
+                // The batcher and other geometry passes bind their own buffers before drawing.
+                var mesh = part.Geometry;
+                device.SetVertexBuffer(mesh.Vertices);
+                device.Indices = mesh.Indices;
+                device.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, mesh.Vertices.VertexCount, 0,
+                    mesh.Indices.IndexCount / 3);
             }
         }
         finally
@@ -173,9 +195,24 @@ internal sealed class StaticWorldModels : IDisposable
     private Part LoadPart(GraphicsDevice device, PartFiles files)
     {
         if (_parts.TryGetValue(files, out var cached))
-            return cached;
+            return cached ?? throw new InvalidDataException($"Model part {files.Mesh} / {files.Albedo} unavailable.");
 
-        using var mesh = new BinaryReader(File.OpenRead(Path.Combine(Folder, files.Mesh)));
+        // Keep failures cached too, since several graphics may reference the same part.
+        _parts.Add(files, null);
+        var mesh = LoadMesh(device, files.Mesh);
+        using var albedo = File.OpenRead(Path.Combine(Folder, files.Albedo));
+        var part = new Part(mesh, Texture2D.FromStream(device, albedo), files.Specular);
+        _parts[files] = part;
+        return part;
+    }
+
+    private Mesh LoadMesh(GraphicsDevice device, string filename)
+    {
+        if (_meshes.TryGetValue(filename, out var cached))
+            return cached ?? throw new InvalidDataException($"Model mesh {filename} unavailable.");
+
+        _meshes.Add(filename, null);
+        using var mesh = new BinaryReader(File.OpenRead(Path.Combine(Folder, filename)));
         if (mesh.ReadUInt32() != 0x31545357) // WST1
             throw new InvalidDataException("Unknown static world mesh format.");
         int vertexCount = mesh.ReadInt32(), indexCount = mesh.ReadInt32();
@@ -203,18 +240,46 @@ internal sealed class StaticWorldModels : IDisposable
             indices[i] = index;
         }
 
-        using var albedo = File.OpenRead(Path.Combine(Folder, files.Albedo));
-        var part = new Part(vertices, indices, Texture2D.FromStream(device, albedo), files.Specular);
-        _parts.Add(files, part);
-        return part;
+        var vertexBuffer = new VertexBuffer(device, VertexPositionNormalTexture.VertexDeclaration,
+            vertexCount, BufferUsage.WriteOnly);
+        IndexBuffer indexBuffer = null;
+        try
+        {
+            indexBuffer = new IndexBuffer(device, IndexElementSize.SixteenBits, indexCount, BufferUsage.WriteOnly);
+            vertexBuffer.SetData(vertices);
+            indexBuffer.SetData(indices);
+            var geometry = new Mesh(vertexBuffer, indexBuffer);
+            _meshes[filename] = geometry;
+            return geometry;
+        }
+        catch
+        {
+            indexBuffer?.Dispose();
+            vertexBuffer.Dispose();
+            throw;
+        }
+    }
+
+    private void ReleaseDeviceResources()
+    {
+        foreach (var part in _parts.Values)
+            part?.Albedo.Dispose();
+        foreach (var mesh in _meshes.Values)
+            mesh?.Dispose();
+
+        _effect?.Dispose();
+        _effect = null;
+        _parts.Clear();
+        _meshes.Clear();
+        _models.Clear();
+        _index.Clear();
+        _indexed = false;
     }
 
     public void Dispose()
     {
-        foreach (var part in _parts.Values)
-            part.Albedo.Dispose();
-
-        _effect?.Dispose();
+        ReleaseDeviceResources();
+        _device = null;
         _rasterizer.Dispose();
     }
 }
