@@ -33,4 +33,4 @@ done
 dotnet test tests/ClassicUO.UnitTests -c Release -p:ExpeditionBuild=true
 ```
 
-Launcher 使用同级仓库的 `scripts/stage-client-release.py`，将 `--tazuo-root` 指向主目录，`--publish-dir` 指向对应平台的 publish，另传 `--fe-release-dir` 和 `--fe-reward-art`。验收包及个人配置与日常构建输出分开保留。
+Launcher 使用同级仓库的 `scripts/stage-client-release.py`，将 `--tazuo-root` 指向主目录，`--publish-dir` 指向对应平台的 publish，另传 `--fe-release-dir` 和 `--fe-reward-art`。若发行片段仍含旧址数据，须用 `--fe-patch-dir` 指向与服务端一致的 HQ41 和 Stillheart 补丁目录。两平台均校验 12 个文件。见 [FE P0 实施与 Mac 双端验收](fe-p0-mac.md)。验收包及个人配置与日常构建输出分开保留。
