@@ -57,14 +57,12 @@ internal static class EnhancedOutgoingPackets
             return;
         }
 
-        const int sosaria = 1;
-        const int serpentIsland = 3;
-
-        if (files.Maps.HasAppliedFrostAndEmberMapPatch(sosaria))
-            SendFrostAndEmberMapCapability(socket, sosaria, capability: 1);
-
-        if (files.Maps.HasAppliedFrostAndEmberMapPatch(serpentIsland))
-            SendFrostAndEmberMapCapability(socket, serpentIsland, capability: 2);
+        foreach (int map in new[] { 1, 3 })
+        {
+            if (files.Maps.HasAppliedFrostAndEmberMapPatch(map) &&
+                FrostAndEmberRelease.Matches(map, name => files.GetUOFilePath(name)))
+                SendFrostAndEmberMapCapability(socket, map, FrostAndEmberRelease.Capability(map));
+        }
     }
 
     private static void SendFrostAndEmberMapCapability(AsyncNetClient socket, int map, ushort capability)

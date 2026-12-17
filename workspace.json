@@ -5,7 +5,7 @@
     "server": "../UO-Memento/ultima-memento",
     "launcher": "../ultima-expedition-launcher",
     "serverWorld": "../UO-Memento/ultima-memento/World",
-    "serverFeMapPatch": "../UO-Memento/ultima-memento/World/Data/Files/FrostAndEmber",
+    "serverFeMapPatch": "../UO-Memento/ultima-memento/World/Data/Files/FrostAndEmber-HQ41-Stillheart",
     "clientInstall": "../UO-Memento/Client",
     "clientGameData": "../UO-Memento/Client/Data Files",
     "clientRuntimeData": "src/ClassicUO.Client/Data",

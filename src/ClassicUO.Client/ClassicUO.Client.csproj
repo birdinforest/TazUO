@@ -43,6 +43,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Network/EnhancedPackets/fe-patch-sha256.json" LogicalName="fe-patch-sha256.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>ClassicUO.UnitTests</_Parameter1>
     </AssemblyAttribute>
