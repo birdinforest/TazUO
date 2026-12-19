@@ -108,6 +108,7 @@ def summary(state):
             outstanding[key] = u.get("error") or u.get("missing") or u["category"]
     return {
         "items": len(state["ids"]),
+        "active": state["waves"][-1].get("active") if state["waves"] else None,
         "counts": dict(counts),
         "blocked": state["blocked"],
         "exceptions": outstanding,
@@ -267,6 +268,8 @@ def perform(root, state, wave, repair):
             continue
         path = f"batch-{wave['number']:04d}/units/{key}"
         u["repair" if repair else "source"] = path + ("/repair" if repair else "")
+        wave["active"] = key
+        checkpoint(root, state)
         try:
             snapshot = produce(root, u, repair)
         except (requests.RequestException, TimeoutError):
@@ -298,6 +301,7 @@ def perform(root, state, wave, repair):
             local.update(reason=reason, count=n)
             if n >= POLICY["streak"]:
                 state["blocked"][cat] = f"{n} consecutive {reason}"
+        wave.pop("active", None)
         checkpoint(root, state)
     if not repair:
         wave["keys"] = [

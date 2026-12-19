@@ -6,6 +6,7 @@ python="${UO_PYTHON:-$HOME/.pyenv/versions/3.13.1/bin/python3}"
 entry=uo_production.py
 for arg in "$@"; do
     case "$arg" in
+        --doctor|--debug|--debug=*) entry=uo_diagnostics.py; break ;;
         list|--vision|--vision=*|--judge|--judge=*|--semantic|--semantic-only|--extract-only|--offline)
             entry=uo_comfy_ids.py ;;
     esac
