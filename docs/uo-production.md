@@ -43,9 +43,15 @@ PC26 的工作根目录是 D:\ComfyUI_windows_portable。UO_MUL 保存游戏数�
 
 只编辑主仓库的脚本与文档。PC26 的独立脚本和节点是部署副本，更新时按安装说明同步受影响的文件并核对 SHA-256。节点变化需重启 ComfyUI。共享盘的文档和旧暂存脚本都不能直接当作生产源码。引擎变化需同步更新校验值和测试。原图、模型、回执、账号和密钥不放入文档目录或 Git。
 
-主 Mac 已安装 Git post-commit 钩子。每次在 expedition-client-dev 提交后自动检查已提交的工作流文件。说明或源码摘要发生变化时，将两份说明和 SHA-256 清单同步到家庭共享盘并回读验证。不会发布未提交内容，也不会推送 Git 或部署工作站代码。其他分支、网页提交和单纯拉取不会触发本机 post-commit。
+在 Mac 上克隆时指定 expedition-client-dev 分支，远程默认分支为 main。Git 克隆本身不会执行仓库脚本。首次运行 ./dev-run.sh 或 tools/uo-comfy-ids 时会自动调用根目录 setup.sh，安装当前仓库的 post-commit 钩子并保留 Git LFS。若首次启动前就要提交文档，克隆和初始化可合为一条命令。
 
-共享盘离线时提交仍然有效，Git 公共目录下的 uo-docs/pending 保存待同步版本。重新挂载后，下一次主分支提交会自动补发最新版本，也可以手动执行 --publish。--check 比对共享盘与当前提交。只在一台负责发布的 Mac 安装钩子。重新克隆或重建 Git LFS 钩子后，在项目根目录运行一次 python3 -B tools/uo_docs.py --install-hook。重复安装不会重复添加。
+    git clone --branch expedition-client-dev https://github.com/birdinforest/TazUO.git && cd TazUO && ./setup.sh
+
+初始化可重复执行，不需要挂载共享盘。自定义钩子或共享 hooks 目录将保留原状并提示冲突。自动安装失败时仍可启动开发或制作流程。安装不改变全局 Git 设置。
+
+每次在 expedition-client-dev 提交后自动检查已提交的工作流文件。说明或源码摘要发生变化时，将两份说明和 SHA-256 清单同步到家庭共享盘并回读验证。不会发布未提交内容，也不会推送 Git 或部署工作站代码。其他分支、网页提交和单纯拉取不会触发本机 post-commit。
+
+共享盘离线时提交仍然有效，Git 公共目录下的 uo-docs/pending 保存待同步版本。重新挂载后，下一次主分支提交会自动补发最新版本，也可以手动执行 --publish。--check 比对共享盘与当前提交。多个克隆连接同一共享盘时，应从同一份最新的工作流版本提交，避免旧副本覆盖新版。重建 Git LFS 钩子后，下次启动会自动重新检查安装。
 
 离线测试和手动补发、验证命令如下。
 
