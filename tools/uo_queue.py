@@ -6,10 +6,11 @@ import json
 from collections import Counter
 
 import requests
+import uo_checkpoint
 import uo_comfy_ids as batch
 import uo_workstation
 from art_storage import ensure_art_dir
-from uo_comfy_ids import read, write
+from uo_comfy_ids import read
 from uo_production import audit_many, freeze, plan, repair_unit, verify_assets
 
 POLICY = {"pilot": 10, "batch": 20, "streak": 3, "defectPercent": 30}
@@ -127,7 +128,7 @@ def summary(state):
 
 def checkpoint(root, state):
     state["summary"] = summary(state)
-    write(root / "queue.json", state)
+    uo_checkpoint.persist(root, state)
 
 
 def recover(state, release, retry):
@@ -437,8 +438,7 @@ def dispatch(ids, args):
     with (batch.OUT / ".production-queue.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         freeze(root / "plan.json", state)
-        if path.exists():
-            state = read(path)
+        state = uo_checkpoint.load(root, state) or state
         recover(state, args.release, args.retry_failed)
         # Some finished units may already have been registered between launches.
         active = {
@@ -458,7 +458,7 @@ def dispatch(ids, args):
         except (Exception, KeyboardInterrupt) as exc:
             saved = read(path)
             saved["summary"]["paused"] = type(exc).__name__ + " " + str(exc)[:300]
-            write(path, saved)
+            uo_checkpoint.persist(root, saved)
             raise
         print(json.dumps(state["summary"], ensure_ascii=False, indent=2))
         if state["summary"]["exceptions"]:
