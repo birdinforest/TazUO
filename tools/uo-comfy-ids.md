@@ -12,6 +12,8 @@ tools/uo-comfy-ids my-ids.txt
 
 输入每行一个四位十六进制 Graphic，可带 0x，支持逗号、空格、# 行注释。按顺序去重。list 以 Sosaria base.city 的其他静态减去已登记项，输出 unfinished.txt、inventory.json 和包含原图摘要、挂点、摆位、tiledata 的 catalog.json。不会因通过脚本检查就移除 ID。每次运行只处理所选 ID，已登记或范围外的 ID 在提交前拒绝。整组的所有 ID 需同时列出，缺件会隔离。
 
+Mac 默认生产入口超过十件时走 uo_queue.py。--plan-only 预览，--status 只读进度，--retry-failed 和 --release 类别用于修复后的恢复。清单提取按每次不超过 512 个 Graphic 分段。队列按单件或完整拼接组使用独立的本地生成目录，每完成一件或一组原子替换 queue.json。执行阶段按 generate、initial、repair、recheck、done 推进。每批按组装顺序汇集对比卡片，复用五通道校验、语义回执、Astra 缓存和固定返工配方。作业目录与批次总览见[队列操作说明](../docs/uo-production.md#大批量任务队列)。新队列与原独立批次不共享付费回执，首次执行前应核对清单。普通队列进程通过共享锁串行运行。
+
 在 art/item/britain-other-statics-hd/comfy-ids 下按 ID 序列保存批次。jobs 存放每次 API 工作流、回执、母图和复拼结果，4x 存放透明 PNG 和 normal、roughness、faces、ao，report.json 记录警告、错误与校验值，review.html 为同尺度对照。相同 ID 序列重用该批次的母图，换序或增减 ID 会生成另一个批次。加 --offline 只用该批次已有母图重新分切和检查。脚本不会登记或安装。
 
 ## 4× 材质复测 v2

@@ -13,7 +13,9 @@ def read(p):
 
 
 def save(p, d):
-    p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
 
 
 def font():
@@ -112,7 +114,7 @@ def build(root, sub="sheets", overrides=None):
     return dest
 
 
-def compact(root, dest):
+def comparison_cards(root):
     """Pack a maximum of ten equal-scale pairs per request, keeping tall pairs together."""
     folder = root / "sprites"
     report = read(folder / "report.json")
@@ -124,7 +126,6 @@ def compact(root, dest):
         or set(report["checks"]) != set(ids)
     ):
         raise ValueError("Incomplete report")
-    dest.mkdir(parents=True, exist_ok=True)
     cards = {}
     meta = read(folder / "input/metadata.json")
     for code in ids:
@@ -141,6 +142,22 @@ def compact(root, dest):
             code + "   " + meta[code]["name"],
             (256, 480) if tall else (208, 216),
         )
+    return cards
+
+
+def compact(root, dest):
+    return compact_many([root], dest)
+
+
+def compact_many(roots, dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    cards = {}
+    for root in roots:
+        part = comparison_cards(root)
+        if part.keys() & cards.keys():
+            raise ValueError("Duplicate item on sheet")
+        cards.update(part)
+    ids = list(cards)
     sheets, hashes = [], {}
     for start in range(0, len(ids), 10):
         chunk = sorted(ids[start : start + 10], key=lambda c: -cards[c].height)

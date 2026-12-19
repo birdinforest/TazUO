@@ -1194,6 +1194,9 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
                         if not edge["passed"]:
                             m["warnings"].append("共边超差或缺测")
                         m["status"] = verify["qa"]["status"]
+        except (requests.ConnectionError, requests.Timeout, TimeoutError):
+            # Service loss must pause a queue, not mark every item defective.
+            raise
         except (
             OSError,
             ValueError,
@@ -1214,9 +1217,23 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
 
 
 def preflight(base, rows, audit):
-    catalog_rows = (
-        windows_sources(audit["ids"], rows, OUT, False) if audit["ids"] else {}
-    )
+    catalog_rows = {}
+    receipts = []
+    for start in range(0, len(audit["ids"]), 512):
+        chunk = audit["ids"][start : start + 512]
+        catalog_rows.update(windows_sources(chunk, rows, OUT, False))
+        receipts.append(read(OUT / "catalog-extraction.json"))
+    if len(receipts) > 1:
+        if len({r["snapshot"] for r in receipts}) != 1:
+            raise RuntimeError("MUL snapshot changed during inventory")
+        write(
+            OUT / "catalog-extraction.json",
+            {
+                "snapshot": receipts[0]["snapshot"],
+                "ids": audit["ids"],
+                "parts": receipts,
+            },
+        )
     for row in catalog_rows.values():
         if not row["originalBounds"]:
             row["error"] = "Transparent source"
