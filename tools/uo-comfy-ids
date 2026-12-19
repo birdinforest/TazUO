@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+sh "$(dirname "$0")/../setup.sh" >&2 || echo "UO docs hook setup failed. Check ./setup.sh" >&2
 python="${UO_PYTHON:-$HOME/.pyenv/versions/3.13.1/bin/python3}"
 [ -x "$python" ] || python=python3
 entry=uo_production.py

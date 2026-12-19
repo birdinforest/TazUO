@@ -16,6 +16,7 @@ MANUALS = {
 }
 SOURCES = (
     *MANUALS.values(),
+    "setup.sh",
     "tools/uo_*.py",
     "tools/test_uo*.py",
     "tools/uo-comfy-ids",
@@ -42,6 +43,11 @@ def git(*args):
 
 def install():
     path = Path(git("rev-parse", "--git-path", "hooks/post-commit").decode().strip())
+    common = Path(git("rev-parse", "--git-common-dir").decode().strip()).resolve()
+    if path.parent.resolve() != common / "hooks":
+        raise ValueError(
+            "Custom hooks directory detected. Refusing to change shared hooks."
+        )
     path.parent.mkdir(exist_ok=True, parents=True)
     if path.is_symlink():
         raise ValueError("Cannot append to a linked hook")
@@ -58,12 +64,24 @@ def install():
                 "Custom post-commit hook found. Preserve it and integrate manually."
             )
         path.write_text(old + HOOK)
+    elif path.stat().st_mode & 0o100:
+        return
     path.chmod(path.stat().st_mode | 0o100)
     print("Installed", path)
 
 
 def payload(revision):
-    names = git("ls-tree", "-r", "--name-only", "-z", revision, "--", "docs", "tools")
+    names = git(
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "-z",
+        revision,
+        "--",
+        "docs",
+        "tools",
+        "setup.sh",
+    )
     sources = {}
     for raw in names.split(b"\0"):
         path = Path(raw.decode())

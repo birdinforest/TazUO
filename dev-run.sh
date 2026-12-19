@@ -4,6 +4,7 @@
 # Fast development workflow without NativeAOT compilation
 
 set -e
+sh "$(dirname "$0")/./setup.sh" >&2 || echo "UO docs hook setup failed. Check ./setup.sh" >&2
 
 SCRIPT_DIR="$(dirname "$0")"
 PROJECT_ROOT="."
