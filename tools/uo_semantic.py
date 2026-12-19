@@ -594,6 +594,8 @@ def run_semantic(folder, ids, windows_url=None, *, workstation=False):
                 item["comparison"]["evidence"],
                 flush=True,
             )
+        except (requests.ConnectionError, requests.Timeout, TimeoutError):
+            raise
         except (
             ValueError,
             KeyError,

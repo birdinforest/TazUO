@@ -15,6 +15,32 @@
 
 已收集的批次可直接传 Mac 的批次目录，路径末尾不含 production。重复同一条命令会检查输入与回执。不要把变更后的内容覆盖旧批次。若包含旧意见，优先读取批次根的 production-flags.json，再查 benchmark/production-flags.json。也可用 --previous 指定同批历史意见。先核对它的来源，程序只能校验 ID 和字段。
 
+## 大批量任务队列
+
+Mac 默认入口收到超过 10 个去重 ID 时自动启用队列。10 件以内保留原批次路径，可显式加 --queue 使用队列。Windows 独立拖放入口、--collect 和 --vision windows 等单阶段入口不运行这个调度器。运行期间 Mac 需要保持在线。先预排不会启动模型或写生产目录。
+
+    tools/uo-comfy-ids my-ids.txt --plan-only
+    tools/uo-comfy-ids my-ids.txt
+    tools/uo-comfy-ids my-ids.txt --status
+
+首批按输入顺序选约 10 件，之后按材质及是否拼接集中排批，每批约 20 件，依次执行。认不出材质时按名称分组。已定义拼接组即使 ID 相距很远也归入同一任务，遇到边界允许整组超出件数。缺件标为 incomplete，并列出缺少的 ID，不会擅自补做。可另交只含该完整组的清单。组装阶段和返工阶段均不拆组。审图依旧每张至多十件，超出的部分会增加一次审图请求。
+
+每件或完整组生成并检查后保存进度。每批先合图首审，再仅返工明确问题，集中复验后才进入下一批。首审明确缺陷、本地语义要求修改、实测共边失败及执行失败计入质量统计。普通纹理预警、未测共边、uncertain 等留给人看。一个拼接任务发生明确缺陷，缺陷率计入整组件数，连续次数只计一次。即使自动返工解决了首审问题，也保留首审缺陷作为生产风险。
+
+同一类别连续三个任务出现同一种明确问题就暂停该类别。本地连续失败在批内拦截，Astra 结果在批次结束时累计，可跨批。整批明确缺陷件数达到 30% 时暂停该批出错的类别。其他类别继续。阈值是初始生产策略，后续应依据实际返工记录校准。不会自动登记。
+
+## 查看进度与恢复
+
+使用相同 ID、顺序和 --limit 参数重跑原命令。小批队列续跑仍需 --queue。不要在运行中覆写清单。队列按有序 ID 摘要定位，保存在 T5 的 comfy-ids/queue-摘要/。plan.json 保存初始计划，queue.json 是总报告和断点。summary 下的 counts 为各阶段件数，blocked 给出暂停类别和原因，exceptions 包含失败、缺件和暂缓任务，localReview 和 astraOutstanding 列出人工复核 ID。requests 与 tokens 汇总已完整记录的审图阶段，不含本地计算和聊天开销。waves 中可查每批缺陷率。units 中的 source 或 repair 相对于队列根目录，进入对应 sprites/review.html 查验，batch-编号/initial 和 recheck 保存合图和回执。
+
+网络中断或审图服务异常时，修复服务后重跑原命令。各阶段保留已完成任务和可用回执，尚未落盘的请求需先检查服务历史。任务失败会隔离，队列在有隔离或暂缓项时以退出码 2 结束。先看 --status，排查失败原因后再重试。下列 wood 必须换成 blocked 中的实际类别。解除暂停后命令会立刻继续生产。
+
+    tools/uo-comfy-ids my-ids.txt --retry-failed
+    tools/uo-comfy-ids my-ids.txt --release wood
+    tools/uo-comfy-ids my-ids.txt --release wood --retry-failed
+
+--retry-failed 只重试未被暂停的失败任务，返工阶段失败时保留该件的首审和原图。重试建立新的批次路径，可能产生新请求。已完成的任务保持待人工审核。若有中断的批次，先正常续跑到批次结束，再使用恢复选项。共享卷离线需先恢复挂载。源数据摘要变化或文件被修改时请先核对对应批次，避免混用。
+
 ## 什么会自动发生
 
 1. Mac 按登记表和城市清单校验 ID。PC26 从 MUL 读取原图和属性，Qwen3-VL 观察原图，ComfyUI 生成 4× 透明彩色图、normal、roughness、ao、faces。拼接件整组出图再分切复测。技术检查与语义检查沿用每任务最多三次的本地策略。
@@ -26,7 +52,7 @@
 
 Mac 工程根目录是 ~/projects/TazUO。脚本在 tools 下，以下省略 uo_ 前缀和 .py 后缀。
 
-- uo-comfy-ids 是入口。production 负责整批首审、返工、复验。workstation 负责本地生成及自动重试。collect 校验并收集 Windows 批次。
+- uo-comfy-ids 是入口。queue 负责大批量调度、进度和熔断。production 负责整批首审、返工、复验。workstation 负责本地生成及自动重试。collect 校验并收集 Windows 批次。
 - comfy_ids 负责任务组装、调用 ComfyUI、分切、验收页。detail_check 负责纹理与物理共边。sheets 负责合图。astra_review 负责模型调用和用量回执。
 - extract、stage_mul 负责源数据。semantic、semantic_node、comfy_vision 负责视觉判断。comfy_material 负责五通道。item-catalog/catalog_data.py 提供 TileData 解析。art_storage.py 管理 T5。hd_static_queue.py 读取登记状态。
 - benchmark、benchmark_page 只用于成本与错配实验。test_uo*.py 是离线回归测试。uo-comfy-ids.md 有安装与历史模式说明。

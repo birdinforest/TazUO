@@ -68,14 +68,17 @@ def run(ids, root, *, remote=False):
             changes = plan_retries(folder, original)
             batch.write(root / "first-verdict.json", original)
             batch.write(root / "retry-plan.json", changes)
-            if changes:
-                progress("repair")
-                for key, row in changes.items():
-                    batch.write(folder / "jobs" / key / "retry.json", row)
-                if batch.run(
-                    ids, None, None, folder, False, "windows"
-                ) or vision.run_semantic(folder, ids, batch.URL, workstation=True):
-                    raise RuntimeError("Repair failed")
+        else:
+            changes = batch.read(root / "retry-plan.json")
+        if changes and not (root / "repair-complete.json").exists():
+            progress("repair")
+            for key, row in changes.items():
+                batch.write(folder / "jobs" / key / "retry.json", row)
+            if batch.run(
+                ids, None, None, folder, False, "windows"
+            ) or vision.run_semantic(folder, ids, batch.URL, workstation=True):
+                raise RuntimeError("Repair failed")
+            batch.write(root / "repair-complete.json", changes)
         progress("sheets")
         from uo_sheets import build
 
