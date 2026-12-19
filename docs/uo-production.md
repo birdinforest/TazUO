@@ -1,0 +1,53 @@
+# UO 其他静态 4× 制作与验收
+
+## 日常使用
+
+在 Mac 进入 ~/projects/TazUO，连接 T5，确保 PC26 的 ComfyUI、Ollama 已启动。Astra 由 Mac 已登录的 Codex CLI 调用。整条流程需要 Mac 在线，Windows 单机拖放脚本只做本地阶段。
+
+    tools/uo-comfy-ids list
+    tools/uo-comfy-ids my-ids.txt
+
+第一行刷新名单，仅在数据或登记变化时需要。第二行是日常入口。每行一个四位十六进制 ID，允许 0x 前缀。可加 --limit 10。拼接物品需包含全组。不传额外选项即会调用 Astra，发送同尺度对照图和文字检查指令。只想本地出图检查时显式加 --vision windows。日常流程不调用 benchmark。
+
+已有 Windows 批次的 status.json 显示 ready 时，直接运行下面一行，无需重新生成首批。
+
+    tools/uo-comfy-ids --collect /Volumes/forrrest-pc-15/UO_ID_Workflow/runs/pilot30
+
+已收集的批次可直接传 Mac 的批次目录，路径末尾不含 production。重复同一条命令会检查输入与回执。不要把变更后的内容覆盖旧批次。若包含旧意见，优先读取批次根的 production-flags.json，再查 benchmark/production-flags.json。也可用 --previous 指定同批历史意见。先核对它的来源，程序只能校验 ID 和字段。
+
+## 什么会自动发生
+
+1. Mac 按登记表和城市清单校验 ID。PC26 从 MUL 读取原图和属性，Qwen3-VL 观察原图，ComfyUI 生成 4× 透明彩色图、normal、roughness、ao、faces。拼接件整组出图再分切复测。技术检查与语义检查沿用每任务最多三次的本地策略。
+2. 按输入顺序每十件一张对比图，每件左原图右成品，组内按高度排版。Astra 每张只审一次。各批相互独立。明确缺陷按物品、材质、问题类别选固定提示和参数，中文意见保留在工单里。模型原文不会直接执行。不确定项留给人看。
+3. 有明确问题时只重绘受影响的物品。拼接件扩展到完整组件。使用同一台 Windows 的提取、绘图、五通道和视觉节点，独立保存一轮候选。复核原图、快照、尺寸与通道摘要后集中复验，每十件最多一张，不足十件合在一张。没有返工就不发第二次请求。
+4. 复验仍有问题、技术预警或模型意见冲突时交人处理。全部候选均需人工决定。不会自动登记、覆盖上一版、发布或启动下一批。失败查命令输出、report.json、各任务 receipt.json。已有有效回执按图像和请求参数复用。请求发出后意外中断且尚未落盘时，先核对服务端历史，重试可能产生费用。
+
+## 文件在哪里
+
+Mac 工程根目录是 ~/projects/TazUO。脚本在 tools 下，以下省略 uo_ 前缀和 .py 后缀。
+
+- uo-comfy-ids 是入口。production 负责整批首审、返工、复验。workstation 负责本地生成及自动重试。collect 校验并收集 Windows 批次。
+- comfy_ids 负责任务组装、调用 ComfyUI、分切、验收页。detail_check 负责纹理与物理共边。sheets 负责合图。astra_review 负责模型调用和用量回执。
+- extract、stage_mul 负责源数据。semantic、semantic_node、comfy_vision 负责视觉判断。comfy_material 负责五通道。item-catalog/catalog_data.py 提供 TileData 解析。art_storage.py 管理 T5。hd_static_queue.py 读取登记状态。
+- benchmark、benchmark_page 只用于成本与错配实验。test_uo*.py 是离线回归测试。uo-comfy-ids.md 有安装与历史模式说明。
+- art/storage.json 记录外盘路径。art/item/britain-hd-inventory/inventory.json 是城市范围。docs/hd-static-registry.json 和 docs/hd-static-review.json 是登记与复核索引。
+- art/item/britain-other-statics-hd/comfy-ids/ 指向 T5，存放 unfinished.txt、catalog.json、inventory.json、engine 缓存及批次。默认批次名为首尾 ID、序列摘要和 production 后缀。
+- 批次下 status.json 是本地阶段，sprites/input 是原图和 Meta，sprites/jobs 是提示、参数、workflow.json、母图、回执和检查，sprites/4x 是原候选。sprites/review.html 是初版对照。sprites-semantic-windows-v3 保存本地语义意见。
+- 批次下 production/result.json 是最终索引。initial 和 recheck 各有合图、receipts 和 production-flags.json。repair-plan.json 是返工单。repair/sprites/4x 仅保存返工候选，repair/sprites/review.html 可核对五通道。astraOutstanding 为空仍要查看 repairWarnings、repairSemantic 及原批次未返工件的 initialWarnings。requests 和 tokens 是本批回执累计，重复读取不会再次计费。
+
+PC26 的工作根目录是 D:\ComfyUI_windows_portable。UO_MUL 保存游戏数据快照和校验清单。ComfyUI\custom_nodes 下有 uo_comfy_material.py 和 uo_local_review。模型在 ComfyUI\models 或其配置的模型目录，实际文件名查各任务的 workflow.json。Ollama 使用 qwen3-vl:4b。UO_Batch 是 Windows 独立运行副本，uo-run-windows.cmd 接收 ID 文件，默认在 UO_Batch\runs 输出。这个入口不启动 Mac。
+
+家庭共享盘是 \\forrrest-pc-15\L。UO_ID_Workflow\engine 存放三个固定版本引擎和工作流模板，runs 是手动指定的跨机批次。ComfyUIOutput 是节点原始输出。UO_ID_Workflow\docs 是文档镜像。Mac 通过 /Volumes/forrrest-pc-15 访问。iPhone 在“文件”App 选择“连接服务器”，输入 smb://forrrest-pc-15，登录已有家庭账户，进入 L → UO_ID_Workflow → docs，收藏该目录。共享主机和磁盘需在线。
+
+## 开发和维护
+
+只编辑主仓库的脚本与文档。PC26 的独立脚本和节点是部署副本，更新时按安装说明同步受影响的文件并核对 SHA-256。节点变化需重启 ComfyUI。共享盘的文档和旧暂存脚本都不能直接当作生产源码。引擎变化需同步更新校验值和测试。原图、模型、回执、账号和密钥不放入文档目录或 Git。
+
+在主目录运行以下命令。先做离线测试，再同步说明，最后回读核对。检查失败时根据清单更新对应文件。文档同步只写白名单中的说明和摘要，不部署工作站代码。
+
+    P="$HOME/.pyenv/versions/3.13.1/bin/python3"
+    "$P" -B -m unittest discover -s tools -p 'test_uo*.py'
+    "$P" -B tools/uo_docs.py --publish
+    "$P" -B tools/uo_docs.py --check
+
+新增依赖或改入口时同步更新本页、技术说明、测试和清单。修改评价提示或模型后用新的批次验证，保留旧回执。不要用正式批次运行错配实验。
