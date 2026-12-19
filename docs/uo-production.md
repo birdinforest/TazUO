@@ -15,6 +15,20 @@
 
 已收集的批次可直接传 Mac 的批次目录，路径末尾不含 production。重复同一条命令会检查输入与回执。不要把变更后的内容覆盖旧批次。若包含旧意见，优先读取批次根的 production-flags.json，再查 benchmark/production-flags.json。也可用 --previous 指定同批历史意见。先核对它的来源，程序只能校验 ID 和字段。
 
+## Agent 执行与排障
+
+从项目根目录使用以下入口。诊断命令只读，不创建任务、不发起模型推理。先看 --doctor 的 inventory.scope，核对它与用户指定的地图版本、地域和分类是否一致。检查 T5 路径、剩余空间、Codex 登录、ComfyUI 队列和节点。节点存在不保证 Ollama 或绘图模型已加载成功。
+
+    tools/uo-comfy-ids --doctor
+    tools/uo-comfy-ids my-ids.txt --plan-only
+    tools/uo-comfy-ids my-ids.txt
+    tools/uo-comfy-ids my-ids.txt --status
+    tools/uo-comfy-ids my-ids.txt --debug 0x13BB
+
+长任务保持单一执行进程，采用同一路径、顺序和 --limit。运行日志保存在该工单的 T5 目录。--status 的 active 代表正在处理或中断时的最后一个任务，paused 记录中断原因。先查 exceptions 和 blocked，再只看对应 ID。--debug 支持 ID 文件或现有批次根目录，汇总单件和拼接组的阶段、错误、工作目录、ComfyUI prompt_id、首审与复验意见。小批显式队列沿用 --queue。status.json 报错时展开对应的 sprites/report.json 或语义报告，按需读取 attempt 目录下的 workflow.json、receipt.json 和 analysis.json，不将全批图片或大型 JSON 塞进上下文。若请求已提交但没有本地回执，先按工作站任务历史确认状态。
+
+先排除共享卷、服务和快照问题，再定位单件生成、通道校验、合图或返工阶段。修复后保留原队列，重跑原命令续作，隔离失败和暂停类别按下文处理。不要删除回执绕过检查、擅自解除熔断、自动登记或运行付费对照实验。报告区分清单已生成、任务已投递、工作站开始执行和待人工验收。
+
 ## 大批量任务队列
 
 Mac 默认入口收到超过 10 个去重 ID 时自动启用队列。10 件以内保留原批次路径，可显式加 --queue 使用队列。Windows 独立拖放入口、--collect 和 --vision windows 等单阶段入口不运行这个调度器。运行期间 Mac 需要保持在线。先预排不会启动模型或写生产目录。
