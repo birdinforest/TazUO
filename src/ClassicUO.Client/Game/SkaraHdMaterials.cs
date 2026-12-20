@@ -1,4 +1,5 @@
 using System;
+using Profiler = ClassicUO.Utility.Profiler;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -120,6 +121,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal SpriteInfo GetLand(SpriteInfo original, ushort graphic, Point position, ushort texId, bool slope)
     {
+        using var lookup = Profiler.Measure("HdLandGet");
+        Profiler.Count("HdLandQueries");
         if (original.Texture == null || !TryTile("land", graphic, position, out var tile))
             return original;
         if (tile.Width != 44 || tile.Height != 44 ||
@@ -129,6 +132,20 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
         int corners = InSample(position) ? _grassBlendCorners.GetValueOrDefault((graphic, position)) : 0;
         int px = position.X % Period, py = position.Y % Period;
+        // Non-transition land repeats every Period tiles. Keep the shared atlas
+        // as owner, bypass the filename checks and tuple lookup on warm hits.
+        if (corners == 0 && px >= 0 && py >= 0)
+        {
+            tile.LandPhases ??= new SpriteInfo[2 * Period * Period];
+            ref var phase = ref tile.LandPhases[((slope ? Period : 0) + py) * Period + px];
+            if (phase.Texture != null)
+            {
+                Profiler.Count("HdLandHit");
+                return phase;
+            }
+            phase = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
+            return phase.Texture == null ? original : phase;
+        }
         SpriteInfo replacement = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
         return replacement.Texture == null ? original : replacement;
     }
@@ -144,7 +161,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             tile.Secondary == _tintMaterial || tile.TransitionSoil == _tintMaterial);
         tinted |= _roadRelief > 0 && (tile.Material == "road" || tile.Secondary == "road");
         var sprites = tinted ? _tintedSprites : _sprites;
-        if (sprites.TryGetValue(key, out var cached)) return cached;
+        if (sprites.TryGetValue(key, out var cached))
+        {
+            Profiler.Count("HdLandHit");
+            return cached;
+        }
+        Profiler.Count("HdLandMiss");
 
         var first = ReadLandSwatch(tile.Material, tilePixels);
         Color[] second = null;
@@ -198,7 +220,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         bool tintBase = tile.Material == _tintMaterial;
         bool tinted = tintBase || (corners != 0 && _tintMaterial == "grass");
         var sprites = tinted ? _tintedSprites : _sprites;
-        if (sprites.TryGetValue(key, out var cached)) return cached;
+        if (sprites.TryGetValue(key, out var cached))
+        {
+            Profiler.Count("HdLandHit");
+            return cached;
+        }
+        Profiler.Count("HdLandMiss");
 
         string filename = slope ? tile.SlopeAlbedo : tile.Albedo;
         var near = Read(filename, pixels, pixels);
@@ -264,6 +291,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal SpriteInfo GetStatic(SpriteInfo original, ushort graphic, Point position, int z = int.MinValue)
     {
+        using var lookup = Profiler.Measure("HdStaticGet");
+        Profiler.Count("HdStaticQueries");
         if (original.Texture == null || !TryTile("static", graphic, position, out var tile) ||
             tile.Width != original.UV.Width || tile.Height != original.UV.Height)
             return original;
@@ -272,7 +301,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         var key = (tile.Material, (int)graphic, false, -1, -1, 0, faceVariant + 1);
         bool tinted = tile.Material == _tintMaterial;
         var sprites = tinted ? _tintedSprites : _sprites;
-        if (sprites.TryGetValue(key, out var cached)) return cached;
+        if (sprites.TryGetValue(key, out var cached))
+        {
+            Profiler.Count("HdStaticHit");
+            return cached;
+        }
+        Profiler.Count("HdStaticMiss");
         int width = tile.Width * Scale, height = tile.Height * Scale;
         var pixels = Read(tile.Albedo, width, height);
         if (pixels == null) return original;
@@ -346,14 +380,20 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             {
                 int index = y * width + Math.Clamp(x, 0, width - 1);
                 var color = source[edgeSamples == null ? index : edgeSamples[index]];
-                padded[row * stride + x + 1] = Color.FromNonPremultiplied(color.R, color.G, color.B, color.A).PackedValue;
+                padded[row * stride + x + 1] = HdPixels.Premultiply(color);
             }
         }
 
         ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
-        atlas ??= new TextureAtlas(_batcher.GraphicsDevice, _atlasPageSize, _atlasPageSize, SurfaceFormat.Color,
-            _atlasPageSize == DefaultAtlasPageSize ? CreateAtlasPage : null);
-        var texture = atlas.AddSprite(padded, stride, paddedHeight, out var rect);
+        Texture2D texture;
+        Rectangle rect;
+        using (Profiler.Measure("HdAtlas"))
+        {
+            atlas ??= new TextureAtlas(_batcher.GraphicsDevice, _atlasPageSize, _atlasPageSize, SurfaceFormat.Color,
+                _atlasPageSize == DefaultAtlasPageSize ? CreateAtlasPage : null);
+            texture = atlas.AddSprite(padded, stride, paddedHeight, out rect);
+        }
+        Profiler.Count("HdUploads");
         if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
         if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
         return new SpriteInfo
@@ -535,12 +575,15 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         string path = Path.Combine(_directory, fileName);
         try
         {
+            Profiler.Count("HdDecodes");
+            // Same FNA decoder as Texture2D.FromStream. Keep RGBA on the CPU
+            // until the padded atlas upload instead of forcing a GPU readback.
+            using var decode = Profiler.Measure("HdPng");
             using var input = File.OpenRead(path);
-            using var texture = Texture2D.FromStream(_batcher.GraphicsDevice, input);
-            if (texture.Width != width || texture.Height != height)
-                throw new InvalidDataException($"Expected {width}x{height}");
-            pixels = new Color[width * height];
-            texture.GetData(pixels);
+            Texture2D.TextureDataFromStreamEXT(input, out int w, out int h, out byte[] rgba);
+            if (w != width || h != height || rgba.Length != checked(width * height * 4))
+                throw new InvalidDataException($"Expected {width}x{height} RGBA");
+            pixels = MemoryMarshal.Cast<byte, Color>(rgba).ToArray();
         }
         catch (Exception ex)
         {
@@ -657,6 +700,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         _tintedAtlas?.Dispose();
         _tintedAtlas = null;
         _tintedSprites.Clear();
+        foreach (var tile in _tiles.Values)
+            tile.LandPhases = null;
     }
 
     public void Dispose()
@@ -695,6 +740,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     private sealed class Tile
     {
+        internal SpriteInfo[] LandPhases;
         public string Kind { get; set; }
         public ushort Graphic { get; set; }
         public string Material { get; set; }

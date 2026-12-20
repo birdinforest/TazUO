@@ -3,271 +3,189 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text;
 using ClassicUO.Utility.Logging;
 
-namespace ClassicUO.Utility
+namespace ClassicUO.Utility;
+
+// Main-thread wall time. All series share one frame index, including frames with
+// no hits. Repeated calls are accumulated before committing a sample.
+public static class Profiler
 {
-    public static class Profiler
+    public const int ProfileTimeCount = 300;
+    private static readonly List<(ProfileData Data, long Start)> Stack = new();
+    private static readonly Dictionary<(ProfileData Parent, string Name, bool Count), ProfileData> Series = new();
+    private static readonly ProfileData Frames = new(["Frame"]);
+    private static long _start;
+    private static int _thread;
+    private static bool _enabled;
+    public static List<ProfileData> AllFrameData { get; } = new();
+    public static double LastFrameTimeMS => Frames.LastTime;
+    public static double TrackedTime => Frames.TimeInContext;
+    public static double AverageFrameTime => Frames.AverageTime;
+    public static long FrameCount { get; private set; }
+    public static bool Enabled
     {
-        public const int ProfileTimeCount = 60;
-        public const double SpikeThresholdMultiplier = 3.0;
-        public const double MinimumTimeForSpikeDetection = 2.0;
-        private static readonly List<ContextAndTick> m_Context;
-        private static readonly List<Tuple<string[], double>> m_ThisFrameData;
-        private static readonly List<ProfileData> m_AllFrameData;
-        private static readonly ProfileData m_TotalTimeData;
-        private static readonly Stopwatch _timer;
-        private static long m_BeginFrameTicks;
-
-        public static List<ProfileData> AllFrameData => m_AllFrameData;
-
-        static Profiler()
+        get => _enabled;
+        set
         {
-            m_Context = new List<ContextAndTick>();
-            m_ThisFrameData = new List<Tuple<string[], double>>();
-            m_AllFrameData = new List<ProfileData>();
-            m_TotalTimeData = new ProfileData(null, 0d);
-            _timer = Stopwatch.StartNew();
+            if (_enabled == value) return;
+            _enabled = value;
+            if (value) Reset();
+            else _start = 0;
+        }
+    }
+
+    private static bool Active => Enabled && _start != 0 && _thread == Environment.CurrentManagedThreadId;
+    private static ProfileData Current => Stack.Count == 0 ? null : Stack[^1].Data;
+
+    public static void Reset()
+    {
+        Stack.Clear();
+        Series.Clear();
+        AllFrameData.Clear();
+        FrameCount = _start = 0;
+        Frames.Clear();
+    }
+
+    public static void BeginFrame()
+    {
+        if (!Enabled) return;
+        _thread = Environment.CurrentManagedThreadId;
+        _start = Stopwatch.GetTimestamp();
+    }
+
+    public static void EndFrame()
+    {
+        if (!Active) return;
+        double elapsed = Stopwatch.GetElapsedTime(_start).TotalMilliseconds;
+        _start = 0;
+        Stack.Clear();
+        Frames.Pending = elapsed;
+        Frames.Commit();
+        foreach (var data in Series.Values) data.Commit();
+        FrameCount++;
+    }
+
+    private static ProfileData Find(string name, bool count = false, bool detail = false)
+    {
+        var key = (Current, name, count);
+        if (!Series.TryGetValue(key, out var data))
+        {
+            data = new ProfileData(Current == null ? [name] : [.. Current.Context, name], count);
+            Series.Add(key, data);
+            if (!detail) AllFrameData.Add(data);
+        }
+        return data;
+    }
+
+    public static void EnterContext(string name)
+    {
+        if (Active) Stack.Add((Find(name), Stopwatch.GetTimestamp()));
+    }
+
+    public static void ExitContext(string name, bool errorNotInContext = false)
+    {
+        if (!Active) return;
+        if (!InContext(name))
+        {
+            if (errorNotInContext) Log.Error($"Profiler context mismatch: {name}");
+            return;
+        }
+        var (data, start) = Stack[^1];
+        Stack.RemoveAt(Stack.Count - 1);
+        data.Pending += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    public static bool InContext(string name) => Active && Current?.Context[^1] == name;
+
+    public static ProfileData GetContext(string name) =>
+        AllFrameData.Find(d => d.Context[^1] == name) ?? ProfileData.Empty;
+
+    // Flat details within the enclosing context. Nested measurements overlap.
+    public static void Count(string name, int count = 1)
+    {
+        if (Active) Find(name, true, true).Pending += count;
+    }
+
+    public static Measurement Measure(string name) => Active ? new(Find(name, false, true)) : default;
+
+    public readonly struct Measurement : IDisposable
+    {
+        private readonly ProfileData _data;
+        private readonly long _start;
+        internal Measurement(ProfileData data)
+        {
+            _data = data;
+            _start = Stopwatch.GetTimestamp();
+        }
+        public void Dispose()
+        {
+            if (_data != null) _data.Pending += Stopwatch.GetElapsedTime(_start).TotalMilliseconds;
+        }
+    }
+
+    public static string Report()
+    {
+        var sb = new StringBuilder();
+        int n = (int)Math.Min(FrameCount, ProfileTimeCount);
+        if (n == 0) return "No complete frames";
+        double[] sorted = new double[n];
+        for (int i = 0; i < n; i++) sorted[i] = Frames.At(i);
+        Array.Sort(sorted);
+        double Percentile(double p) => sorted[(int)Math.Ceiling(n * p) - 1];
+        sb.AppendLine($"Draw-to-draw wall ms (incl. present, waits and updates), {n}/{FrameCount} frames, P50 {Percentile(.50):F2} P95 {Percentile(.95):F2} P99 {Percentile(.99):F2}");
+        sb.AppendLine("Inclusive CPU scopes overlap. # = counts/frame. Peak since reset. BatchFlush includes driver waits, not GPU timestamps.");
+        sb.AppendLine("Avg       Peak      Last    %Frame  Context");
+        void Row(ProfileData d)
+        {
+            string share = d.IsCount || AverageFrameTime == 0 ? "-" : $"{100 * d.AverageTime / AverageFrameTime:F1}%";
+            sb.AppendLine($"{d.AverageTime,8:F3} {d.PeakTime,9:F3} {d.LastTime,8:F3} {share,7}  {d}");
+        }
+        Row(Frames);
+        foreach (var d in Series.Values) Row(d);
+        // Same-frame evidence for the three longest intervals. Avoid logging
+        // on the render thread at the moment of a spike.
+        var slow = new List<int>(n);
+        for (int i = 0; i < n; i++) slow.Add(i);
+        slow.Sort((a, b) => Frames.At(b).CompareTo(Frames.At(a)));
+        foreach (int age in slow.GetRange(0, Math.Min(3, n)))
+        {
+            sb.AppendLine($"Frame {FrameCount - age}: {Frames.At(age):F3} ms");
+            foreach (var d in Series.Values)
+                if (d.At(age) >= .1) sb.AppendLine($"  {d.At(age):F3} {d}");
+        }
+        return sb.ToString();
+    }
+
+    public sealed class ProfileData(string[] context, bool count = false)
+    {
+        public static readonly ProfileData Empty = new([]);
+        private readonly double[] _values = new double[ProfileTimeCount];
+        public readonly string[] Context = context;
+        internal readonly bool IsCount = count;
+        internal double Pending;
+        public double PeakTime { get; private set; }
+        public double LastTime => At(0);
+        public double TimeInContext { get; private set; }
+        public double AverageTime => TimeInContext / Math.Max(1, Math.Min(FrameCount, ProfileTimeCount));
+        internal double At(int age) => _values[(FrameCount + ProfileTimeCount - 1 - age) % ProfileTimeCount];
+
+        internal void Commit()
+        {
+            long index = FrameCount % ProfileTimeCount;
+            TimeInContext = Math.Max(0, TimeInContext + Pending - _values[index]);
+            _values[index] = Pending;
+            PeakTime = Math.Max(PeakTime, Pending);
+            Pending = 0;
         }
 
-        public static double LastFrameTimeMS { get; private set; }
-
-        public static double TrackedTime => m_TotalTimeData.TimeInContext;
-
-        public static bool Enabled = false;
-
-        //[Conditional("DEBUG")]
-        public static void BeginFrame()
+        internal void Clear()
         {
-            if (!Enabled)
-            {
-                return;
-            }
-
-            if (m_ThisFrameData.Count > 0)
-            {
-                foreach (Tuple<string[], double> t in m_ThisFrameData)
-                {
-                    bool added = false;
-
-                    foreach (ProfileData t1 in m_AllFrameData)
-                    {
-                        if (t1.MatchesContext(t.Item1))
-                        {
-                            t1.AddNewHitLength(t.Item2);
-                            added = true;
-
-                            break;
-                        }
-                    }
-
-                    if (!added)
-                    {
-                        m_AllFrameData.Add(new ProfileData(t.Item1, t.Item2));
-                    }
-                }
-
-                m_ThisFrameData.Clear();
-            }
-
-            m_BeginFrameTicks = _timer.ElapsedTicks;
+            Array.Clear(_values);
+            Pending = TimeInContext = PeakTime = 0;
         }
 
-        //[Conditional("DEBUG")]
-        public static void EndFrame()
-        {
-            if (!Enabled)
-            {
-                return;
-            }
-
-            LastFrameTimeMS = (_timer.ElapsedTicks - m_BeginFrameTicks) * 1000d / Stopwatch.Frequency;
-            m_TotalTimeData.AddNewHitLength(LastFrameTimeMS);
-        }
-
-        //[Conditional("DEBUG")]
-        public static void EnterContext(string context_name)
-        {
-            if (!Enabled)
-            {
-                return;
-            }
-
-            m_Context.Add(new ContextAndTick(context_name, _timer.ElapsedTicks));
-        }
-
-        //[Conditional("DEBUG")]
-        public static void ExitContext(string context_name, bool errorNotInContext = false)
-        {
-            if (!Enabled)
-            {
-                return;
-            }
-
-            if (m_Context.Count == 0 || m_Context[m_Context.Count - 1].Name != context_name)
-            {
-                if(errorNotInContext)
-                    Log.Error("Profiler.ExitProfiledContext: context_name does not match current context.");
-                return;
-            }
-
-            string[] context = new string[m_Context.Count];
-
-            for (int i = 0; i < m_Context.Count; i++)
-            {
-                context[i] = m_Context[i].Name;
-            }
-
-            double ms = (_timer.ElapsedTicks - m_Context[m_Context.Count - 1].Tick) * 1000d / Stopwatch.Frequency;
-
-            m_ThisFrameData.Add(new Tuple<string[], double>(context, ms));
-            m_Context.RemoveAt(m_Context.Count - 1);
-        }
-
-        public static bool InContext(string context_name)
-        {
-            if (!Enabled)
-            {
-                return false;
-            }
-
-            if (m_Context.Count == 0)
-            {
-                return false;
-            }
-
-            return m_Context[m_Context.Count - 1].Name == context_name;
-        }
-
-        public static ProfileData GetContext(string context_name)
-        {
-            if (!Enabled)
-            {
-                return ProfileData.Empty;
-            }
-
-            for (int i = 0; i < m_AllFrameData.Count; i++)
-            {
-                if (m_AllFrameData[i].Context[m_AllFrameData[i].Context.Length - 1] == context_name)
-                {
-                    return m_AllFrameData[i];
-                }
-            }
-
-            return ProfileData.Empty;
-        }
-
-        public static void Reset()
-        {
-            m_AllFrameData.Clear();
-            m_ThisFrameData.Clear();
-            m_Context.Clear();
-        }
-
-        public class ProfileData
-        {
-            public static ProfileData Empty = new ProfileData(null, 0d);
-            private uint m_LastIndex;
-            private readonly double[] m_LastTimes = new double[ProfileTimeCount];
-            private double m_PeakTime;
-
-            public ProfileData(string[] context, double time)
-            {
-                Context = context;
-                m_LastIndex = 0;
-                AddNewHitLength(time);
-            }
-
-            public double LastTime => m_LastTimes[m_LastIndex % ProfileTimeCount];
-            public double PeakTime => m_PeakTime;
-
-            public double TimeInContext
-            {
-                get
-                {
-                    double time = 0;
-
-                    for (int i = 0; i < ProfileTimeCount; i++)
-                    {
-                        time += m_LastTimes[i];
-                    }
-
-                    return time;
-                }
-            }
-
-            public double AverageTime => TimeInContext / ProfileTimeCount;
-            public string[] Context;
-
-            public bool MatchesContext(string[] context)
-            {
-                if (Context.Length != context.Length)
-                {
-                    return false;
-                }
-
-                for (int i = 0; i < Context.Length; i++)
-                {
-                    if (Context[i] != context[i])
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
-            }
-
-            public void AddNewHitLength(double time)
-            {
-                if (m_LastIndex >= ProfileTimeCount && time >= MinimumTimeForSpikeDetection)
-                {
-                    double currentAverage = AverageTime;
-                    if (time > currentAverage * SpikeThresholdMultiplier)
-                    {
-                        string contextName = Context != null ? string.Join(":", Context) : "Unknown";
-                        if(time < 20)
-                            Log.Warn($"Performance spike detected in '{contextName}': {time:F2}ms (avg: {currentAverage:F2}ms, threshold: {currentAverage * SpikeThresholdMultiplier:F2}ms)");
-                        else
-                            Log.Error($"Major spike detected in '{contextName}': {time:F2}ms (avg: {currentAverage:F2}ms, threshold: {currentAverage * SpikeThresholdMultiplier:F2}ms)");
-                    }
-                }
-
-                m_LastTimes[m_LastIndex % ProfileTimeCount] = time;
-                m_LastIndex++;
-                if (time > m_PeakTime)
-                    m_PeakTime = time;
-            }
-
-            public override string ToString()
-            {
-                string name = string.Empty;
-
-                for (int i = 0; i < Context.Length; i++)
-                {
-                    if (name != string.Empty)
-                    {
-                        name += ":";
-                    }
-
-                    name += Context[i];
-                }
-
-                return $"{name} - {TimeInContext:0.0}ms";
-            }
-        }
-
-        private readonly struct ContextAndTick
-        {
-            public readonly string Name;
-            public readonly long Tick;
-
-            public ContextAndTick(string name, long tick)
-            {
-                Name = name;
-                Tick = tick;
-            }
-
-            public override string ToString() => string.Format("{0} [{1}]", Name, Tick);
-        }
+        public override string ToString() => (IsCount ? "# " : "") + string.Join(" > ", Context);
     }
 }

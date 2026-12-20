@@ -1361,6 +1361,15 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("EnsureRenderTargets");
             EnsureRenderTargets(gd);
             Profiler.ExitContext("EnsureRenderTargets");
+            if (Profiler.Enabled)
+            {
+                Profiler.Count("ZoomPercent", (int)Math.Round(Camera.Zoom * 100));
+                Profiler.Count("RasterPercent", (int)Math.Round(_worldRasterScale * 100));
+                Profiler.Count("TargetWidth", _worldRenderTarget.Width);
+                Profiler.Count("TargetHeight", _worldRenderTarget.Height);
+                Profiler.Count("HD", SkaraSample.Hd.Enabled ? 1 : 0);
+                Profiler.Count("HDAnim", hasHdSprites ? 1 : 0);
+            }
 
             Profiler.EnterContext("DrawWorld");
             bool canDrawLights = DrawWorldRenderTarget(batcher, gd, cameraViewport);
@@ -1526,7 +1535,9 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("WorldSelection");
             var lastSelection = SkaraCameraRotated ? SelectedObject.Object : null;
             FillGameObjectList();
-            BeginSurfaceLighting(batcher);
+            using (Profiler.Measure("SurfaceLighting"))
+                BeginSurfaceLighting(batcher);
+            Profiler.Count("SurfaceEnabled", _surfaceLighting ? 1 : 0);
             if (UseWorldMaterials)
                 _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather,
                     LightingPreview.Weather == PreviewWeather.Server ? null : LightingPreview.Weather == PreviewWeather.Rain,
@@ -1624,16 +1635,30 @@ namespace ClassicUO.Game.Scenes
             _collectSunShadows = projectedShadows;
             if (projectedShadows)
             {
+                Profiler.EnterContext("ShadowGround");
+                batcher.SetStencil(_markShadowGround);
                 RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, _markShadowGround, landOnly: true);
+                Profiler.ExitContext("ShadowGround");
             }
 
             var opaqueStencil = projectedShadows ? _maskShadowObjects : DepthStencilState.Default;
+            // SetStencil flushes the previous list. Keep each submission at
+            // its original boundary, outside the incoming list's CPU time.
+            Profiler.EnterContext("GroundSubmit");
+            batcher.SetStencil(opaqueStencil);
+            Profiler.ExitContext("GroundSubmit");
             Profiler.EnterContext("Statics");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, opaqueStencil, landOnly: projectedShadows ? false : null);
             Profiler.ExitContext("Statics");
+            Profiler.EnterContext("StaticsSubmit");
+            batcher.SetStencil(opaqueStencil);
+            Profiler.ExitContext("StaticsSubmit");
             Profiler.EnterContext("Animation");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListAnimations, opaqueStencil);
             Profiler.ExitContext("Animation");
+            Profiler.EnterContext("AnimationSubmit");
+            batcher.SetStencil(opaqueStencil);
+            Profiler.ExitContext("AnimationSubmit");
             Profiler.EnterContext("Effects");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListEffects, opaqueStencil);
             Profiler.ExitContext("Effects");
@@ -1641,7 +1666,12 @@ namespace ClassicUO.Game.Scenes
             if (_renderListTransparentObjects.Count > 0)
             {
                 var stencil = projectedShadows ? _maskTransparentShadowObjects : DepthStencilState.DepthRead;
+                Profiler.EnterContext("EffectsSubmit");
+                batcher.SetStencil(stencil);
+                Profiler.ExitContext("EffectsSubmit");
+                Profiler.EnterContext("Transparent");
                 RenderedObjectsCount += DrawRenderList(batcher, _renderListTransparentObjects, stencil);
+                Profiler.ExitContext("Transparent");
             }
 
             _collectSunShadows = false;
@@ -1651,7 +1681,9 @@ namespace ClassicUO.Game.Scenes
                 DrawSunShadows(batcher);
             }
 
+            Profiler.EnterContext("WorldTailSubmit");
             batcher.SetStencil(null);
+            Profiler.ExitContext("WorldTailSubmit");
 
             if (SkaraGroundOnly)
                 return;
@@ -1678,7 +1710,7 @@ namespace ClassicUO.Game.Scenes
             bool? landOnly = null)
         {
             int done = 0;
-            batcher.SetStencil(stencil);
+            Profiler.Count("Listed", renderList.Count);
             var currentStencil = stencil;
             bool markOrbit = MarkSkaraShadowReceivers;
 
@@ -1714,6 +1746,7 @@ namespace ClassicUO.Game.Scenes
                 }
             }
 
+            Profiler.Count("Drawn", done);
             return done;
         }
 

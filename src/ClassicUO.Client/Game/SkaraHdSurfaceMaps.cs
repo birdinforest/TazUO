@@ -1,4 +1,5 @@
 using System;
+using Profiler = ClassicUO.Utility.Profiler;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -44,7 +45,9 @@ internal sealed partial class SkaraHdMaterials
             int index = Math.Clamp(y - 1, 0, height - 1) * width + Math.Clamp(x - 1, 0, width - 1);
             padded[y * stride + x] = maps[edgeSamples == null ? index : edgeSamples[index]].PackedValue;
         }
-        page.SetData(0, new Rectangle(rect.X, rect.Y, stride, height + 2), padded, 0, padded.Length);
+        Profiler.Count("HdMapUploads");
+        using (Profiler.Measure("HdMapUpload"))
+            page.SetData(0, new Rectangle(rect.X, rect.Y, stride, height + 2), padded, 0, padded.Length);
     }
 
     private void ReleaseAtlasPage(Texture2D texture)
@@ -117,6 +120,7 @@ internal sealed partial class SkaraHdMaterials
 
     private Color[] ReadStaticSurface(Tile tile, int variant, int width, int height)
     {
+        using var surface = Profiler.Measure("HdBuildMaps");
         var normal = Read(tile.Normal, width, height);
         var roughness = Read(tile.Roughness, width, height);
         var ao = Read(tile.Occlusion, width, height);

@@ -107,7 +107,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                     sb.Append(string.Format(DEBUG_STRING_3, ReadObject(SelectedObject.Object)));
 
-                    if (Profiler.Enabled)
+                    if (Profiler.Enabled && Profiler.TrackedTime > 0)
                     {
                         double timeTotal = Profiler.TrackedTime;
 

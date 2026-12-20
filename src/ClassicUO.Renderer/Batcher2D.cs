@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
 using ClassicUO.Renderer.Effects;
+using Profiler = ClassicUO.Utility.Profiler;
 using FontStashSharp.Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -1819,14 +1820,23 @@ namespace ClassicUO.Renderer
                 return;
             }
 
-            ApplyStates();
+            // CPU time at the point of submission, including any driver stalls.
+            // A flush can submit sprites queued by an earlier profiler context.
+            using var flush = Profiler.Measure("BatchFlush");
+            int previousSwitches = TextureSwitches;
+            Profiler.Count("Flushes");
+            Profiler.Count("Sprites", _numSprites);
+            using (Profiler.Measure("BatchStates"))
+                ApplyStates();
 
             int arrayOffset = 0;
         nextbatch:
             ++FlushesDone;
 
             int batchSize = Math.Min(_numSprites, MAX_SPRITES);
-            int baseOff = UpdateVertexBuffer(arrayOffset, batchSize);
+            int baseOff;
+            using (Profiler.Measure("VertexUpload"))
+                baseOff = UpdateVertexBuffer(arrayOffset, batchSize);
             int offset = 0;
 
             Texture2D curTexture = _textureInfo[arrayOffset];
@@ -1861,6 +1871,8 @@ namespace ClassicUO.Renderer
                 goto nextbatch;
             }
 
+            // Matches TextureSwitches semantics: changes within a vertex chunk only.
+            Profiler.Count("TextureSwitches", TextureSwitches - previousSwitches);
             _numSprites = 0;
         }
 
@@ -1878,6 +1890,7 @@ namespace ClassicUO.Renderer
                 _basicUOEffect.Pass.Apply();
             }
 
+            Profiler.Count("TextureBinds");
             GraphicsDevice.Textures[0] = texture;
             GraphicsDevice.SamplerStates[0] = texture is Texture2D sprite && _linearTextures.Contains(sprite)
                 ? SamplerState.LinearClamp : _sampler;
@@ -1885,6 +1898,8 @@ namespace ClassicUO.Renderer
             {
                 GraphicsDevice.Textures[SurfaceTextureSlot] = texture is Texture2D color &&
                     _surfaceMaps.TryGetValue(color, out var maps) ? maps : null;
+                if (Profiler.Enabled && GraphicsDevice.Textures[SurfaceTextureSlot] != null)
+                    Profiler.Count("SurfaceBinds");
                 GraphicsDevice.SamplerStates[SurfaceTextureSlot] = GraphicsDevice.SamplerStates[0];
             }
 
@@ -1893,6 +1908,7 @@ namespace ClassicUO.Renderer
                 foreach (EffectPass pass in _customEffect.CurrentTechnique.Passes)
                 {
                     pass.Apply();
+                    Profiler.Count("DrawCalls");
                     GraphicsDevice.DrawIndexedPrimitives
                     (
                         PrimitiveType.TriangleList,
@@ -1906,6 +1922,7 @@ namespace ClassicUO.Renderer
             }
             else
             {
+                Profiler.Count("DrawCalls");
                 GraphicsDevice.DrawIndexedPrimitives
                 (
                     PrimitiveType.TriangleList,

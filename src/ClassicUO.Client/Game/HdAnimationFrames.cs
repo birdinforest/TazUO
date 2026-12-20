@@ -1,8 +1,10 @@
 using System;
+using Profiler = ClassicUO.Utility.Profiler;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using ClassicUO.Renderer;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
@@ -129,14 +131,23 @@ internal static class HdAnimationFrames
     {
         sprite = default;
         if (!Enabled) return false;
+        using var lookup = Profiler.Measure("AnimGet");
         Initialize();
         ulong key = Key(id, action, direction, frame);
         if (!_index.TryGetValue(key, out FrameMeta meta) || _invalidFrames.Contains(key))
+        {
+            Profiler.Count("AnimAbsent");
             return false;
+        }
 
-        if (!_images.TryGetValue(meta.Path, out AtlasRegion region) &&
-            (_failedImages.Contains(meta.Path) || !TryUploadImage(batcher, key, meta, out region)))
-            return false;
+        if (_images.TryGetValue(meta.Path, out AtlasRegion region))
+            Profiler.Count("AnimHit");
+        else
+        {
+            Profiler.Count("AnimMiss");
+            if (_failedImages.Contains(meta.Path) || !TryUploadImage(batcher, key, meta, out region))
+                return false;
+        }
         if (region.UV.Width != meta.Width || region.UV.Height != meta.Height)
             return RejectFrameDimensions(key, meta);
 
@@ -154,9 +165,15 @@ internal static class HdAnimationFrames
         region = default;
         try
         {
-            using var input = File.OpenRead(meta.Path);
-            ++PngDecodeCount;
-            Texture2D.TextureDataFromStreamEXT(input, out int width, out int height, out byte[] pixels);
+            int width, height;
+            byte[] pixels;
+            using (Profiler.Measure("AnimPng"))
+            using (var input = File.OpenRead(meta.Path))
+            {
+                ++PngDecodeCount;
+                Profiler.Count("AnimDecodes");
+                Texture2D.TextureDataFromStreamEXT(input, out width, out height, out pixels);
+            }
             if (width <= 0 || height <= 0 || width > AtlasSize - 2 || height > AtlasSize - 2 ||
                 pixels.Length != width * height * 4)
                 throw new InvalidDataException("Invalid HD animation PNG dimensions");
@@ -166,21 +183,17 @@ internal static class HdAnimationFrames
             // The PNG contains straight RGBA. AlphaBlend and the hue shader
             // both expect premultiplied color when filtering the silhouette.
             int stride = width + 2;
-            var packed = new uint[stride * (height + 2)];
-            // Duplicate the trimmed image's edge into its atlas gutter so
-            // linear samples at the rectangle boundary cannot dim it.
-            for (int y = -1; y <= height; y++)
+            uint[] packed;
+            using (Profiler.Measure("AnimPack"))
+                packed = HdPixels.PackFrame(MemoryMarshal.Cast<byte, Color>(pixels), width, height);
+            Texture2D texture;
+            Rectangle padded;
+            using (Profiler.Measure("AnimAtlas"))
             {
-                int row = Math.Clamp(y, 0, height - 1) * width;
-                for (int x = -1; x <= width; x++)
-                {
-                    int source = (row + Math.Clamp(x, 0, width - 1)) * 4;
-                    packed[(y + 1) * stride + x + 1] = Color.FromNonPremultiplied(
-                        pixels[source], pixels[source + 1], pixels[source + 2], pixels[source + 3]).PackedValue;
-                }
+                _atlas ??= new TextureAtlas(batcher.GraphicsDevice, AtlasSize, AtlasSize, SurfaceFormat.Color);
+                texture = _atlas.AddSprite(packed, stride, height + 2, out padded);
             }
-            _atlas ??= new TextureAtlas(batcher.GraphicsDevice, AtlasSize, AtlasSize, SurfaceFormat.Color);
-            Texture2D texture = _atlas.AddSprite(packed, stride, height + 2, out Rectangle padded);
+            Profiler.Count("AnimUploads");
             ++AtlasUploadCount;
             AtlasUploadedPixels += packed.Length;
             if (_filteredTextures.Add(texture))

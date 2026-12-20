@@ -705,15 +705,13 @@ namespace ClassicUO
 
         protected override void Draw(GameTime gameTime)
         {
-            Profiler.EnterContext("Draw");
-
             Profiler.EndFrame();
+            Profiler.BeginFrame();
+            Profiler.EnterContext("Draw");
 
             Profiler.EnterContext("PreDraw");
             UIManager.PreDraw();
             Profiler.ExitContext("PreDraw");
-
-            Profiler.BeginFrame();
 
             Profiler.EnterContext("RenderSetup");
             _totalFrames++;
@@ -755,15 +753,19 @@ namespace ClassicUO
             if (drawScene)
                 Scene.Draw(_uoSpriteBatch);
 
+            Profiler.EnterContext("UIManagerDraw");
             UIManager.Draw(_uoSpriteBatch);
+            Profiler.ExitContext("UIManagerDraw");
 
             SelectedObject.HealthbarObject = null;
             SelectedObject.SelectedContainer = null;
 
+            Profiler.EnterContext("CursorDraw");
             _uoSpriteBatch.Begin();
             UO.GameCursor?.Draw(_uoSpriteBatch);
             _uoSpriteBatch.End();
 
+            Profiler.ExitContext("CursorDraw");
             Profiler.ExitContext("SceneRender");
 
             Rectangle destRect;
@@ -816,6 +818,13 @@ namespace ClassicUO
             base.Draw(gameTime);
 
             Profiler.ExitContext("Draw");
+        }
+
+        protected override void EndDraw()
+        {
+            Profiler.EnterContext("Present");
+            base.EndDraw();
+            Profiler.ExitContext("Present");
         }
 
         protected override bool BeginDraw() => !_suppressedDraw && base.BeginDraw();

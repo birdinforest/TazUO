@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ClassicUO.Game.Managers;
@@ -130,8 +129,6 @@ namespace ClassicUO.Game.UI.MyraWindows
         private void OnToggle()
         {
             Profiler.Enabled = !Profiler.Enabled;
-            if (Profiler.Enabled)
-                Profiler.Reset();
             _toggleButton.Content = new MyraLabel(GetToggleLabel(), MyraLabel.TextStyle.P);
         }
 
@@ -140,34 +137,7 @@ namespace ClassicUO.Game.UI.MyraWindows
 
         private static void CopyToClipboard()
         {
-            var data = Profiler.AllFrameData
-                .OrderByDescending(pd => pd.AverageTime)
-                .ToList();
-
-            if (data.Count == 0)
-            {
-                Clipboard.SetClipboardText("No profiler data available.");
-                GameActions.Print("Copied to clipboard!", Constants.HUE_SUCCESS);
-                return;
-            }
-
-            double totalAvg = data.Sum(pd => pd.AverageTime);
-            var sb = new StringBuilder();
-            sb.AppendLine("TazUO Profiler Output");
-            sb.AppendLine(GetStatsLabel());
-            sb.AppendLine($"{"Context",-40}  {"Avg(ms)",7}  {"Peak(ms)",8}  {"Last(ms)",8}  {"% Total",7}");
-            sb.AppendLine(new string('-', 76));
-
-            foreach (Profiler.ProfileData pd in data)
-            {
-                string name = string.Join(" > ", pd.Context);
-                if (name.Length > 40)
-                    name = name.Substring(name.Length - 40);
-                double pct = totalAvg > 0 ? 100.0 * pd.AverageTime / totalAvg : 0.0;
-                sb.AppendLine($"{name,-40}  {pd.AverageTime,7:F2}  {pd.PeakTime,8:F2}  {pd.LastTime,8:F2}  {pct,6:F1}%");
-            }
-
-            Clipboard.SetClipboardText(sb.ToString());
+            Clipboard.SetClipboardText($"TazUO Profiler Output\n{GetStatsLabel()}\n{Profiler.Report()}");
             GameActions.Print("Copied to clipboard!", Constants.HUE_SUCCESS);
         }
 
@@ -227,7 +197,7 @@ namespace ClassicUO.Game.UI.MyraWindows
                 return;
             }
 
-            double totalAvg = data.Sum(pd => pd.AverageTime);
+            double totalAvg = Profiler.AverageFrameTime;
 
             var grid = new MyraGrid();
             grid.SetupWithHeaders(
@@ -235,7 +205,7 @@ namespace ClassicUO.Game.UI.MyraWindows
                 GridColumnInfo.Numeric("Avg(ms)"),
                 GridColumnInfo.Numeric("Peak(ms)"),
                 GridColumnInfo.Numeric("Last(ms)"),
-                GridColumnInfo.Numeric("% Total")
+                GridColumnInfo.Numeric("% Frame")
             );
 
             int row = 1;
