@@ -1,0 +1,18 @@
+{
+  "wicker": {
+    "file": "fruit basket/0993.png",
+    "graphic": "0993",
+    "source": "src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/0993-albedo.png",
+    "sha256": "63898167aeb7356b2e4478352b55ac45df9e8f397e28fef8905e5ef12705cf0e",
+    "approvedBy": "Derek",
+    "approvedOn": "2026-12-20"
+  },
+  "burlap": {
+    "file": "open sack of flour/103A.png",
+    "graphic": "103A",
+    "source": "src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/103A-albedo.png",
+    "sha256": "d789fe7641d5656f8138457be5fa58a2910be2e7fa09e09eeb56364d17f4bd8d",
+    "approvedBy": "Derek",
+    "approvedOn": "2026-12-20"
+  }
+}

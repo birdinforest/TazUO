@@ -1,0 +1,573 @@
+diff --git a/arm/uo_review.py b/arm/uo_review.py
+new file mode 100644
+index 0000000..7c15131
+--- /dev/null
++++ b/arm/uo_review.py
+@@ -0,0 +1,267 @@
++"""PC15 review of immutable UO candidates. Only the source Mac installs a decision."""
++
++import base64
++import hashlib
++import html
++import json
++import os
++import re
++from datetime import datetime, timezone
++from pathlib import Path
++from tempfile import NamedTemporaryFile
++
++from arm import store
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++def atomic(path, value):
++    with NamedTemporaryFile(dir=path.parent, delete=False) as out:
++        out.write(json.dumps(value, ensure_ascii=False).encode())
++    os.replace(out.name, path)
++
++
++LABELS = {"pending": "待审核", "approved": "已通过", "refused": "已拒绝"}
++
++
++def snapshot(project, bundle):
++    root = Path(project["root"])
++    states = read(root / ".decisions.json")
++    drafts = read(root / ".notes.json") if (root / ".notes.json").exists() else {}
++    applied = read(root / ".applied.json")
++    rows = {}
++    for code, info in bundle["items"].items():
++        decision = states.get(code, {})
++        receipt = applied.get(code, {})
++        revision = info["revision"]
++        if decision and decision["revision"] != revision:
++            raise ValueError("审核版本不一致")
++        status = decision.get("status", "pending")
++        message = ""
++        if status == "approved":
++            message = "等待制作 Mac 登记"
++            if receipt.get("revision") == revision:
++                message = receipt.get("message") or message
++        elif status == "refused":
++            message = "未导入游戏"
++        note = decision or drafts.get(code, {})
++        rows[code] = dict(reviewNote=note.get("reviewNote", "") if note.get("revision") == revision else "",
++                          status=status, registration=message, reviewedAt=decision.get("at"),
++                          revision=revision, label=LABELS[status])
++    counts = [dict(label=label, count=sum(r["status"] == key for r in rows.values()))
++              for key, label in LABELS.items()]
++    return dict(items=rows, summary=counts, workflow=bundle.get("workflow", "uo static item work flow"))
++
++
++def view(project, data):
++    bundle = read(Path(project["root"]) / ".uo.json")
++    state = snapshot(project, bundle)
++    data["workflow"] = state["workflow"]
++    data["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
++    data["banner"] = "通过后由制作 Mac 校验五通道并登记到本地游戏。拒绝仅归档审核决定。每 15 秒同步审核和登记结果。"
++    for item in data["items"]:
++        key = item["id"]
++        item["generation"] = bundle.get("generation", {}).get(key)
++        item["reports"] = bundle["items"][key]["reports"]
++        item.update(state["items"][key])
++        # A pending revision can change while the folder catalog is cached.
++        if re.fullmatch("[A-F0-9]{4}", key):
++            meta = read(Path(project["root"]) / "statics" / key / "meta.json")
++            item["note"] = meta.get("note", "")
++            item["images"] = [
++                dict(image, href=image["href"].partition("?")[0] + "?v=" + item["revision"])
++                for image in item.get("images", [])
++            ]
++    data["summary"] = state["summary"]
++
++
++def decide(project, code, action, revision, note=None, previous=None):
++    root = Path(project["root"]).resolve()
++    if action not in ("pass", "refuse", "note") or not re.fullmatch("[A-F0-9]{4}", code):
++        raise ValueError("无效审核请求")
++    item = read(root / ".uo.json")["items"][code]
++    decisions = read(root / ".decisions.json")
++    draft_path = root / ".notes.json"
++    drafts = read(draft_path) if draft_path.exists() else {}
++    current = decisions.get(code) or drafts.get(code, {})
++    if revision != item["revision"] or current.get("revision", revision) != revision:
++        raise ValueError("候选版本已变化，请刷新")
++    old = current.get("reviewNote", "")
++    if previous is not None and previous != old:
++        raise ValueError("笔记已在其他页面修改，请复制当前内容后刷新")
++    if note is None:
++        note = old
++    if not isinstance(note, str) or len(note) > 500 or any(ord(c) < 32 and c not in "\r\n\t" for c in note):
++        raise ValueError("审核人笔记限 500 字")
++    note = note.strip()
++    if action == "note":
++        target = decisions if code in decisions else drafts
++        target[code] = dict(current, revision=revision, reviewNote=note,
++                            noteAt=datetime.now(timezone.utc).isoformat())
++        atomic(root / ".decisions.json" if code in decisions else draft_path, target)
++        return "审核人笔记已保存"
++    if code in decisions:
++        raise ValueError("已审核或候选已变化，请刷新")
++    for name, digest in item["hashes"].items():
++        path = root / "statics" / code / name
++        if (
++            path.resolve().parent != (root / "statics" / code)
++            or hashlib.sha256(path.read_bytes()).hexdigest() != digest
++        ):
++            raise ValueError("候选文件已改变，请重新送审")
++    decisions[code] = dict(
++        status="approved" if action == "pass" else "refused",
++        reviewNote=note,
++        revision=revision,
++        at=datetime.now(timezone.utc).isoformat(),
++    )
++    atomic(root / ".decisions.json", decisions)
++    return "已通过，等待制作 Mac 登记" if action == "pass" else "已拒绝，保留审核档案"
++
++
++# Inject results on read so archived files and the production evidence remain immutable.
++SYNC = """(() => {
++const panel = document.getElementById('uo-review');
++const stale = panel.querySelector('small');
++async function refresh() {
++ if (document.hidden) return;
++ try {
++  const response = await fetch(panel.dataset.url, {cache:'no-store'});
++  if (!response.ok) throw Error();
++  const state = await response.json();
++  panel.querySelector('strong').textContent = state.summary.map(c=>c.label+' '+c.count).join(' · ');
++  for (const node of panel.querySelectorAll('[data-code]')) {
++   const r = state.items[node.dataset.code];
++   if (!r || r.revision !== node.dataset.version) throw Error();
++   node.textContent = [r.label, r.registration, r.reviewNote && "审核人笔记："+r.reviewNote, r.reviewedAt && new Date(r.reviewedAt).toISOString().slice(0,19).replace('T',' ')+' UTC'].filter(Boolean).join(' · ');
++  }
++  stale.textContent = '';
++ } catch { stale.textContent = '同步失败，当前显示上次结果'; }
++}
++setInterval(refresh,15000);
++document.addEventListener('visibilitychange',refresh);
++})();"""
++SYNC_HASH = base64.b64encode(hashlib.sha256(SYNC.encode()).digest()).decode()
++
++
++def annotate(project, relative, data, bundle):
++    index = relative == "index.html"
++    codes = [code for code, info in bundle["items"].items()
++             if index or any(r["path"] == relative for r in info["reports"])]
++    if not codes:
++        return data
++    state = snapshot(project, bundle)
++    url = "/api/projects/" + project["id"] + "/reports/status.json"
++    counts = " · ".join(f"{c['label']} {c['count']}" for c in state["summary"])
++    rows = []
++    for code in codes:
++        r = state["items"][code]
++        date = r["reviewedAt"]
++        line = " · ".join(filter(None, (r["label"], r["registration"],
++                           r["reviewNote"] and "审核人笔记：" + r["reviewNote"],
++                           date and date[:19].replace("T", " ") + " UTC")))
++        links = ""
++        if index:
++            links = " ".join(f'<a href="{html.escape(a["path"])}">{html.escape(a["label"])}</a>'
++                             for a in bundle["items"][code]["reports"])
++        rev = html.escape(r["revision"])
++        rows.append(f'<li><b>{html.escape(code)}</b> · {rev[:8]} · '
++                    f'<span data-code="{html.escape(code)}" data-version="{rev}">{html.escape(line)}</span> {links}</li>')
++    block = (f'<section id="uo-review" data-url="{html.escape(url)}" style="overflow-wrap:anywhere">'
++             f'<h2>本项目人工审核结果</h2>{html.escape(state["workflow"])}<br>'
++             f'<strong>{counts}</strong> <small role="status"></small><ul>{"".join(rows)}</ul>'
++             f'</section><script>{SYNC}</script>').encode()
++    match = re.search(br"</h1>|<body[^>]*>", data, re.I)
++    pos = match.end() if match else len(data)
++    return data[:pos] + block + data[pos:]
++
++
++def report(handler, project, parts):
++    root = (Path(project["root"]) / ".reports").resolve()
++    if parts == ["status.json"]:
++        handler.send_json(snapshot(project, read(root.parent / ".uo.json")))
++        return
++    path = root.joinpath(*parts).resolve()
++    if not path.is_relative_to(root) or path.suffix not in {
++        ".html",
++        ".png",
++        ".jpg",
++        ".json",
++        ".webp",
++        ".gif",
++    }:
++        raise ValueError("非法报告路径")
++    if path.suffix == ".html":
++        data = path.read_bytes()
++        relative = path.relative_to(root).as_posix()
++        if relative == "index.html" or relative.startswith(("run/", "blind-")):
++            data = annotate(project, relative, data, read(root.parent / ".uo.json"))
++        sync_policy = ("connect-src 'self'; " if SYNC.encode() in data else "")
++        handler.send_response(200)
++        handler.send_header("Content-Type", "text/html; charset=utf-8")
++        handler.send_header("Content-Length", str(len(data)))
++        handler.send_header("Cache-Control", "no-store")
++        # Keep same-origin image and JSON reads. Only the audited filter controls
++        # from the three report templates and the index may execute.
++        handler.send_header(
++            "Content-Security-Policy",
++            "sandbox allow-scripts allow-same-origin; default-src 'none'; "
++            "img-src 'self' data:; style-src 'unsafe-inline'; form-action 'none'; "
++            f"{sync_policy}base-uri 'none'; script-src 'sha256-{SYNC_HASH}' "
++            "'sha256-00I3N+/9A+SOc/jOBqEUvFB8OV++ohggc8R94lOGcLI=' "
++            "'sha256-g+GgAlxMtrBGpxW3+JHjEJEEyxjjBLjx3cyCjm6h3Qo=' "
++            "'sha256-ZXGgf2PxJsCeLtUcm1XidJ6dO9ECC5xQ+gwB5fv3qyg=' "
++            "'sha256-2kvGs5WizoWIFPCD6gHHjdWe+AdBaoGqUuAbnyiA7r0=' 'unsafe-hashes' 'sha256-XQEgNR2oEiETv+Za4faValXVnIDmABvO7pnbJXMj5bA='",
++        )
++        handler.end_headers()
++        handler.wfile.write(data)
++    else:
++        handler.send_file_stream(path)
++
++
++def exchange(request):
++    """SSH only. Never accept a client-supplied directory or arbitrary file name."""
++    result = {}
++    for pid, receipts in request.items():
++        project = store.get_project(pid)
++        if not project.get("uoReview"):
++            raise ValueError(pid)
++        root = Path(project["root"]).resolve()
++        decisions = read(root / ".decisions.json")
++        if receipts:
++            current = read(root / ".applied.json")
++            for code, receipt in receipts.items():
++                if decisions[code]["revision"] != receipt["revision"]:
++                    raise ValueError("Revision changed")
++                current[code] = receipt
++            atomic(root / ".applied.json", current)
++        result[pid] = decisions
++    return result
++
++
++def repair_notes(ids, workflow):
++    """Return the latest explicit decision per graphic, never pending drafts."""
++    latest = {}
++    for project in store.load_document()["projects"]:
++        if not project.get("uoReview"):
++            continue
++        root = Path(project["root"])
++        decisions = read(root / ".decisions.json")
++        wanted = set(ids).intersection(decisions)
++        if not wanted:
++            continue
++        bundle = read(root / ".uo.json")
++        if bundle.get("workflow", "uo static item work flow") != workflow:
++            continue
++        for code in wanted:
++            row = decisions[code]
++            item = bundle["items"][code]
++            if row["revision"] != item["revision"]:
++                raise ValueError("审核版本不一致 " + code)
++            if code not in latest or latest[code]["at"] < row["at"]:
++                latest[code] = dict(project=project["id"], revision=row["revision"],
++                                    original=item["hashes"]["original.png"], at=row["at"],
++                                    note=row.get("reviewNote", "") if row["status"] == "refused" else "")
++    return {code: latest[code] for code in ids if code in latest and latest[code]["note"]}
+diff --git a/docs/pc15.md b/docs/pc15.md
+index 091f11a..ca60579 100644
+--- a/docs/pc15.md
++++ b/docs/pc15.md
+@@ -42,0 +43,6 @@ pc15 使用 E 盘的 WSL 发行版 `homelab-docker`，下表的 BASE 为 `/srv/h
++
++## UO 高清静态批次
++
++制作 Mac 的 TazUO 工具将独立项目放在 BASE/projects/uo-hd-*。项目配置 uoReview 启用专用审核。请一起备份项目内的 .uo.json、.reports、.decisions.json、.applied.json、statics 和 app/data/projects.json。卡片保持原位，决定单独保存。审核版本与实际原图、五通道摘要匹配后才能提交，同一版本不重复决策。制作 Mac 读取决定并回写登记结果，在页面刷新查看。已通过但尚未登记时请检查 Mac、T5 与 Tailscale 的状态。
++
++部署文件包括 server.py、arm/uo_review.py 和 web/app.js。报告入口只服务当前项目 .reports 下的页面及附件，页面脚本仅允许已核对的筛选控件。调整 HTML 模板中的脚本时同步更新 CSP 摘要，并验证页面筛选、图片和 JSON 链接。当前家庭服务使用同源校验，允许访问服务的家庭设备可以操作审核。通过会触发本地游戏资源写入，不会部署线上游戏。
+diff --git a/server.py b/server.py
+index 7eb195c..ee71af5 100644
+--- a/server.py
++++ b/server.py
+@@ -139,0 +140,2 @@ def project_card(project: dict) -> dict:
++    if project.get("uoReview"):
++        card["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
+@@ -376,0 +379,4 @@ class Handler(BaseHTTPRequestHandler):
++        if project.get("uoReview") and parts[:1] == ["reports"] and method == "GET":
++            from arm import uo_review
++            uo_review.report(self, project, parts[1:])
++            return True
+@@ -380,0 +387,4 @@ class Handler(BaseHTTPRequestHandler):
++            if project.get("uoReview"):
++                from arm import uo_review
++                uo_review.view(project, view)
++                view["actions"] = [a for a in view["actions"] if a["id"] in ("pass", "refuse")]
+@@ -411,0 +422,7 @@ class Handler(BaseHTTPRequestHandler):
++            if project.get("uoReview"):
++                from arm import uo_review
++                with WRITE_LOCK:
++                    message = uo_review.decide(project, asset_id, parts[1], payload.get("revision"),
++                                               payload.get("reviewNote"), payload.get("previousNote"))
++                self.send_json({"ok": True, "message": message})
++                return True
+diff --git a/tests/test_uo_review.py b/tests/test_uo_review.py
+new file mode 100644
+index 0000000..425a908
+--- /dev/null
++++ b/tests/test_uo_review.py
+@@ -0,0 +1,142 @@
++"""Real HTTP routes with an isolated pair of review cards."""
++
++import hashlib
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import threading
++from unittest import TestCase, mock
++from urllib.request import Request, urlopen
++from urllib.error import HTTPError
++
++import server
++from arm import store, manifest, uo_review
++
++
++class UOReviewTest(TestCase):
++    def setUp(self):
++        self.root = root = Path(self.enterContext(TemporaryDirectory()))
++        self.enterContext(
++            mock.patch.object(store, "PROJECTS_PATH", root / "projects.json")
++        )
++        self.enterContext(mock.patch.object(manifest, "CATALOG_DIR", root / "catalog"))
++        self.enterContext(mock.patch.object(server.access, "ORIGINS", set()))
++        self.addCleanup(manifest._MEMORY.pop, "uo-test-http", None)
++        project = dict(
++            id="uo-test-http",
++            root=str(root),
++            name="fixture",
++            adapter="folder",
++            type="folder",
++            uoReview=True,
++            scan="dirs",
++        )
++        uo_review.atomic(store.PROJECTS_PATH, {"projects": [project]})
++        items = {}
++        for code in ["045B", "0B53"]:
++            folder = root / "statics" / code
++            folder.mkdir(parents=True)
++            uo_review.atomic(folder / "meta.json", {"id": code, "status": "pending"})
++            (folder / "original.png").write_bytes(b"attachment")
++            items[code] = dict(
++                reports=[],
++                revision="pinned",
++                hashes={"original.png": hashlib.sha256(b"attachment").hexdigest()},
++            )
++        uo_review.atomic(root / ".uo.json", dict(items=items, generation={"045B": {"stage": "返工"}}))
++        for name in [".decisions.json", ".applied.json"]:
++            uo_review.atomic(root / name, {})
++        (root / ".reports").mkdir()
++        (root / ".reports/index.html").write_text("<p>test</p>")
++        httpd = server.AssetHTTPServer(("127.0.0.1", 0), server.Handler)
++        self.addCleanup(httpd.server_close)
++        self.addCleanup(httpd.shutdown)
++        threading.Thread(target=httpd.serve_forever, daemon=True).start()
++        self.url = f"http://127.0.0.1:{httpd.server_port}/api/projects/uo-test-http/"
++
++    def request(self, path, data=None):
++        req = Request(
++            self.url + path,
++            data=json.dumps(data).encode() if data else None,
++            headers={"Content-Type": "application/json"},
++        )
++        with urlopen(req, timeout=5) as response:
++            return json.load(response)
++
++    def test_pending_version_updates_cached_card_and_trial(self):
++        self.request("statics")
++        bundle = uo_review.read(self.root / ".uo.json")
++        bundle["items"]["045B"].update(revision="new", reports=[dict(label="新",path="blind-test/comparison.html")])
++        uo_review.atomic(self.root / ".uo.json", bundle)
++        uo_review.atomic(self.root / "statics/045B/meta.json", dict(id="045B",note="新候选"))
++        folder = self.root / ".reports/blind-test"
++        folder.mkdir()
++        (folder/"comparison.html").write_text("<h1>trial</h1>")
++        row = next(i for i in self.request("statics")["items"] if i["id"] == "045B")
++        self.assertEqual(row["note"],"新候选")
++        self.assertTrue(row["images"][0]["href"].endswith("?v=new"))
++        with self.assertRaises(HTTPError):
++            self.request("actions/pass",dict(assetId="045B",revision="pinned"))
++        with urlopen(self.url+"reports/blind-test/comparison.html") as response:
++            self.assertIn(b'data-version="new"',response.read())
++
++    def test_generation_and_report_link(self):
++        data = self.request("statics")
++        self.assertEqual(self.request("")["uoReports"], data["uoReports"])
++        items = {row["id"]: row for row in data["items"]}
++        self.assertEqual(items["045B"]["generation"]["stage"], "返工")
++        self.assertIsNone(items["0B53"]["generation"])
++
++    def test_both_decisions_are_immutable(self):
++        items = self.request("statics")["items"]
++        self.assertEqual(len(items), 2)
++        body = {"assetId": "045B", "revision": "pinned"}
++        with self.assertRaises(HTTPError):
++            self.request("actions/pass", dict(body, revision="other"))
++        self.request("actions/pass", body)
++        self.request("actions/refuse", dict(body, assetId="0B53"))
++        with self.assertRaises(HTTPError):
++            self.request("actions/refuse", body)
++        def report():
++            with urlopen(self.url + "reports/index.html") as response:
++                return response.read().decode()
++        self.assertIn("等待制作 Mac 登记", report())
++        self.assertIn("已拒绝 · 未导入游戏", report())
++        self.assertIn("已通过 1 · 已拒绝 1", report())
++        self.assertEqual(self.request("reports/status.json")["items"]["0B53"]["status"], "refused")
++        decisions = uo_review.exchange(
++            {"uo-test-http": {"045B": {"revision": "pinned", "message": "registered"}}}
++        )
++        self.assertEqual(decisions["uo-test-http"]["045B"]["status"], "approved")
++        by_id = {i["id"]: i for i in self.request("statics")["items"]}
++        self.assertIn("已通过 · registered", report())
++        self.assertEqual(by_id["045B"]["registration"], "registered")
++        self.assertEqual(self.request("reports/status.json")["items"]["045B"]["reviewedAt"], by_id["045B"]["reviewedAt"])
++        self.assertEqual(by_id["0B53"]["status"], "refused")
++
++    def test_changed_asset_and_sandbox(self):
++        (self.root / "statics/045B/original.png").write_bytes(b"other")
++        with self.assertRaises(HTTPError):
++            self.request("actions/pass", {"assetId": "045B", "revision": "pinned"})
++        with urlopen(self.url + "reports/index.html") as response:
++            self.assertIn("sandbox", response.headers.get("Content-Security-Policy"))
++        with self.assertRaises(HTTPError):
++            self.request("reports/%2e%2e/projects.json")
++
++    def test_review_notes_and_retry_selection(self):
++        body = dict(assetId="045B", revision="pinned", reviewNote="保留原色", previousNote="")
++        workflow = "uo static item work flow"
++        self.request("actions/note", body)
++        self.assertEqual(uo_review.repair_notes(["045B"], workflow), {})
++        with self.assertRaises(HTTPError):
++            self.request("actions/refuse", body)
++        self.request("actions/pass", dict(body, previousNote="保留原色"))
++        self.request("actions/refuse", dict(body, assetId="0B53", reviewNote="加木纹"))
++        self.request("actions/note", dict(body, assetId="0B53", previousNote="加木纹", reviewNote="座面 <木纹>"))
++        notes = uo_review.repair_notes(["045B", "0B53"], workflow)
++        self.assertEqual(set(notes), {"0B53"})
++        self.assertEqual(notes["0B53"]["note"], "座面 <木纹>")
++        self.assertEqual(uo_review.repair_notes(["0B53"], "different"), {})
++        self.assertEqual(self.request("reports/status.json")["items"]["045B"]["reviewNote"], "保留原色")
++        with urlopen(self.url + "reports/index.html") as response:
++            self.assertIn("座面 &lt;木纹&gt;", response.read().decode())
+diff --git a/web/app.js b/web/app.js
+index 9bec917..e976337 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -10,0 +11,24 @@ let routeId = 0;
++function reportLink(data) {
++  if (!data.uoReports) return "";
++  return `<p><a class="primary" target="_blank" rel="noopener" href="${esc(data.uoReports)}index.html">全部 HTML 报告及批次对照</a></p>`;
++}
++
++const noteDrafts = new Map();
++function noteEditor(projectId, item) {
++  const key = [projectId, item.id, item.revision].join("/");
++  const draft = noteDrafts.get(key);
++  const hint = item.status === "approved" ? "通过笔记仅留档" : "拒绝后，笔记会用于下次修改提示词";
++  return `<label>审核人笔记 <span class="meta">${hint}</span>
++    <textarea data-key="${esc(key)}" data-previous="${esc(draft?.previous ?? item.reviewNote)}" maxlength="500" rows="3"
++      style="display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px" placeholder="例如，保留石凳轮廓，补足凳面砂岩细颗粒">${esc(draft?.text ?? item.reviewNote)}</textarea></label>`;
++}
++
++function generationLine(item) {
++  const g = item.generation || {};
++  const version = [g.stage, g.attempt && `第 ${g.attempt} 次`, g.profile, item.revision.slice(0, 8)].filter(Boolean);
++  const stamp = g.generatedAt || g.fileTime;
++  const label = g.generatedAt ? "生成时间" : "生成时间未记录，文件时间";
++  return `<div>生成版本 · ${esc(version.join(" · "))}</div>
++    <div class="meta">${stamp ? `${label} <time datetime="${esc(stamp)}">${esc(stamp.slice(0, 19).replace("T", " "))}</time>（墨尔本）` : "生成时间未记录"}</div>`;
++}
++
+@@ -130,0 +155 @@ async function renderHome() {
++            ${reportLink(project)}
+@@ -234,0 +260,2 @@ async function renderProject(projectId, kind) {
++      ${data.workflow ? `<p>${esc(data.workflow)} <span id="uo-sync" role="status"></span></p>` : ""}
++      ${reportLink(data)}
+@@ -250 +277 @@ async function renderProject(projectId, kind) {
+-      <p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>
++      ${data.uoReports ? "" : `<p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>`}
+@@ -255,0 +283,5 @@ async function renderProject(projectId, kind) {
++  cards.addEventListener("input", ({target}) => {
++    if (!target.matches("textarea[data-key]")) return;
++    noteDrafts.set(target.dataset.key, {previous: target.dataset.previous, text: target.value});
++    target.closest("article").querySelector(".status").textContent = "笔记尚未保存";
++  });
+@@ -281,0 +314 @@ async function renderProject(projectId, kind) {
++        ${data.uoReports ? generationLine(item) : ""}
+@@ -291,2 +324,5 @@ async function renderProject(projectId, kind) {
+-        <div class="review-actions">
+-          ${(data.actions || []).map((action) => `
++        ${data.uoReports ? `<p>${item.reports.map(r => `<a target="_blank" rel="noopener" href="${esc(data.uoReports + r.path)}">${esc(r.label)} ↗</a>`).join(" · ")}</p><strong>${esc(item.registration)}</strong>${item.reviewedAt ? `<p class="meta">审核时间 ${esc(item.reviewedAt.slice(0,19).replace("T"," "))} UTC</p>` : ""}` : ""}
++        ${data.uoReports ? noteEditor(projectId, item) : ""}
++        <div class="review-actions" data-revision="${esc(item.revision || "")}">
++          ${data.uoReports ? '<button type="button" data-action="note">保存笔记</button>' : ""}
++          ${(data.uoReports && item.status !== "pending" ? [] : data.actions || []).map((action) => `
+@@ -311 +347 @@ async function renderProject(projectId, kind) {
+-      button.addEventListener("click", () => runAction(projectId, button, banner));
++      button.addEventListener("click", () => runAction(projectId, button, banner, data));
+@@ -384,0 +421,30 @@ async function renderProject(projectId, kind) {
++  if (data.uoReports) {
++    const notice = app.querySelector("#uo-sync");
++    let busy = false;
++    const sync = async () => {
++      if (!cards.isConnected) {
++        clearInterval(timer);
++        document.removeEventListener("visibilitychange", sync);
++        return;
++      }
++      if (actionRunning || document.hidden || busy || cards.querySelector("textarea:focus")) return;
++      busy = true;
++      try {
++        const state = await api(data.uoReports + "status.json");
++        if (!cards.isConnected || actionRunning) return;
++        if (data.items.some(i => state.items[i.id]?.revision !== i.revision)) throw Error();
++        notice.textContent = "";
++        if (data.items.some(i => i.reviewNote !== state.items[i.id].reviewNote || i.status !== state.items[i.id].status ||
++                                 i.registration !== state.items[i.id].registration)) {
++          data.items.forEach(i => Object.assign(i, state.items[i.id]));
++          app.querySelector(".counts").innerHTML = state.summary.map(c =>
++            `<li>${esc(c.label)} ${esc(c.count)}</li>`).join("");
++          draw();
++        }
++      } catch {
++        notice.textContent = "同步失败，当前显示上次结果";
++      } finally { busy = false; }
++    };
++    const timer = setInterval(sync, 15000);
++    document.addEventListener("visibilitychange", sync);
++  }
+@@ -424 +490 @@ function registeredTable(table) {
+-async function runAction(projectId, button, banner) {
++async function runAction(projectId, button, banner, data) {
+@@ -428,0 +495,8 @@ async function runAction(projectId, button, banner) {
++  const revision = card.querySelector(".review-actions")?.dataset.revision;
++  const field = card.querySelector("textarea[data-key]");
++  const saving = button.dataset.action === "note";
++  if (revision && !saving && !confirm(button.dataset.action === "pass"
++      ? `通过 ${assetId} 并登记到本地游戏？` : `拒绝 ${assetId} 并将笔记用于下次修复？`)) {
++    actionRunning = false;
++    return;
++  }
+@@ -432,0 +507 @@ async function runAction(projectId, button, banner) {
++  if (field) field.readOnly = true;
+@@ -437 +512 @@ async function runAction(projectId, button, banner) {
+-      body: JSON.stringify({ assetId }),
++      body: JSON.stringify({ assetId, revision, reviewNote: field?.value, previousNote: field?.dataset.previous }),
+@@ -441,0 +517,9 @@ async function runAction(projectId, button, banner) {
++    if (field) noteDrafts.delete(field.dataset.key);
++    if (saving) {
++      field.readOnly = false;
++      field.value = field.dataset.previous = field.value.trim();
++      data.items.find(i => i.id === assetId).reviewNote = field.value;
++      status.textContent = payload.message;
++      buttons.forEach(control => { control.disabled = false; });
++      return;
++    }
+@@ -443,0 +528 @@ async function runAction(projectId, button, banner) {
++    if (field) field.readOnly = false;

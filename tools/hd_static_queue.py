@@ -172,7 +172,9 @@ def build_pending(authored: dict[int, str] | None = None, review: dict | None = 
     if review is None:
         review = read_json(REVIEW_JSON) if REVIEW_JSON.is_file() else {"items": []}
     listed = {item["graphic"] for item in items}
-    for item in review["items"]:
+    deferred = {item["graphic"]: index
+                for index, item in enumerate(review.get("deferred", []))}
+    for item in review["items"] + review.get("deferred", []):
         graphic = item["graphic"]
         if item.get("worldStatic") and graphic not in authored and graphic not in shelved and graphic not in listed:
             row = {key: item.get(key) for key in
@@ -186,14 +188,20 @@ def build_pending(authored: dict[int, str] | None = None, review: dict | None = 
                 row["bucket"] = classify(row["name"], row["flags"])
             row["bucketLabel"] = BUCKET_LABEL[row["bucket"]]
             items.append(row)
-    items.sort(key=lambda item: (BUCKET_ORDER[item["bucket"]], item["graphic"]))
+            listed.add(graphic)
+    items.sort(key=lambda item: (3, deferred[item["graphic"]])
+               if item["graphic"] in deferred else
+               (BUCKET_ORDER[item["bucket"]], item["graphic"]))
     for index, item in enumerate(items, start=1):
         item["queue"] = index
-        if index <= BATCH_SIZE:
+        if item["graphic"] in deferred:
+            item["deferredToEnd"] = True
+        elif index <= BATCH_SIZE:
             item["batch"] = 1
     return {
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
-        "order": "物体、建筑、地表与特效；组内按 Graphic 升序",
+        "order": "物体、建筑、地表与特效；组内按 Graphic 升序；延期项置于队尾" if deferred else
+                 "物体、建筑、地表与特效；组内按 Graphic 升序",
         "source": "SkaraHD manifest and world static review tiles minus authored_statics and the shelved list",
         "count": len(items),
         "batchSize": BATCH_SIZE,
@@ -255,7 +263,7 @@ def render_pending_md(pending: dict) -> str:
         f"- 生成时间：{pending['generatedAt']}",
         f"- 总数：{pending['count']}",
         f"- 物体：{counts['物体']}，建筑：{counts['建筑']}，地表与特效：{counts['地表与特效']}",
-        "- 排序：先物体，再建筑，再地表与特效；同一组内按 Graphic 升序。",
+        f"- 排序：{pending['order']}。",
         f"- 本轮制作：序号 1–{pending['batchSize']}。这些条目仍留在本名单，直到审核页上的「通过」把它们登记。",
         "",
         "当前包内底色路径相对于 `src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/`。",
@@ -401,8 +409,9 @@ def commit_files(updates: dict[Path, bytes]) -> None:
     written = []
     try:
         for path, data in updates.items():
-            replace_bytes(path, data)
-            written.append(path)
+            if originals[path] != data:
+                replace_bytes(path, data)
+                written.append(path)
     except Exception:
         for path in reversed(written):
             old = originals[path]
@@ -417,11 +426,56 @@ def json_bytes(payload: dict) -> bytes:
     return (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def stage_rollback(code: str, packs: dict[str, Path], updates: dict[Path, bytes]) -> Path | None:
+    """Keep one pre-change set per Graphic outside the pack, in the same transaction."""
+    backup = SKARA_DIR.parent / f"SkaraHD_backup_{code}"
+    changed = {}
+    for label, pack in packs.items():
+        saved = backup if label == "project" else backup / label
+        for target, data in list(updates.items()):
+            if target.parent != pack or not target.exists():
+                continue
+            old = target.read_bytes()
+            if old == data:
+                del updates[target]
+            else:
+                changed[saved / target.name] = old
+    if not changed:
+        return None
+    for path in changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    # Files from older partial updates may still exist. Only this list is current.
+    changed[backup / "rollback.json"] = json_bytes({
+        "graphic": code,
+        "files": {str(p.relative_to(backup)): hashlib.sha256(data).hexdigest()
+                  for p, data in changed.items()},
+    })
+    # Persist recovery files before touching runtime data, including on interruption.
+    changed.update(updates)
+    updates.clear()
+    updates.update(changed)
+    return backup
+
+
 def register_reviewed(hex_code: str) -> str:
     """Install the approved five-map set and update both review lists."""
     code, review, item = review_candidate(hex_code)
+    return _install(code, review, item, REVIEW_DIR / code)
+
+
+def register_published(item, paths):
+    """Install a pinned PC15 decision without replacing an unrelated local review."""
+    code = item["hex"]
+    review = read_json(REVIEW_JSON)
+    if not re.fullmatch("[A-F0-9]{4}", code) or not item.get("worldStatic"):
+        raise ValueError("无效的世界静态素材")
+    if any(r["hex"] == code for r in review["items"]):
+        raise ValueError("本地有同编号待审核候选，未覆盖")
+    return _install(code, review, item, None, paths)
+
+
+def _install(code, review, item, candidate, paths=None):
     graphic = int(code, 16)
-    candidate = REVIEW_DIR / code
     roles = {
         "albedo": ("albedo", "RGBA"), "normal": ("normal", "RGB"),
         "roughness": ("roughness", "L"), "ao": ("occlusion", "L"), "faces": ("faces", "L"),
@@ -430,7 +484,8 @@ def register_reviewed(hex_code: str) -> str:
     dimensions = tuple(v * 4 for v in logical_size)
     files = {}
     for suffix, (role, mode) in roles.items():
-        path = candidate / f"{code}-{suffix}.png"
+        name = f"{code}-{suffix}.png"
+        path = paths[name] if paths else candidate / name
         if not path.is_file():
             raise ValueError(f"缺少 {path.name}")
         with Image.open(path) as image:
@@ -484,7 +539,7 @@ def register_reviewed(hex_code: str) -> str:
                 raise ValueError(f"{code} 的静态画布尺寸不合法")
             world_tile = dict(kind="static", graphic=graphic, name=item["name"], material=material,
                               width=width, height=height, scale=4, anchor=[22 - width // 2, 44 - height],
-                              faceNormals=face_normals, **{role: image.name for role, image in files.items()})
+                              faceNormals=face_normals, **{role: f"{code}-{suffix}.png" for suffix, (role, _) in roles.items()})
             manifest["tiles"] = [tile for tile in manifest["tiles"] if tile not in existing]
             manifest["tiles"].append(world_tile)
             updates[path] = json_bytes(manifest)
@@ -492,36 +547,29 @@ def register_reviewed(hex_code: str) -> str:
               or any(skara_tile.get(role) != path.name for role, path in files.items())):
             raise ValueError(f"{code} 与 {pack} 的游戏清单不匹配")
 
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    backup = SKARA_DIR.parent / f"SkaraHD_backup_{code}_{stamp}"
-    backup.mkdir(parents=True)
-    for label, pack in packs.items():
-        path = pack / "world-statics.json"
-        if path in updates and path.is_file():
-            saved = backup if label == "project" else backup / label
-            saved.mkdir(exist_ok=True)
-            (saved / path.name).write_bytes(path.read_bytes())
-    for role, path in files.items():
+    for suffix, (role, _) in roles.items():
+        path = files[role]
+        target = f"{code}-{suffix}.png"
         pixels = path.read_bytes()
-        for label, pack in packs.items():
-            target = pack / path.name
-            if target.is_file():
-                saved = backup if label == "project" else backup / label
-                saved.mkdir(exist_ok=True)
-                (saved / path.name).write_bytes(target.read_bytes())
-            updates[target] = pixels
-        source_name = f"{code}.png" if role == "albedo" else path.name
+        if paths and hashlib.sha256(pixels).hexdigest() != item["channels"][suffix]["sha256"]:
+            raise ValueError("登记时文件已变化")
+        for pack in packs.values():
+            updates[pack / target] = pixels
+        source_name = f"{code}.png" if role == "albedo" else target
         updates[SOURCE_DIR / source_name] = pixels
+
+    backup = stage_rollback(code, packs, updates)
 
     authored[graphic] = material
     existing = SKARA_PY.read_text()
     updates[SKARA_PY] = AUTHORED_RE.sub(lambda _: dump_authored(authored), existing, count=1).encode()
     review["items"] = [entry for entry in review["items"] if entry.get("hex") != code]
     updates[REVIEW_JSON] = json_bytes(review)
-    meta_path = candidate / "meta.json"
-    meta = read_json(meta_path) if meta_path.exists() else dict(item)
-    meta.update(quality="high", status="reviewed", runtime_imported=True)
-    updates[meta_path] = json_bytes(meta)
+    if candidate is not None:
+        meta_path = candidate / "meta.json"
+        meta = read_json(meta_path) if meta_path.exists() else dict(item)
+        meta.update(quality="high", status="reviewed", runtime_imported=True)
+        updates[meta_path] = json_bytes(meta)
     shelved = load_shelved()
     shelved["items"] = [entry for entry in shelved["items"] if entry.get("hex") != code]
     shelved["count"] = len(shelved["items"])
@@ -535,7 +583,8 @@ def register_reviewed(hex_code: str) -> str:
     updates[PENDING_MD] = render_pending_md(pending).encode()
     updates[REGISTRY_MD] = render_registry_md(registry).encode()
     commit_files(updates)
-    return f"{code} 已通过、登记和导入。旧贴图已备份到 {backup.name}。"
+    detail = f"旧文件已备份到 {backup.name}。" if backup else "没有需要备份的旧文件。"
+    return f"{code} 已通过、登记和导入。{detail}"
 
 
 def refuse_reviewed(hex_code: str) -> str:

@@ -1,4 +1,4 @@
-# Britain 其他静态的 ID 批处理
+# uo static item work flow
 
 在 TazUO 主目录执行。入口使用本机 Python 3.13.1，可用 UO_PYTHON 覆盖。需要 Pillow、numpy、OpenCV、requests、项目 T5、原 MUL 与 Windows 上运行中的 ComfyUI。首次运行从共享盘 UO_ID_Workflow/engine 读取三个版本固定的 UO 脚本并校验 SHA-256，之后复用 T5 缓存。
 
@@ -8,21 +8,63 @@ tools/uo-comfy-ids art/item/britain-other-statics-hd/comfy-ids/unfinished.txt --
 tools/uo-comfy-ids my-ids.txt
 ```
 
-只输入 ID 文件或再加 --limit 时，默认走 uo_production.py，自动执行 Windows 本地阶段、Astra 整批验收、一次定向返工与集中复验。详见 [日常入口与目录](../docs/uo-production.md)。显式 --vision windows 仅运行原有本地模式。Mac 负责 ID 清单、调度、技术检查和汇总。Windows 通过 UOMulExtract 从本地 MUL 读取图像和属性，随后由 ComfyUI 和本地 Ollama 完成出图前观察、绘图与语义判断。Windows 不可用时不会自动切换到 Mac。保留原有 --semantic、--semantic-only、--offline 模式用于旧批次。只复核 Windows 成品请同时指定 --vision windows --semantic-only。
+只输入 ID 文件或再加 --limit 时，默认走 uo_production.py，自动执行 Windows 本地阶段、Astra 整批验收、最多两轮定向返工与集中复验。详见 [日常入口与目录](../docs/uo-production.md)。显式 --vision windows 仅运行原有本地模式。Mac 负责 ID 清单、调度、技术检查和汇总。Windows 通过 UOMulExtract 从本地 MUL 读取图像和属性，随后由 ComfyUI 和本地 Ollama 完成出图前观察、绘图与语义判断。Windows 不可用时不会自动切换到 Mac。保留原有 --semantic、--semantic-only、--offline 模式用于旧批次。只复核 Windows 成品请同时指定 --vision windows --semantic-only。
 
 输入每行一个四位十六进制 Graphic，可带 0x，支持逗号、空格、# 行注释。按顺序去重。list 以 Sosaria base.city 的其他静态减去已登记项，输出 unfinished.txt、inventory.json 和包含原图摘要、挂点、摆位、tiledata 的 catalog.json。不会因通过脚本检查就移除 ID。每次运行只处理所选 ID，已登记或范围外的 ID 在提交前拒绝。整组的所有 ID 需同时列出，缺件会隔离。
 
-Mac 默认生产入口超过十件时走 uo_queue.py。--plan-only 预览，--status 只读进度，--retry-failed 和 --release 类别用于修复后的恢复。清单提取按每次不超过 512 个 Graphic 分段。队列按单件或完整拼接组使用独立的本地生成目录，每完成一件或一组原子替换 queue.json。执行阶段按 generate、initial、repair、recheck、done 推进。每批按组装顺序汇集对比卡片，复用五通道校验、语义回执、Astra 缓存和固定返工配方。作业目录与批次总览见[队列操作说明](../docs/uo-production.md#大批量任务队列)。新队列与原独立批次不共享付费回执，首次执行前应核对清单。普通队列进程通过共享锁串行运行。
+Mac 默认生产入口对任何长度的 ID 清单都走 uo_queue.py。--plan-only 预览，--status 只读进度，--retry-failed 和 --release 类别用于修复后的恢复。清单提取按每次不超过 512 个 Graphic 分段。队列按单件或完整拼接组使用独立的本地生成目录，每完成一件或一组原子替换 queue.json。执行阶段按 generate、initial、repair、recheck、done 推进。每批按组装顺序汇集对比卡片，复用五通道校验、语义回执、Astra 缓存和固定返工配方。作业目录与批次总览见[队列操作说明](../docs/uo-production.md#大批量任务队列)。新队列与原独立批次不共享付费回执，首次执行前应核对清单。普通队列进程通过共享锁串行运行。
 
 在 art/item/britain-other-statics-hd/comfy-ids 下按 ID 序列保存批次。jobs 存放每次 API 工作流、回执、母图和复拼结果，4x 存放透明 PNG 和 normal、roughness、faces、ao，report.json 记录警告、错误与校验值，review.html 为同尺度对照。相同 ID 序列重用该批次的母图，换序或增减 ID 会生成另一个批次。加 --offline 只用该批次已有母图重新分切和检查。脚本不会登记或安装。
 
+## 写实材质基线与返工
+
+### 多图参考和局部重绘 klein4-local-v1
+
+默认 ID 清单从 PC15 读取最新拒绝笔记，按版本隔离目录。Windows 独立入口、旧目录重放和显式单阶段参数不会自动切换。新物品先用原配方制作投影底稿，随后 ComfyUI 将底稿和四张参考图分别编码为五个 ReferenceLatent，交给 FLUX.2 Klein 4B 的四步采样。成品仍走 CleanV4 材质节点、五通道检查与人工登记。
+
+PC26 在 ComfyUI/models 下安装 [Comfy-Org 的 4B 蒸馏版及 VAE](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/tree/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files)，复用 text_encoders/qwen_3_4b_fp8_mixed.safetensors，以 flux2 类型加载。安装后运行 tools/uo-comfy-ids --doctor。
+
+| 文件 | SHA-256 |
+|---|---|
+| diffusion_models/flux-2-klein-4b.safetensors | ec3d4e733a771f61c052fb4856c48b336c55eaf2c65487c2a1faeb9bbda7a343 |
+| vae/flux2-vae.safetensors | 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3 |
+
+返工从拒绝版本或刚被 Astra 审核的母图开始。Astra 输出 region，以可见物体包围盒为基准，按左、上、右、下给出 0 到 100 的百分比。拼接组件先换算回整组坐标。木条箱框架笔记有专门的侧板遮罩。无可定位区域时编辑物体内部，保留外缘。用同一遮罩控制采样、母图合成和五通道导出。检查 attempt-* 的 region.png、region-check.json 及 workflow.json，遮罩外任一通道变化或底色完全未变化时停止送审。PC15 的报告索引包含遮罩及核查记录。风格参考用于引导，仍须查看结构、色彩和材质。
+
+### 投影底稿和旧批次参数
+
+普通单件的首轮采用 `reference-v1`。参照 PC15 的 `UO_Batch_Output/_hd_masters` 四张原始 PNG 内嵌工作流，沿用节点 13 的写实材质描述并明确屏幕投影，固定 1 MP、9 步、种子 108、降噪 0.68、ControlNet 0.52、Canny 0.12 / 0.30。原图按现有规则裁切并回贴，五通道仍走 UOSpriteMaterial。纸张、织物、锁子甲、脚手架沿用专用参数。已配置的物件表面描述见 uo_detail_check.py 的 SURFACES，视觉模型只能补充过滤后的短语。核查实际提交内容请看 jobs 下各 attempt 的 workflow.json，不要用 before.json 的原始回答代替。
+
+所有配方（含纸张、织物、锁子甲、脚手架及返工）共用 `uo_detail_check.REFERENCE_STYLE`。地面轴向量为 (22,22) 和 (-22,22)，指屏幕对角线 45°，不指定相机俯角。竖直结构保持竖直，自由放置物体保留原朝向、透视缩短与接触点。先取游戏名称、材质类别、可见特征，再加经过筛选的视觉模型短语。未知材质保留原色与可见界面，避免凭空补画。不要按 Graphic 复制整条提示词。
+
+Astra 的首审和复验每张合图仍用一次请求，另附脚本目录 `tools/sample/static/` 下剑、矛、锤、拉杆四张成品作为风格参照。首次请求前核对四张 SHA-256。四张成品从 PC15 的 UO_Batch_Output 原样复制，与同目录 workflow.json 一起保管，首审及复验均不依赖该共享目录。其他工作流使用各自的 tools/sample/<类型>/ 和独立清单。文件缺失或变更时从已核实版本恢复，不能静默跳过风格检查。回执含每件 checks、style、reason 和 repair。缺件或重复判定会报错，风格不符单独触发返工，不确定保留人工判断。每次返工按英文 repair 描述具体部位，过滤视角、风格和参数等指令后再加统一后缀。被过滤或缺失的建议在 settings.repairFallbackIds 标记并回退到类别提示。复验读取 repair-targets.json，检查原问题及新偏差。原始候选和旧回执不覆盖。
+
+旧版 style-lock-v2 队列只用文字约束生成风格。普通物品在本地重试和结构返工时都限制降噪为 0.68–0.74，ControlNet 为 0.35–0.52。首轮外部返工使用 0.71 和 0.46，仍有明确缺陷时再用 0.74 和 0.36。外轮廓保留原 Canny，物体向内收一像素后用 0.23 / 0.48 过滤弱内部线。四张样图供 Astra 审核，当前 Turbo 模型未直接接收图片风格条件。首审和复验均附人工修改要求。
+
+在每件或拼接组的 trials 中优先选择技术错误、明确缺陷、风格偏差和疑点依次较少的版本，最后才按最低纹理占比择优。仍有明确问题的版本标记质量隔离，PC15 保留各轮对照及选用标记。所有版本均须人工决定。
+
+对 SURFACES 所列物件，母图有效纹理块占比低于 0.40 会触发本地纹理预警。该值仅供筛查，受形状和边缘影响。选优后仍低于 0.18 且没有更明确的视觉意见时，按细节问题进入集中返工。仅有不确定意见时留给人工。surface-flags.json 单列本地意见，production-flags.json 保留 Astra 原判。只修材质或细节时采用降噪 0.71 和 ControlNet 0.46。不要把低纹理直接判为不合格或自动登记。
+
+旧批次保留原有回执。变更配方后使用独立批次，避免在旧的未完成作业里混用输入指纹。Mac 的 ID 列表入口在本地组装请求。PC26 单机入口另需同步下文所列脚本。
+
+## 城市全部静态
+
+`UO_CITY_ALL=1 tools/uo-comfy-ids list` 在 comfy-ids/city-all 单独保存待筛选清单和提取回执。不要把该清单直接投产，未登记 ID 仍可能有旧候选或尚未定义拼接组。默认和全分类均跳过登记表、运行时及待验收项。全分类生产按[城市说明](../docs/uo-production.md)指定筛选后的 ID 文件，每次提取比对城市摆位与名称。新增双门组合 06A5/06A7、06AD/06AF、06D5/06D7、086E/0870、烟囱 08D8/08D9 和台阶 071F/074F/0782、0722/072B/072C、078A/078E/078F。uo_stage_mul.py 始终同步全部非排除静态物的服务器摆位，原有其他静态入口仍按 ID 筛选。
+
 ## 4× 材质复测 v2
 
-Windows ComfyUI 的 custom_nodes 需要安装 tools/uo_comfy_material.py 并加载 UOSpriteMaterial。工作流把原始 alpha、RealESRGAN 4× 和 Z-Image Turbo 输出一起送入该节点。调整降噪和边缘约束，保留原始暗边，降低白底影响。原始扩散输出保存在 jobs/*/master.png，最终图的轮廓受原图透明度约束。对比页同时给出扩散输出原轮廓内非白占比，浅色区域可能被该指标低估。
+Windows ComfyUI 的 custom_nodes 需要安装 tools/uo_comfy_material.py 并加载 UOSpriteMaterialCleanV4（同时提供 UOSpriteMaterial 兼容入口）。工作流把原始 alpha、RealESRGAN 4× 和 Z-Image Turbo 输出一起送入该节点。调整降噪和边缘约束，保留原始暗边，降低白底影响。原始扩散输出保存在 jobs/*/master.png，最终图的轮廓受原图透明度约束。对比页同时给出扩散输出原轮廓内非白占比，浅色区域可能被该指标低估。
+
+### clean-v4 外缘与清晰度
+
+模型输入保留训练所用的白底。材质节点按原图前景和母图局部暗边抑制白底混色，按连续覆盖率平滑过渡。内部仅加强亮度细节，限制在邻域极值以内。整组在分切前统一处理。新节点输出回读时对可见且局部覆盖率低于 59.5% 的外缘核对每通道，超过原图前景 1.1 色阶会报错。这个数值用于发现混色回归，不能代替深浅底目测。细节对比度上升本身不代表纹理正确。
+
+单件队列的同母图复测用 `python3 -B tools/uo_replay_material.py <已完成的队列目录>`。用选中母图和原参数指纹重算五通道，不调用扩散或 Astra，输出在相邻的 -clean-v4 目录。旧件的自动意见仅供参考。使用 `sprites/review.html` 在灰、白、黑底复核明暗、缺口、斜边和小部件，确认后由 uo_pc15.publish 单独送审。保留历史候选，勿对同一编号重复通过。含拼接组的队列继续使用正式整组流程。
+
 
 ComfyUI 节点根据不同尺度的明暗变化、边缘距离和材质先验估算 normal、roughness、ao，faces 为单一表面索引 85。没有调用外部付费模型。保存独立回执和 API 图，Mac 仅做分切、格式转换与核验。五通道结果写到原批次名加 -pbr-v2 的新目录，旧版用于比较。
 
-FAMILIES 中 11 组按实际地图摆位拼接，分切时在各成员原画布内按投影轮廓距离分配。脚手架先核对互斥分切结果，再为前件完全遮住的背件恢复原有覆盖。遮挡区沿用整组可见表面，单独使用时不保证背面纹理。最终用落盘素材按绘制顺序做 alpha 合成，并比对五通道。未定义的 ID 按单件处理。
+全分类另将跨类的柜体与抽屉 1E7A、1E79 整组处理。FAMILIES 中原有的 19 组按实际地图摆位拼接，分切时在各成员原画布内按投影轮廓距离分配。脚手架先核对互斥分切结果，再为前件完全遮住的背件恢复原有覆盖。遮挡区沿用整组可见表面，单独使用时不保证背面纹理。最终用落盘素材按绘制顺序做 alpha 合成，并比对五通道。未定义的 ID 按单件处理。
 
 IoU 低于 0.80、主斜边不可测或角差大于 5° 是本次预警值。主斜边可能随轮廓变化选到另一条边，不等同于物体投影角。PNG 复拼零差异不能证明物理共边偏差小于 0.03 原图像素。未测共边保持未验证。退出码 0 表示任务执行完毕，质量警告另看报告。
 
@@ -64,7 +106,7 @@ tools/uo-comfy-ids my-ids.txt --vision mac --semantic-only --judge windows
 
 --vision 将成品放在 -vision-v4-meta-mac 或 -vision-v4-meta-windows-alpha，取决于观察原图的机器。--semantic-only 只读对应的已生成批次。--judge 可以单独指定复核方。原图观察记录在 jobs/物品或组名/before.json，实际进入 CLIPTextEncode 的文本在同目录 workflow.json 的节点 13。对组合物件先按地图摆位拼成原图再分析，防止只看到一片就判断物品缺件。按物品类型排除与既有材质冲突的描述、数量、像素画风和不确定的字段。没有可靠短语时使用原有配方。图像描述是模型推测，仍需人工审查。
 
-Windows 使用本地 Ollama 和 ComfyUI。将 tools/uo_semantic_node.py 安装为 ComfyUI/custom_nodes/uo_local_review/__init__.py，同目录安装 tools/uo_semantic.py、tools/uo_extract.py 和 tools/item-catalog/catalog_data.py。将 tools/uo_comfy_material.py 安装到 custom_nodes。UOLocalDescribe 接收原图和透明掩码、物品名及基础描述，输出提示词。UOLocalSemantic 接收两张图和各自的透明掩码，输出判定及修改建议。只能传一件或一幅完整拼图，掩码使用 LoadImage 的透明度约定。客户端脚本分阶段提交，避免在生成时占用同一推理队列，且在送进绘图节点前过滤预测。Ollama 只需监听回环地址，Mac 通过已有的 ComfyUI 连接提交图片和节点，无须对外开放 Ollama。
+Windows 使用本地 Ollama 和 ComfyUI。将 tools/uo_semantic_node.py 安装为 ComfyUI/custom_nodes/uo_local_review/__init__.py，同目录安装 tools/uo_semantic.py、tools/uo_detail_check.py、tools/uo_extract.py 和 tools/item-catalog/catalog_data.py。将 tools/uo_comfy_material.py 安装到 custom_nodes。UOLocalDescribe 接收原图和透明掩码、物品名及基础描述，输出提示词。UOLocalSemantic 接收两张图和各自的透明掩码，输出判定及修改建议。颜色与外轮廓独立判断，斜边方向波动超限时会增加局部剪影放大检查，原始答复单独保留。亮度偏暗及锯齿筛查属于返工或复核提示，不能代替整体视觉验收。只能传一件或一幅完整拼图，掩码使用 LoadImage 的透明度约定。客户端脚本分阶段提交，避免在生成时占用同一推理队列，且在送进绘图节点前过滤预测。Ollama 只需监听回环地址，Mac 通过已有的 ComfyUI 连接提交图片和节点，无须对外开放 Ollama。
 
 
 ### 出图前如何使用游戏记录
@@ -134,3 +176,77 @@ python3 -B tools/uo_benchmark_page.py "$RUN"
 仅用于本次前十件。运行前逐像素确认网格与单件卡片相同。原批次和故意换错成品的独立对照集分别跑逐件和网格，错配只写入 benchmark/controls。五个同类和五个跨类错配作为已知阳性。没有明确预警或只报 uncertain 算漏报，任一明确缺陷预警算拦截。另记录完全无预警率，以及未报告身份、结构或投影的 ID，便于识别拦截了但说错原因的情况。自然成品没有独立金标准，不据此估算自然漏检率；十个阳性无法估计误报率。
 
 总 Token 等于输入加输出，缓存命中属于输入，推理属于输出。命令行回执含固定上下文开销，结果不能直接外推给不同接口。并发、缓存和模型输出波动都会影响复测。用 --prices 指定每百万未缓存输入、已缓存输入、输出的实际费率，生成同单位估算成本。无费率时留空，不把订阅用量换算为现金。
+
+## PC15 项目审核与本地登记
+
+默认 Mac 生产命令 `tools/uo-comfy-ids my-ids.txt` 在集中复验后调用 `uo_pc15.publish`，小批次与队列都打印 PC15 项目链接。仅预排、诊断、离线检查和 Windows 独立生成不会送审。临时本地测试用 `--no-publish`。需要 Mac 的 `pc15-ts` SSH 别名和 PC15 的 homelab-docker / arm-svc。上传后在服务器逐文件核验 SHA-256。项目编号由批次名和候选版本生成，同批同版本重复运行复用项目。
+
+项目只为可人工审核的候选显示按钮。已经返工的物件采用复验版。卡片包括原图、4× 五通道、警告、初稿及返工的技术报告和语义报告。全部 HTML 报告页还列出合图、Astra 回执、队列与意见文件。仅生成了报告而没有候选的项目不自动登记。历史报告的缺失附件保留文字标记，不推断检查结论。
+
+从「项目与审核」列表或项目详情顶部打开「全部 HTML 报告及批次对照」。审核卡显示入选稿的首轮或返工阶段、阶段内生成次数、配方名（如有）和版本摘要前 8 位。生成时间取自该稿 ComfyUI 回执的 execution_success，按墨尔本时区显示。缺少执行记录的旧稿单独标明文件时间。拼接件共享整组生成时间，按单件版本审核。
+
+项目和「全部 HTML 报告及批次对照」共用 PC15 的人工决定及登记回执。打开的页面每 15 秒更新，历史报告保持原状。
+
+PC15 的通过和拒绝都需要二次确认。拒绝保留档案，不安装。通过后 Mac 用户级 LaunchAgent 每 60 秒读取一次决定，对照本机 T5 候选摘要，调用 hd_static_queue 的同一登记和备份逻辑。写入 authored_statics、world-statics.json、五通道及现存 Debug / Release 资源包。已有其他版本或本机同编号待审核会阻止覆盖。Mac 登录、T5 挂载、Tailscale 在线时生效。客户端重新启动后用世界高清素材模式查看。不会推送到 Launcher 或正式服。
+
+在制作 Mac 根目录执行以下命令。Python 选用已安装 Pillow、OpenCV 和 NumPy 的工作流环境。
+
+```sh
+# 安装或修复本机登录任务
+~/.pyenv/versions/3.13.1/bin/python3 -B tools/uo_pc15.py --install
+# 随时主动读取审核决定
+~/.pyenv/versions/3.13.1/bin/python3 -B tools/uo_pc15.py --sync
+# 只补送已经完成的批次，路径指向含 queue.json 或 production/result.json 的目录
+~/.pyenv/versions/3.13.1/bin/python3 -B tools/uo_pc15.py "$RUN"
+```
+
+只有特意汇集以往 ComfyUI 批次与城市生产记录时才在补送命令加 `--history`。本地收据与最近连接时间在 `comfy-ids/.pc15/`，故障日志在 `~/Library/Logs/local.tazuo.pc15-review.log`。若需暂停本机登记，执行 `launchctl bootout gui/$(id -u)/local.tazuo.pc15-review`，已保存的决定不会丢失。
+
+
+### 审核人笔记与下一轮修改
+
+PC15 单件卡支持 500 字以内笔记。保存笔记只记录文字，点击通过或拒绝也会保存当前内容。拒绝后可以补写，不能借修改笔记更改决定。笔记会显示在家庭审核页及报告中，建议直接写清部位、改法和保留项，避免写私人信息。通过笔记仅留档。
+
+使用 `tools/uo-comfy-ids my-ids.txt` 重新提交需要修复的编号，拼接组包含所有成员。脚本从 PC15 读取同一工作流每个编号最近一次正式决定。只带入拒绝且非空的笔记，校验原图摘要。新笔记和被拒版本参与队列编号计算，避免复用上一版。若清单含其他编号也会一同制作。单纯拒绝不会触发出图，材质回放不执行扩散。
+
+在 `sprites/reviewer.json` 核查采用的笔记、来源项目、原图及候选摘要。在 `jobs/<编号或组>/attempt-*/workflow.json` 的节点 13 核查实际正向提示词。笔记加入首次绘制、本地重试和 Astra 返工，沿用投影及风格后缀。已启动队列使用冻结笔记，补写后重新提交列表生效。状态查询与断点恢复使用上次启动的队列。
+
+### 样图提醒与三组盲评
+
+正式登记时，如 tools/sample/static/ 缺少该物品种类，制作 Mac 会在 PC15 审核卡和报告的登记结果中提示补充样图。使用 [样图目录约定](sample/static/README.md)。审核通过只触发登记与建议。未经 Derek 单独明确确认该件及版本，任何素材都不能放入 sample 或作为新增生成参考，含试验用途。
+
+tools/uo_blind_trial.py 是固定批次的离线对照入口。默认仅制作候选，使用 --review 启动三次独立的 Astra 审核并生成 comparison.html。复跑时校验回执，沿用 protocol.json 的分组。A 复用 9 件首次完整生成记录，木条箱重新按双模型生成。B 用原图近邻放大，C 用 RealESRGAN 超分。三组使用相同的 Klein 四步采样区间和材质重建。B 在生成前不经超分，材质节点仍与其他组共用超分锚点。实验输出只在原项目的报告页提供对照，不能用于自动登记。
+
+### C 方案调度与材质对照
+
+在仓库根目录用环境中的 Python 3.13 执行 `tools/uo_strength_trial.py`。这会使用 PC26 和四次计量的盲评，沿用首轮 10 件原图和冻结的首次设置。实际采样均为四步，分别取 8、6、5、4 步调度的末四步。标签 50、67、80、100 只表示保留步数占比，不等同于实际噪声振幅。4/6 直接使用上次 C 组文件。按综合通过数、结构类错误少、风格符合数、平均 IoU 顺序选择复验档。
+
+历史材质实验已封存，`--materials` 停用。旧报告只读取实验目录的历史副本。运行 `tools/uo_strength_report.py` 汇总。所有新试验保存在 comfy-ids/blind-eed38abf-*，保留已有审核项目与游戏登记。手机聊天展示用的对照表为 abc-phone.png、strength-phone.png 和 sample-phone.png。用 Cindy 的媒体导入功能发送这些文件，PC15 内网链接供浏览器进入完整报告。
+
+### 木色和锯齿复核 · Palette V5
+
+PC26 的 uo_comfy_material.py 同时提供 UOSpriteMaterialPaletteV5、UORoundGuide 与旧版兼容节点。生产入口对独立木件、纺车及钟壳用原图有效区域内的低频 RGB 偏差修正木色，随后生成五通道。仅独立 barrel 在生成前和导出时使用等面积平滑轮廓。拼接件、轮辐与开口不能套用实心桶的轮廓。保持四张已确认风格参照和原有投影。
+
+检查平均亮度和斜边方向变化。明显变暗或锯齿预警进入返工计划，Qwen 对锯齿预警放大局部剪影，Astra 需给部位和具体修复要求。保留双方原话与本地测量。技术合格不能代替材质和风格审核。tools/uo_finish_trial.py 使用冻结 C 组 4/5 的八件木质物品做对照，未切换默认采样强度。样图须由 Derek 对具体版本单独确认。
+
+### 逐件色彩检查和返工
+
+每次绘制检查母图导出的 4× 彩色图，分切及回贴后再逐 ID 读取磁盘 PNG，与 input 中同 ID 的原图比较。报告 checks[ID].color、技术网页和新建 PC15 审核卡显示各项数值。只读历史实验不覆盖已发出的审核卡。
+
+- 亮度取 0.299R + 0.587G + 0.114B 的透明度加权均值，成品减原图，绝对值大于 12/255 返工。正值偏亮，负值偏暗。
+- 预乘 alpha 后缩回原画布，局部平滑再除以覆盖度。按重叠度和两侧较小色度加权，计算对应区域 HSV 色相的平均绝对最短角距，超过 12° 返工。RGB 极差小于 12 的区域不测色相。无有效彩色区显示空值。
+- 色度取 RGB 最大值减最小值。对应区域色度绝对差按重叠度加权，超过 20/255 返工，覆盖染色和褪色。没有任何重叠也返工。试行上限见 uo_detail_check.COLOR_LIMITS。
+
+初次绘制的自动重试优先选颜色达标版本。生产队列把独立数值超限与 Astra 意见合并到 combined-flags.json。分切件单件超限触发整组返工。最多两轮队列返工，未解决项隔离复核。数值达标仍保留视觉判定。uo_color_trial.py 是冻结样本回归入口，仅取最新十件的超限项交给原 ComfyUI 生成入口，保留两轮 Astra 复验。2026-12-20 获批的 0993 和 103A 留在分类样图库，通用风格基准仍为原四张。
+
+### PC15 返工版本送审
+
+只新增 HTML 报告不会切换审核卡。对已选定的返工版本，使用 tools/uo_review_revision.py 的 promote(root, selection) 同时更新预览、五通道、复验意见、日期和制作 Mac 的登记来源。脚本直接运行仅处理 eed38abf 这一组明确选定的十件。试验中其他候选不自动送审。原图、成员、报告页数或旧版校验不一致，以及已有笔记或审核决定时，停止原地更新，保留原审核记录。T5 的 .review-versions 保存选用的字节及回执，PC15 保留上一个项目快照。
+
+送审后 verify(pid, record) 通过 HTTPS 读取每件的审核卡、版本、原图、全部贴图及关联报告，对照 Mac 的登记源。旧网页提交的版本号不匹配时拒绝登记。重新发布报告沿用已选版本。
+
+### PC15 审核端版本
+
+资源管理仓库 art-resource-management 的审核改动为 80205a7。若在干净基线 7dda5db 上恢复，在该仓库执行
+`git apply --check --unidiff-zero ../TazUO/tools/pc15/uo-review.patch`，检查通过后去掉 `--check` 应用。
+补丁只包含审核代码、测试与说明。已部署同版本的 PC15 无需重复应用。保留线上 data 和项目目录。

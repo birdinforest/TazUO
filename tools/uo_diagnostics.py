@@ -66,11 +66,20 @@ def doctor():
             "UOMulExtract",
             "UOLocalDescribe",
             "UOLocalSemantic",
-            "UOSpriteMaterial",
+            "UOSpriteMaterialPaletteV5", "UORoundGuide",
+            "GrowMask", "MaskToImage", "ImageScaleToTotalPixels",
+            "ImageToMask", "Canny", "ImageCompositeMasked",
+            "ReferenceLatent", "SetLatentNoiseMask", "Flux2Scheduler", "SamplerCustom",
+            "SplitSigmas", "KSamplerSelect",
         ]
         missing = [n for n in names if n not in get("/object_info/" + n)]
         if missing:
             raise RuntimeError("Missing nodes: " + str(missing))
+        import uo_reference_edit as edit
+        for family, filename in (("diffusion_models", edit.MODEL), ("vae", edit.VAE),
+                                 ("text_encoders", "qwen_3_4b_fp8_mixed.safetensors")):
+            if filename not in get("/models/" + family):
+                raise RuntimeError("Missing " + filename)
         return names
 
     check("storage", storage)
@@ -121,7 +130,7 @@ def diagnose(root, code):
         wave = unit.get("wave")
         if wave:
             base = root / f"batch-{wave:04d}"
-            paths = [base / "units" / key, base / "units" / key / "repair"]
+            paths = [base / "units" / key / stage for stage in ("", "repair", "repair-2")]
             for sub in ("source", "repair"):
                 if sub in unit:
                     candidate = root / unit[sub]
@@ -136,7 +145,7 @@ def diagnose(root, code):
         base = root / "production"
         paths = [root, base / "repair"]
     if base:
-        for stage in ("initial", "recheck"):
+        for stage in ("initial", "recheck", "recheck-2"):
             flags = base / stage / "production-flags.json"
             if flags.exists():
                 output[stage] = read(flags).get(code)
@@ -174,6 +183,8 @@ def diagnose(root, code):
                         if receipt.is_file()
                         else None,
                         "analysis": (attempt / "analysis.json").is_file(),
+                        "patchCheck": read(attempt / "region-check.json")
+                        if (attempt / "region-check.json").exists() else None,
                     }
                 )
     return output
@@ -202,9 +213,12 @@ def main():
                 digest = hashlib.sha256(",".join(ids).encode()).hexdigest()
                 name = (
                     "queue-" + digest[:16]
-                    if args.queue or len(ids) > 10
+                    if args.queue or len(ids) > 10 or (batch.OUT / ("queue-" + digest[:16])).is_dir()
                     else f"{ids[0]}-{ids[-1]}-{digest[:10]}-production"
                 )
+                pointer = batch.OUT / (".review-queue-" + digest[:16] + ".json")
+                if pointer.exists():
+                    name = batch.read(pointer)["queue"]
                 root = batch.OUT / name
             result = diagnose(root, args.debug)
     except (ValueError, OSError, KeyError) as exc:

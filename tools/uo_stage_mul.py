@@ -38,7 +38,6 @@ def stage():
         [row["graphic"], *p[:4]]
         for row in city["rows"]
         if row["kind"] == "static"
-        and row["category"] == "其他静态"
         and not row["excluded"]
         for p in row["placements"]
         if "server" in p[4]

@@ -15,8 +15,13 @@ import uo_semantic as vision
 
 def plan_retries(source, report):
     changes = {}
+    color = {}
+    for code, item in report["items"].items():
+        issues = item.get("fidelity", {}).get("colorIssues", [])
+        if issues:
+            color[item.get("group") or code] = issues[0]
     for key, g in {**report["groups"], **report["items"]}.items():
-        if g.get("group") or g["semantic"] != "revise":
+        if g.get("group") or (key not in color and g["semantic"] != "revise"):
             continue
         detail = batch.read(source / "jobs" / key / "detail.json")
         count = len(detail["attempts"])
@@ -28,6 +33,12 @@ def plan_retries(source, report):
             ),
             None,
         )
+        if not kind:
+            if g["comparison"].get("color") == "mismatch":
+                kind = "darkening"
+            elif g["comparison"].get("contour") == "mismatch":
+                kind = "jaggies"
+        kind = color.get(key, kind)
         if kind and count < 3:
             changes[key] = {"reason": kind, "attempt": count + 1}
     return changes

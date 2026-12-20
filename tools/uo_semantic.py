@@ -85,7 +85,7 @@ def schema(fields):
     }
 
 
-def panel(paths):
+def panel(paths, contour=False):
     # Identical framing per pair. Nearest for native, bicubic for enlarging 4x.
     frames = []
     for path in paths:
@@ -103,7 +103,7 @@ def panel(paths):
     w, h = box[2] - box[0], box[3] - box[1]
     factor = 400 / max(w, h)
     size = (max(1, round(w * factor)), max(1, round(h * factor)))
-    board = Image.new("RGB", (448 * len(paths), 448), (109, 113, 119))
+    board = Image.new("RGB", (448 * len(paths), 896 if contour else 448), (109, 113, 119))
     for i, im in enumerate(frames):
         preview = im.crop(box).resize(
             size,
@@ -116,6 +116,12 @@ def panel(paths):
             (448 * i + (448 - size[0]) // 2, (448 - size[1]) // 2),
             preview.getchannel("A"),
         )
+        if contour:
+            x, y = 448 * i, 448
+            board.paste("white", (x, y, x+448, y+448))
+            board.paste("black", (x+(448-size[0])//2, y+(448-size[1])//2,
+                                  x+(448-size[0])//2+size[0], y+(448-size[1])//2+size[1]),
+                        preview.getchannel("A"))
     buf = io.BytesIO()
     board.save(buf, format="PNG")
     return buf.getvalue()
@@ -278,22 +284,52 @@ class Judge:
             f"同尺度对照，左侧是原像素图，右侧是高清候选。预期名称为 {name}。{rubric}"
             "先写左右可见的具体证据，再分别判断右图的物品身份、构件关系、材质细节。match 为有可见证据支持，mismatch 为明确错误，unclear 为证据不足。"
             "不因为左图低清就判不符。只评价实物，忽略灰底。不要把预期名称当作画面证据。"
-            "evidence 不超过80字。只判断，不输出修改指令。"
+            "下排是外轮廓放大黑色剪影，优先检查右下剪影边界，沿圆弧、桶沿、斜边查找连续方块台阶或锯齿，区分真实刻痕。平滑为 match，明显锯齿为 mismatch，记入 contour。"
+            "比较左右主体大面的明暗与色相，暖黄木材变成暗黑褐色等明显偏色记为 color 的 mismatch。"
+            "evidence 写明边缘部位、颜色和材质证据，不超过120字。只判断，不输出修改指令。"
         )
         comp = self.infer(
             code + "-compare",
-            panel([source, target]),
+            panel([source, target], contour=True),
             prompt,
             {
                 "evidence": None,
                 "identity": list(STATUS),
                 "structure": list(STATUS),
                 "material": list(STATUS),
+                "contour": list(STATUS),
+                "color": list(STATUS),
             },
         )
-        votes = [comp[k] for k in ("identity", "structure", "material")]
-        # Keep the independent verdict immutable. A correction is a separate request.
+        if __package__:
+            from .uo_detail_check import fidelity
+        else:
+            from uo_detail_check import fidelity
+        with Image.open(source) as original, Image.open(target) as hd:
+            metrics = fidelity(original.convert("RGBA"), hd)
+            alpha = hd.convert("RGBA").getchannel("A")
         comp = dict(comp)
+        if "jaggies" in metrics["issues"]:
+            from PIL import ImageFilter, ImageChops
+            tight = alpha.crop(alpha.getbbox())
+            w, h = tight.size
+            boxes = [(x,y,min(w,x+90),min(h,y+90))
+                     for x in (0,max(0,w-90)) for y in (0,max(0,h-90))]
+            variation = ImageChops.difference(tight, tight.filter(ImageFilter.GaussianBlur(1)))
+            box = max(boxes, key=lambda rect: sum(variation.crop(rect).tobytes()))
+            crop = tight.crop(box)
+            crop = crop.resize(tuple(v*8 for v in crop.size), Image.Resampling.BILINEAR)
+            buf = io.BytesIO()
+            crop.convert("RGB").save(buf, "PNG")
+            close = self.infer(code+"-edge", buf.getvalue(),
+                "观察黑白交界处。白色物体外边界是怎样的变化？沿线逐段描述。若有反复上下锯齿输出 mismatch，流畅连续输出 match，无法判断输出 unclear。",
+                {"evidence":None, "contour":list(STATUS)})
+            comp["edgeCrop"] = dict(close, box=box)
+            comp["evidence"] += " 放大局部：" + close["evidence"]
+            if close["contour"] != "match" and comp["contour"] != "mismatch":
+                comp["contour"] = close["contour"]
+        votes = [comp[k] for k in ("identity", "structure", "material", "contour", "color")]
+        # Keep the independent verdict immutable. A correction is a separate request.
         needs_fix = "mismatch" in votes
         uncertain = "unclear" in votes or blind["family"] == "不确定" or group
         comp["repair"] = "NONE"
@@ -307,6 +343,7 @@ class Judge:
             )
             prompt = (
                 f"左侧原图，右侧高清候选。目标 {name}。对照证据 {comp['evidence']}。"
+                f"轮廓判断 {comp['contour']}，色彩判断 {comp['color']}。若轮廓不符要求平滑连续抗锯齿边缘，若颜色不符说明应恢复的具体色调与明度。"
                 f"{instruction}只写一句英文重绘指令，指明具体部位、保留项、需要改变的材质或结构，遵循左图的原始投影和占位。"
                 "不要沿用右侧错误物品的形状。不要输出占位词。"
             )
@@ -398,7 +435,7 @@ def reconcile(item, name, material, component):
         materialPrior=label,
         materialAlert=cue.group() if cue else "",
     )
-    votes = [comp[k] for k in ("identity", "structure", "material")]
+    votes = [comp.get(k, "unclear") for k in ("identity", "structure", "material", "contour", "color")]
     item["semantic"] = (
         "revise"
         if "mismatch" in votes
@@ -411,6 +448,14 @@ def guidance(row):
     if row.get("action", row["semantic"]) == "candidate":
         return ""
     steps = []
+    signals = row.get("fidelity", {}).get("issues", [])
+    if "jaggies" in signals:
+        steps.append("轮廓检测提示锯齿。沿斜边和圆弧消除连续方形台阶，保留接点与真实构件间隙。")
+    if "darkening" in signals:
+        steps.append("主体亮度降低。按原图各面恢复色相和明度，保留纹理、阴影与高光层次。")
+    if row.get("fidelity", {}).get("colorIssues"):
+        from uo_detail_check import color_label
+        steps.append("颜色超限 · " + color_label(row["fidelity"]) + "。对照原图逐面恢复色彩，保留纹理。")
     if row.get("materialAlert"):
         steps.append(
             f"盲辨出现“{row['materialAlert']}”，与{row['materialPrior']}先验有冲突。请先核实表面证据。"
@@ -557,7 +602,11 @@ def run_semantic(folder, ids, windows_url=None, *, workstation=False):
                 image=target.relative_to(folder.parent).as_posix(),
             )
             if section == "items":
-                item["technical"] = report["checks"][code]["warnings"]
+                from uo_detail_check import fidelity
+                with Image.open(source) as native, Image.open(target) as candidate:
+                    item["fidelity"] = fidelity(native.convert("RGBA"), candidate)
+                item["technical"] = list(report["checks"][code]["warnings"])
+                item["technical"].extend(item["fidelity"]["issues"])
                 item["group"] = membership.get(code)
                 group = result["groups"].get(membership.get(code))
                 item["action"] = item["semantic"]
@@ -651,7 +700,9 @@ def page(dest, result):
                 ("identity", "身份"),
                 ("structure", "结构"),
                 ("material", "材质"),
-            ]
+                ("color", "颜色"),
+                ("contour", "边缘"),
+            ] if k in comp
         )
         notes = []
         if row.get("materialPrior"):

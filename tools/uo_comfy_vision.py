@@ -33,6 +33,8 @@ class ComfyJudge:
             component,
             MODEL,
         ]
+        if target:
+            signature.append("color-contour-v1")
         cache = self.dest / (prefix + "-result.json")
         if cache.exists() and (saved := read(cache))["signature"] == signature:
             record = saved["record"]

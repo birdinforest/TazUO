@@ -1,4 +1,4 @@
-"""Process ID lists in resumable batches, or review a ready batch. One Astra repair round."""
+"""Process ID lists in resumable batches, or review a ready batch. ID queues allow two targeted Astra repair rounds."""
 
 import argparse
 import fcntl
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import uo_comfy_ids as batch
 from art_storage import ensure_art_dir
-from uo_astra_review import review, validate
+from uo_astra_review import WORKFLOW, review, validate
 from uo_collect import collect
 from uo_comfy_ids import read, write
 from uo_semantic import run_semantic, verify_inputs
@@ -28,12 +28,83 @@ def verify_assets(root):
                 raise ValueError(f"Changed channel {path}")
 
 
+def surface_flags(report):
+    """Keep local texture evidence distinct from the signed-off visual response."""
+    flags = {}
+    for code, row in report["checks"].items():
+        color = row.get("color", {})
+        if color.get("colorIssues"):
+            flags[code] = {
+                "issue": "material", "colorIssues": color["colorIssues"],
+                "reason": "颜色超限 · " + batch.detail.color_label(color),
+                "repair": "Match original local hues, brightness and color intensity on each surface, preserving texture and neutral areas.",
+                "region": [0,0,100,100],
+            }
+            continue
+        audit = row.get("detail")
+        if not audit:
+            continue
+        selected = audit["attempts"][audit["selected"] - 1]
+        defects = set(selected["measurements"].get("issues", []))
+        dark, steps = not color and "darkening" in defects, "jaggies" in defects
+        if dark or steps:
+            flags[code] = {
+                "issue": "material" if dark else "detail",
+                "reason": "，".join(s for s in [
+                    "成品明显变暗，保留原色和纹理" if dark else "",
+                    "曲线或斜边出现阶梯，请复核边缘和真实缺口" if steps else ""] if s),
+                "repair": " ".join(s for s in [
+                    "Restore original hue and brightness while retaining grain." if dark else "",
+                    "Smooth stepped outer curves and diagonals, preserve joints and openings." if steps else ""] if s)
+            }
+            continue
+        if row.get("objectName", row.get("name", "")).lower() not in batch.detail.SURFACES:
+            continue
+        if selected["settings"].get("profile") != "reference-v1":
+            continue  # Existing queues retain their original review policy.
+        metrics = selected["measurements"]
+        if "texture" in metrics["issues"]:
+            value = metrics["paint"]["texture"]
+            flags[code] = {
+                "issue": "detail" if value < 0.18 else "uncertain",
+                "reason": f"本地纹理预警，母图有效纹理块占比 {value:.1%}，请核对材质细节",
+            }
+    return flags
+
+
 def audit_many(roots, out):
     for root in roots:
         verify_assets(root)
-    rows = review(compact_many(roots, out), "grid", out / "receipts")
+    sheets = compact_many(roots, out)
+    targets = {}
+    for root in roots:
+        for source in (root / "sprites/jobs").glob("*/astra.json"):
+            targets.update(read(source))
+        notes = root / "sprites/reviewer.json"
+        if notes.exists():
+            for code, item in read(notes).items():
+                targets.setdefault(code, {})["requestedVisualChanges"] = item["note"]
+    if targets:
+        freeze(out / "repair-targets.json", targets)
+    rows = review(sheets, "grid", out / "receipts")
     flags = {c: v for row in rows for c, v in row["flags"].items()}
     write(out / "production-flags.json", flags)
+    local = {}
+    for root in roots:
+        local.update(surface_flags(read(root / "sprites/report.json")))
+    if local:
+        write(out / "surface-flags.json", local)
+        for code, item in local.items():
+            if code not in flags or flags[code]["issue"] == "uncertain":
+                flags[code] = item
+            elif item.get("colorIssues"):
+                # Keep the signed visual receipt intact. Palette is independent of the visual repair.
+                old = flags[code]
+                flags[code] = dict(old, colorIssues=item["colorIssues"],
+                                   reason=old["reason"]+" · "+item["reason"],
+                                   repair=old.get("repair") or item["repair"],
+                                   region=[0,0,100,100])
+    write(out / "combined-flags.json", flags)
     return flags, rows
 
 
@@ -69,10 +140,15 @@ def repair_unit(src, report, task, repair):
     ids = task["ids"]
     warnings = {}
     folder = repair / "sprites"
+    if (src / "reviewer.json").exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        freeze(folder / "reviewer.json", {c: v for c, v in read(src / "reviewer.json").items() if c in ids})
     for key, feedback in task["jobs"].items():
         job = folder / "jobs" / key
         job.mkdir(parents=True, exist_ok=True)
         freeze(job / "astra.json", feedback)
+        if repair.name == "repair-2":
+            freeze(job / "second-round.json", {"round": 2})
     if not (repair / "ready.json").exists():
         if batch.run(ids, None, None, folder, False, "windows"):
             raise RuntimeError("Repair incomplete, inspect repair/sprites/report.json")
@@ -173,8 +249,8 @@ def process(root, dst, previous):
     print(read(dst / "result.json"))
 
 
-def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+def main(*, publish=False):
+    cli = argparse.ArgumentParser(description=WORKFLOW["name"] + " · " + __doc__)
     cli.add_argument("run", type=Path, help="ID list or ready batch directory")
     cli.add_argument("--limit", type=int)
     cli.add_argument(
@@ -204,7 +280,9 @@ def main():
         action="store_true",
         help="retry isolated failed tasks only once",
     )
+    cli.add_argument("--no-publish", action="store_true", help="keep this run local")
     args = cli.parse_args()
+    args.publish = publish and not args.no_publish
     queued = (
         args.queue or args.plan_only or args.status or args.release or args.retry_failed
     )
@@ -218,7 +296,11 @@ def main():
         if args.collect or args.previous or (args.limit is not None and args.limit < 1):
             cli.error("ID lists accept only a positive --limit")
         ids = batch.parse_ids(args.run)[: args.limit]
-        if queued or len(ids) > 10:
+        args.visual_edit = publish
+        if not (args.status or args.retry_failed or args.release) and publish:
+            import uo_pc15
+            args.reviewer = uo_pc15.repair_notes(ids)
+        if publish or queued or len(ids) > 10 or getattr(args, "reviewer", None):
             import uo_queue
 
             return uo_queue.dispatch(ids, args)
@@ -246,7 +328,10 @@ def main():
                 raise ValueError("Batch ID mismatch")
         print(dst, flush=True)
         process(root, dst, args.previous)
+        if args.publish:
+            import uo_pc15
+            uo_pc15.publish(root)
 
 
 if __name__ == "__main__":
-    main()
+    main(publish=True)

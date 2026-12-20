@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from PIL import Image, ImageDraw
+from uo_detail_check import fidelity
 import uo_extract
 import uo_semantic as vlm
 
@@ -49,6 +51,18 @@ class WindowTests(unittest.TestCase):
             )
             self.assertEqual(vlm.read(j.dest / "test.json")["rawResponse"], raw)
 
+    def test_edge_and_tone(self):
+        source = Image.new("RGBA", (50, 50))
+        ImageDraw.Draw(source).ellipse((3, 3, 46, 46), fill="#c49663")
+        alias = source.resize((200, 200), Image.Resampling.NEAREST)
+        dark = Image.new("RGBA", alias.size, "#302020")
+        dark.putalpha(alias.getchannel("A"))
+        self.assertIn("darkening", fidelity(source, dark)["issues"])
+        self.assertIn("jaggies", fidelity(source, alias)["issues"])
+        smooth = Image.new("RGBA", (800, 800))
+        ImageDraw.Draw(smooth).ellipse((48, 48, 751, 751), fill="#c49663")
+        self.assertFalse(fidelity(source, smooth.resize(alias.size))["issues"])
+
     @patch("uo_semantic.panel", return_value=b"image")
     def test_separate_repair(self, _panel):
         j = object.__new__(vlm.Judge)
@@ -56,6 +70,8 @@ class WindowTests(unittest.TestCase):
             "identity": "mismatch",
             "structure": "match",
             "material": "match",
+            "color": "match",
+            "contour": "match",
             "evidence": "wrong item",
         }
         j.infer = Mock(
@@ -65,9 +81,10 @@ class WindowTests(unittest.TestCase):
                 {"repair": "Restore the cloth pillow seams."},
             ]
         )
-        f = Mock()
-        f.read_bytes.return_value = b"image"
-        result = j.compare("13A6", "pillow", f, f)
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "example.png"
+            Image.new("RGBA", (32, 32), "brown").save(f)
+            result = j.compare("13A6", "pillow", f, f)
         self.assertEqual(result["semantic"], "revise")
         self.assertEqual(
             result["comparison"]["repair"], "Restore the cloth pillow seams."

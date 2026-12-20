@@ -1,5 +1,15 @@
 # UO 其他静态 4× 制作与验收
 
+## 不列颠城市全部静态
+
+默认仅处理其他静态。已核实的城市清单可在每次命令前加 `UO_CITY_ALL=1`，包括续跑和排障。例如
+
+    UO_CITY_ALL=1 tools/uo-comfy-ids --doctor
+    UO_CITY_ALL=1 tools/uo-comfy-ids city-selected.txt --plan-only
+    UO_CITY_ALL=1 tools/uo-comfy-ids city-selected.txt
+
+全分类仍限 Sosaria/base/city，排除地表、隐藏或空白项、已登记、已在运行时及审核表内的物品。先核对旧批次候选、原图和地图摆位，仅提交独立物品及已定义且成员齐全的拼接组。未定义的组件必须暂缓。两种模式共享队列锁，不同时投递。
+
 ## 日常使用
 
 在 Mac 进入 ~/projects/TazUO，连接 T5，确保 PC26 的 ComfyUI、Ollama 已启动。Astra 由 Mac 已登录的 Codex CLI 调用。整条流程需要 Mac 在线，Windows 单机拖放脚本只做本地阶段。
@@ -31,7 +41,9 @@
 
 ## 大批量任务队列
 
-Mac 默认入口收到超过 10 个去重 ID 时自动启用队列。10 件以内保留原批次路径，可显式加 --queue 使用队列。Windows 独立拖放入口、--collect 和 --vision windows 等单阶段入口不运行这个调度器。运行期间 Mac 需要保持在线。先预排不会启动模型或写生产目录。
+新 ID 队列采用 [klein4-local-v1 多图参考与局部重绘](../tools/uo-comfy-ids.md#多图参考和局部重绘-klein4-local-v1)。对已拒绝物品保留原制作目录和 .pc15 回执，用来定位被拒绝的确切母图。
+
+Mac 正式入口提交 ID 清单时统一走队列，包括 10 件以内的小批次。Windows 独立拖放入口、--collect 和 --vision windows 等单阶段入口不运行这个调度器。运行期间 Mac 需要保持在线。先预排不会启动模型或写生产目录。
 
     tools/uo-comfy-ids my-ids.txt --plan-only
     tools/uo-comfy-ids my-ids.txt
@@ -73,7 +85,8 @@ Mac 工程根目录是 ~/projects/TazUO。脚本在 tools 下，以下省略 uo_
 - art/storage.json 记录外盘路径。art/item/britain-hd-inventory/inventory.json 是城市范围。docs/hd-static-registry.json 和 docs/hd-static-review.json 是登记与复核索引。
 - art/item/britain-other-statics-hd/comfy-ids/ 指向 T5，存放 unfinished.txt、catalog.json、inventory.json、engine 缓存及批次。默认批次名为首尾 ID、序列摘要和 production 后缀。
 - 批次下 status.json 是本地阶段，sprites/input 是原图和 Meta，sprites/jobs 是提示、参数、workflow.json、母图、回执和检查，sprites/4x 是原候选。sprites/review.html 是初版对照。sprites-semantic-windows-v3 保存本地语义意见。
-- 批次下 production/result.json 是最终索引。initial 和 recheck 各有合图、receipts 和 production-flags.json。repair-plan.json 是返工单。repair/sprites/4x 仅保存返工候选，repair/sprites/review.html 可核对五通道。astraOutstanding 为空仍要查看 repairWarnings、repairSemantic 及原批次未返工件的 initialWarnings。requests 和 tokens 是本批回执累计，重复读取不会再次计费。
+- ID 清单以 queue.json 为准。每件或拼接组的 trials 保存各轮检查和意见，selected 指向送审版本，quarantined 为真时须人工核实未解决的缺陷。批次目录的 initial、recheck 和 recheck-2 分别保存首审和最多两次复验。PC15 对照页保留各轮报告。
+- 旧式已生成目录下 production/result.json 是最终索引。initial 和 recheck 各有合图、receipts 和 production-flags.json。repair-plan.json 是返工单。repair/sprites/4x 仅保存返工候选，repair/sprites/review.html 可核对五通道。astraOutstanding 为空仍要查看 repairWarnings、repairSemantic 及原批次未返工件的 initialWarnings。requests 和 tokens 是本批回执累计，重复读取不会再次计费。
 
 PC26 的工作根目录是 D:\ComfyUI_windows_portable。UO_MUL 保存游戏数据快照和校验清单。ComfyUI\custom_nodes 下有 uo_comfy_material.py 和 uo_local_review。模型在 ComfyUI\models 或其配置的模型目录，实际文件名查各任务的 workflow.json。Ollama 使用 qwen3-vl:4b。UO_Batch 是 Windows 独立运行副本，uo-run-windows.cmd 接收 ID 文件，默认在 UO_Batch\runs 输出。这个入口不启动 Mac。
 

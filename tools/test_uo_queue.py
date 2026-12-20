@@ -149,6 +149,20 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(state["waves"][0]["items"], 11)
         self.assertEqual(self.reviews[-1], ["12B1", "12B2"])
 
+    def test_bounded_style_repairs_and_selection(self):
+        state = queue.schedule(["0000"], self.rows)
+        flags = {"0000": {"issue": "structure", "style": "mismatch", "reason": "flat"}}
+        with patch("uo_queue.audit_many", return_value=(flags, [])):
+            queue.execute(self.root, state)
+        unit = state["units"]["0000"]
+        self.assertEqual(len(unit["trials"]), 3)
+        self.assertTrue(unit["trials"][-1]["folder"].endswith("/repair-2"))
+        self.assertEqual(unit["selected"], unit["source"])
+        self.assertNotIn("revised", unit)
+        self.assertIn("0000", state["summary"]["quarantined"])
+        queue.execute(self.root, state)
+        self.assertEqual(len(self.repairs), 2)
+
     def test_streak_during_local_work(self):
         self.fail.update(self.ids[:3])
         self.rows["0009"]["name"] = "rock"
@@ -277,3 +291,19 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(saved["summary"]["counts"], {"manual-review": 9, "failed": 1})
         self.assertNotIn("0002", self.reviews[0])
         self.assertEqual(len(self.calls), 10)
+
+    def test_refusal_changes_queue_and_freezes_per_item(self):
+        ids = self.ids[:2]
+        args = argparse.Namespace(release=[], retry_failed=False, status=False, plan_only=False)
+        with (patch.object(queue.batch, "OUT", self.root),
+              patch.object(queue.batch, "inventory", return_value=(None, self.rows, {"ids": ids})),
+              patch.object(queue, "ensure_art_dir", lambda p: p.mkdir(exist_ok=True))):
+            queue.dispatch(ids, args)
+            args.reviewer = {ids[0]: {"note": "凳面加细颗粒", "revision": "old"}}
+            queue.dispatch(ids, args)
+            queue.dispatch(ids, args)
+            notes = list(self.root.rglob("reviewer.json"))
+            self.assertEqual(len(notes), 1)
+            self.assertEqual(read(notes[0]), args.reviewer)
+            self.assertEqual(len(self.calls), 4)
+            self.assertEqual(len(list(self.root.glob("queue-*"))), 2)

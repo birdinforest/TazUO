@@ -6,6 +6,7 @@ import json
 from collections import Counter
 
 import requests
+import uo_reference_edit as visual
 import uo_checkpoint
 import uo_comfy_ids as batch
 import uo_workstation
@@ -93,6 +94,7 @@ def summary(state):
     outstanding = {}
     warnings = []
     unresolved = []
+    isolated = []
     revised = 0
     for key, u in state["units"].items():
         stage = u["stage"]
@@ -102,6 +104,8 @@ def summary(state):
         if stage == "manual-review":
             revised += len(u.get("revised", {}))
             unresolved.extend(u["outstanding"])
+            if u.get("quarantined"):
+                isolated.extend(u["ids"])
             for code, item in u.get("revised", u["original"]).items():
                 if item["warnings"] or item["semantic"] != "candidate":
                     warnings.append(code)
@@ -115,6 +119,7 @@ def summary(state):
         "exceptions": outstanding,
         "localReview": warnings,
         "astraOutstanding": unresolved,
+        "quarantined": isolated,
         "repaired": revised,
         "phase": state["waves"][-1].get("phase", "planned")
         if state["waves"]
@@ -162,6 +167,7 @@ def sample(root, u, repair):
     for c, row in report["checks"].items():
         item = semantic["items"][c]
         result[c] = {
+            "color": row.get("color"),
             "warnings": row["warnings"],
             "semantic": item["action"],
             "status": row["status"],
@@ -188,13 +194,24 @@ def produce(base, u, repair):
     if repair:
         src = original / "sprites"
         report = read(src / "report.json")
-        task = plan(report, u["flags"])
+        task = plan(report, u.get("nextFlags", u["flags"]))
         if set(task["ids"]) != set(u["ids"]):
             raise ValueError("Partial assembly repair")
         root = base / u["repair"]
+        if u.get("visualEdit"):
+            previous = base / u["trials"][-1]["folder"] / "sprites"
+            (root / "sprites").mkdir(parents=True, exist_ok=True)
+            freeze(root / "sprites/visual-edit.json", dict(version=u["visualEdit"], previous=str(previous.relative_to(batch.OUT))))
         repair_unit(src, report, task, root)
     else:
         root = original
+        if u.get("visualEdit"):
+            (root / "sprites").mkdir(parents=True, exist_ok=True)
+            freeze(root / "sprites/visual-edit.json", dict(version=u["visualEdit"]))
+        if u.get("reviewer"):
+            folder = root / "sprites"
+            folder.mkdir(parents=True, exist_ok=True)
+            freeze(folder / "reviewer.json", u["reviewer"])
         status = root / "status.json"
         if not status.exists() or read(status)["stage"] != "ready":
             uo_workstation.run(u["ids"], root, remote=True)
@@ -268,7 +285,8 @@ def perform(root, state, wave, repair):
         if not repair and u["category"] in state["blocked"]:
             continue
         path = f"batch-{wave['number']:04d}/units/{key}"
-        u["repair" if repair else "source"] = path + ("/repair" if repair else "")
+        suffix = "/repair-2" if wave.get("round") == 2 or u.get("retrySecond") else "/repair"
+        u["repair" if repair else "source"] = path + (suffix if repair else "")
         wave["active"] = key
         checkpoint(root, state)
         try:
@@ -310,6 +328,29 @@ def perform(root, state, wave, repair):
         ]
 
 
+def evaluate_trial(folder, checks, flags):
+    report = read(folder / "sprites/report.json")["checks"]
+    values = []
+    for row in report.values():
+        audit = row.get("detail")
+        if audit:
+            metrics = audit["attempts"][audit["selected"] - 1]["measurements"]
+            values.append(metrics["paint"]["texture"])
+    hard = sum(f["issue"] != "uncertain" for f in flags.values())
+    style = sum(f.get("style") == "mismatch" or f["issue"] == "style" for f in flags.values())
+    technical = sum(c["status"] == "needs-revision" for c in checks.values())
+    return dict(hard=hard, style=style, technical=technical,
+                texture=min(values) if values else None, uncertain=len(flags) - hard)
+
+
+def choose(trials):
+    # Surface contrast is a tie breaker, never a substitute for fidelity.
+    def rank(t):
+        q = t["quality"]
+        return (q["technical"], q["hard"], q["style"], q["uncertain"], -(q["texture"] or 0))
+    return min(trials, key=rank)
+
+
 def inspect(root, state, wave, repair):
     stage = "repaired" if repair else "generated"
     units = [
@@ -317,7 +358,8 @@ def inspect(root, state, wave, repair):
     ]
     if not units:
         return
-    dest = root / f"batch-{wave['number']:04d}" / ("recheck" if repair else "initial")
+    stage_dir = "recheck-2" if wave.get("round") == 2 else "recheck"
+    dest = root / f"batch-{wave['number']:04d}" / (stage_dir if repair else "initial")
     roots = []
     reviewed = []
     for u in units:
@@ -346,10 +388,24 @@ def inspect(root, state, wave, repair):
         current = {c: flags[c] for c in u["ids"] if c in flags}
         if not repair:
             u["flags"] = current
-        if not repair and any(v["issue"] != "uncertain" for v in current.values()):
-            u["stage"] = "needs-repair"
+        folder = u["repair" if repair else "source"]
+        checks = u["revised" if repair else "original"]
+        trials = u.setdefault("trials", [])
+        quality = evaluate_trial(root / folder, checks, current)
+        trials.append(dict(folder=folder, checks=checks, quality=quality, flags=current))
+        if quality["hard"] and len(trials) < 3:
+            u.update(stage="needs-repair", nextFlags=current)
+            if repair:
+                u.pop("revised", None)
+            continue
+        best = choose(trials)
+        q = best["quality"]
+        u.update(stage="manual-review", outstanding=best["flags"], selected=best["folder"],
+                 quarantined=bool(q["hard"] or q["technical"] or q["style"]))
+        if best["folder"] == u["source"]:
+            u.pop("revised", None)
         else:
-            u.update(stage="manual-review", outstanding=current)
+            u.update(repair=best["folder"], revised=best["checks"])
 
 
 def execute(root, state):
@@ -371,6 +427,8 @@ def execute(root, state):
                 u = state["units"][key]
                 u["wave"] = wave["number"]
                 if u["stage"] == "retry-repair":
+                    if len(u.get("trials", [])) >= 2:
+                        u["retrySecond"] = True
                     u["stage"] = "needs-repair"
             checkpoint(root, state)
         wave = waves[-1]
@@ -384,6 +442,10 @@ def execute(root, state):
             if wave["phase"] != phase:
                 continue
             operation(root, state, wave, repair)
+            if next_phase == "done" and any(state["units"][k]["stage"] == "needs-repair" for k in wave["keys"]):
+                wave.update(phase="repair", round=2)
+                checkpoint(root, state)
+                break
             if next_phase == "done":
                 monitor(state, wave)
             wave["phase"] = next_phase
@@ -393,6 +455,16 @@ def execute(root, state):
 
 def dispatch(ids, args):
     tag = hashlib.sha256(",".join(ids).encode()).hexdigest()[:16]
+    pointer = batch.OUT / (".review-queue-" + tag + ".json")
+    notes = getattr(args, "reviewer", {})
+    if (args.status or args.retry_failed or args.release) and pointer.exists():
+        saved = read(pointer)
+        notes = saved["notes"]
+        tag = saved["queue"].removeprefix("queue-")
+        if len(tag) != 16 or any(ch not in "0123456789abcdef" for ch in tag):
+            raise ValueError("Invalid queue pointer")
+    elif notes or getattr(args, "visual_edit", False):
+        tag = hashlib.sha256(json.dumps([ids, notes, visual.VERSION if getattr(args, "visual_edit", False) else "style-lock-v2"], sort_keys=True).encode()).hexdigest()[:16]
     root = batch.OUT / ("queue-" + tag)
     path = root / "queue.json"
     if (args.status or args.retry_failed or args.release) and not path.exists():
@@ -412,6 +484,12 @@ def dispatch(ids, args):
     if (args.plan_only or not path.exists()) and set(ids) - set(audit["ids"]):
         raise ValueError("Outside unfinished inventory")
     state = schedule(ids, rows)
+    for unit in state["units"].values():
+        if getattr(args, "visual_edit", False):
+            unit["visualEdit"] = visual.VERSION
+        selected = {c: notes[c] for c in unit["ids"] if c in notes}
+        if selected:
+            unit["reviewer"] = selected
     if args.plan_only:
         while keys := select(state):
             state["waves"].append(
@@ -438,6 +516,8 @@ def dispatch(ids, args):
     with (batch.OUT / ".production-queue.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         freeze(root / "plan.json", state)
+        if notes or pointer.exists() or getattr(args, "visual_edit", False):
+            batch.write(pointer, dict(notes=notes, queue=root.name))
         state = uo_checkpoint.load(root, state) or state
         recover(state, args.release, args.retry_failed)
         # Some finished units may already have been registered between launches.
@@ -461,5 +541,8 @@ def dispatch(ids, args):
             uo_checkpoint.persist(root, saved)
             raise
         print(json.dumps(state["summary"], ensure_ascii=False, indent=2))
+        if getattr(args, "publish", False):
+            import uo_pc15
+            uo_pc15.publish(root)
         if state["summary"]["exceptions"]:
             raise SystemExit(2)
