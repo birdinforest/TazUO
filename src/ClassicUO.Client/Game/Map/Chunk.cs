@@ -360,6 +360,7 @@ namespace ClassicUO.Game.Map
             }
 
             obj.PriorityZ = priorityZ;
+            if (obj is Static placement) placement.CacheDepth();
 
             if (Tiles[x, y] == null)
             {

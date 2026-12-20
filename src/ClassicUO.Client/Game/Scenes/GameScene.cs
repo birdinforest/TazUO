@@ -1374,6 +1374,8 @@ namespace ClassicUO.Game.Scenes
 
             Profiler.EnterContext("DrawWorld");
             bool canDrawLights = DrawWorldRenderTarget(batcher, gd, cameraViewport);
+            if (!SkaraCameraRotated)
+                SkaraSample.Hd.Prefetch(_world, _minTile, _maxTile, _offset, _minPixel, _maxPixel);
             Profiler.ExitContext("DrawWorld");
 
             if (canDrawLights)
@@ -1738,7 +1740,8 @@ namespace ClassicUO.Game.Scenes
                 {
                     if (markOrbit)
                         SetSkaraReceiverStencil(batcher, stencil, obj, ref currentStencil);
-                    float depth = obj.CalculateDepthZ();
+                    float depth = SkaraHdMaterials.CacheGeometry && obj is Static placement
+                        ? placement.PlacementDepth() : obj.CalculateDepthZ();
                     // The lake mesh supplies the surface. Retain edge art behind
                     // it to fill gaps where the wet sprites extend past the mesh.
                     if (_skaraExhibit?.IsLakeUnderlay(obj) == true)

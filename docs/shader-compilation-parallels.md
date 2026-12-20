@@ -1,15 +1,15 @@
 # 在 Parallels Windows 11 中编译 TazUO Shader
 
-本文记录 2026-11-24 成功执行的编译流程。世界表面光照的 normal、AO、roughness、太阳光与局部灯光由 `src/ClassicUO.Renderer/shaders/IsometricWorld.fx` 处理；修改它后须同步生成 `IsometricWorld.fxc`。`dotnet build` 只嵌入已有 `.fxc`，不会从 `.fx` 自动生成字节码。
+本文记录 2026-11-24 成功执行的编译流程。世界表面光照的 normal、AO、roughness、太阳光与局部灯光由 `src/ClassicUO.Renderer/shaders/IsometricWorld.fx` 处理；修改它后须同步生成 `IsometricWorld.fxc`、`IsometricWorld2.fxc` 和 `IsometricWorld4.fxc`。`dotnet build` 只嵌入已有 `.fxc`，不会从 `.fx` 自动生成字节码。
 
 | 源文件 | 产物 | 何时编译 |
 | --- | --- | --- |
-| `IsometricWorld.fx` | `IsometricWorld.fxc` | 世界绘制、Hue、材质或光照 shader 改动后；本次只编译此项 |
+| `IsometricWorld.fx` | `IsometricWorld.fxc`、`IsometricWorld2.fxc`、`IsometricWorld4.fxc` | 世界绘制、Hue、材质或光照 shader 改动后；本次只编译此项 |
 | `xBR.fx` | `xBR.fxc` | xBR 缩放效果改动后 |
 | `FSR.fx` | `FSR.fxc` | FSR 缩放效果改动后 |
 | `ScreenOverlay.fx` | `ScreenOverlay.fxc` | 屏幕叠加效果改动后 |
 
-材质数据图和 `manifest.json` 是运行时素材，不是需要用 `fxc.exe` 编译的 shader。四份 `.fxc` 都由 `Batcher2D.cs` 中的 `FileEmbed` 声明嵌入程序。
+材质数据图和 `manifest.json` 是运行时素材，不是需要用 `fxc.exe` 编译的 shader。六份 `.fxc` 都由 `Batcher2D.cs` 中的 `FileEmbed` 声明嵌入程序。
 
 ## 前提
 
@@ -38,25 +38,32 @@ cp "$shader_dir/fxc.exe" "$shader_dir/IsometricWorld.fx" "$compile_dir/"
 
 ```sh
 compile_name=$(basename "$compile_dir")
-prlctl exec 'Windows 11' cmd.exe /c \
-  "pushd \\\\Mac\\Home\\Downloads\\$compile_name && fxc.exe /T fx_2_0 /O3 /Fo IsometricWorld.compiled.fxc IsometricWorld.fx"
-test -s "$compile_dir/IsometricWorld.compiled.fxc"
+for pages in 1 2 4; do
+  suffix=$pages
+  if [ "$pages" = 1 ]; then suffix=""; fi
+  output="IsometricWorld${suffix}.compiled.fxc"
+  prlctl exec 'Windows 11' cmd.exe /c \
+    "pushd \\\\Mac\\Home\\Downloads\\$compile_name && fxc.exe /T fx_2_0 /O3 /D WORLD_PAGES=$pages /Fo $output IsometricWorld.fx" || exit 1
+  test -s "$compile_dir/$output" || exit 1
+done
 ```
 
-应看到 `compilation succeeded` 且 `prlctl` 退出码为 0。成功后备份、比较并写回正式产物：
+三次都应看到 `compilation succeeded`。单页保留原文件名。双页、四页各自也包含单页 pass，供 UI、描边、裂隙等路径使用。核对成功后再写回三个产物。
 
 ```sh
-cp "$shader_dir/IsometricWorld.fxc" "$compile_dir/IsometricWorld.before.fxc"
-shasum -a 256 "$compile_dir/IsometricWorld.before.fxc" "$compile_dir/IsometricWorld.compiled.fxc"
-cp "$compile_dir/IsometricWorld.compiled.fxc" "$shader_dir/IsometricWorld.fxc"
-cmp "$compile_dir/IsometricWorld.compiled.fxc" "$shader_dir/IsometricWorld.fxc"
+for name in IsometricWorld IsometricWorld2 IsometricWorld4; do
+  cp "$shader_dir/$name.fxc" "$compile_dir/$name.before.fxc" || exit 1
+  shasum -a 256 "$compile_dir/$name.before.fxc" "$compile_dir/$name.compiled.fxc"
+  cp "$compile_dir/$name.compiled.fxc" "$shader_dir/$name.fxc" || exit 1
+  cmp "$compile_dir/$name.compiled.fxc" "$shader_dir/$name.fxc" || exit 1
+done
 git diff --check -- "$shader_dir/IsometricWorld.fx"
 git status --short "$shader_dir"
 ```
 
 最后从仓库根目录运行 `dotnet build src/ClassicUO.Client/ClassicUO.Client.csproj -c Release --no-restore`，确认客户端能嵌入新字节码。需要启动本地客户端验收 Skara HD 时，使用 `./dev-run.sh --skara-hd --no-incremental`；它先完整构建 Debug，再启动游戏。进入世界后可用 `-lightingpreview` 命令打开时间和天气对照面板，并按[表面光照验收流程](world-surface-lighting.md#验收流程)固定机位比较。
 
-仓库的 `compile_shaders.sh` 使用 Wine 编译全部四份 shader，但本机 Wine 10 的内置编译器无法输出本项目的 `fx_2_0` Effect；该脚本也没有遇错即停设置。不要只凭脚本结束判断编译成功，应检查每次 `fxc.exe` 的成功信息和目标 `.fxc`。
+仓库的 `compile_shaders.sh` 使用 Wine 编译四个源文件，但本机 Wine 10 的内置编译器无法输出本项目的 `fx_2_0` Effect；该脚本也没有遇错即停设置。不要只凭脚本结束判断编译成功，应检查每次 `fxc.exe` 的成功信息和目标 `.fxc`。
 
 ## 2026-11-24 执行记录
 

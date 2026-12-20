@@ -26,8 +26,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     private readonly Dictionary<string, Swatch> _materials = new();
     private readonly Dictionary<(string Name, int Pixels, bool Far), Color[]> _landSwatches = new();
     private readonly Dictionary<(string Name, int Width, int Height), Color[]> _pixels = new();
-    private readonly Dictionary<(string Material, int Graphic, bool Slope, int X, int Y, int Pixels, int GrassCorners), SpriteInfo> _sprites = new();
-    private readonly Dictionary<(string Material, int Graphic, bool Slope, int X, int Y, int Pixels, int GrassCorners), SpriteInfo> _tintedSprites = new();
+    private readonly Dictionary<SpriteKey, SpriteInfo> _sprites = new();
+    private readonly Dictionary<SpriteKey, SpriteInfo> _tintedSprites = new();
     private readonly Dictionary<(ushort Graphic, Point Position), int> _grassBlendCorners = new();
     private readonly HashSet<Texture2D> _tintedTextures = new();
     private TextureAtlas _tintedAtlas;
@@ -77,6 +77,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal void BeginFrame(int map, Profile profile, UltimaBatcher2D batcher, bool enabled)
     {
+        _frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
         if (enabled && !_loaded) Load();
         _batcher = batcher;
         if (_atlasPageSize == 0)
@@ -92,6 +93,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                     Log.Warn("HD world atlas: 4096 pages are unsupported on this device. Using 2048 pages.");
             }
         }
+        if (map != _map || !enabled) ResetPrefetch();
         _global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
         _map = map;
         _enabled = enabled && _tiles.Count > 0 && (_global || map == 0 && _bounds != Rectangle.Empty);
@@ -106,6 +108,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         int relief = Math.Clamp(profile.SkaraRoadRelief, 0, 200);
         if (_tintMaterial == material && _liveTint == tint && _roadRelief == relief) return;
 
+        ResetPrefetch();
         _roadRelief = relief;
 
         _tintMaterial = material;
@@ -143,31 +146,45 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 if (Profiler.Detailed) Profiler.Count("HdLandHit");
                 return phase;
             }
-            phase = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
+            phase = BuildLand(original, tile, px, py, slope, corners);
             return phase.Texture == null ? original : phase;
         }
-        SpriteInfo replacement = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
+        SpriteInfo replacement = BuildLand(original, tile, px, py, slope, corners);
         return replacement.Texture == null ? original : replacement;
     }
 
-    private SpriteInfo BuildLand(SpriteInfo original, Tile tile, int px, int py, bool slope, int tilePixels, int corners)
+    private SpriteInfo BuildLand(SpriteInfo original, Tile tile, int px, int py, bool slope, int corners)
     {
-        if (SafeFileName(tile.Albedo))
-            return BuildAuthoredLand(original, tile, slope, tilePixels, px, py, corners);
-
-        string maskName = slope ? tile.SlopeTransition : tile.Transition;
-        var key = (tile.Material, tile.Secondary == null ? -1 : tile.Graphic, slope, px, py, tilePixels, 0);
-        bool tinted = _tintMaterial != null && (tile.Material == _tintMaterial ||
-            tile.Secondary == _tintMaterial || tile.TransitionSoil == _tintMaterial);
-        tinted |= _roadRelief > 0 && (tile.Material == "road" || tile.Secondary == "road");
-        var sprites = tinted ? _tintedSprites : _sprites;
+        var key = LandKey(tile, slope, px, py, corners);
+        var sprites = key.Tinted ? _tintedSprites : _sprites;
         if (sprites.TryGetValue(key, out var cached))
         {
             if (Profiler.Detailed) Profiler.Count("HdLandHit");
+            cached.Center = original.Center;
             return cached;
         }
         Profiler.Count("HdLandMiss");
+        return Resolve(original, tile, key);
+    }
 
+    private SpriteKey LandKey(Tile tile, bool slope, int px, int py, int corners)
+    {
+        if (tile.Albedo != null)
+            return new(tile.Material, tile.Graphic, slope, corners == 0 ? -1 : px, corners == 0 ? -1 : py,
+                LandTilePixels, corners, tile.Material == _tintMaterial || (corners != 0 && _tintMaterial == "grass"));
+
+        bool tinted = _tintMaterial != null && (tile.Material == _tintMaterial ||
+            tile.Secondary == _tintMaterial || tile.TransitionSoil == _tintMaterial);
+        tinted |= _roadRelief > 0 && (tile.Material == "road" || tile.Secondary == "road");
+        return new(tile.Material, tile.Secondary == null ? -1 : tile.Graphic, slope, px, py, LandTilePixels, 0, tinted);
+    }
+
+    private Prepared PrepareLand(Tile tile, int px, int py, bool slope, int tilePixels, int corners)
+    {
+        if (tile.Albedo != null)
+            return PrepareAuthoredLand(tile, slope, tilePixels, px, py, corners);
+
+        string maskName = slope ? tile.SlopeTransition : tile.Transition;
         var first = ReadLandSwatch(tile.Material, tilePixels);
         Color[] second = null;
         Color[] mask = null;
@@ -209,24 +226,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 far[target] = BlendLandPixel(firstFar, secondFar, mask, soil, index, target);
         }
 
-        var replacement = Upload(original, pixels, tilePixels, tilePixels, tinted, far, maps, flatLand: !slope);
-        sprites.Add(key, replacement);
-        return replacement;
+        return Pack(pixels, tilePixels, tilePixels, far, maps, flatLand: !slope);
     }
 
-    private SpriteInfo BuildAuthoredLand(SpriteInfo original, Tile tile, bool slope, int pixels, int px, int py, int corners)
+    private Prepared PrepareAuthoredLand(Tile tile, bool slope, int pixels, int px, int py, int corners)
     {
-        var key = (tile.Material, (int)tile.Graphic, slope, corners == 0 ? -1 : px, corners == 0 ? -1 : py, pixels, corners);
         bool tintBase = tile.Material == _tintMaterial;
-        bool tinted = tintBase || (corners != 0 && _tintMaterial == "grass");
-        var sprites = tinted ? _tintedSprites : _sprites;
-        if (sprites.TryGetValue(key, out var cached))
-        {
-            if (Profiler.Detailed) Profiler.Count("HdLandHit");
-            return cached;
-        }
-        Profiler.Count("HdLandMiss");
-
         string filename = slope ? tile.SlopeAlbedo : tile.Albedo;
         var near = Read(filename, pixels, pixels);
         if (near == null) return default;
@@ -257,9 +262,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             }
         }
 
-        var sprite = Upload(original, near, pixels, pixels, tinted, far, maps, flatLand: !slope);
-        sprites.Add(key, sprite);
-        return sprite;
+        return Pack(near, pixels, pixels, far, maps, flatLand: !slope);
     }
 
     private static Color[] BlendAuthoredGrass(Color[] albedo, Color[] grass, Color[] mask, int px, int py, bool slope,
@@ -297,19 +300,30 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             tile.Width != original.UV.Width || tile.Height != original.UV.Height)
             return original;
 
-        int faceVariant = InSample(position) ? FindSurfacePlacement(tile, position, z) : -1;
-        var key = (tile.Material, (int)graphic, false, -1, -1, 0, faceVariant + 1);
-        bool tinted = tile.Material == _tintMaterial;
-        var sprites = tinted ? _tintedSprites : _sprites;
+        var key = StaticKey(tile, position, z);
+        var sprites = key.Tinted ? _tintedSprites : _sprites;
         if (sprites.TryGetValue(key, out var cached))
         {
             if (Profiler.Detailed) Profiler.Count("HdStaticHit");
+            cached.Center = original.Center;
             return cached;
         }
         Profiler.Count("HdStaticMiss");
+        var sprite = Resolve(original, tile, key);
+        return sprite.Texture == null ? original : sprite;
+    }
+
+    private SpriteKey StaticKey(Tile tile, Point position, int z)
+    {
+        int variant = InSample(position) ? FindSurfacePlacement(tile, position, z) : -1;
+        return new(tile.Material, tile.Graphic, false, -1, -1, 0, variant + 1, tile.Material == _tintMaterial);
+    }
+
+    private Prepared PrepareStatic(Tile tile, int faceVariant, bool tinted)
+    {
         int width = tile.Width * Scale, height = tile.Height * Scale;
         var pixels = Read(tile.Albedo, width, height);
-        if (pixels == null) return original;
+        if (pixels == null) return null;
         var far = height <= 1022 && SafeFileName(tile.FarAlbedo) ? Read(tile.FarAlbedo, width, height) : null;
         if (tinted)
         {
@@ -318,17 +332,11 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                 far = ApplyTint(far, _liveTint, null);
         }
         var maps = ReadStaticSurface(tile, faceVariant, width, height);
-        var replacement = Upload(original, pixels, width, height, tinted, far, maps);
-        sprites.Add(key, replacement);
-        // Static albedo is now held by the atlas. The source swatches and masks
-        // stay resident because land reuses them for each periodic world phase.
-        if (!tinted)
-        {
-            _pixels.Remove((tile.Albedo, width, height));
-            if (far != null)
-                _pixels.Remove((tile.FarAlbedo, width, height));
-        }
-        return replacement;
+        _pixels.Remove((tile.Albedo, width, height));
+        if (far != null) _pixels.Remove((tile.FarAlbedo, width, height));
+        var image = Pack(pixels, width, height, far, maps);
+        if (CacheGeometry && CropGeometry) image.Ink = InkBounds(image.Albedo, width, height, image.Far);
+        return image;
     }
 
     private bool TryTile(string kind, ushort graphic, Point point, out Tile tile)
@@ -363,8 +371,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         return true;
     }
 
-    private SpriteInfo Upload(SpriteInfo original, Color[] pixels, int width, int height, bool tinted, Color[] far,
-        Color[] maps, bool flatLand = false)
+    private static Prepared Pack(Color[] pixels, int width, int height, Color[] far, Color[] maps, bool flatLand = false)
     {
         // Pack the two registered images together with independent borders.
         // Their atlas-space vertical offset is exactly height + 2 texels.
@@ -384,6 +391,14 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             }
         }
 
+        return new(width, height, padded, maps == null ? null : PackSurface(width, height, maps, edgeSamples), far != null);
+    }
+
+    private SpriteInfo Upload(Prepared image, bool tinted)
+    {
+        var (width, height, padded, maps, far) = image;
+        int stride = width + 2;
+        int paddedHeight = padded.Length / stride;
         ref TextureAtlas atlas = ref (tinted ? ref _tintedAtlas : ref _atlas);
         Texture2D texture;
         Rectangle rect;
@@ -395,13 +410,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         }
         Profiler.Count("HdUploads");
         if ((tinted ? _tintedTextures : _textures).Add(texture)) _batcher.SetTextureLinearSampling(texture, true);
-        if (maps != null) UploadSurface(texture, rect, width, height, maps, edgeSamples);
+        if (maps != null) UploadSurface(texture, rect, width, height, maps);
         return new SpriteInfo
         {
             Texture = texture,
             UV = new Rectangle(rect.X + 1, rect.Y + 1, width, height),
-            Center = original.Center,
-            HasFarVariant = far != null,
+            HasFarVariant = far,
             HasSurfaceMaps = maps != null
         };
     }
@@ -569,9 +583,14 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     private Color[] Read(string fileName, int width, int height)
     {
+        if (_activeRequest is { Cancelled: true }) throw new OperationCanceledException();
         if (!SafeFileName(fileName)) return null;
         var key = (fileName, width, height);
-        if (_pixels.TryGetValue(key, out var pixels)) return pixels;
+        if (_pixels.TryGetValue(key, out var pixels))
+        {
+            if (pixels == null) _readFailed = true;
+            return pixels;
+        }
         string path = Path.Combine(_directory, fileName);
         try
         {
@@ -587,6 +606,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         }
         catch (Exception ex)
         {
+            _readFailed = true;
             pixels = null;
             Log.Warn($"Skara HD texture {path}: {ex.Message}");
         }
@@ -699,6 +719,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         _tintedTextures.Clear();
         _tintedAtlas?.Dispose();
         _tintedAtlas = null;
+        InvalidateTintedGeometry();
         _tintedSprites.Clear();
         foreach (var tile in _tiles.Values)
             tile.LandPhases = null;
@@ -706,10 +727,12 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     public void Dispose()
     {
+        ResetPrefetch();
         ClearTintedAtlas();
         foreach (var texture in _textures) ReleaseAtlasPage(texture);
         _textures.Clear();
         _atlas?.Dispose();
+        _geometry.Clear();
         _sprites.Clear();
         _pixels.Clear();
         _landSwatches.Clear();

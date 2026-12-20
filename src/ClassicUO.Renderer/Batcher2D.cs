@@ -16,7 +16,7 @@ using System.Runtime.InteropServices;
 
 namespace ClassicUO.Renderer
 {
-    public sealed unsafe class UltimaBatcher2D : IDisposable, IFontStashRenderer
+    public sealed unsafe partial class UltimaBatcher2D : IDisposable, IFontStashRenderer
     {
         private static readonly float[] _cornerOffsetX = new float[] { 0.0f, 1.0f, 0.0f, 1.0f };
         private static readonly float[] _cornerOffsetY = new float[] { 0.0f, 0.0f, 1.0f, 1.0f };
@@ -1909,9 +1909,16 @@ namespace ClassicUO.Renderer
             ++FlushesDone;
 
             int batchSize = Math.Min(_numSprites, MAX_SPRITES);
+            int groups = PreparePages(arrayOffset, batchSize);
             int baseOff;
             using (Profiler.Measure("VertexUpload"))
                 baseOff = UpdateVertexBuffer(arrayOffset, batchSize);
+            if (groups != 0)
+            {
+                DrawPages(groups, arrayOffset, baseOff, ref binds, ref calls, ref surfaces);
+                goto chunkDone;
+            }
+
             int offset = 0;
 
             Texture2D curTexture = _textureInfo[arrayOffset];
@@ -1939,6 +1946,7 @@ namespace ClassicUO.Renderer
                 InternalDraw(curTexture, baseOff + offset, batchSize - offset, ref binds, ref calls, ref surfaces);
             }
 
+        chunkDone:
             if (_numSprites > MAX_SPRITES)
             {
                 _numSprites -= MAX_SPRITES;
@@ -2219,6 +2227,7 @@ namespace ClassicUO.Renderer
             public Vector3 Hue0;
             public Vector4 Surface0;
             public Vector4 PointLight0;
+            public float Page0;
 
             public Vector3 Position1;
             public Vector3 Normal1;
@@ -2226,6 +2235,7 @@ namespace ClassicUO.Renderer
             public Vector3 Hue1;
             public Vector4 Surface1;
             public Vector4 PointLight1;
+            public float Page1;
 
             public Vector3 Position2;
             public Vector3 Normal2;
@@ -2233,6 +2243,7 @@ namespace ClassicUO.Renderer
             public Vector3 Hue2;
             public Vector4 Surface2;
             public Vector4 PointLight2;
+            public float Page2;
 
             public Vector3 Position3;
             public Vector3 Normal3;
@@ -2240,6 +2251,7 @@ namespace ClassicUO.Renderer
             public Vector3 Hue3;
             public Vector4 Surface3;
             public Vector4 PointLight3;
+            public float Page3;
 
             VertexDeclaration IVertexType.VertexDeclaration => VertexDeclaration;
 
@@ -2250,16 +2262,23 @@ namespace ClassicUO.Renderer
                 new VertexElement(sizeof(float) * 6, VertexElementFormat.Vector3, VertexElementUsage.TextureCoordinate, 0), // tex coord
                 new VertexElement(sizeof(float) * 9, VertexElementFormat.Vector3, VertexElementUsage.TextureCoordinate, 1), // hue
                 new VertexElement(sizeof(float) * 12, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2),
-                new VertexElement(sizeof(float) * 16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 3)
+                new VertexElement(sizeof(float) * 16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 3),
+                new VertexElement(sizeof(float) * 20, VertexElementFormat.Single, VertexElementUsage.TextureCoordinate, 4)
             );
 
-            public const int SIZE_IN_BYTES = sizeof(float) * 20 * 4;
+            public const int SIZE_IN_BYTES = sizeof(float) * 21 * 4;
         }
     }
 
 
     public partial class Resources
     {
+        [FileEmbed.FileEmbed("shaders/IsometricWorld2.fxc")]
+        public static partial ReadOnlySpan<byte> GetUOShader2();
+
+        [FileEmbed.FileEmbed("shaders/IsometricWorld4.fxc")]
+        public static partial ReadOnlySpan<byte> GetUOShader4();
+
         [FileEmbed.FileEmbed("shaders/IsometricWorld.fxc")]
         public static partial ReadOnlySpan<byte> GetUOShader();
 

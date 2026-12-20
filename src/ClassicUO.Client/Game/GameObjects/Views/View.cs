@@ -339,9 +339,18 @@ namespace ClassicUO.Game.GameObjects
             }
             var materials = Scenes.GameScene.Instance.SkaraSample.Hd;
             bool riftEffect = hue.Y >= WorldMaterials.Rift && hue.Y <= WorldMaterials.PartialRift;
-            SpriteInfo artInfo = !riftEffect && sampleTile is Point tile
-                ? materials.GetStatic(original, graphic, tile, sunObject == null ? int.MinValue : sunObject.Z)
-                : original;
+            SpriteInfo artInfo = original;
+            StaticQuad quad = null;
+            if (!riftEffect && sampleTile is Point tile)
+            {
+                if (SkaraHdMaterials.CacheGeometry && sunObject is Static placement && !isWet && !shadow &&
+                    !outlineColor.HasValue && hue.Y == ShaderHueTranslator.SHADER_NONE && graphic == baseGraphic &&
+                    !placement.ItemData.IsAnimated && !placement.ItemData.IsWet && !placement.ItemData.IsFoliage &&
+                    !Scenes.GameScene.Instance.SkaraCameraRotated)
+                    artInfo = materials.GetPlacedStatic(placement, original, graphic, tile, out quad);
+                else
+                    artInfo = materials.GetStatic(original, graphic, tile, sunObject?.Z ?? int.MinValue);
+            }
 
             if (artInfo.Texture != null)
             {
@@ -380,6 +389,19 @@ namespace ClassicUO.Game.GameObjects
                 if (sunObject is Static && !isWet && !riftEffect && !outlineColor.HasValue &&
                     scene.SpriteBounds.Outside(x, y, x + original.UV.Width, y + original.UV.Height))
                     return;
+
+                if (quad != null && batcher.TryDrawStatic(artInfo.Texture, quad, pos, hue, renderDepth,
+                    materials.FarBlend(artInfo), surface))
+                {
+                    if (ClassicUO.Utility.Profiler.Enabled)
+                    {
+                        ClassicUO.Utility.Profiler.Count("StaticQuads");
+                        var bounds = quad.Corners;
+                        if (bounds.Z - bounds.X < original.UV.Width || bounds.W - bounds.Y < original.UV.Height)
+                            ClassicUO.Utility.Profiler.Count("CroppedQuads");
+                    }
+                    return;
+                }
 
                 if (riftEffect)
                 {

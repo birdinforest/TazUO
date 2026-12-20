@@ -25,7 +25,7 @@ internal sealed partial class SkaraHdMaterials
         _ => .82f
     };
 
-    private void UploadSurface(Texture2D albedo, Rectangle rect, int width, int height, Color[] maps, int[] edgeSamples)
+    private void UploadSurface(Texture2D albedo, Rectangle rect, int width, int height, uint[] padded)
     {
         if (!_surfacePages.TryGetValue(albedo, out var page))
         {
@@ -35,6 +35,14 @@ internal sealed partial class SkaraHdMaterials
             _batcher.SetSurfaceMaps(albedo, page);
         }
 
+        int stride = width + 2;
+        Profiler.Count("HdMapUploads");
+        using (Profiler.Measure("HdMapUpload"))
+            page.SetData(0, new Rectangle(rect.X, rect.Y, stride, height + 2), padded, 0, padded.Length);
+    }
+
+    private static uint[] PackSurface(int width, int height, Color[] maps, int[] edgeSamples)
+    {
         // Match the albedo UVs and gutters. The fourth byte is AO data and
         // must not premultiply the normal or roughness channels.
         int stride = width + 2;
@@ -45,9 +53,7 @@ internal sealed partial class SkaraHdMaterials
             int index = Math.Clamp(y - 1, 0, height - 1) * width + Math.Clamp(x - 1, 0, width - 1);
             padded[y * stride + x] = maps[edgeSamples == null ? index : edgeSamples[index]].PackedValue;
         }
-        Profiler.Count("HdMapUploads");
-        using (Profiler.Measure("HdMapUpload"))
-            page.SetData(0, new Rectangle(rect.X, rect.Y, stride, height + 2), padded, 0, padded.Length);
+        return padded;
     }
 
     private void ReleaseAtlasPage(Texture2D texture)

@@ -38,6 +38,25 @@ namespace ClassicUO.Game.GameObjects
 
         private bool _isLight;
 
+        internal SkaraHdMaterials.Geometry HdGeometry;
+        private int _diagonal;
+        private short _sortZ;
+        private float _depth;
+
+        internal void CacheDepth()
+        {
+            _diagonal = X + Y;
+            _sortZ = PriorityZ;
+            _depth = RenderDepth.At(_diagonal, _sortZ);
+        }
+
+        internal float PlacementDepth()
+        {
+            if (Offset.X != 0 || Offset.Y != 0) return CalculateDepthZ();
+            if (_diagonal != X + Y || _sortZ != PriorityZ || _depth == 0) CacheDepth();
+            return _depth;
+        }
+
 
         public static Static Create(World world, ushort graphic, ushort hue, int index)
         {
@@ -87,6 +106,7 @@ namespace ClassicUO.Game.GameObjects
                 return;
             }
 
+            HdGeometry = null;
             base.Destroy();
             //_pool.ReturnOne(this);
         }

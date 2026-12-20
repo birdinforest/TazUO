@@ -112,4 +112,4 @@ Skara HD 的底色图和材质数据图集使用同一组 atlas UV、图形矩�
 | `src/ClassicUO.Client/Game/GameObjects/Views/` | 地形、静态物件、角色与投射物的材质参数接入 |
 | `src/ClassicUO.Client/Data/WorldMaterials/SkaraHD/manifest.json` | Skara HD 素材及其材质元数据 |
 
-修改 shader 时，必须同步重新编译并提交 `IsometricWorld.fxc`。变更顶点布局时，核对所有 batch vertex declaration、UI 默认绘制和设备重建路径。
+修改 shader 时，必须按[编译说明](shader-compilation-parallels.md)同步重新编译并提交单页、双页和四页三份世界着色器字节码。变更顶点布局时，核对所有 batch vertex declaration、UI 默认绘制和设备重建路径。

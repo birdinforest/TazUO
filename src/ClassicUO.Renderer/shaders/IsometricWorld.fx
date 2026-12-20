@@ -35,6 +35,44 @@ sampler HueSampler0 : register(s1);
 sampler HueSampler1 : register(s2);
 sampler SurfaceSampler : register(s4);
 
+// The baseline build has only the original pass. The other builds include
+// that pass for UI, outlines, rifts, mipmapped and single-texture batches.
+#if WORLD_PAGES >= 2
+float4 PageTexelHeight;
+sampler Draw1 : register(s5);
+sampler Surface1 : register(s6);
+#if WORLD_PAGES == 4
+sampler Draw2 : register(s7);
+sampler Surface2 : register(s8);
+sampler Draw3 : register(s9);
+sampler Surface3 : register(s10);
+#endif
+
+// Eligible atlases have just level zero. Explicit LOD allows the branch
+// to skip the other samplers without taking derivatives across primitives.
+float4 sample_color(float2 uv, float page)
+{
+    float4 coord = float4(uv, 0, 0);
+    [branch] if (page < .5) return tex2Dlod(DrawSampler, coord);
+#if WORLD_PAGES == 4
+    [branch] if (page > 2.5) return tex2Dlod(Draw3, coord);
+    [branch] if (page > 1.5) return tex2Dlod(Draw2, coord);
+#endif
+    return tex2Dlod(Draw1, coord);
+}
+
+float4 sample_surface(float2 uv, float page)
+{
+    float4 coord = float4(uv, 0, 0);
+    [branch] if (page < .5) return tex2Dlod(SurfaceSampler, coord);
+#if WORLD_PAGES == 4
+    [branch] if (page > 2.5) return tex2Dlod(Surface3, coord);
+    [branch] if (page > 1.5) return tex2Dlod(Surface2, coord);
+#endif
+    return tex2Dlod(Surface1, coord);
+}
+#endif
+
 struct VS_INPUT
 {
 	float4 Position : POSITION0;
@@ -43,6 +81,9 @@ struct VS_INPUT
 	float3 Hue		: TEXCOORD1;
     float4 Surface  : TEXCOORD2;
     float4 PointLight : TEXCOORD3;
+#if WORLD_PAGES >= 2
+    float Page : TEXCOORD4;
+#endif
 };
 
 struct PS_INPUT
@@ -54,6 +95,9 @@ struct PS_INPUT
     float2 DrawPosition : TEXCOORD3;
     float4 Surface : TEXCOORD4;
     float4 PointLight : TEXCOORD5;
+#if WORLD_PAGES >= 2
+    float Page : TEXCOORD6;
+#endif
 };
 
 float3 get_rgb(float gray, float hue)
@@ -102,6 +146,9 @@ PS_INPUT VertexShaderFunction(VS_INPUT IN)
 	OUT.Hue = IN.Hue;
     OUT.Surface = IN.Surface;
     OUT.PointLight = IN.PointLight;
+#if WORLD_PAGES >= 2
+    OUT.Page = IN.Page;
+#endif
 
 	return OUT;
 }
@@ -123,7 +170,11 @@ float3 surface_lighting(PS_INPUT input, float4 color, float wet, bool water, flo
     float ao = 1;
     if (input.Surface.x < 0)
     {
+#if WORLD_PAGES >= 2
+        float4 maps = sample_surface(input.TexCoord.xy, input.Page);
+#else
         float4 maps = tex2Dlod(SurfaceSampler, float4(input.TexCoord.xy, 0, 0));
+#endif
         float2 xy = maps.rg * 2 - 1;
         float detail = input.Surface.z * (1 - .55 * saturate(frac(input.TexCoord.z) * 2)) * (1 - SurfacePreviewSkip.x);
         if (terrain)
@@ -198,16 +249,38 @@ float3 surface_lighting(PS_INPUT input, float4 color, float wet)
     return surface_lighting(input, color, wet, false, float2(0,0));
 }
 
-float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
+float4 sample_sprite(PS_INPUT IN, bool paged)
 {
-	float4 color = tex2D(DrawSampler, IN.TexCoord.xy);
+#if WORLD_PAGES >= 2
+    if (paged)
+    {
+        float4 color = sample_color(IN.TexCoord.xy, IN.Page);
+        if (IN.TexCoord.z >= 1)
+        {
+            float dy = IN.Page < .5 ? PageTexelHeight.x : IN.Page < 1.5 ? PageTexelHeight.y :
+                IN.Page < 2.5 ? PageTexelHeight.z : PageTexelHeight.w;
+            float2 uv = IN.TexCoord.xy + float2(0, floor(IN.TexCoord.z) * dy);
+            color = lerp(color, sample_color(uv, IN.Page), saturate(frac(IN.TexCoord.z) * 2));
+        }
+        return color;
+    }
+#endif
+    float4 color = tex2D(DrawSampler, IN.TexCoord.xy);
     if (IN.TexCoord.z >= 1)
     {
         float offset = floor(IN.TexCoord.z);
         float2 farUV = IN.TexCoord.xy + float2(0, offset * TexelSize.y);
         color = lerp(color, tex2Dlod(DrawSampler, float4(farUV, 0, 0)), saturate(frac(IN.TexCoord.z) * 2));
     }
+    return color;
+}
 
+float4 PixelShader_Hue(PS_INPUT IN, uniform bool paged) : COLOR0
+{
+#if WORLD_PAGES >= 2
+    if (!paged) IN.Page = 0;
+#endif
+    float4 color = sample_sprite(IN, paged);
 	int mode = int(IN.Hue.y);
     if (mode == 19)
     {
@@ -272,7 +345,7 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
         return color*IN.Hue.z;
     }
 
-    if (mode == 17 || mode == 18)
+    if (!paged && (mode == 17 || mode == 18))
     {
         // Shade the opaque side of the actual rift silhouette. A neighbour outside the
         // current frame is transparent regardless of adjacent sprites in the atlas.
@@ -292,7 +365,7 @@ float4 PixelShader_Hue(PS_INPUT IN) : COLOR0
         return color*IN.Hue.z;
     }
 
-    if (mode == OUTLINE)
+    if (!paged && mode == OUTLINE)
     {
         if (color.a > 0.0f) discard;
 
@@ -400,6 +473,13 @@ technique HueTechnique
 	pass p0
 	{
 		VertexShader = compile vs_3_0 VertexShaderFunction();
-		PixelShader = compile ps_3_0 PixelShader_Hue();
+		PixelShader = compile ps_3_0 PixelShader_Hue(false);
+#if WORLD_PAGES >= 2
+	}
+	pass orderedPages
+	{
+		VertexShader = compile vs_3_0 VertexShaderFunction();
+		PixelShader = compile ps_3_0 PixelShader_Hue(true);
+#endif
 	}
 }
