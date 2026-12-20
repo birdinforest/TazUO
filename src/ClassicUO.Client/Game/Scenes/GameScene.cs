@@ -1504,7 +1504,7 @@ namespace ClassicUO.Game.Scenes
             // The world/light render-target swaps above rebind (and discard) the screen target,
             // wiping any background drawn before the scene. Redraw it now - behind the world
             // composite below and all gumps drawn afterwards.
-            Client.Game.DrawWindowBackground(batcher);
+            Client.Game.DrawWindowBackground(batcher, afterWorldPass: true);
 
             gd.Viewport = cameraViewport;
 
@@ -1520,7 +1520,8 @@ namespace ClassicUO.Game.Scenes
                 BindFsrParams(gd);
             }
 
-            batcher.Begin(_postFx, Matrix.Identity);
+            Effect composite = _postFx ?? Client.Game.GetPointCopyEffect(_worldRenderTarget, srcRect, destRect, _postSampler);
+            batcher.Begin(composite, Matrix.Identity);
             try { batcher.SetSampler(_postSampler ?? SamplerState.PointClamp); } catch { batcher.SetSampler(SamplerState.PointClamp); }
             batcher.Draw(_worldRenderTarget, destRect, srcRect, new Vector3(0, 0, 1));
             batcher.End();

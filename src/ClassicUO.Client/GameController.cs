@@ -48,16 +48,21 @@ namespace ClassicUO
 
         private bool _ignoreNextTextInput;
         private bool _pendingMouseMotion;
-        private readonly float[] _intervalFixedUpdate = new float[2];
-        private double _totalElapsed, _currentFpsTime;
+        private readonly FramePacer _framePacer = new();
+        private long _fpsSampleStart;
+        private double _displayHz;
+        private volatile bool _displayChanged;
         private uint _totalFrames;
         private UltimaBatcher2D _uoSpriteBatch;
         private bool _suppressedDraw;
         private Texture2D _background;
+        private RenderTarget2D _backgroundTile;
+        private Vector3 _tileHue;
         private bool _pluginsInitialized;
         private Rectangle bufferRect = Rectangle.Empty;
         private bool _fullscreenBorderless;
         private RenderTarget2D _screenRenderTarget;
+        private AlphaTestEffect _pointCopy;
         private bool _useScreenRenderTarget = true; // Re-enabling to debug rendering issues
 
         private static Vector3 bgHueShader = new(0, 0, 0.3f);
@@ -133,7 +138,6 @@ namespace ClassicUO
             GraphicManager.ApplyChanges();
 
             SetRefreshRate(Settings.GlobalSettings.FPS);
-            SupportedRefreshRate = Settings.GlobalSettings.FPS;
 
             try
             {
@@ -153,18 +157,6 @@ namespace ClassicUO
             // cursor position so the mouse isn't at (0,0) until the first motion event.
             Mouse.SetGamepadConnected(Microsoft.Xna.Framework.Input.GamePad.GetState(Microsoft.Xna.Framework.PlayerIndex.One).IsConnected);
             Mouse.Update(resyncPosition: true);
-
-            uint displayId = SDL.SDL_GetDisplayForWindow(Window.Handle);
-            nint displayMode = SDL.SDL_GetCurrentDisplayMode(displayId);
-            if (displayMode != IntPtr.Zero)
-            {
-                // Marshal the pointer to the display mode structure
-                SDL_DisplayMode mode = Marshal.PtrToStructure<SDL.SDL_DisplayMode>(displayMode);
-
-                float refreshRate = mode.refresh_rate;
-                if (refreshRate > 0)
-                    SupportedRefreshRate = (int)refreshRate;
-            }
 
             base.Initialize();
         }
@@ -288,7 +280,12 @@ namespace ClassicUO
             Log.Trace("Done!");
         }
 
-        internal void SetSpriteHuePalettes(Texture2D hues, Texture2D lights) => _uoSpriteBatch.SetHuePalettes(hues, lights);
+        internal void SetSpriteHuePalettes(Texture2D hues, Texture2D lights)
+        {
+            _uoSpriteBatch.SetHuePalettes(hues, lights);
+            _backgroundTile?.Dispose();
+            _backgroundTile = null;
+        }
 
         protected override void UnloadContent()
         {
@@ -302,6 +299,10 @@ namespace ClassicUO
             if (_pluginsInitialized)
                 Plugin.OnClosing();
 
+            _backgroundTile?.Dispose();
+            _backgroundTile = null;
+            _pointCopy?.Dispose();
+            _pointCopy = null;
             _screenRenderTarget?.Dispose();
             _screenRenderTarget = null;
 
@@ -352,6 +353,7 @@ namespace ClassicUO
         {
             GraphicManager.SynchronizeWithVerticalRetrace = value;
             GraphicManager.ApplyChanges();
+            UpdateDisplayTiming();
         }
 
         public void SetRefreshRate(int rate)
@@ -365,25 +367,31 @@ namespace ClassicUO
                 rate = Constants.MAX_FPS;
             }
 
-            float frameDelay;
-
-            if (rate == Constants.MIN_FPS)
-            {
-                // The "real" UO framerate is 12.5. Treat "12" as "12.5" to match.
-                frameDelay = 80;
-            }
-            else
-            {
-                frameDelay = 1000.0f / rate;
-            }
-
-            FrameDelay[0] = FrameDelay[1] = (uint)frameDelay;
-            FrameDelay[1] = FrameDelay[1] >> 1;
-
+            FrameDelay[0] = (uint)FrameMilliseconds(rate);
+            FrameDelay[1] = FrameDelay[0] >> 1;
             Settings.GlobalSettings.FPS = rate;
+            UpdateDisplayTiming();
+        }
 
-            _intervalFixedUpdate[0] = frameDelay;
-            _intervalFixedUpdate[1] = 217; // 5 FPS
+        // The classic UO setting labelled 12 fps is actually 12.5 fps.
+        private static double FrameMilliseconds(int rate) => rate == Constants.MIN_FPS ? 80 : 1000d / rate;
+
+        private void UpdateDisplayTiming()
+        {
+            _displayChanged = false;
+            nint current = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(Window.Handle));
+            var mode = current == 0 ? default : Marshal.PtrToStructure<SDL_DisplayMode>(current);
+            _displayHz = mode.refresh_rate_numerator > 0 && mode.refresh_rate_denominator > 0
+                ? (double)mode.refresh_rate_numerator / mode.refresh_rate_denominator
+                : mode.refresh_rate;
+            SupportedRefreshRate = _displayHz > 0 ? FramePacer.NominalRate(_displayHz) : Settings.GlobalSettings.FPS;
+
+            // Only the measured Metal path follows the screen clock. Keep the
+            // player's saved cap and the animation/movement intervals intact.
+            bool synchronized = OperatingSystem.IsMacOS() && GraphicManager.SynchronizeWithVerticalRetrace &&
+                (SDL_GetWindowFlags(Window.Handle) & SDL_WindowFlags.SDL_WINDOW_METAL) != 0 &&
+                GraphicsDevice.PresentationParameters.PresentationInterval == PresentInterval.One;
+            _framePacer.SetInterval(FrameMilliseconds(Settings.GlobalSettings.FPS), synchronized ? _displayHz : 0);
         }
 
         private void SetWindowPosition(int x, int y) => SDL_SetWindowPosition(Window.Handle, x, y);
@@ -582,38 +590,18 @@ namespace ClassicUO
             Profiler.ExitContext("MainThreadQueue");
 
             Profiler.EnterContext("FpsTiming");
-            _totalElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
-            _currentFpsTime += gameTime.ElapsedGameTime.TotalMilliseconds;
-
-            if (_currentFpsTime >= 1000)
+            if (_displayChanged) UpdateDisplayTiming();
+            bool reduced = !IsActive && ProfileManager.CurrentProfile?.ReduceFPSWhenInactive == true;
+            _suppressedDraw = !_framePacer.Schedule(Stopwatch.GetTimestamp(), reduced);
+            if (_suppressedDraw)
             {
-                CUOEnviroment.CurrentRefreshRate = _totalFrames;
-
-                _totalFrames = 0;
-                _currentFpsTime = 0;
-            }
-
-            double x = _intervalFixedUpdate[
-                !IsActive
-                && ProfileManager.CurrentProfile != null
-                && ProfileManager.CurrentProfile.ReduceFPSWhenInactive
-                    ? 1
-                    : 0
-            ];
-            _suppressedDraw = false;
-
-            if (_totalElapsed > x)
-            {
-                _totalElapsed %= x;
-            }
-            else
-            {
-                _suppressedDraw = true;
                 SuppressDraw();
+                Profiler.Count("SuppressedDraws");
 
                 if (!gameTime.IsRunningSlowly)
                 {
-                    Thread.Sleep(1);
+                    using (Profiler.Measure("CoarseWait"))
+                        Thread.Sleep(1);
                 }
             }
             Profiler.ExitContext("FpsTiming");
@@ -645,16 +633,64 @@ namespace ClassicUO
         /// all, so the extended area isn't left as garbage/black. Must be called while the intended
         /// render target is bound.
         /// </summary>
-        public void DrawWindowBackground(UltimaBatcher2D batcher)
+        public void DrawWindowBackground(UltimaBatcher2D batcher, bool afterWorldPass = false)
         {
-            Rectangle bounds = _useScreenRenderTarget && _screenRenderTarget != null && !_screenRenderTarget.IsDisposed
-                ? _screenRenderTarget.Bounds
-                : bufferRect;
+            bool hasTarget = _useScreenRenderTarget && _screenRenderTarget is { IsDisposed: false };
+            Rectangle bounds = hasTarget ? _screenRenderTarget.Bounds : bufferRect;
+
+            // The world pass has just rebound (and discarded) the screen target.
+            // Cache a single tile over the identical discard color, including its
+            // original hue and alpha blend. Never rebind over existing scene pixels.
+            if (afterWorldPass && hasTarget && batcher.CurrentSampler == SamplerState.PointClamp &&
+                _screenRenderTarget.Format == SurfaceFormat.Color && _screenRenderTarget.MultiSampleCount == 0 &&
+                _screenRenderTarget.RenderTargetUsage == RenderTargetUsage.DiscardContents)
+            {
+                if (_backgroundTile == null || _tileHue != bgHueShader)
+                {
+                    _backgroundTile ??= new RenderTarget2D(GraphicsDevice, _background.Width, _background.Height);
+                    GraphicsDevice.SetRenderTarget(_backgroundTile);
+                    batcher.Begin();
+                    batcher.Draw(_background, _background.Bounds, _background.Bounds, bgHueShader);
+                    batcher.End();
+                    _tileHue = bgHueShader;
+                    GraphicsDevice.SetRenderTarget(_screenRenderTarget);
+                    Profiler.Count("BackgroundTileUpdates");
+                }
+
+                GraphicsDevice.Viewport = new Viewport(bounds);
+                batcher.Begin(GetPointCopyEffect(_backgroundTile, bounds, bounds, batcher.CurrentSampler));
+                batcher.SetSampler(SamplerState.PointWrap);
+                batcher.Draw(_backgroundTile, bounds, bounds, Vector3.UnitZ);
+                batcher.SetSampler(SamplerState.PointClamp);
+                batcher.End();
+                return;
+            }
 
             GraphicsDevice.Viewport = new Viewport(bounds);
             batcher.Begin();
             batcher.DrawTiled(_background, bounds, _background.Bounds, bgHueShader);
             batcher.End();
+        }
+
+        internal Effect GetPointCopyEffect(RenderTarget2D source, Rectangle src, Rectangle dest, SamplerState sampler)
+        {
+            // Only a 1:1 point sample of RGBA8 makes alpha > 0 exactly equivalent
+            // to the world's zero-alpha discard. Filtered copies keep the original shader.
+            if (sampler != SamplerState.PointClamp || source.Format != SurfaceFormat.Color || source.MultiSampleCount != 0 ||
+                src.Width != dest.Width || src.Height != dest.Height)
+                return null;
+
+            _pointCopy ??= new AlphaTestEffect(GraphicsDevice)
+            {
+                AlphaFunction = CompareFunction.Greater,
+                ReferenceAlpha = 0,
+                VertexColorEnabled = false
+            };
+            var viewport = GraphicsDevice.Viewport;
+            _pointCopy.Projection = Matrix.CreateOrthographicOffCenter(
+                0, viewport.Width, viewport.Height, 0, short.MinValue, short.MaxValue);
+            _pointCopy.Texture = source;
+            return _pointCopy;
         }
 
         private void EnsureScreenRenderTarget()
@@ -707,6 +743,16 @@ namespace ClassicUO
         {
             Profiler.EndFrame();
             Profiler.BeginFrame();
+            if (Profiler.Enabled)
+            {
+                Profiler.Count("FpsLimit", Settings.GlobalSettings.FPS);
+                Profiler.Count("DisplayHzRounded", FramePacer.NominalRate(_displayHz));
+                Profiler.Count("DisplayPaced", _framePacer.DisplayPaced ? 1 : 0);
+                Profiler.Count("VSyncRequested", GraphicManager.SynchronizeWithVerticalRetrace ? 1 : 0);
+                Profiler.Count("ImmediateInterval",
+                    GraphicsDevice.PresentationParameters.PresentationInterval == PresentInterval.Immediate ? 1 : 0);
+                Profiler.Count("Active", IsActive ? 1 : 0);
+            }
             Profiler.EnterContext("Draw");
 
             Profiler.EnterContext("PreDraw");
@@ -782,7 +828,10 @@ namespace ClassicUO
                 var srcRect = new Rectangle(0, 0, _screenRenderTarget.Width, _screenRenderTarget.Height);
                 destRect = srcRect;
 
-                _uoSpriteBatch.Begin();
+                Profiler.EnterContext("ScreenCopy");
+                _uoSpriteBatch.Begin(RenderScale == 1f
+                    ? GetPointCopyEffect(_screenRenderTarget, srcRect, destRect, _uoSpriteBatch.CurrentSampler)
+                    : null);
                 if (RenderScale != 1.0f)
                 {
                     destRect = new Rectangle(0, 0, (int)(_screenRenderTarget.Width * RenderScale), (int)(_screenRenderTarget.Height * RenderScale));
@@ -792,6 +841,7 @@ namespace ClassicUO
                 destRect = ScreenOverlayManager.Instance.ApplyWindowShake(destRect);
                 _uoSpriteBatch.Draw(_screenRenderTarget, destRect, srcRect, new Vector3(0, 0, 1f));
                 _uoSpriteBatch.End();
+                Profiler.ExitContext("ScreenCopy");
             }
             else
             {
@@ -823,11 +873,37 @@ namespace ClassicUO
         protected override void EndDraw()
         {
             Profiler.EnterContext("Present");
+            long start = _framePacer.DisplayPaced ? Stopwatch.GetTimestamp() : 0;
             base.EndDraw();
+            if (start != 0) _framePacer.OnPresent(start, Stopwatch.GetTimestamp());
             Profiler.ExitContext("Present");
         }
 
-        protected override bool BeginDraw() => !_suppressedDraw && base.BeginDraw();
+        protected override bool BeginDraw()
+        {
+            if (_suppressedDraw || !base.BeginDraw()) return false;
+
+            // Only wait for the small remainder after all Update work, outside
+            // both the Draw and Present measurements.
+            long remaining = _framePacer.Remaining(Stopwatch.GetTimestamp());
+            if (remaining > 0)
+            {
+                using (Profiler.Measure("PacingWait"))
+                    SDL_DelayPrecise((ulong)(remaining * 1_000_000_000d / Stopwatch.Frequency));
+            }
+
+            long now = Stopwatch.GetTimestamp();
+            _framePacer.OnDraw(now);
+            if (_fpsSampleStart == 0)
+                _fpsSampleStart = now;
+            else if (now - _fpsSampleStart >= Stopwatch.Frequency)
+            {
+                CUOEnviroment.CurrentRefreshRate = (uint)Math.Round(_totalFrames * (double)Stopwatch.Frequency / (now - _fpsSampleStart));
+                _fpsSampleStart = now;
+                _totalFrames = 0;
+            }
+            return true;
+        }
 
         /// <summary>
         /// Must be called during a batch, cannot call before batcher.Begin or after batcher.End
@@ -891,6 +967,12 @@ namespace ClassicUO
                 case SDL_EventType.SDL_EVENT_AUDIO_DEVICE_REMOVED:
                     Log.Trace($"AUDIO REMOVED: {sdlEvent->adevice.which}");
                     Audio?.OnAudioDeviceRemoved();
+                    break;
+
+                case SDL_EventType.SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+                case SDL_EventType.SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+                    // The filter can run off-thread. Query the new mode in Update.
+                    _displayChanged = true;
                     break;
 
                 case SDL_EventType.SDL_EVENT_WINDOW_MOVED:
