@@ -12,6 +12,8 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+[assembly: InternalsVisibleTo("ClassicUO.UnitTests")]
+
 namespace ClassicUO.Renderer
 {
     public sealed unsafe class UltimaBatcher2D : IDisposable, IFontStashRenderer
@@ -1629,6 +1631,78 @@ namespace ClassicUO.Renderer
             _customEffect = null;
         }
 
+        // Called after transparent objects have contributed their lights and shadows.
+        // Only the pending batch shares all render state and has not yet been uploaded.
+        public void CompactTransparentBatch()
+        {
+            if (_customEffect != null || _numSprites == 0) return;
+            var viewport = GraphicsDevice.Viewport;
+            int before = _numSprites;
+            _numSprites = CompactTransparent(_textureInfo, _vertexInfo, before, _transformMatrix,
+                viewport.Width, viewport.Height, out int merged);
+            Profiler.Count("TransparentCulled", before - _numSprites);
+            Profiler.Count("TransparentMerged", merged);
+        }
+
+        internal static int CompactTransparent<T>(T[] textures, PositionNormalTextureColor4[] vertices,
+            int count, in Matrix m, int width, int height, out int merged) where T : class
+        {
+            merged = 0;
+            // IsometricWorld uses an orthographic projection. Require an axis-aligned
+            // positive scale and translation, without depth-dependent XY or perspective.
+            if (count > MAX_SPRITES || width <= 0 || height <= 0 ||
+                !(m.M11 > 0 && m.M22 > 0) || m.M12 != 0 || m.M21 != 0 ||
+                m.M31 != 0 || m.M32 != 0 || m.M14 != 0 || m.M24 != 0 || m.M34 != 0 || m.M44 != 1)
+                return count;
+
+            Span<Vector4> bounds = stackalloc Vector4[count];
+            int visible = 0;
+            for (int i = 0; i < count; i++)
+            {
+                ref readonly var v = ref vertices[i];
+                var a = Vector3.Min(Vector3.Min(v.Position0, v.Position1), Vector3.Min(v.Position2, v.Position3));
+                var b = Vector3.Max(Vector3.Max(v.Position0, v.Position1), Vector3.Max(v.Position2, v.Position3));
+                // Cover shader pixel offsets, subpixel snapping and rounding on both sides.
+                var box = new Vector4(a.X * m.M11 + m.M41 - 2, a.Y * m.M22 + m.M42 - 2,
+                    b.X * m.M11 + m.M41 + 2, b.Y * m.M22 + m.M42 + 2);
+                if (box.Z < 0 || box.W < 0 || box.X > width || box.Y > height) continue;
+                bounds[visible] = box;
+                if (visible != i)
+                {
+                    vertices[visible] = v;
+                    textures[visible] = textures[i];
+                }
+                visible++;
+            }
+
+            // Move a singleton next to the nearest earlier matching texture only
+            // when every quad it crosses is disjoint. Never split an existing run.
+            for (int i = 2; i < visible; i++)
+            {
+                T texture = textures[i];
+                if (textures[i - 1] == texture || (i + 1 < visible && textures[i + 1] == texture)) continue;
+                Vector4 box = bounds[i];
+                int limit = Math.Max(0, i - 24);
+                for (int j = i - 1; j > limit; j--)
+                {
+                    Vector4 other = bounds[j];
+                    if (!(box.Z < other.X || box.W < other.Y || box.X > other.Z || box.Y > other.W)) break;
+                    if (textures[j - 1] != texture) continue;
+
+                    var sprite = vertices[i];
+                    vertices.AsSpan(j, i - j).CopyTo(vertices.AsSpan(j + 1));
+                    textures.AsSpan(j, i - j).CopyTo(textures.AsSpan(j + 1));
+                    bounds[j..i].CopyTo(bounds[(j + 1)..]);
+                    vertices[j] = sprite;
+                    textures[j] = texture;
+                    bounds[j] = box;
+                    merged++;
+                    break;
+                }
+            }
+            return visible;
+        }
+
         /// <summary>
         /// Flushes pending draw calls to the GPU without ending the batch.
         /// Use this before rendering with an external pipeline (e.g. Myra) so that
@@ -2137,7 +2211,7 @@ namespace ClassicUO.Renderer
 
 
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        private struct PositionNormalTextureColor4 : IVertexType
+        internal struct PositionNormalTextureColor4 : IVertexType
         {
             public Vector3 Position0;
             public Vector3 Normal0;

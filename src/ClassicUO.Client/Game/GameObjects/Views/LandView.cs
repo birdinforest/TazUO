@@ -93,6 +93,8 @@ namespace ClassicUO.Game.GameObjects
                     hueVec.Y = mode + (IsStretched ? WorldMaterials.SlopeOffset : 0);
                 }
             }
+            // Keep atlas insertion order even for offscreen tiles. Moving the HD
+            // lookup past culling changes UV rounding on visible neighbours.
             var sample = scene.SkaraSample;
             if (IsStretched)
             {
@@ -127,6 +129,14 @@ namespace ClassicUO.Game.GameObjects
                             projectedGrass = true;
                         }
                     }
+
+                    // Bound all four projected corners, including steep slopes.
+                    int rightY = 22 - YOffsets.Right, leftY = 22 - YOffsets.Left;
+                    int topY = -YOffsets.Top, bottomY = 44 - YOffsets.Bottom;
+                    if (scene.SpriteBounds.Outside(posX,
+                        posY + Math.Min(Math.Min(topY, bottomY), Math.Min(leftY, rightY)), posX + 44,
+                        posY + Math.Max(Math.Max(topY, bottomY), Math.Max(leftY, rightY))))
+                        return false;
 
                     if (surface.Roughness > 0)
                     {
@@ -184,6 +194,11 @@ namespace ClassicUO.Game.GameObjects
             {
                 SpriteInfo original = Client.Game.UO.Arts.GetLand(Graphic);
                 SpriteInfo artInfo = hue == 0 ? sample.Hd.GetLand(original, this, false) : original;
+                // Animated water can grow from its top-left anchor by up to 20%.
+                float extent = _profile.AnimatedWaterEffect && TileData.IsWet ? 1.2f : 1f;
+                if (scene.SpriteBounds.Outside(posX, posY, posX + original.UV.Width * extent,
+                    posY + original.UV.Height * extent))
+                    return false;
 
                 if (artInfo.Texture != null)
                 {

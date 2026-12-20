@@ -375,6 +375,12 @@ namespace ClassicUO.Game.GameObjects
                     batcher.DrawShadow(original.Texture, pos, original.UV, false, depth + DEPTH_SHADOW_OFFSET);
                 }
 
+                // Keep model selection, sprite lighting and shadow submission above,
+                // and the caller's AddLight below, even for fully offscreen art.
+                if (sunObject is Static && !isWet && !riftEffect && !outlineColor.HasValue &&
+                    scene.SpriteBounds.Outside(x, y, x + original.UV.Width, y + original.UV.Height))
+                    return;
+
                 if (riftEffect)
                 {
                     // Local coordinates and logical dimensions for sampling inside this animation frame.

@@ -260,6 +260,7 @@ namespace ClassicUO.Game.Scenes
         internal bool DrawOriginalAnimation => SkaraSample.Hd.DrawOriginal;
 
         private Matrix _worldRtMatrix;
+        internal WorldSpriteBounds SpriteBounds;
         private float _worldRasterScale = 1f;
 
         /// <summary>The crop of <see cref="_worldRenderTarget"/> that fills the viewport this frame.
@@ -1590,7 +1591,17 @@ namespace ClassicUO.Game.Scenes
                 if (WorldComparisonActive)
                     DrawWorldComparison(batcher, crop);
                 else
-                    DrawWorldObjects(batcher);
+                {
+                    SpriteBounds = new WorldSpriteBounds(matrix, _worldRenderTarget.Width, _worldRenderTarget.Height);
+                    try
+                    {
+                        DrawWorldObjects(batcher);
+                    }
+                    finally
+                    {
+                        SpriteBounds = default;
+                    }
+                }
                 DrawSkaraNativeOrbitShadow(batcher);
             }
 
@@ -1671,6 +1682,7 @@ namespace ClassicUO.Game.Scenes
                 Profiler.ExitContext("EffectsSubmit");
                 Profiler.EnterContext("Transparent");
                 RenderedObjectsCount += DrawRenderList(batcher, _renderListTransparentObjects, stencil);
+                batcher.CompactTransparentBatch();
                 Profiler.ExitContext("Transparent");
             }
 
