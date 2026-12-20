@@ -139,14 +139,15 @@ def shelved_graphics() -> set[int]:
     return {int(item["graphic"]) for item in load_shelved().get("items", [])}
 
 
-def build_pending(authored: dict[int, str] | None = None, review: dict | None = None) -> dict:
+def build_pending(authored: dict[int, str] | None = None, review: dict | None = None,
+                  *, removing: int | None = None) -> dict:
     authored = load_authored() if authored is None else authored
     shelved = shelved_graphics()
     catalog = load_catalog()
     items = []
     for tile in load_manifest_statics():
         graphic = int(tile["graphic"])
-        if graphic in authored or graphic in shelved:
+        if graphic == removing or graphic in authored or graphic in shelved:
             continue
         catalog_item = catalog.get(graphic, {})
         name = catalog_item.get("name") or ""
@@ -474,6 +475,68 @@ def register_published(item, paths):
     return _install(code, review, item, None, paths)
 
 
+def _runtime_packs():
+    packs = {"project": SKARA_DIR}
+    for configuration in ("Debug", "Release"):
+        pack = ROOT / "bin" / configuration / "net10.0/osx-arm64/Data/WorldMaterials/SkaraHD"
+        if (pack / "manifest.json").is_file():
+            packs[configuration] = pack
+    return packs
+
+
+def unregister_published(code: str, hashes: dict[str, str]) -> str:
+    """Withdraw one pinned world static. Leave PNGs intact for re-approval."""
+    if not re.fullmatch("[A-F0-9]{4}", code):
+        raise ValueError("无效的世界静态编号")
+    graphic = int(code, 16)
+    roles = {"albedo": "albedo", "normal": "normal", "roughness": "roughness",
+             "occlusion": "ao", "faces": "faces"}
+    source = SKARA_PY.read_text()
+    authored = load_authored(source)
+    updates = {}
+    for pack in _runtime_packs().values():
+        def matches(tile):
+            return tile.get("kind") == "static" and tile.get("graphic") == graphic
+
+        if any(matches(t) for t in read_json(pack / "manifest.json")["tiles"]):
+            raise ValueError(f"{code} 存在基础素材包登记，未撤销")
+        path = pack / "world-statics.json"
+        if not path.exists():
+            continue
+        manifest = read_json(path)
+        if manifest.get("version") != 1 or not isinstance(manifest.get("tiles"), list):
+            raise ValueError(f"{pack} 的全地图静态清单格式不匹配")
+        entries = [t for t in manifest["tiles"] if matches(t)]
+        if not entries:
+            continue
+        tile = entries[0]
+        if len(entries) != 1 or tile.get("scale") != 4:
+            raise ValueError(f"{code} 的世界静态登记异常，未撤销")
+        for role, suffix in roles.items():
+            name = f"{code}-{suffix}.png"
+            image = pack / name
+            if (tile.get(role) != name or not image.is_file()
+                    or hashlib.sha256(image.read_bytes()).hexdigest() != hashes.get(name)):
+                raise ValueError(f"{pack} 的 {name} 与审核版本不一致，未撤销")
+        manifest["tiles"].remove(tile)
+        updates[path] = json_bytes(manifest)
+
+    if not updates and graphic not in authored:
+        return f"{code} 无高清登记，使用原图"
+    if WORLD_MANIFEST not in updates or graphic not in authored:
+        raise ValueError(f"{code} 的源登记与运行清单不一致，未撤销")
+    del authored[graphic]
+    updates[SKARA_PY] = AUTHORED_RE.sub(lambda _: dump_authored(authored), source, count=1).encode()
+    pending = build_pending(authored, removing=graphic)
+    registry = build_registry(authored)
+    updates[PENDING_JSON] = json_bytes(pending)
+    updates[REGISTRY_JSON] = json_bytes(registry)
+    updates[PENDING_MD] = render_pending_md(pending).encode()
+    updates[REGISTRY_MD] = render_registry_md(registry).encode()
+    commit_files(updates)
+    return f"{code} 已撤销高清登记，重启客户端后使用原图"
+
+
 def _install(code, review, item, candidate, paths=None):
     graphic = int(code, 16)
     roles = {
@@ -501,11 +564,7 @@ def _install(code, review, item, candidate, paths=None):
     authored = load_authored()
     if graphic in authored and authored[graphic] != material:
         raise ValueError(f"{code} 的登记材质与审核材质不一致")
-    packs = {"project": SKARA_DIR}
-    for configuration in ("Debug", "Release"):
-        pack = ROOT / "bin" / configuration / "net10.0/osx-arm64/Data/WorldMaterials/SkaraHD"
-        if (pack / "manifest.json").is_file():
-            packs[configuration] = pack
+    packs = _runtime_packs()
     updates = {}
     world_tile = None
     if item.get("worldStatic"):

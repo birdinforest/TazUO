@@ -187,7 +187,9 @@ python3 -B tools/uo_benchmark_page.py "$RUN"
 
 项目和「全部 HTML 报告及批次对照」共用 PC15 的人工决定及登记回执。打开的页面每 15 秒更新，历史报告保持原状。
 
-PC15 的通过和拒绝都需要二次确认。拒绝保留档案，不安装。通过后 Mac 用户级 LaunchAgent 每 60 秒读取一次决定，对照本机 T5 候选摘要，调用 hd_static_queue 的同一登记和备份逻辑。写入 authored_statics、world-statics.json、五通道及现存 Debug / Release 资源包。已有其他版本或本机同编号待审核会阻止覆盖。Mac 登录、T5 挂载、Tailscale 在线时生效。客户端重新启动后用世界高清素材模式查看。不会推送到 Launcher 或正式服。
+PC15 的通过和拒绝都需要二次确认。首次拒绝保留档案，不安装。项目中所有静态卡都已通过或拒绝后标记为「已处理」。可从已通过或已拒绝筛选中改判，历史笔记和决定保留。通过改为拒绝时制作 Mac 核对本地五通道，撤销对应版本的登记，保留文件。只有报告显示撤销成功并重启游戏后才会恢复原图。改回通过时重新校验、登记。若有版本冲突，请核对冲突版本，切勿直接删除素材。
+
+Mac 用户级 LaunchAgent 每 60 秒读取一次决定，对照本机 T5 候选摘要，调用 hd_static_queue 的同一登记和备份逻辑。写入 authored_statics、world-statics.json、五通道及现存 Debug / Release 资源包。已有其他版本或本机同编号待审核会阻止覆盖。Mac 登录、T5 挂载、Tailscale 在线时生效。客户端重新启动后用世界高清素材模式查看。不会推送到 Launcher 或正式服。
 
 在制作 Mac 根目录执行以下命令。Python 选用已安装 Pillow、OpenCV 和 NumPy 的工作流环境。
 
@@ -247,6 +249,6 @@ PC26 的 uo_comfy_material.py 同时提供 UOSpriteMaterialPaletteV5、UORoundGu
 
 ### PC15 审核端版本
 
-资源管理仓库 art-resource-management 的审核改动为 80205a7。若在干净基线 7dda5db 上恢复，在该仓库执行
+资源管理仓库 art-resource-management 的审核改动为 153888d。若在干净基线 7dda5db 上恢复，在该仓库执行
 `git apply --check --unidiff-zero ../TazUO/tools/pc15/uo-review.patch`，检查通过后去掉 `--check` 应用。
 补丁只包含审核代码、测试与说明。已部署同版本的 PC15 无需重复应用。保留线上 data 和项目目录。

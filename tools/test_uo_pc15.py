@@ -80,6 +80,28 @@ class PC15Review(unittest.TestCase):
         self.assertEqual(reg.load_manifest_statics()[0]["albedo"], "045B-albedo.png")
         self.assertEqual(len(list(reg.SKARA_DIR.glob("*.png"))), 5)
 
+    def test_sync_revisits_fully_decided_projects(self):
+        pid = "uo-hd-test"
+        path = self.root / (pid + ".json")
+        pc.write(path, self.record)
+        row = dict(self.decision, at="1")
+        receipts = []
+        def exchange(payload):
+            if payload[pid]:
+                receipts.append(payload[pid]["045B"]["decisionAt"])
+            return {pid: {"045B": row.copy()}}
+        with patch.object(pc, "LOCAL", self.root), patch.object(pc, "exchange", exchange):
+            pc.sync()
+            self.assertIn(0x045B, reg.load_authored())
+            row.update(status="refused", at="2", history=[row.copy()])
+            pc.sync()
+            self.assertNotIn(0x045B, reg.load_authored())
+            row.update(status="approved", at="3")
+            pc.sync()
+            pc.sync()
+            self.assertIn(0x045B, reg.load_authored())
+            self.assertEqual(receipts, ["1","2","3"])
+
     def test_sample_reminder(self):
         self.assertIn("样图库缺少 stone bench", pc.apply(self.record, "045B", self.decision))
         self.assertEqual("", pc.sample_reminder("Sword", "1001"))

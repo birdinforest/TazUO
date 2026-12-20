@@ -517,17 +517,20 @@ def apply(record, code, decision):
     entry = record["items"][code]
     if decision["revision"] != entry["revision"]:
         raise ValueError("审核版本不一致")
-    if decision["status"] == "refused":
+    revoke = decision["status"] == "refused"
+    if revoke and not decision.get("history"):
         return "已拒绝，未导入游戏"
-    if decision["status"] != "approved":
+    if not revoke and decision["status"] != "approved":
         raise ValueError("审核决定不合法")
     root = Path(record["root"])
     selected = root / entry["folder"]
     if not selected.resolve().is_relative_to(OUT.resolve()):
         raise ValueError("批次目录不合法")
-    item, paths, _, revision, _ = candidate(selected, code, {})
+    item, paths, hashes, revision, _ = candidate(selected, code, {})
     if revision != entry["revision"]:
         raise ValueError("审核后源文件发生变化")
+    if revoke:
+        return registry.unregister_published(code, hashes)
     reminder = sample_reminder(item["name"], code)
     runtime = {t["graphic"]: t for t in registry.load_manifest_statics()}
     graphic = int(code, 16)
@@ -553,11 +556,6 @@ def sync():
     with (LOCAL / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         records = {p.stem: read(p) for p in LOCAL.glob("uo-hd-*.json")}
-        records = {
-            k: r
-            for k, r in records.items()
-            if r["items"].keys() - r.get("done", {}).keys()
-        }
         if not records:
             return
         updates = {}
@@ -567,16 +565,17 @@ def sync():
             record = records[pid]
             done = record.setdefault("done", {})
             for code, decision in decisions.items():
-                if code in done:
+                last = done.get(code, {})
+                if all(last.get(k) == decision.get(k) for k in ("revision", "status", "at")):
                     continue
                 try:
                     message = apply(record, code, decision)
                     done[code] = decision
                 except Exception as exc:
-                    message = "登记失败 · " + str(exc)[:180]
+                    message = ("撤销失败" if decision["status"] == "refused" else "登记失败") + " · " + str(exc)[:180]
                     print(pid, code, message, flush=True)
                 updates.setdefault(pid, {})[code] = dict(
-                    message=message, revision=decision["revision"]
+                    message=message, revision=decision["revision"], decisionAt=decision["at"]
                 )
         if updates:
             exchange(updates)

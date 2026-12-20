@@ -1,9 +1,9 @@
 diff --git a/arm/uo_review.py b/arm/uo_review.py
 new file mode 100644
-index 0000000..7c15131
+index 0000000..f772370
 --- /dev/null
 +++ b/arm/uo_review.py
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,279 @@
 +"""PC15 review of immutable UO candidates. Only the source Mac installs a decision."""
 +
 +import base64
@@ -48,10 +48,12 @@ index 0000000..7c15131
 +        message = ""
 +        if status == "approved":
 +            message = "等待制作 Mac 登记"
-+            if receipt.get("revision") == revision:
-+                message = receipt.get("message") or message
 +        elif status == "refused":
-+            message = "未导入游戏"
++            message = "等待制作 Mac 撤销登记" if decision.get("history") else "未导入游戏"
++        if (decision and receipt.get("revision") == revision and
++                (receipt.get("decisionAt") == decision.get("at") or
++                 (not decision.get("history") and "decisionAt" not in receipt and status == "approved"))):
++            message = receipt.get("message") or message
 +        note = decision or drafts.get(code, {})
 +        rows[code] = dict(reviewNote=note.get("reviewNote", "") if note.get("revision") == revision else "",
 +                          status=status, registration=message, reviewedAt=decision.get("at"),
@@ -66,7 +68,7 @@ index 0000000..7c15131
 +    state = snapshot(project, bundle)
 +    data["workflow"] = state["workflow"]
 +    data["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
-+    data["banner"] = "通过后由制作 Mac 校验五通道并登记到本地游戏。拒绝仅归档审核决定。每 15 秒同步审核和登记结果。"
++    data["banner"] = "通过后由制作 Mac 校验五通道并登记到本地游戏。通过后改为拒绝会撤销匹配版本的游戏登记，恢复原图。每 15 秒同步审核和登记结果。"
 +    for item in data["items"]:
 +        key = item["id"]
 +        item["generation"] = bundle.get("generation", {}).get(key)
@@ -83,7 +85,7 @@ index 0000000..7c15131
 +    data["summary"] = state["summary"]
 +
 +
-+def decide(project, code, action, revision, note=None, previous=None):
++def decide(project, code, action, revision, note=None, previous=None, expected_at=None):
 +    root = Path(project["root"]).resolve()
 +    if action not in ("pass", "refuse", "note") or not re.fullmatch("[A-F0-9]{4}", code):
 +        raise ValueError("无效审核请求")
@@ -108,8 +110,14 @@ index 0000000..7c15131
 +                            noteAt=datetime.now(timezone.utc).isoformat())
 +        atomic(root / ".decisions.json" if code in decisions else draft_path, target)
 +        return "审核人笔记已保存"
++    if expected_at != current.get("at"):
++        raise ValueError("审核状态已变化，请刷新后再改判")
++    status = "approved" if action == "pass" else "refused"
++    if current.get("status") == status:
++        raise ValueError("已经是该状态，请刷新")
++    history = list(current.get("history", []))
 +    if code in decisions:
-+        raise ValueError("已审核或候选已变化，请刷新")
++        history.append({k: v for k, v in current.items() if k != "history"})
 +    for name, digest in item["hashes"].items():
 +        path = root / "statics" / code / name
 +        if (
@@ -118,12 +126,14 @@ index 0000000..7c15131
 +        ):
 +            raise ValueError("候选文件已改变，请重新送审")
 +    decisions[code] = dict(
-+        status="approved" if action == "pass" else "refused",
++        status=status, history=history,
 +        reviewNote=note,
 +        revision=revision,
 +        at=datetime.now(timezone.utc).isoformat(),
 +    )
 +    atomic(root / ".decisions.json", decisions)
++    if history and action == "refuse":
++        return "已改为拒绝，等待制作 Mac 撤销匹配版本"
 +    return "已通过，等待制作 Mac 登记" if action == "pass" else "已拒绝，保留审核档案"
 +
 +
@@ -241,6 +251,8 @@ index 0000000..7c15131
 +            for code, receipt in receipts.items():
 +                if decisions[code]["revision"] != receipt["revision"]:
 +                    raise ValueError("Revision changed")
++                if (decisions[code].get("history") or "decisionAt" in receipt) and receipt.get("decisionAt") != decisions[code]["at"]:
++                    continue
 +                current[code] = receipt
 +            atomic(root / ".applied.json", current)
 +        result[pid] = decisions
@@ -272,47 +284,64 @@ index 0000000..7c15131
 +                                    note=row.get("reviewNote", "") if row["status"] == "refused" else "")
 +    return {code: latest[code] for code in ids if code in latest and latest[code]["note"]}
 diff --git a/docs/pc15.md b/docs/pc15.md
-index 091f11a..ca60579 100644
+index 091f11a..6ac1777 100644
 --- a/docs/pc15.md
 +++ b/docs/pc15.md
-@@ -42,0 +43,6 @@ pc15 使用 E 盘的 WSL 发行版 `homelab-docker`，下表的 BASE 为 `/srv/h
+@@ -42,0 +43,10 @@ pc15 使用 E 盘的 WSL 发行版 `homelab-docker`，下表的 BASE 为 `/srv/h
 +
 +## UO 高清静态批次
 +
 +制作 Mac 的 TazUO 工具将独立项目放在 BASE/projects/uo-hd-*。项目配置 uoReview 启用专用审核。请一起备份项目内的 .uo.json、.reports、.decisions.json、.applied.json、statics 和 app/data/projects.json。卡片保持原位，决定单独保存。审核版本与实际原图、五通道摘要匹配后才能提交，同一版本不重复决策。制作 Mac 读取决定并回写登记结果，在页面刷新查看。已通过但尚未登记时请检查 Mac、T5 与 Tailscale 的状态。
 +
 +部署文件包括 server.py、arm/uo_review.py 和 web/app.js。报告入口只服务当前项目 .reports 下的页面及附件，页面脚本仅允许已核对的筛选控件。调整 HTML 模板中的脚本时同步更新 CSP 摘要，并验证页面筛选、图片和 JSON 链接。当前家庭服务使用同源校验，允许访问服务的家庭设备可以操作审核。通过会触发本地游戏资源写入，不会部署线上游戏。
++
++项目与审核页可用 ?progress=done 或 ?progress=open 筛选。普通静态卡和 UO 批次有至少一件且全部通过或拒绝才算已处理。处理进度与本地登记进度独立。
++
++UO 项目改判时保留旧决定和笔记，按当前审核时间和素材版本校验。制作 Mac 每分钟重新检查已处理批次。通过改为拒绝时，只撤销匹配五通道的世界静态登记，保留 PNG 和历史记录。确认报告显示撤销成功后重启客户端。异版冲突须查清后再处理。
 diff --git a/server.py b/server.py
-index 7eb195c..ee71af5 100644
+index 7eb195c..c4021f0 100644
 --- a/server.py
 +++ b/server.py
-@@ -139,0 +140,2 @@ def project_card(project: dict) -> dict:
+@@ -130,0 +131 @@ def project_card(project: dict) -> dict:
++    processed_count = None
+@@ -135,0 +137,7 @@ def project_card(project: dict) -> dict:
++        if project.get("uoReview"):
++            from arm import uo_review
++            rows = uo_review.snapshot(project, uo_review.read(Path(project["root"]) / ".uo.json"))["items"]
++            static_count = len(rows)
++            processed_count = sum(i["status"] in ("approved", "refused") for i in rows.values())
++        elif project.get("adapter") == "folder" and not view.get("layout"):
++            processed_count = sum(i.get("status") in ("approved", "refused") for i in view["items"])
+@@ -139,0 +148,4 @@ def project_card(project: dict) -> dict:
 +    if project.get("uoReview"):
 +        card["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
-@@ -376,0 +379,4 @@ class Handler(BaseHTTPRequestHandler):
++    card["processedCount"] = processed_count
++    card["processed"] = bool(not error and static_count and processed_count == static_count)
+@@ -376,0 +389,4 @@ class Handler(BaseHTTPRequestHandler):
 +        if project.get("uoReview") and parts[:1] == ["reports"] and method == "GET":
 +            from arm import uo_review
 +            uo_review.report(self, project, parts[1:])
 +            return True
-@@ -380,0 +387,4 @@ class Handler(BaseHTTPRequestHandler):
+@@ -380,0 +397,4 @@ class Handler(BaseHTTPRequestHandler):
 +            if project.get("uoReview"):
 +                from arm import uo_review
 +                uo_review.view(project, view)
 +                view["actions"] = [a for a in view["actions"] if a["id"] in ("pass", "refuse")]
-@@ -411,0 +422,7 @@ class Handler(BaseHTTPRequestHandler):
+@@ -411,0 +432,8 @@ class Handler(BaseHTTPRequestHandler):
 +            if project.get("uoReview"):
 +                from arm import uo_review
 +                with WRITE_LOCK:
 +                    message = uo_review.decide(project, asset_id, parts[1], payload.get("revision"),
-+                                               payload.get("reviewNote"), payload.get("previousNote"))
++                                               payload.get("reviewNote"), payload.get("previousNote"),
++                                               payload.get("previousReviewedAt"))
 +                self.send_json({"ok": True, "message": message})
 +                return True
 diff --git a/tests/test_uo_review.py b/tests/test_uo_review.py
 new file mode 100644
-index 0000000..425a908
+index 0000000..6b756f0
 --- /dev/null
 +++ b/tests/test_uo_review.py
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,165 @@
 +"""Real HTTP routes with an isolated pair of review cards."""
 +
 +import hashlib
@@ -402,7 +431,7 @@ index 0000000..425a908
 +        self.assertEqual(items["045B"]["generation"]["stage"], "返工")
 +        self.assertIsNone(items["0B53"]["generation"])
 +
-+    def test_both_decisions_are_immutable(self):
++    def test_stale_decisions_are_rejected(self):
 +        items = self.request("statics")["items"]
 +        self.assertEqual(len(items), 2)
 +        body = {"assetId": "045B", "revision": "pinned"}
@@ -455,8 +484,31 @@ index 0000000..425a908
 +        self.assertEqual(self.request("reports/status.json")["items"]["045B"]["reviewNote"], "保留原色")
 +        with urlopen(self.url + "reports/index.html") as response:
 +            self.assertIn("座面 &lt;木纹&gt;", response.read().decode())
++
++    def test_revise_processed_project(self):
++        body = dict(assetId="045B", revision="pinned", reviewNote="木纹")
++        self.assertFalse(self.request("")["processed"])
++        self.request("actions/pass", body)
++        self.assertEqual(self.request("")["processedCount"], 1)
++        self.request("actions/refuse", dict(body, assetId="0B53"))
++        self.assertTrue(self.request("")["processed"])
++        def state():
++            return self.request("reports/status.json")["items"]["045B"]
++        first = state()["reviewedAt"]
++        self.request("actions/refuse", dict(body, previousReviewedAt=first))
++        self.assertEqual(state()["status"], "refused")
++        self.assertIn("撤销", state()["registration"])
++        with self.assertRaises(HTTPError):
++            self.request("actions/pass", dict(body, previousReviewedAt=first))
++        uo_review.exchange({"uo-test-http": {"045B": dict(revision="pinned", decisionAt=first, message="stale")}})
++        self.assertNotEqual(state()["registration"], "stale")
++        self.request("actions/pass", dict(body, previousReviewedAt=state()["reviewedAt"]))
++        self.assertTrue(self.request("")["processed"])
++        self.assertEqual(state()["status"], "approved")
++        self.assertEqual(state()["reviewNote"], "木纹")
++        self.assertEqual(len(uo_review.read(self.root / ".decisions.json")["045B"]["history"]), 2)
 diff --git a/web/app.js b/web/app.js
-index 9bec917..e976337 100644
+index 9bec917..fd81128 100644
 --- a/web/app.js
 +++ b/web/app.js
 @@ -10,0 +11,24 @@ let routeId = 0;
@@ -484,34 +536,75 @@ index 9bec917..e976337 100644
 +    <div class="meta">${stamp ? `${label} <time datetime="${esc(stamp)}">${esc(stamp.slice(0, 19).replace("T", " "))}</time>（墨尔本）` : "生成时间未记录"}</div>`;
 +}
 +
-@@ -130,0 +155 @@ async function renderHome() {
+@@ -124,0 +149,4 @@ async function renderHome() {
++        <label>审核进度 <select id="project-filter">
++          <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option>
++        </select></label>
++        <span id="project-count" role="status"></span>
+@@ -129 +157 @@ async function renderHome() {
+-          <article class="project-card">
++          <article class="project-card" data-progress="${project.processed ? "done" : project.staticCount && project.processedCount != null ? "open" : "other"}">
+@@ -130,0 +159,2 @@ async function renderHome() {
++            ${project.processedCount == null || !project.staticCount ? "" : `<strong>${project.processed ? "已处理" : "未处理"} · ${project.processedCount}/${project.staticCount}</strong>`}
 +            ${reportLink(project)}
-@@ -234,0 +260,2 @@ async function renderProject(projectId, kind) {
+@@ -146,0 +177,18 @@ async function renderHome() {
++  const filter = app.querySelector("#project-filter");
++  filter.value = new URLSearchParams(location.search).get("progress") || "";
++  function filterProjects() {
++    let count = 0;
++    for (const card of app.querySelectorAll(".project-card")) {
++      card.hidden = !!filter.value && card.dataset.progress !== filter.value;
++      if (!card.hidden) count++;
++    }
++    app.querySelector("#project-count").textContent = count ? `${count} 个项目` : "没有符合条件的项目";
++  }
++  filter.onchange = () => {
++    const url = new URL(location.href);
++    if (filter.value) url.searchParams.set("progress", filter.value);
++    else url.searchParams.delete("progress");
++    history.replaceState(history.state, "", url);
++    filterProjects();
++  };
++  filterProjects();
+@@ -225 +273 @@ function projectHeader(project, kind) {
+-async function renderProject(projectId, kind) {
++async function renderProject(projectId, kind, saved = null) {
+@@ -234,0 +283,2 @@ async function renderProject(projectId, kind) {
 +      ${data.workflow ? `<p>${esc(data.workflow)} <span id="uo-sync" role="status"></span></p>` : ""}
 +      ${reportLink(data)}
-@@ -250 +277 @@ async function renderProject(projectId, kind) {
+@@ -250 +300 @@ async function renderProject(projectId, kind) {
 -      <p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>
 +      ${data.uoReports ? "" : `<p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>`}
-@@ -255,0 +283,5 @@ async function renderProject(projectId, kind) {
+@@ -254,0 +305,6 @@ async function renderProject(projectId, kind) {
++  if (saved) {
++    for (const [key, value] of Object.entries(saved)) {
++      const field = app.querySelector("#" + key);
++      field[field.type === "checkbox" ? "checked" : "value"] = value;
++    }
++  }
+@@ -255,0 +312,5 @@ async function renderProject(projectId, kind) {
 +  cards.addEventListener("input", ({target}) => {
 +    if (!target.matches("textarea[data-key]")) return;
 +    noteDrafts.set(target.dataset.key, {previous: target.dataset.previous, text: target.value});
 +    target.closest("article").querySelector(".status").textContent = "笔记尚未保存";
 +  });
-@@ -281,0 +314 @@ async function renderProject(projectId, kind) {
+@@ -281,0 +343 @@ async function renderProject(projectId, kind) {
 +        ${data.uoReports ? generationLine(item) : ""}
-@@ -291,2 +324,5 @@ async function renderProject(projectId, kind) {
+@@ -291,3 +353,7 @@ async function renderProject(projectId, kind) {
 -        <div class="review-actions">
 -          ${(data.actions || []).map((action) => `
+-            <button type="button" class="${esc(action.style)}" data-action="${esc(action.id)}">${esc(action.label)}</button>
 +        ${data.uoReports ? `<p>${item.reports.map(r => `<a target="_blank" rel="noopener" href="${esc(data.uoReports + r.path)}">${esc(r.label)} ↗</a>`).join(" · ")}</p><strong>${esc(item.registration)}</strong>${item.reviewedAt ? `<p class="meta">审核时间 ${esc(item.reviewedAt.slice(0,19).replace("T"," "))} UTC</p>` : ""}` : ""}
 +        ${data.uoReports ? noteEditor(projectId, item) : ""}
-+        <div class="review-actions" data-revision="${esc(item.revision || "")}">
++        <div class="review-actions" data-at="${esc(item.reviewedAt || "")}" data-state="${esc(item.status)}" data-revision="${esc(item.revision || "")}">
 +          ${data.uoReports ? '<button type="button" data-action="note">保存笔记</button>' : ""}
-+          ${(data.uoReports && item.status !== "pending" ? [] : data.actions || []).map((action) => `
-@@ -311 +347 @@ async function renderProject(projectId, kind) {
++          ${(data.actions || []).filter(a => !(a.id === "pass" && item.status === "approved") &&
++            !(a.id === "refuse" && item.status === "refused")).map((action) => `
++            <button type="button" class="${esc(action.style)}" data-action="${esc(action.id)}">${["approved", "refused"].includes(item.status) && ["pass", "refuse"].includes(action.id) ? "改为" : ""}${esc(action.label)}</button>
+@@ -311 +377 @@ async function renderProject(projectId, kind) {
 -      button.addEventListener("click", () => runAction(projectId, button, banner));
 +      button.addEventListener("click", () => runAction(projectId, button, banner, data));
-@@ -384,0 +421,30 @@ async function renderProject(projectId, kind) {
+@@ -384,0 +451,30 @@ async function renderProject(projectId, kind) {
 +  if (data.uoReports) {
 +    const notice = app.querySelector("#uo-sync");
 +    let busy = false;
@@ -528,7 +621,7 @@ index 9bec917..e976337 100644
 +        if (!cards.isConnected || actionRunning) return;
 +        if (data.items.some(i => state.items[i.id]?.revision !== i.revision)) throw Error();
 +        notice.textContent = "";
-+        if (data.items.some(i => i.reviewNote !== state.items[i.id].reviewNote || i.status !== state.items[i.id].status ||
++        if (data.items.some(i => i.reviewNote !== state.items[i.id].reviewNote || i.status !== state.items[i.id].status || i.reviewedAt !== state.items[i.id].reviewedAt ||
 +                                 i.registration !== state.items[i.id].registration)) {
 +          data.items.forEach(i => Object.assign(i, state.items[i.id]));
 +          app.querySelector(".counts").innerHTML = state.summary.map(c =>
@@ -542,24 +635,31 @@ index 9bec917..e976337 100644
 +    const timer = setInterval(sync, 15000);
 +    document.addEventListener("visibilitychange", sync);
 +  }
-@@ -424 +490 @@ function registeredTable(table) {
+@@ -424 +520 @@ function registeredTable(table) {
 -async function runAction(projectId, button, banner) {
 +async function runAction(projectId, button, banner, data) {
-@@ -428,0 +495,8 @@ async function runAction(projectId, button, banner) {
-+  const revision = card.querySelector(".review-actions")?.dataset.revision;
+@@ -428,0 +525,14 @@ async function runAction(projectId, button, banner) {
++  const {revision, at, state} = card.querySelector(".review-actions").dataset;
 +  const field = card.querySelector("textarea[data-key]");
 +  const saving = button.dataset.action === "note";
-+  if (revision && !saving && !confirm(button.dataset.action === "pass"
-+      ? `通过 ${assetId} 并登记到本地游戏？` : `拒绝 ${assetId} 并将笔记用于下次修复？`)) {
++  const change = state === "approved" || state === "refused";
++  const passing = button.dataset.action === "pass";
++  const question = revision
++    ? passing ? `通过 ${assetId} 并登记到本地游戏？`
++      : change ? `将 ${assetId} 改为拒绝？将撤销该版本的游戏登记，重启客户端后恢复原图。笔记将用于下次修复。`
++      : `拒绝 ${assetId} 并将笔记用于下次修复？`
++    : `将 ${assetId} 改为${passing ? "通过" : "拒绝"}？`;
++  if ((revision || change) && !saving && !confirm(question)) {
 +    actionRunning = false;
 +    return;
 +  }
-@@ -432,0 +507 @@ async function runAction(projectId, button, banner) {
+@@ -432,0 +543 @@ async function runAction(projectId, button, banner) {
 +  if (field) field.readOnly = true;
-@@ -437 +512 @@ async function runAction(projectId, button, banner) {
+@@ -437 +548 @@ async function runAction(projectId, button, banner) {
 -      body: JSON.stringify({ assetId }),
-+      body: JSON.stringify({ assetId, revision, reviewNote: field?.value, previousNote: field?.dataset.previous }),
-@@ -441,0 +517,9 @@ async function runAction(projectId, button, banner) {
++      body: JSON.stringify({ assetId, revision, previousReviewedAt: at || null, reviewNote: field?.value, previousNote: field?.dataset.previous }),
+@@ -442 +553,13 @@ async function runAction(projectId, button, banner) {
+-    await renderProject(projectId, "statics");
 +    if (field) noteDrafts.delete(field.dataset.key);
 +    if (saving) {
 +      field.readOnly = false;
@@ -569,5 +669,35 @@ index 9bec917..e976337 100644
 +      buttons.forEach(control => { control.disabled = false; });
 +      return;
 +    }
-@@ -443,0 +528 @@ async function runAction(projectId, button, banner) {
++    await renderProject(projectId, "statics", {
++      query: app.querySelector("#query").value, status: app.querySelector("#status").value,
++      dark: app.querySelector("#dark").checked, shelved: app.querySelector("#shelved").checked,
++    });
+@@ -443,0 +567 @@ async function runAction(projectId, button, banner) {
 +    if (field) field.readOnly = false;
+diff --git a/web/library.js b/web/library.js
+index 7a5c1a7..6ac9b88 100644
+--- a/web/library.js
++++ b/web/library.js
+@@ -158,0 +159,3 @@ export async function library(ctx, parts) {
++    <select id="review-progress" aria-label="筛选审核项目" style="max-width:100%">
++      <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option>
++    </select>
+@@ -167,0 +171,17 @@ export async function library(ctx, parts) {
++  const progress = app.querySelector("#review-progress");
++  const projectLinks = [...app.querySelectorAll("#lib-links a")].filter(a =>
++    progress.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
++  api("/api/projects").then(({projects}) => {
++    if (!progress.isConnected) return;
++    for (const a of projectLinks) {
++      const row = projects.find(x => a.pathname === "/p/" + enc(x.id));
++      if (!row?.staticCount || row.processedCount == null) continue;
++      a.dataset.progress = row.processed ? "done" : "open";
++      a.textContent += row.processed ? " · 已处理" : ` · 未处理 ${row.processedCount}/${row.staticCount}`;
++    }
++    progress.onchange = () => {
++      for (const a of projectLinks)
++        a.style.display = progress.value && a.dataset.progress !== progress.value ? "none" : "";
++    };
++    progress.onchange();
++  }).catch(() => { progress.disabled = true; });
