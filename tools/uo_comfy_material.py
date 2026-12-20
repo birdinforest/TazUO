@@ -2,7 +2,6 @@
 
 import cv2
 import numpy as np
-import torch
 
 
 def blur(x, s):
@@ -10,9 +9,54 @@ def blur(x, s):
 
 
 def tensor(x):
+    import torch
+
     if x.ndim == 2:
         x = np.repeat(x[..., None], 3, axis=2)
     return torch.from_numpy(np.clip(x, 0, 1).astype(np.float32))[None]
+
+
+def finish_rgb(base, sr, gen, confidence, alpha):
+    """Decontaminate the matte without replacing drawn contours with native pixels."""
+    # Cubic coverage can dip below 1 several pixels inside an oblique edge.
+    # Use continuous support rather than treating every such dip as an outline.
+    support = blur(alpha, 1.25)
+    blend = np.clip((support - 0.45) / 0.48, 0, 1)
+    anchor = base + (sr - base) * 0.85
+    paint = anchor + (gen - anchor) * (0.94 * confidence[..., None])
+    # Detect common-channel white lift, preserving dark painted contours.
+    # Fall back to the closest clean tone only where the studio matte dominates.
+    nearby = cv2.erode(gen, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    edge = np.minimum(base, nearby + 0.025)
+    pale = np.clip((base.min(axis=2) - 0.62) / 0.18, 0, 1)
+    edge += (base - edge) * pale[..., None]
+    lift = (gen - edge).min(axis=2)
+    matte = np.clip((lift - 0.015) / 0.12, 0, 1)
+    matte = np.maximum(matte, 1 - confidence)
+    rim = gen + (edge - gen) * matte[..., None]
+    color = rim + (paint - rim) * blend[..., None]
+    # Fade out the bound smoothly. A hard switch at alpha=1 imprints a
+    # dotted line on diagonal bevels. When the observed value exactly fits
+    # native foreground over white, recover that foreground directly.
+    transition = np.clip((support - 0.60) / 0.32, 0, 1)
+    transition *= transition * (3 - 2 * transition)
+    expected = 1 - (1 - base) * alpha[..., None]
+    residual = np.max(np.abs(gen - expected), axis=2)
+    match = np.clip(1 - residual / 0.045, 0, 1) * np.clip((1 - alpha) * 12, 0, 1)
+    color += (base - color) * match[..., None]
+    color -= np.maximum(0, color - base) * (1 - transition[..., None])
+    color[alpha == 0] = 0
+
+    # Normalized, bounded luminance detail. No sampling transparent black into
+    # highlights, no per-channel sharpening and no new light/dark extrema.
+    y = color @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    low = blur(y * alpha, 1.1) / np.maximum(blur(alpha, 1.1), 1e-6)
+    delta = np.clip((y - low) * 0.85, -0.045, 0.045)
+    kernel = np.ones((3, 3), np.uint8)
+    delta = np.clip(delta, cv2.erode(y, kernel) - y, cv2.dilate(y, kernel) - y)
+    delta = np.clip(delta, -color.min(axis=2), 1 - color.max(axis=2))
+    color += (delta * np.clip((support - 0.62) / 0.33, 0, 1) * (1 - match))[..., None]
+    return color
 
 
 class UOSpriteMaterial:
@@ -35,7 +79,7 @@ class UOSpriteMaterial:
     FUNCTION = "compute"
     CATEGORY = "UO"
 
-    def compute(self, paint, upscaled, source, coverage, material):
+    def compute(self, paint, upscaled, source, coverage, material, profile="standard"):
         def arr(t):
             return t[0].detach().float().cpu().numpy()
 
@@ -61,29 +105,12 @@ class UOSpriteMaterial:
         confidence = np.clip((contrast - 0.035) / 0.13, 0, 1)
         edge = 4 * prior * (1 - prior)
         alpha = np.clip(prior + edge * (confidence - 0.5) * 0.16, 0, 1)
+        if profile == "barrel":
+            alpha = rounded_coverage(native)
         alpha[alpha < 0.025] = 0
-        # Remove white contamination before edge mixing.
-        a = np.maximum(prior[..., None], 0.15)
-        rgb = np.clip((sr - 1 + a) / a, 0, 1)
-        sr_weight = np.clip(prior * 1.2 - 0.25, 0, 0.85)[..., None]
-        ref = base + (rgb - base) * sr_weight
-        weight = (confidence * np.clip((prior - 0.45) * 1.9, 0, 1) * 0.86)[..., None]
-        color = ref + (gen - ref) * weight
-        # A white-matted SR estimate is not reliable on the coverage transition.
-        # Limit excess light to the original straight RGB and nearby opaque paint.
-        core = (prior >= 0.995).astype(np.float32)
-        support = blur(core, 1.6)
-        inner = blur(color * core[..., None], 1.6) / np.maximum(
-            support[..., None], 1e-5
-        )
-        band = (alpha > 0) & (alpha < 1) & (support > 0.025)
-        # Preserve pale paper edges, fine line work, and true specular details.
-        pale = np.min(base, axis=2) > 0.79
-        ref_edge = 0.72 * inner + 0.28 * base
-        limit = np.where(pale[..., None], base, ref_edge) + 0.04
-        excess = np.maximum(0, np.min(color - limit, axis=2))
-        color = np.maximum(color - (excess * band)[..., None], 0)
-        color[alpha == 0] = 0
+        color = finish_rgb(base, sr, gen, confidence, alpha)
+        if profile in ("palette", "barrel"):
+            color = restore_palette(color, src, native, alpha)
         visible = alpha > 0
         y = color @ np.array([0.2126, 0.7152, 0.0722], np.float32)
 
@@ -126,4 +153,70 @@ class UOSpriteMaterial:
         )
 
 
-NODE_CLASS_MAPPINGS = {"UOSpriteMaterial": UOSpriteMaterial}
+def rounded_coverage(native):
+    """Subpixel contour for solid round props. Do not apply to seams or cutouts."""
+    h, w = native.shape
+    high = cv2.resize(native, (w*4,h*4), interpolation=cv2.INTER_LINEAR)
+    # A continuous level set cancels one-source-pixel steps. Preserve area.
+    field = cv2.GaussianBlur(high, (0,0), 4.2, borderType=cv2.BORDER_CONSTANT)
+    lo, hi = .38, .62
+    for _ in range(12):
+        mid = (lo+hi)/2
+        a = np.clip(.5 + (field-mid)*7.5, 0, 1)
+        if a.sum() > native.sum()*16:
+            lo = mid
+        else:
+            hi = mid
+    return a
+
+
+def restore_palette(color, src, native, alpha):
+    """Transfer only low frequencies, retaining the paint's high-frequency relief."""
+    size = (color.shape[1],color.shape[0])
+    # Shared visible support. Never average the white studio background.
+    weight = cv2.resize(native, size, interpolation=cv2.INTER_LINEAR)
+    base = cv2.resize(src*native[...,None], size, interpolation=cv2.INTER_LINEAR)
+    base /= np.maximum(weight[...,None],.001)
+    mask = weight*alpha
+    diff = (base-color)*mask[...,None]
+    def correction(radius):
+        return blur(diff,radius)/np.maximum(blur(mask,radius)[...,None],.001)
+    shift = .68*correction(7) + .32*correction(16)
+    # Avoid adding an opaque outline to a cutout, preserve deep contact shadows.
+    mix = np.clip((blur(alpha,1.25)-.595)/.28,0,1)*alpha
+    shift = np.clip(shift,-.36,.46)*mix[...,None]
+    return np.clip(color+shift,0,1)
+
+
+class RoundGuide:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required":{"source":("IMAGE",), "coverage":("MASK",),"upscaled":("IMAGE",)}}
+
+    RETURN_TYPES = ("IMAGE",)
+    FUNCTION = "compute"
+    CATEGORY = "UO"
+
+    def compute(self,source,coverage,upscaled):
+        native = coverage[0].cpu().numpy()
+        src = source[0].cpu().numpy()
+        a = rounded_coverage(native)
+        size = (a.shape[1],a.shape[0])
+        weight = cv2.resize(native, size)
+        base = blur(cv2.resize(src*native[...,None],size),3)/np.maximum(blur(weight,3)[...,None],.001)
+        sr = cv2.resize(upscaled[0].cpu().numpy(),size)
+        inner = np.clip((blur(weight,3)-.68)/.30,0,1)
+        guide = base + (sr-base)*inner[...,None]
+        return (tensor(1+(guide-1)*a[...,None]),)
+
+
+class PaletteMaterial(UOSpriteMaterial):
+    @classmethod
+    def INPUT_TYPES(cls):
+        fields = super().INPUT_TYPES()
+        fields["required"]["profile"] = (["standard","palette","barrel"],)
+        return fields
+
+
+NODE_CLASS_MAPPINGS = {"UOSpriteMaterial": UOSpriteMaterial, "UOSpriteMaterialCleanV4": UOSpriteMaterial,
+                       "UOSpriteMaterialPaletteV5": PaletteMaterial, "UORoundGuide": RoundGuide}

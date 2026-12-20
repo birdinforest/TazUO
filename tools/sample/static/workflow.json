@@ -1,0 +1,9 @@
+{
+  "name": "uo static item work flow",
+  "references": {
+    "01_sword.png": "ea6e0d6b7dfbbe06f8cca64edd57186d3e3fcfe2bf684c1f9bb8a0ca8d98bb7c",
+    "02_spear.png": "7996b70a57750e40c51c793c4d5e84af6b6a11c95e01f320d757612610ac4d1c",
+    "03_hammer.png": "6f47ed60c69a428d2b78daf6e319ca7533e8c7fd9134de5761e0922d5a9ea947",
+    "04_lever.png": "40a04fc0c855ba26651170e1317ce26fdb3d8e272e2f1033422c742961867fc7"
+  }
+}

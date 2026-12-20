@@ -7,6 +7,7 @@ import html
 import io
 import json
 import math
+import os
 import re
 import shutil
 import struct
@@ -42,6 +43,10 @@ def write(p, data):
     tmp.replace(p)
 
 
+def city_all():
+    return os.getenv("UO_CITY_ALL") == "1"
+
+
 def inventory():
     from hd_static_queue import load_manifest_statics
 
@@ -49,20 +54,23 @@ def inventory():
     rows = {
         r["graphic"]: r
         for r in data["scans"]["base"]["city"]["rows"]
-        if r["kind"] == "static" and r["category"] == "其他静态" and not r["excluded"]
+        if r["kind"] == "static"
+        and not r["excluded"]
+        and (city_all() or r["category"] == "其他静态")
     }
     registry = read(ROOT / "docs/hd-static-registry.json")["items"]
     registered = {r["hex"] for r in registry if r["inManifest"]}
     runtime = {f"{r['graphic']:04X}" for r in load_manifest_statics()}
     review = {r["hex"] for r in read(ROOT / "docs/hd-static-review.json")["items"]}
-    missing = sorted(rows.keys() - registered)
+    missing = sorted(rows.keys() - registered - runtime - review)
     audit = {
-        "scope": "Sosaria/base/city/其他静态",
+        "scope": "Sosaria/base/city/" + ("全部静态" if city_all() else "其他静态"),
         "total": len(rows),
         "registered": len(rows.keys() & registered),
         "pending": len(missing),
         "registryWithoutRuntime": sorted((rows.keys() & registered) - runtime),
-        "review": sorted(review & set(missing)),
+        "review": sorted((review & rows.keys()) - registered),
+        "runtimeWithoutRegistry": sorted((runtime & rows.keys()) - registered),
         "ids": missing,
     }
     return Path(data["inputs"]["baseMulRoot"]), rows, audit
@@ -138,8 +146,20 @@ FAMILIES = [
         "1C55 1C56 1C57",
         "1F26 1F27",
         "5692 5693 5697",
+        "06A5 06A7",
+        "06AD 06AF",
+        "06D5 06D7",
+        "086E 0870",
+        "08D8 08D9",
+        "071F 074F 0782",
+        "0722 072B 072C",
+        "078A 078E 078F",
     )
 ]
+
+# Drawer and cabinet overlap at (3040,1053–1054,5) across two categories.
+if city_all():
+    FAMILIES.append(["1E7A", "1E79"])
 
 
 def map_group(meta, pair):
@@ -271,7 +291,32 @@ OUTPUTS = {
 }
 
 
-def generate(batch, source, desc, folder, material, offline, settings):
+def completion_ms(entry, pid):
+    for event, info in reversed(entry.get("status", {}).get("messages", [])):
+        if event == "execution_success" and info.get("prompt_id") == pid:
+            value = info.get("timestamp")
+            if isinstance(value, int) and value > 0:
+                return value
+
+
+def interior_control(workflow):
+    # Retain exterior Canny geometry. Reject weak internal pixel steps only
+    # inside an eroded coverage mask, scaled exactly like the diffusion input.
+    def node(kind, **inputs):
+        return {"class_type": kind, "inputs": inputs}
+
+    workflow["40"] = node("GrowMask", mask=["4", 0], expand=-1, tapered_corners=True)
+    workflow["41"] = node("MaskToImage", mask=["40", 0])
+    workflow["42"] = node("ImageScaleToTotalPixels", **dict(workflow["8"]["inputs"],
+                          image=["41", 0], upscale_method="bilinear"))
+    workflow["43"] = node("ImageToMask", image=["42", 0], channel="red")
+    workflow["44"] = node("Canny", image=["8", 0], low_threshold=0.23, high_threshold=0.48)
+    workflow["45"] = node("ImageCompositeMasked", destination=["20", 0], source=["44", 0],
+                          mask=["43", 0], x=0, y=0, resize_source=False)
+    workflow["22"]["inputs"]["image"] = ["45", 0]
+
+
+def generate(batch, source, desc, folder, material, offline, settings, *, paint_from=None):
     # Cache the receipt before polling. An interrupted run resumes the same job.
     folder.mkdir(exist_ok=True, parents=True)
     receipt = folder / "receipt.json"
@@ -290,6 +335,10 @@ def generate(batch, source, desc, folder, material, offline, settings):
     files = {k: folder / (name + ".png") for k, name in OUTPUTS.items()}
     if offline and not all(f.is_file() for f in files.values()):
         raise ValueError("Missing ComfyUI output")
+    if receipt.exists() and paint_from:
+        saved = read(folder / "paint-source.json")
+        if saved["sha256"] != hashlib.sha256((paint_from / "master.png").read_bytes()).hexdigest():
+            raise ValueError("Replayed master changed; use a new destination")
     if not receipt.exists():
         buf = io.BytesIO()
         source.save(buf, format="PNG")
@@ -309,16 +358,22 @@ def generate(batch, source, desc, folder, material, offline, settings):
             settings["seed"],
             1.0,
         )
+        if not workflow["13"]["inputs"]["text"].endswith(detail.REFERENCE_STYLE):
+            raise ValueError("Missing reference style before ComfyUI submission")
         if settings.get("preserveInk"):
             # Bypass SR only on the diffusion input. Keep the SR anchor for material reconstruction.
             workflow["8"]["inputs"]["image"] = ["5", 0]
-        if "20" in workflow and material != "wood":
+        if "20" in workflow and settings["profile"] == "special-v3" and material != "wood":
             workflow["20"]["inputs"].update(low_threshold=0.22, high_threshold=0.48)
+        if settings.get("interiorControl"):
+            interior_control(workflow)
         workflow["30"] = {
-            "class_type": "UOSpriteMaterial",
+            "class_type": "UOSpriteMaterialPaletteV5",
+
             "inputs": {
                 "source": ["1", 0],
                 "coverage": ["4", 0],
+                "profile": settings.get("finishProfile","standard"),
                 "paint": ["17", 0],
                 "upscaled": ["7", 0],
                 "material": material,
@@ -334,9 +389,12 @@ def generate(batch, source, desc, folder, material, offline, settings):
             }
         # Replay unchanged RGB paint when only the material node was revised.
         root = folder.parents[2]
-        prior = previous_folder(root) / folder.relative_to(root)
+        prior = paint_from or previous_folder(root) / folder.relative_to(root)
+        if paint_from and ((prior / "input.sha256").read_text() != fingerprint
+                           or not (prior / "master.png").is_file()):
+            raise ValueError("Cannot replay a missing or mismatched master")
         if (
-            root.name.endswith("-alpha")
+            (paint_from or root.name.endswith("-alpha"))
             and (prior / "input.sha256").is_file()
             and (prior / "input.sha256").read_text() == fingerprint
             and (prior / "master.png").is_file()
@@ -378,6 +436,13 @@ def generate(batch, source, desc, folder, material, offline, settings):
                 folder / "paint-source.json",
                 {"file": str((prior / "master.png").relative_to(OUT)), "sha256": sha},
             )
+        if settings.get("visualEdit") and not paint_from:
+            import uo_reference_edit
+            uo_reference_edit.graph(workflow, settings, folder, OUT, api)
+        if settings.get("finishProfile") == "barrel" and "8" in workflow:
+            workflow["90"] = {"class_type":"UORoundGuide","inputs":{
+                "source":["1",0],"coverage":["4",0],"upscaled":["7",0]}}
+            workflow["8"]["inputs"]["image"] = ["90",0]
         write(folder / "workflow.json", workflow)
         result = api("POST", "/prompt", json={"prompt": workflow}).json()
         write(receipt, result)
@@ -388,6 +453,9 @@ def generate(batch, source, desc, folder, material, offline, settings):
             if entry:
                 if entry["status"]["status_str"] == "error":
                     raise RuntimeError(str(entry["status"])[:500])
+                completed = completion_ms(entry, pid)
+                if completed:
+                    write(receipt, dict(read(receipt), completedAtMs=completed))
                 for node, path in files.items():
                     info = entry["outputs"][node]["images"][0]
                     tmp = path.with_suffix(".part")
@@ -398,12 +466,17 @@ def generate(batch, source, desc, folder, material, offline, settings):
             time.sleep(1)
         else:
             raise TimeoutError(pid)
+    if settings.get("visualEdit") and not paint_from:
+        import uo_reference_edit
+        uo_reference_edit.protect(folder, settings["visualEdit"], OUT)
     return Image.open(files["31"]).convert("RGBA")
 
 
 def apply_feedback(settings, desc, material, feedback):
-    # Only predefined corrections reach CLIP. Never execute free-form review text.
+    # Only bounded descriptions reach CLIP. Feedback cannot supply workflow settings.
     reasons = {row["issue"] for row in feedback.values()}
+    if any(row.get("colorIssues") for row in feedback.values()):
+        settings["colorRetry"] = True
     goals = {
         "projection": "retain exact projected angle and all source contact points",
         "detail": "restore fine distinguishing marks in their original positions",
@@ -412,7 +485,14 @@ def apply_feedback(settings, desc, material, feedback):
         goals.get(r, detail.correction(material, r)) for r in sorted(reasons)
     )
     settings.update(seed=7381, denoise=0.46, cn=0.66)
-    if desc.lower() == "tarot" and "detail" in reasons:
+    if settings.get("profile") == "reference-v1":
+        # Structural defects must not erase the material finish.
+        settings.update(denoise=0.71, cn=0.46, interiorControl=True)
+        if reasons & {"identity", "structure", "projection"}:
+            prompt = "correct the specified parts and contacts, fine natural surface relief, preserve original silhouette"
+        else:
+            prompt = "resolve realistic fine surface relief and distinct material boundaries"
+    elif desc.lower() == "tarot" and "detail" in reasons:
         prompt = (
             "preserve each miniature painted motif in its exact location and original "
             "colors, tiny multicolored stripes and blue-white checked card backs where visible"
@@ -430,10 +510,76 @@ def apply_feedback(settings, desc, material, feedback):
             "covering entire flexible hood and flared neck mantle, open weave maille throughout"
         )
         settings.update(denoise=0.71, cn=0, steps=10)
+    repairs = []
+    fallback = []
+    for code, item in sorted(feedback.items()):
+        text = item.get("repair", "").strip()
+        if valid_observation(text, 180):
+            repairs.append(text)
+        else:
+            fallback.append(code)
+    if fallback:
+        settings["repairFallbackIds"] = fallback
+    if repairs:
+        prompt = " ".join(t.rstrip("., ") + "." for t in dict.fromkeys(repairs)) + " " + prompt
+    settings["repairInstructions"] = repairs
     settings["prompt"] = prompt + ", " + settings["prompt"]
 
 
-def render(batch, source, desc, folder, material, offline, vision=None):
+def reviewer_prompt(settings, notes):
+    if not notes:
+        return
+    corrections = []
+    for code, row in sorted(notes.items()):
+        text = " ".join(row["note"].split())
+        if not text or len(text) > 500 or not re.fullmatch("[0-9A-F]{4}", code):
+            raise ValueError("Invalid review note")
+        corrections.append(f"Part {code}: {text}" if len(notes) > 1 or row.get("group") else text)
+    settings["reviewerNotes"] = notes
+    settings["prompt"] = ("Reviewer corrections for the object only: " + " / ".join(corrections)
+                          + ". Preserve the source projection and reference style. " + settings["prompt"])
+
+
+def lock_finish(settings, desc, feedback, reviewer, second):
+    if settings["profile"] != "reference-v1":
+        return
+    if feedback and second:
+        settings.update(seed=9353, denoise=0.74, cn=0.36)
+    if reviewer:
+        notes = " ".join(row["note"] for row in reviewer.values())
+        focus = ""
+        if "箱" in notes and "封" in notes:
+            focus = ("solid sealed shipping crate, flush solid lid of tightly fitted oak slats "
+                     "level with all four rim edges, cloth binding strips follow source direction "
+                     "across the lid, fine pores and rough end grain")
+        elif "水果" in notes and "篮" in notes:
+            focus = ("light honey wicker basket brimming with many ripe, naturally vivid red yellow "
+                     "and green fruits, dense bunch of tiny separate purple grapes on front right, "
+                     "powdery bloom, speckled skins, fine veins on leaves")
+        elif "凳" in notes and "两块" in notes:
+            focus = ("flat backless bench, exactly two coplanar longitudinal wooden seat planks "
+                     "meeting along one narrow seam, real wood fibres")
+        if focus:
+            settings["prompt"] = focus + ", " + settings["prompt"]
+    settings["denoise"] = min(.74, max(.68, settings["denoise"]))
+    settings["cn"] = min(.52, max(.35, settings["cn"]))
+    if not settings["prompt"].endswith(detail.REFERENCE_STYLE):
+        raise ValueError("Style lock missing")
+
+
+def preserve_finish(settings, desc, material, assembly=None):
+    # No contour smoothing or local colour compensation across assembly seams.
+    if assembly or (not settings.get("colorRetry") and material != "wood" and desc.lower() not in {"spinning wheel","clock","clock case","clock frame"}):
+        return
+    barrel = desc.lower()=="barrel"
+    settings["finishProfile"] = "barrel" if barrel else "palette"
+    fix = ("Continuous smooth elliptical barrel rims and curved staves, flush ends, "
+           "unbroken iron hoops, smooth diagonal silhouette, " if barrel else "")
+    subject = "timber hue, warmth" if material == "wood" else "surface hue, chroma"
+    settings["prompt"] = fix + f"Preserve original {subject} and brightness on each face, " + settings["prompt"]
+
+
+def render(batch, source, desc, folder, material, offline, vision=None, reviewer=None, assembly=None):
     attempts = []
     issues = []
     extra = read(folder / "retry.json") if (folder / "retry.json").exists() else None
@@ -455,6 +601,8 @@ def render(batch, source, desc, folder, material, offline, vision=None):
         settings = detail.recipe(source, desc, material, issues)
         if forced:
             settings.update(seed=3210 + n, denoise=0.55, cn=0.68)
+            if issues == ["material"] and settings["profile"] == "reference-v1":
+                settings.update(denoise=0.71, cn=0.46)
             if material == "metal" and "chainmail" in desc.lower():
                 settings.update(denoise=0.69, cn=0)
             settings["prompt"] = (
@@ -463,10 +611,8 @@ def render(batch, source, desc, folder, material, offline, vision=None):
         elif n == 2 and "mesh" in issues:
             settings.update(seed=2026, denoise=0.66, cn=0, steps=10)
             settings["prompt"] = (
-                detail.recipe(source, desc, material, [])["prompt"].split(
-                    "photorealistic"
-                )[0]
-                + "photorealistic dark medieval fantasy 3D rendered armor and equipment prop, Diablo II Resurrected and Baldurs Gate 3 item aesthetic, authentic weathered matte-satin PBR surface with fine metallic detail and realistic wear, even diffuse studio illumination from upper left, clean natural object edges, isolated cutout on completely uniform pure solid white background"
+                "continuous ring mesh with fine metallic detail across every fold, "
+                + settings["prompt"]
             )
         elif n == 2 and material == "fabric":
             settings.update(seed=822, denoise=0.67, cn=0.36)
@@ -484,11 +630,20 @@ def render(batch, source, desc, folder, material, offline, vision=None):
             settings["prompt"] = vision_prompt(settings["prompt"], vision, desc)
         if feedback:
             apply_feedback(settings, desc, material, feedback)
+        reviewer_prompt(settings, reviewer)
+        lock_finish(settings, desc, feedback, reviewer, (folder / "second-round.json").exists())
+        if set(issues).intersection(detail.COLOR_ISSUES):
+            settings["colorRetry"] = True
+        preserve_finish(settings, desc, material, assembly)
         patch = source.crop(settings["box"])
         stage = folder / f"attempt-{n + 1}"
+        import uo_reference_edit
+        uo_reference_edit.prepare(OUT, folder, patch, desc, settings, feedback, reviewer, stage, assembly)
         result = generate(batch, patch, desc, stage, material, offline, settings)
         raw = Image.open(stage / "master.png")
         measures = detail.inspect(patch, raw, result, desc)
+        if read(stage / "workflow.json")["30"]["class_type"] in ("UOSpriteMaterialCleanV4","UOSpriteMaterialPaletteV5"):
+            detail.check_edge(patch, result)
         attempts.append(
             {"settings": settings, "measurements": measures, "reason": issues}
         )
@@ -500,9 +655,11 @@ def render(batch, source, desc, folder, material, offline, vision=None):
     def rank(i):
         entry = attempts[i]["measurements"]
         return (
+            bool(entry.get("fidelity", {}).get("colorIssues")),
             len(entry["issues"]),
             -(entry.get("mesh") or 0),
             -entry.get("inkRetention", 0),
+            # Prefer interior coverage to a few high-contrast edges.
             -entry["paint"]["texture"],
             -entry["final"]["toneCorrelation"],
         )
@@ -511,6 +668,7 @@ def render(batch, source, desc, folder, material, offline, vision=None):
     if (
         extra
         and len(attempts) == extra["attempt"]
+        and not attempts[-1]["measurements"].get("fidelity", {}).get("colorIssues")
         and len(attempts[-1]["measurements"]["issues"])
         <= len(attempts[best]["measurements"]["issues"])
     ):
@@ -519,7 +677,11 @@ def render(batch, source, desc, folder, material, offline, vision=None):
     write(folder / "detail.json", {"attempts": attempts, "selected": best + 1})
     for f in ["workflow.json", "receipt.json", "master.png"]:
         shutil.copyfile(stage / f, folder / f)
-    left, top, _, _ = attempts[best]["settings"]["box"]
+    return restore_patch(folder, stage, source, patch, attempts[best]["settings"]["box"])
+
+
+def restore_patch(folder, stage, source, patch, box):
+    left, top, _, _ = box
     for name, bg in [
         ("albedo", (0, 0, 0, 0)),
         ("normal", (128, 128, 255)),
@@ -567,6 +729,10 @@ def evaluate(evaluator, src, dst, overlay):
 
 
 def material_for(name):
+    if name.lower() in {"chair", "stool", "small crate", "crate", "barrel"}:
+        return "wood"
+    if name.lower() in {"lantern", "spear", "hammer", "lever"}:
+        return "metal"
     material = "detail"
     for pattern, kind in [
         ("scaffold|wood|board|coffin|cart|oars", "wood"),
@@ -575,6 +741,10 @@ def material_for(name):
         ("water|liquid", "water"),
         ("tarot|paper|map", "paper"),
         ("pillow|cloth", "fabric"),
+        (r"\b(?:oak|timber|planks?|wooden|barrels?|crates?)\b", "wood"),
+        (r"\b(?:steel|brass|copper|bronze|anvil|chains?)\b", "metal"),
+        (r"\b(?:granite|marble|sandstone|slate)\b", "stone"),
+        (r"\b(?:linen|silk|cotton|wool|canvas|tapestry)\b", "fabric"),
     ]:
         if re.search(pattern, name, re.IGNORECASE):
             material = kind
@@ -586,6 +756,38 @@ def crop_for(m):
     x, y = [4 * i for i in m["canvasPosition"]]
     w, h = [4 * i for i in m["sourceSize"]]
     return np.s_[y : y + h, x : x + w]
+
+
+def balance_corner(rgba, source, cfg):
+    """Redistribute one cubic AA sample at a concave join, conserving both marginals."""
+    a = np.asarray(rgba)[:, :, 3]
+    valid = np.zeros_like(a, dtype=bool)
+    for member in cfg["items"].values():
+        valid[crop_for(member)] = True
+    stray = np.argwhere((a > 0) & ~valid)
+    if len(stray) != 1 or rgba.size != tuple(4 * i for i in source.size):
+        return None
+    y, x = map(int, stray[0])
+    v = int(a[y, x])
+    native = np.asarray(source.getchannel("A"), dtype=np.float32)
+    if v > 16 or native[y // 4, x // 4] != 0:
+        return None
+    prior = float(cv2.resize(native, rgba.size, interpolation=cv2.INTER_CUBIC)[y, x])
+    if prior <= 0 or abs(v - prior) > .32 * prior * (1 - prior / 255) + 1:
+        return None
+    for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        i, j = x + dx, y + dy
+        if not (0 <= i < rgba.width and 0 <= j < rgba.height):
+            continue
+        b, c, d = int(a[y, i]), int(a[j, x]), int(a[j, i])
+        if not (min(b, c) > 0 and max(b, c) + v <= 255 and d > v):
+            continue
+        pixels = np.array(rgba)
+        pixels[y, x] = 0
+        pixels[y, i, 3], pixels[j, x, 3], pixels[j, i, 3] = b + v, c + v, d - v
+        return Image.fromarray(pixels), dict(x=x, y=y, dx=dx, dy=dy, prior=prior,
+            before=[v, b, c, d], after=[0, b + v, c + v, d - v])
+    return None
 
 
 def maps_for(work, out, c, cfg):
@@ -721,6 +923,8 @@ def review(folder, meta, report):
             observation_html = f"<details><summary>出图前观察与最终提示词</summary><p>游戏名称 {label} · 按名称推断的材质 {material_label}</p><p>模型原始观察，可能误判</p><ul>{entries}</ul><p>采纳的补充描述　{evidence}</p><p>实际绘图提示词　{actual}</p></details>"
         measures = selected["measurements"]
         diagnostics = f"内部纹理覆盖 {pct(measures['paint']['texture'])} · 明暗相关 {measures['final']['toneCorrelation']:.2f}"
+        if m.get("color"):
+            diagnostics += " · " + detail.color_label(m["color"])
         if "mesh" in measures:
             diagnostics += f" · 多方向细纹 {pct(measures['mesh'])}"
         if "inkRetention" in measures:
@@ -739,6 +943,7 @@ def review(folder, meta, report):
         contrast = np.max(255 - np.asarray(raw), axis=2) > 18
         coverage = float(contrast[mask].mean())
         comparison[c] = {
+            "color": m.get("color"),
             "previousIoU": old,
             "finalIoU": m["iou"],
             "rawNonWhiteRecall": coverage,
@@ -752,8 +957,10 @@ def review(folder, meta, report):
     for k, v in report["groups"].items():
         if "finalLayers" not in v:
             continue
+        samples = (f'<a href="jobs/{k}/current-seam.json">采样记录</a>'
+                   if (folder / "jobs" / k / "current-seam.json").is_file() else "无采样记录")
         sections.append(
-            f'<article>{k} · 五通道复拼差异 {sum(v["finalLayers"]["errors"].values())} · 共边最大偏差 {v.get("currentPeak", "未测")} 原图像素 · <a href="jobs/{k}/current-seam.json">采样记录</a><div><img src="jobs/{k}/comparison_same_scale.png"></div></article>'
+            f'<article>{k} · 五通道复拼差异 {sum(v["finalLayers"]["errors"].values())} · 共边最大偏差 {v.get("currentPeak", "未测")} 原图像素 · {samples}<div><img src="jobs/{k}/comparison_same_scale.png"></div></article>'
         )
     page = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>其他静态 · 4× 材质复测</title><style>body{background:#171c21;color:#e7ecef;font:16px system-ui;margin:4vw;max-width:1160px}
@@ -862,6 +1069,21 @@ def observe_source(judge, key, source, members, meta, desc):
     return result
 
 
+def valid_observation(text, limit):
+    # Never let either visual model change composition, projection or rendering style.
+    return bool(
+        0 < len(text) <= limit
+        and re.fullmatch(r"[A-Za-z][A-Za-z ,.'-]*", text)
+        and not re.search(
+            r"\b(cartoon|flat shading|vector|stylized|icon|illustration|anime|render|"
+            r"background|view|camera|top.down|lighting|style|low.poly|cel.shaded|ignore|"
+            r"prompt|instruction[s]?|perspective|projection|degrees?|angle|rotate|"
+            r"isometric|orthographic|foreshortening|zoom|denoise|controlnet|seed)\b",
+            text, re.I,
+        )
+    )
+
+
 def accepted_terms(vision, desc):
     # Keep material-specific constraints. Do not send uncertainty text or a conflicting identity.
     terms = vision["phrases"]
@@ -928,13 +1150,30 @@ def accepted_terms(vision, desc):
             for t in terms
             if not re.search(r"helmet|plate|solid|visor|bell", t, re.IGNORECASE)
         ]
-    return terms
+    # Do not append guessed extra components or colors to curated descriptions.
+    if desc.lower() in detail.SURFACES:
+        terms = [
+            part.strip() for term in terms for part in term.split(",")
+            if re.fullmatch(
+                r"(?:fine |visible |subtle )?(?:wood grain|woven texture|"
+                r"grain|surface wear|patina|glass panes|translucent panels|"
+                r"gray textured seat|cross brace|corner joints|horizontal slats)",
+                part.strip(), re.I,
+            )
+        ]
+    # The VLM supplies short observations, never rendering or camera instructions.
+    return [part.strip() for term in terms for part in term.split(",")
+            if valid_observation(part.strip(), 60)][:3]
 
 
 def vision_prompt(base, vision, desc):
     terms = accepted_terms(vision, desc)
     if not terms:
         return base
+    if base.endswith(detail.REFERENCE_STYLE):
+        prefix = base.removesuffix(detail.REFERENCE_STYLE)
+        additions = [term for term in terms if term.lower() not in prefix.lower()]
+        return prefix + "".join(term + ", " for term in additions) + detail.REFERENCE_STYLE
     first, sep, rest = base.partition(", ")
     return first + ", " + ", ".join(terms) + sep + rest
 
@@ -1001,6 +1240,10 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
             if set(meta) != set(ids):
                 raise ValueError("Wrong cached ID list")
         else:
+            if rows is None and city_all():
+                _, rows, audit = inventory()
+                if not set(ids) <= set(audit["ids"]):
+                    raise ValueError("Outside unfinished city inventory")
             meta = windows_sources(ids, rows, src)
         for c in ids:
             if not meta[c]["originalBounds"]:
@@ -1022,6 +1265,10 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
             ) as exc:
                 errors[c] = str(exc)
     write(src / "metadata.json", meta)
+    reviewer = read(folder / "reviewer.json") if (folder / "reviewer.json").exists() else {}
+    for code, note in reviewer.items():
+        if code not in ids or hashlib.sha256((src / (code + ".png")).read_bytes()).hexdigest() != note["original"]:
+            raise ValueError("Rejected original changed: " + code)
     extras = []
     reserved = set()
     for family in FAMILIES:
@@ -1110,9 +1357,25 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
                     )
                     write(evidence, observation)
                 report.setdefault("preGeneration", {})[key] = observation
-            rgba = render(batch, source, desc, work, material, offline, observation)
+            notes = {c: dict(reviewer[c], group=bool(cfg)) for c in members if c in reviewer}
+            rgba = render(batch, source, desc, work, material, offline, observation, notes, cfg)
             paths = {c: out / (c + ".png") for c in members}
             if cfg:
+                if cfg["partition"]["type"] == "source-distance":
+                    correction = balance_corner(rgba, source, cfg)
+                    if correction:
+                        rgba, record = correction
+                        original = work / "albedo.png"
+                        record["originalSha256"] = hashlib.sha256(original.read_bytes()).hexdigest()
+                        write(work / "corner.json", record)
+                        rgba.save(original)
+                        for name, bg in (("normal", (128, 128, 255)), ("faces", 0),
+                                         ("roughness", 255), ("ao", 255)):
+                            path = work / (name + ".png")
+                            layer = Image.open(path).copy()
+                            layer.putpixel((record["x"], record["y"]), bg)
+                            layer.save(path)
+                        report.setdefault("cornerCorrections", {})[key] = record
                 rgba.save(work / "continuous.png")
                 if cfg["partition"]["type"] == "source-distance":
                     pieces = ownership(rgba, cfg, src)
@@ -1141,6 +1404,10 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
                 scores["material"] = material
                 scores["channels"] = maps_for(work, out, c, cfg)
                 audit = read(work / "detail.json")
+                # Measure each delivered sprite after restoration, ownership and slicing.
+                with Image.open(src / (c + ".png")) as ref, Image.open(paths[c]) as painted:
+                    scores["color"] = detail.color_shift(ref.convert("RGBA"), painted.convert("RGBA"))
+                scores["objectName"] = meta[c]["name"]
                 scores["detail"] = audit
                 scores["warnings"] = [
                     "内部待核 "
@@ -1155,6 +1422,8 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
                         "issues"
                     ]
                 ]
+                if scores["color"]["colorIssues"]:
+                    scores["warnings"].append("颜色超限 " + detail.color_label(scores["color"]))
                 if scores["iou"] < 0.8:
                     scores["warnings"].append("轮廓偏差")
                 if scores["angleDelta"] is None or scores["angleDelta"] > 5:
@@ -1216,18 +1485,19 @@ def run(ids, base, rows, folder, offline=False, vision_host=None):
     return int(bool(errors))
 
 
-def preflight(base, rows, audit):
+def preflight(base, rows, audit, output=None):
+    output = output or OUT
     catalog_rows = {}
     receipts = []
     for start in range(0, len(audit["ids"]), 512):
         chunk = audit["ids"][start : start + 512]
-        catalog_rows.update(windows_sources(chunk, rows, OUT, False))
-        receipts.append(read(OUT / "catalog-extraction.json"))
+        catalog_rows.update(windows_sources(chunk, rows, output, False))
+        receipts.append(read(output / "catalog-extraction.json"))
     if len(receipts) > 1:
         if len({r["snapshot"] for r in receipts}) != 1:
             raise RuntimeError("MUL snapshot changed during inventory")
         write(
-            OUT / "catalog-extraction.json",
+            output / "catalog-extraction.json",
             {
                 "snapshot": receipts[0]["snapshot"],
                 "ids": audit["ids"],
@@ -1241,7 +1511,7 @@ def preflight(base, rows, audit):
         for c in family:
             if c in catalog_rows:
                 catalog_rows[c]["family"] = family
-    write(OUT / "catalog.json", catalog_rows)
+    write(output / "catalog.json", catalog_rows)
 
 
 def main():
@@ -1285,12 +1555,14 @@ def main():
     ensure_art_dir(OUT)
     base, rows, audit = inventory()
     if args.ids == "list":
-        write(OUT / "inventory.json", audit)
-        preflight(base, rows, audit)
-        (OUT / "unfinished.txt").write_text(
+        output = OUT / "city-all" if city_all() else OUT
+        ensure_art_dir(output)
+        write(output / "inventory.json", audit)
+        preflight(base, rows, audit, output)
+        (output / "unfinished.txt").write_text(
             "".join("0x" + c + "\n" for c in audit["ids"])
         )
-        print(audit["pending"], OUT / "unfinished.txt")
+        print(audit["pending"], output / "unfinished.txt")
         return 0
     if args.limit is not None and args.limit <= 0:
         parser.error("limit must be positive")

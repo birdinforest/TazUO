@@ -64,7 +64,7 @@ class UOLocalSemantic:
                 "result": result,
                 "responses": {
                     k: read(folder / ("sprite-" + k + ".json"))
-                    for k in ("blind", "compare", "repair")
+                    for k in ("blind", "compare", "edge", "repair")
                     if (folder / ("sprite-" + k + ".json")).exists()
                 },
             }
