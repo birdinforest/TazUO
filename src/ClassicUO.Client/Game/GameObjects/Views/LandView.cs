@@ -104,6 +104,7 @@ namespace ClassicUO.Game.GameObjects
 
                 if (texmapInfo.Texture != null)
                 {
+                    var originalTexmap = texmapInfo.Texture;
                     if (hue == 0)
                         texmapInfo = sample.Hd.GetLand(texmapInfo, this, true);
                     var preview = scene.LightingPreview;
@@ -112,6 +113,21 @@ namespace ClassicUO.Game.GameObjects
                     var left = NormalLeft;
                     var bottom = NormalBottom;
                     var surface = scene.LandLighting(this, texmapInfo, true);
+                    // Classic grass TexMaps are brighter than land art to compensate for
+                    // get_light(). Surface lighting bypasses that attenuation, even on
+                    // level tiles marked stretched because a neighbouring corner slopes.
+                    bool projectedGrass = false;
+                    if (UseOriginalGrassArt(Graphic, TileData.TexID, surface.Roughness,
+                        texmapInfo.Texture != originalTexmap))
+                    {
+                        ref readonly var grass = ref Client.Game.UO.Arts.GetLand(Graphic);
+                        if (grass.Texture != null && grass.UV.Width == 44 && grass.UV.Height == 44)
+                        {
+                            texmapInfo = grass;
+                            projectedGrass = true;
+                        }
+                    }
+
                     if (surface.Roughness > 0)
                     {
                         top = ToMapNormal(top);
@@ -146,7 +162,8 @@ namespace ClassicUO.Game.GameObjects
                                 YOffsets.Right / (float)Z_TO_PIXEL_MULTIPLIER,
                                 YOffsets.Left / (float)Z_TO_PIXEL_MULTIPLIER,
                                 YOffsets.Bottom / (float)Z_TO_PIXEL_MULTIPLIER)
-                            : null
+                            : null,
+                        projectedSlope: projectedGrass
                     );
                 }
                 else
@@ -217,6 +234,9 @@ namespace ClassicUO.Game.GameObjects
 
             return true;
         }
+
+        internal static bool UseOriginalGrassArt(ushort graphic, ushort texId, float roughness, bool hasHdSlope) =>
+            !hasHdSlope && roughness > 0 && graphic is >= 3 and <= 6 && texId == graphic;
 
         private static Vector3 ToMapNormal(Vector3 n) =>
             new((n.X + n.Y) * .70710678f, (n.Y - n.X) * .70710678f, n.Z);

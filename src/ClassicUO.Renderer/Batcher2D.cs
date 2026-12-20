@@ -484,6 +484,26 @@ namespace ClassicUO.Renderer
             SurfaceLighting surface,
             Vector2? flatArtScale,
             Vector4? vertexDepths
+        ) => DrawStretchedLand(texture, position, sourceRect, ref yOffsets, ref normalTop, ref normalRight, ref normalLeft,
+            ref normalBottom, hue, depth, farBlend, surface, flatArtScale, vertexDepths, false);
+
+        public void DrawStretchedLand
+        (
+            Texture2D texture,
+            Vector2 position,
+            Rectangle sourceRect,
+            ref YOffsets yOffsets,
+            ref Vector3 normalTop,
+            ref Vector3 normalRight,
+            ref Vector3 normalLeft,
+            ref Vector3 normalBottom,
+            Vector3 hue,
+            float depth,
+            float farBlend,
+            SurfaceLighting surface,
+            Vector2? flatArtScale,
+            Vector4? vertexDepths,
+            bool projectedSlope
         )
         {
             // Skip if texture is null or disposed
@@ -496,10 +516,9 @@ namespace ClassicUO.Renderer
 
             ref PositionNormalTextureColor4 vertex = ref _vertexInfo[_numSprites];
 
-            // Flat artwork is already projected. Sample its diamond corners
-            // at the sprite edges, where the HD atlas has an opaque gutter.
-            bool isFlatArt = flatArtScale.HasValue;
-            float inset = isFlatArt ? 0f : .5f;
+            // Projected art uses diamond UVs, independently of corner heights.
+            bool usesDiamondUV = flatArtScale.HasValue || projectedSlope;
+            float inset = usesDiamondUV ? 0f : .5f;
             float sourceX = (sourceRect.X + inset) / texture.Width;
             float sourceY = (sourceRect.Y + inset) / texture.Height;
             float sourceW = (sourceRect.Width - 2f * inset) / texture.Width;
@@ -513,7 +532,7 @@ namespace ClassicUO.Renderer
             vertex.TextureCoordinate2.Y = (_cornerOffsetY[2] * sourceH) + sourceY;
             vertex.TextureCoordinate3.X = (_cornerOffsetX[3] * sourceW) + sourceX;
             vertex.TextureCoordinate3.Y = (_cornerOffsetY[3] * sourceH) + sourceY;
-            if (isFlatArt)
+            if (usesDiamondUV)
             {
                 vertex.TextureCoordinate0.X = vertex.TextureCoordinate3.X = sourceX + sourceW * .5f;
                 vertex.TextureCoordinate1.Y = vertex.TextureCoordinate2.Y = sourceY + sourceH * .5f;
@@ -541,7 +560,7 @@ namespace ClassicUO.Renderer
             vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = hue;
 
             SetSurface(ref vertex, surface);
-            if (surface.Roughness > 0 && !isFlatArt)
+            if (surface.Roughness > 0 && !flatArtScale.HasValue)
             {
                 vertex.Surface0.W = yOffsets.Top;
                 vertex.Surface1.W = yOffsets.Right;
