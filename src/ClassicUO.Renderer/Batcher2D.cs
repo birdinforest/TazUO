@@ -1824,6 +1824,7 @@ namespace ClassicUO.Renderer
             // A flush can submit sprites queued by an earlier profiler context.
             using var flush = Profiler.Measure("BatchFlush");
             int previousSwitches = TextureSwitches;
+            int binds = 0, calls = 0, surfaces = 0;
             Profiler.Count("Flushes");
             Profiler.Count("Sprites", _numSprites);
             using (Profiler.Measure("BatchStates"))
@@ -1851,7 +1852,7 @@ namespace ClassicUO.Renderer
                     // Only draw if we have a valid texture
                     if (curTexture != null && !curTexture.IsDisposed)
                     {
-                        InternalDraw(curTexture, baseOff + offset, i - offset);
+                        InternalDraw(curTexture, baseOff + offset, i - offset, ref binds, ref calls, ref surfaces);
                     }
                     curTexture = tex;
                     offset = i;
@@ -1861,7 +1862,7 @@ namespace ClassicUO.Renderer
             // Only draw the final batch if we have a valid texture
             if (curTexture != null && !curTexture.IsDisposed)
             {
-                InternalDraw(curTexture, baseOff + offset, batchSize - offset);
+                InternalDraw(curTexture, baseOff + offset, batchSize - offset, ref binds, ref calls, ref surfaces);
             }
 
             if (_numSprites > MAX_SPRITES)
@@ -1872,12 +1873,15 @@ namespace ClassicUO.Renderer
             }
 
             // Matches TextureSwitches semantics: changes within a vertex chunk only.
+            Profiler.Count("TextureBinds", binds);
+            Profiler.Count("DrawCalls", calls);
+            if (surfaces != 0) Profiler.Count("SurfaceBinds", surfaces);
             Profiler.Count("TextureSwitches", TextureSwitches - previousSwitches);
             _numSprites = 0;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void InternalDraw(Texture texture, int baseSprite, int batchSize)
+        private void InternalDraw(Texture texture, int baseSprite, int batchSize, ref int binds, ref int calls, ref int surfaces)
         {
             if (texture == null || texture.IsDisposed)
             {
@@ -1890,7 +1894,7 @@ namespace ClassicUO.Renderer
                 _basicUOEffect.Pass.Apply();
             }
 
-            Profiler.Count("TextureBinds");
+            ++binds;
             GraphicsDevice.Textures[0] = texture;
             GraphicsDevice.SamplerStates[0] = texture is Texture2D sprite && _linearTextures.Contains(sprite)
                 ? SamplerState.LinearClamp : _sampler;
@@ -1899,7 +1903,7 @@ namespace ClassicUO.Renderer
                 GraphicsDevice.Textures[SurfaceTextureSlot] = texture is Texture2D color &&
                     _surfaceMaps.TryGetValue(color, out var maps) ? maps : null;
                 if (Profiler.Enabled && GraphicsDevice.Textures[SurfaceTextureSlot] != null)
-                    Profiler.Count("SurfaceBinds");
+                    ++surfaces;
                 GraphicsDevice.SamplerStates[SurfaceTextureSlot] = GraphicsDevice.SamplerStates[0];
             }
 
@@ -1908,7 +1912,7 @@ namespace ClassicUO.Renderer
                 foreach (EffectPass pass in _customEffect.CurrentTechnique.Passes)
                 {
                     pass.Apply();
-                    Profiler.Count("DrawCalls");
+                    ++calls;
                     GraphicsDevice.DrawIndexedPrimitives
                     (
                         PrimitiveType.TriangleList,
@@ -1922,7 +1926,7 @@ namespace ClassicUO.Renderer
             }
             else
             {
-                Profiler.Count("DrawCalls");
+                ++calls;
                 GraphicsDevice.DrawIndexedPrimitives
                 (
                     PrimitiveType.TriangleList,

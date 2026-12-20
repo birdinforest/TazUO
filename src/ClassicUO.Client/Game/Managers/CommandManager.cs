@@ -32,6 +32,7 @@ namespace ClassicUO.Game.Managers
 
         public void Initialize()
         {
+            Register("profileframes", args => UI.MyraWindows.ProfilerWindow.Command(_world, args));
             Register("sb", (s)=>ScriptBrowser.Show());
 
             Register("updateapi", (s) =>

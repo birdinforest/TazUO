@@ -1,12 +1,12 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Utility;
-using Microsoft.Xna.Framework;
 using Myra.Graphics2D;
 using Myra.Graphics2D.UI;
 
@@ -14,9 +14,18 @@ namespace ClassicUO.Game.UI.MyraWindows
 {
     public class ProfilerWindow : MyraControl
     {
-        private const uint UPDATE_INTERVAL = 250;
+        private const uint UPDATE_INTERVAL = 1000;
+        private const int PageSize = 8;
+        private readonly List<Profiler.ProfileData> _rows = new();
+        private readonly StringBuilder _text = new(640);
+        private int _page;
+        private static readonly string[] SortFields = ["Avg", "Peak", "Last", "Name"];
+        private readonly MyraButton _sortButton;
+        private readonly MyraButton _orderButton;
+        private int _sortField;
+        private bool _ascending;
 
-        private readonly VerticalStackPanel _dataPanel;
+        private readonly MyraLabel _display;
         private readonly MyraButton _toggleButton;
         private readonly MyraLabel _statsLabel;
         private readonly MyraLabel _queueLabel;
@@ -24,6 +33,60 @@ namespace ClassicUO.Game.UI.MyraWindows
 
         private readonly CancellationTokenSource _cpuCts = new();
         private static volatile float _cpuPercent;
+
+        // The command path never constructs a Myra desktop. Freeze before
+        // formatting or writing a snapshot so the export cannot pollute it.
+        internal static void Command(World world, string[] args)
+        {
+            string mode = args.Length > 1 ? args[1].ToLowerInvariant() : "help";
+            switch (mode)
+            {
+                case "start":
+                case "detail":
+                    foreach (IGui g in UIManager.Gumps)
+                        if (g is ProfilerWindow window)
+                        {
+                            window.Dispose();
+                            break;
+                        }
+                    Profiler.Start(mode == "detail");
+                    GameActions.Print(world, $"Profiler started ({mode}). Use -profileframes save to finish.");
+                    return;
+                case "stop":
+                    Profiler.Enabled = false;
+                    GameActions.Print(world, "Profiler paused.");
+                    return;
+                case "reset":
+                    Profiler.Reset();
+                    return;
+                case "show":
+                    Show();
+                    return;
+                case "save":
+                    if (Profiler.FrameCount == 0)
+                    {
+                        GameActions.Print(world, "No complete frames.");
+                        return;
+                    }
+                    Profiler.Enabled = false;
+                    try
+                    {
+                        string folder = System.IO.Path.Combine(Configuration.ProfileManager.ProfilePath, "Profiler");
+                        System.IO.Directory.CreateDirectory(folder);
+                        string file = System.IO.Path.Combine(folder, $"frames-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.txt");
+                        System.IO.File.WriteAllText(file, $"TazUO Profiler Output\nMemory: {Environment.WorkingSet / 1048576d:F1} MB\n{Profiler.Report()}");
+                        GameActions.Print(world, $"Profiler saved: {file}");
+                    }
+                    catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+                    {
+                        GameActions.Print(world, $"Profiler export failed: {e.Message}");
+                    }
+                    return;
+                default:
+                    GameActions.Print(world, "Usage: -profileframes start|detail|reset|stop|save|show");
+                    return;
+            }
+        }
 
         public static void Show()
         {
@@ -40,27 +103,30 @@ namespace ClassicUO.Game.UI.MyraWindows
 
         public ProfilerWindow() : base("Profiler")
         {
-            _dataPanel = new VerticalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
-
             _toggleButton = new MyraButton(GetToggleLabel(), OnToggle);
 
             var buttons = new HorizontalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
             buttons.Widgets.Add(_toggleButton);
-            buttons.Widgets.Add(new MyraButton("Reset", () => Profiler.Reset()));
+            buttons.Widgets.Add(new MyraButton("Reset", () => { Profiler.Reset(); ShowPage(0); }));
             buttons.Widgets.Add(new MyraButton("Clear Action Queue", () => ObjectActionQueue.Instance.Clear()));
             buttons.Widgets.Add(new MyraButton("Copy Output", CopyToClipboard));
 
             _statsLabel = new MyraLabel(GetStatsLabel(), MyraLabel.TextStyle.P);
             _queueLabel = new MyraLabel(GetQueueLabel(), MyraLabel.TextStyle.P);
 
-            var scrollViewer = new ScrollViewer
-            {
-                MinWidth = 500,
-                MinHeight = 350,
-                MaxWidth = 800,
-                MaxHeight = 600,
-                Content = _dataPanel,
-            };
+            // Only one persistent text widget for timings. Building one widget per
+            // cell also made the cost of measuring a scene grow with its scope count.
+            _display = new MyraLabel(string.Empty, MyraLabel.TextStyle.P) { Width = 540 };
+            var navigation = new HorizontalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
+            navigation.Widgets.Add(new MyraButton("Summary", () => ShowPage(0)));
+            navigation.Widgets.Add(new MyraButton("Details", () => ShowPage(1)));
+            navigation.Widgets.Add(new MyraButton("Previous", () => ShowPage(_page - 1)));
+            navigation.Widgets.Add(new MyraButton("Next", () => ShowPage(_page + 1)));
+
+            _sortButton = new MyraButton("Sort: Avg", ChangeSort);
+            _orderButton = new MyraButton("Desc", ReverseSort);
+            navigation.Widgets.Add(_sortButton);
+            navigation.Widgets.Add(_orderButton);
 
             var root = new VerticalStackPanel
             {
@@ -70,14 +136,14 @@ namespace ClassicUO.Game.UI.MyraWindows
             root.Widgets.Add(buttons);
             root.Widgets.Add(_statsLabel);
             root.Widgets.Add(_queueLabel);
-            root.Widgets.Add(scrollViewer);
+            root.Widgets.Add(navigation);
+            root.Widgets.Add(_display);
 
+            UpdateDisplay();
             SetRootContent(root);
             CenterInViewPort();
 
             _ = MonitorCpuAsync(_cpuCts.Token);
-
-            UpdateDisplay();
         }
 
         /// <summary>
@@ -129,7 +195,7 @@ namespace ClassicUO.Game.UI.MyraWindows
         private void OnToggle()
         {
             Profiler.Enabled = !Profiler.Enabled;
-            _toggleButton.Content = new MyraLabel(GetToggleLabel(), MyraLabel.TextStyle.P);
+            ShowPage(0);
         }
 
         private static string GetToggleLabel() =>
@@ -156,6 +222,7 @@ namespace ClassicUO.Game.UI.MyraWindows
             if (Time.Ticks - _lastUpdate > UPDATE_INTERVAL)
             {
                 _lastUpdate = Time.Ticks;
+                using var refresh = Profiler.Measure("ProfilerRefresh");
                 _statsLabel.Text = GetStatsLabel();
                 _queueLabel.Text = GetQueueLabel();
                 UpdateDisplay();
@@ -177,70 +244,74 @@ namespace ClassicUO.Game.UI.MyraWindows
             _cpuCts.Dispose();
         }
 
+        private void ChangeSort()
+        {
+            _sortField = (_sortField + 1) % SortFields.Length;
+            _sortButton.Text = "Sort: " + SortFields[_sortField];
+            ShowPage(1);
+        }
+
+        private void ReverseSort()
+        {
+            _ascending = !_ascending;
+            _orderButton.Text = _ascending ? "Asc" : "Desc";
+            ShowPage(1);
+        }
+
+        private int CompareRows(Profiler.ProfileData a, Profiler.ProfileData b)
+        {
+            int result = _sortField switch
+            {
+                1 => a.PeakTime.CompareTo(b.PeakTime),
+                2 => a.LastTime.CompareTo(b.LastTime),
+                3 => string.CompareOrdinal(a.Context[^1], b.Context[^1]),
+                _ => a.AverageTime.CompareTo(b.AverageTime)
+            };
+            return _ascending ? result : -result;
+        }
+
+        private void ShowPage(int page)
+        {
+            _page = Math.Max(0, page);
+            UpdateDisplay();
+        }
+
         private void UpdateDisplay()
         {
-            _dataPanel.Widgets.Clear();
-
-            if (!Profiler.Enabled)
+            _toggleButton.Text = GetToggleLabel();
+            var data = Profiler.AllFrameData;
+            if (Profiler.FrameCount == 0)
             {
-                _dataPanel.Widgets.Add(new MyraLabel("Profiler is disabled. Click 'Enable Profiler' to start.", MyraLabel.TextStyle.P));
+                _display.Text = Profiler.Enabled ? "Waiting for a complete frame." : "Profiler is disabled.";
                 return;
             }
 
-            var data = Profiler.AllFrameData
-                .OrderByDescending(pd => pd.AverageTime)
-                .ToList();
-
-            if (data.Count == 0)
+            _text.Clear();
+            if (!Profiler.Enabled) _text.Append("Paused   ");
+            _text.AppendLine($"Frame avg {Profiler.AverageFrameTime:F2} ms    Last {Profiler.LastFrameTimeMS:F2} ms    Frames {Profiler.FrameCount}");
+            int pages = (data.Count + PageSize - 1) / PageSize;
+            _page = Math.Min(_page, pages);
+            if (_page == 0)
             {
-                _dataPanel.Widgets.Add(new MyraLabel("No data collected yet — play the game to populate.", MyraLabel.TextStyle.P));
-                return;
+                _text.AppendLine($"Draw {Profiler.GetContext("Draw").AverageTime:F2} ms    World {Profiler.GetContext("RenderWorld").AverageTime:F2} ms    UI {Profiler.GetContext("UIManagerDraw").AverageTime:F2} ms");
+                _text.Append($"Update {Profiler.GetContext("Update").AverageTime:F2} ms    Present {Profiler.GetContext("Present").AverageTime:F2} ms");
             }
-
-            double totalAvg = Profiler.AverageFrameTime;
-
-            var grid = new MyraGrid();
-            grid.SetupWithHeaders(
-                GridColumnInfo.Fill("Context"),
-                GridColumnInfo.Numeric("Avg(ms)"),
-                GridColumnInfo.Numeric("Peak(ms)"),
-                GridColumnInfo.Numeric("Last(ms)"),
-                GridColumnInfo.Numeric("% Frame")
-            );
-
-            int row = 1;
-            foreach (Profiler.ProfileData pd in data)
+            else
             {
-                string name = string.Join(" > ", pd.Context);
-                double pct = totalAvg > 0 ? 100.0 * pd.AverageTime / totalAvg : 0.0;
-                bool isSlow = pd.AverageTime > 8.0;
-
-                grid.AddRow();
-
-                var nameLabel = new MyraLabel(name, MyraLabel.TextStyle.P);
-                if (isSlow) nameLabel.TextColor = Color.OrangeRed;
-                grid.AddWidget(nameLabel, row, 0);
-
-                var avgLabel = new MyraLabel($"{pd.AverageTime:F2}", MyraLabel.TextStyle.P) { HorizontalAlignment = HorizontalAlignment.Right };
-                if (isSlow) avgLabel.TextColor = Color.OrangeRed;
-                grid.AddWidget(avgLabel, row, 1);
-
-                var peakLabel = new MyraLabel($"{pd.PeakTime:F2}", MyraLabel.TextStyle.P) { HorizontalAlignment = HorizontalAlignment.Right };
-                if (isSlow) peakLabel.TextColor = Color.OrangeRed;
-                grid.AddWidget(peakLabel, row, 2);
-
-                var lastLabel = new MyraLabel($"{pd.LastTime:F2}", MyraLabel.TextStyle.P) { HorizontalAlignment = HorizontalAlignment.Right };
-                if (isSlow) lastLabel.TextColor = Color.OrangeRed;
-                grid.AddWidget(lastLabel, row, 3);
-
-                var pctLabel = new MyraLabel($"{pct:F1}%", MyraLabel.TextStyle.P) { HorizontalAlignment = HorizontalAlignment.Right };
-                if (isSlow) pctLabel.TextColor = Color.OrangeRed;
-                grid.AddWidget(pctLabel, row, 4);
-
-                row++;
+                _text.Append($"Page {_page}/{pages}    Avg / Peak / Last (ms)    % Frame");
+                _rows.Clear();
+                _rows.AddRange(data);
+                _rows.Sort(CompareRows);
+                int start = (_page - 1) * PageSize;
+                for (int i = start; i < Math.Min(start + PageSize, data.Count); i++)
+                {
+                    var row = _rows[i];
+                    double pct = Profiler.AverageFrameTime > 0 ? 100 * row.AverageTime / Profiler.AverageFrameTime : 0;
+                    _text.AppendLine();
+                    _text.Append($"{row.Context[^1]}    {row.AverageTime:F2} / {row.PeakTime:F2} / {row.LastTime:F2}    {pct:F1}%");
+                }
             }
-
-            _dataPanel.Widgets.Add(grid);
+            _display.Text = _text.ToString();
         }
     }
 }

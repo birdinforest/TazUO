@@ -159,12 +159,14 @@ internal sealed class PacketParser
 
                 PacketLogger.Default?.Log(packetBuffer.AsSpan(0, packetlength), false);
 
+                ClassicUO.Utility.Profiler.EnterPacketContext(packetID);
                 if (!allowPlugins || Plugin.ProcessRecvPacket(packetBuffer, ref packetlength))
                 {
                     AnalyzePacket(world, packetBuffer.AsSpan(0, packetlength), offset);
 
                     ++packetsCount;
                 }
+                ClassicUO.Utility.Profiler.ExitPacketContext(packetID);
             }
         }
 

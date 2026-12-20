@@ -121,8 +121,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal SpriteInfo GetLand(SpriteInfo original, ushort graphic, Point position, ushort texId, bool slope)
     {
-        using var lookup = Profiler.Measure("HdLandGet");
-        Profiler.Count("HdLandQueries");
+        using var lookup = Profiler.Detailed ? Profiler.Measure("HdLandGet") : default;
+        if (Profiler.Detailed) Profiler.Count("HdLandQueries");
         if (original.Texture == null || !TryTile("land", graphic, position, out var tile))
             return original;
         if (tile.Width != 44 || tile.Height != 44 ||
@@ -140,7 +140,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             ref var phase = ref tile.LandPhases[((slope ? Period : 0) + py) * Period + px];
             if (phase.Texture != null)
             {
-                Profiler.Count("HdLandHit");
+                if (Profiler.Detailed) Profiler.Count("HdLandHit");
                 return phase;
             }
             phase = BuildLand(original, tile, px, py, slope, LandTilePixels, corners);
@@ -163,7 +163,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         var sprites = tinted ? _tintedSprites : _sprites;
         if (sprites.TryGetValue(key, out var cached))
         {
-            Profiler.Count("HdLandHit");
+            if (Profiler.Detailed) Profiler.Count("HdLandHit");
             return cached;
         }
         Profiler.Count("HdLandMiss");
@@ -222,7 +222,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         var sprites = tinted ? _tintedSprites : _sprites;
         if (sprites.TryGetValue(key, out var cached))
         {
-            Profiler.Count("HdLandHit");
+            if (Profiler.Detailed) Profiler.Count("HdLandHit");
             return cached;
         }
         Profiler.Count("HdLandMiss");
@@ -291,8 +291,8 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal SpriteInfo GetStatic(SpriteInfo original, ushort graphic, Point position, int z = int.MinValue)
     {
-        using var lookup = Profiler.Measure("HdStaticGet");
-        Profiler.Count("HdStaticQueries");
+        using var lookup = Profiler.Detailed ? Profiler.Measure("HdStaticGet") : default;
+        if (Profiler.Detailed) Profiler.Count("HdStaticQueries");
         if (original.Texture == null || !TryTile("static", graphic, position, out var tile) ||
             tile.Width != original.UV.Width || tile.Height != original.UV.Height)
             return original;
@@ -303,7 +303,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         var sprites = tinted ? _tintedSprites : _sprites;
         if (sprites.TryGetValue(key, out var cached))
         {
-            Profiler.Count("HdStaticHit");
+            if (Profiler.Detailed) Profiler.Count("HdStaticHit");
             return cached;
         }
         Profiler.Count("HdStaticMiss");

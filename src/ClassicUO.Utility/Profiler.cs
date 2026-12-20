@@ -19,6 +19,25 @@ public static class Profiler
     private static long _start;
     private static int _thread;
     private static bool _enabled;
+    private static readonly string[] PacketNames = new string[256];
+    public static bool Detailed { get; private set; } = true;
+
+    public static void Start(bool detailed)
+    {
+        Detailed = detailed;
+        if (Enabled) Reset();
+        else Enabled = true;
+    }
+
+    public static void EnterPacketContext(byte id)
+    {
+        if (Active && Detailed) EnterContext(PacketNames[id] ??= $"Packet 0x{id:X2}");
+    }
+
+    public static void ExitPacketContext(byte id)
+    {
+        if (Active && Detailed) ExitContext(PacketNames[id]);
+    }
     public static List<ProfileData> AllFrameData { get; } = new();
     public static double LastFrameTimeMS => Frames.LastTime;
     public static double TrackedTime => Frames.TimeInContext;
@@ -134,8 +153,9 @@ public static class Profiler
         for (int i = 0; i < n; i++) sorted[i] = Frames.At(i);
         Array.Sort(sorted);
         double Percentile(double p) => sorted[(int)Math.Ceiling(n * p) - 1];
+        sb.AppendLine($"Profiler P1 | {(Detailed ? "detailed" : "light")} | per-frame totals | Peak since reset");
         sb.AppendLine($"Draw-to-draw wall ms (incl. present, waits and updates), {n}/{FrameCount} frames, P50 {Percentile(.50):F2} P95 {Percentile(.95):F2} P99 {Percentile(.99):F2}");
-        sb.AppendLine("Inclusive CPU scopes overlap. # = counts/frame. Peak since reset. BatchFlush includes driver waits, not GPU timestamps.");
+        sb.AppendLine("Inclusive CPU scopes overlap. # = counts/frame. BatchFlush includes driver waits, not GPU timestamps.");
         sb.AppendLine("Avg       Peak      Last    %Frame  Context");
         void Row(ProfileData d)
         {

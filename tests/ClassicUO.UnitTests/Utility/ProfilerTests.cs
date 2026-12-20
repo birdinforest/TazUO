@@ -6,7 +6,7 @@ namespace ClassicUO.UnitTests.Utility;
 
 public sealed class ProfilerTests : IDisposable
 {
-    public ProfilerTests() => Profiler.Enabled = true;
+    public ProfilerTests() => Profiler.Start(true);
     public void Dispose()
     {
         Profiler.Enabled = false;
@@ -56,5 +56,35 @@ public sealed class ProfilerTests : IDisposable
         Assert.Equal(0, Profiler.FrameCount);
         Assert.Equal(0, Profiler.TrackedTime);
         Assert.Equal("No complete frames", Profiler.Report());
+    }
+
+    [Fact]
+    public void LightModeRetainsAggregateAndFreezesCompleteFramesOnly()
+    {
+        Profiler.Start(false);
+        Profiler.BeginFrame();
+        Profiler.EnterContext("Network");
+        Profiler.EnterPacketContext(42);
+        Profiler.ExitPacketContext(42);
+        Profiler.ExitContext("Network");
+        Profiler.EndFrame();
+        string snapshot = Profiler.Report();
+        Assert.Contains("light", snapshot);
+        Assert.Contains("Network", snapshot);
+        Assert.DoesNotContain("Packet 0x2A", snapshot);
+        Profiler.BeginFrame();
+        Profiler.EnterContext("Network");
+        Profiler.Enabled = false;
+        Profiler.EndFrame();
+        Assert.Equal(snapshot, Profiler.Report());
+
+        Profiler.Start(true);
+        Assert.Equal(0, Profiler.FrameCount);
+        Profiler.BeginFrame();
+        Profiler.EnterPacketContext(42);
+        Profiler.ExitPacketContext(42);
+        Profiler.EndFrame();
+        Assert.Contains("Packet 0x2A", Profiler.Report());
+        Assert.DoesNotContain("Network", Profiler.Report());
     }
 }

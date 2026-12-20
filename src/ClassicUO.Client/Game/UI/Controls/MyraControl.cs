@@ -285,6 +285,9 @@ public class MyraControl : IGui
         batcher.FlushBatch(); //Required to draw myra on top of already drawn gumps
 
         using var render = ClassicUO.Utility.Profiler.Measure("MyraDraw");
+        using var window = ClassicUO.Utility.Profiler.Enabled
+            ? ClassicUO.Utility.Profiler.Measure(GetType().Name)
+            : default;
         // Desktop.Render() runs Myra's input pass. Running it for MouseOverControl too (not just
         // the top-most window) keeps the first click on a background window from being eaten by
         // UIManager promoting it to top-most. Only one window is MouseOverControl, so no click-through.
