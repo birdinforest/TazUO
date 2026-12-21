@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
@@ -14,6 +15,19 @@ public partial class GameScene
     private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
     private readonly Dictionary<Point, BuildingColumn> _buildingShadowColumns = new();
     private bool _collectSunShadows;
+    private static readonly bool CacheSunShadows = Environment.GetEnvironmentVariable("TAZUO_SHADOW_CACHE") != "0";
+
+    private int ShadowGroundZ(GameObject obj) => CacheSunShadows
+        ? _world.Map.GetShadowGroundZ(obj.X, obj.Y)
+        : _world.Map.GetTileZ(obj.X, obj.Y);
+
+    // A caster can be outside the view while its shadow still reaches the
+    // viewport. Test the whole swept footprint, including the far end.
+    internal static bool ShadowOutside(in WorldSpriteBounds bounds, Vector2 origin, Vector2 extent, Vector2 delta) =>
+        bounds.Outside(origin.X - extent.X + Math.Min(0f, delta.X),
+            origin.Y - extent.Y + Math.Min(0f, delta.Y),
+            origin.X + extent.X + Math.Max(0f, delta.X),
+            origin.Y + extent.Y + Math.Max(0f, delta.Y));
 
     private static bool IsStructure(in StaticTiles data) =>
         data.IsRoof || data.IsWall && (data.IsNoShoot || data.IsImpassable) && data.Height >= 12;
@@ -37,17 +51,20 @@ public partial class GameScene
         {
             var tile = new Point(obj.X, obj.Y);
             int top = obj.Z + Math.Max(1, (int)data.Height);
-            if (_buildingShadowColumns.TryGetValue(tile, out var column))
+            // Keep the highest *visible* roof or wall per cell each frame.
+            // House changes and roof hiding can change the winner at any time.
+            ref var column = ref CollectionsMarshal.GetValueRefOrAddDefault(_buildingShadowColumns, tile, out bool found);
+            if (found)
             {
                 if (top > column.TopZ)
-                    _buildingShadowColumns[tile] = column with { TopZ = top };
+                    column = column with { TopZ = top };
             }
             else
             {
-                int groundZ = _world.Map.GetTileZ(obj.X, obj.Y);
+                int groundZ = ShadowGroundZ(obj);
                 if (groundZ <= -125) groundZ = obj.Z;
                 var ground = tileOrigin + new Vector2(22, 22 + (obj.Z - groundZ) * 4);
-                _buildingShadowColumns.Add(tile, new BuildingColumn(ground, groundZ, top));
+                column = new BuildingColumn(ground, groundZ, top);
             }
             return;
         }
@@ -66,13 +83,16 @@ public partial class GameScene
             rootY = sharedRoot;
         else if (!trunk && !data.IsFoliage && graphic != Constants.TREE_REPLACE_GRAPHIC)
         {
-            int ground = _world.Map.GetTileZ(obj.X, obj.Y);
+            int ground = ShadowGroundZ(obj);
             if (ground > -125)
                 rootY += Math.Max(0, obj.Z - ground) * 4;
         }
 
         Vector2 direction = preview.GetShadowTop(1);
         var projection = LightingPreview.ProjectStaticShadow(topLeft, bounds.Width, bounds.Height, rootY, direction);
+        var halfWidth = projection.Right * .5f;
+        if (CacheSunShadows && ShadowOutside(SpriteBounds, projection.Origin + halfWidth, halfWidth, projection.Top))
+            return;
         QueueProjectedShadow(art.Texture, source, projection.Origin, false, projection.Top,
             preview.ShadowOpacity, 1f, projection.Origin.Y, projection.Right);
     }
@@ -131,6 +151,8 @@ public partial class GameScene
                 int height = column.TopZ - column.GroundZ;
                 if (height <= 0) continue;
                 Vector2 delta = LightingPreview.ShadowPerPixel * (height * 4);
+                if (CacheSunShadows && ShadowOutside(SpriteBounds, column.Ground, new Vector2(22, 22), delta))
+                    continue;
                 LightingPreview.ProjectBuildingColumn(column.Ground, delta, quads);
                 foreach (var quad in quads)
                     batcher.DrawShadow(white, quad.Origin, pixel, false, 0,

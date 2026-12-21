@@ -240,6 +240,18 @@ namespace ClassicUO.Game.Map
 
         public GameObject GetTile(int x, int y, bool load = true) => GetChunk(x, y, load)?.GetHeadObject(x % 8, y % 8);
 
+        // The chunk array is shared by successive maps. A per-map token
+        // excludes stale chunks even when both maps use the same coordinates.
+        internal object ShadowHeightSource { get; private set; } = new();
+
+        internal sbyte GetShadowGroundZ(int x, int y)
+        {
+            var chunk = GetChunk(GetBlock(x >> 3, y >> 3));
+            if (chunk != null && chunk.TryShadowHeight(ShadowHeightSource, x, y, out var z))
+                return z;
+            return GetTileZ(x, y);
+        }
+
         public sbyte GetTileZ(int x, int y)
         {
             if (x < 0 || y < 0)
@@ -289,6 +301,7 @@ namespace ClassicUO.Game.Map
             lock (_streamBlockCacheLock)
             {
                 _streamBlockCache.Remove(block);
+                GetChunk(block)?.InvalidateShadowHeights();
             }
         }
 
@@ -297,6 +310,7 @@ namespace ClassicUO.Game.Map
             lock (_streamBlockCacheLock)
             {
                 _streamBlockCache.Clear();
+                ShadowHeightSource = new object();
             }
         }
 

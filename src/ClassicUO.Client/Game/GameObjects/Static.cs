@@ -38,6 +38,8 @@ namespace ClassicUO.Game.GameObjects
 
         private bool _isLight;
 
+        internal ushort OpaqueGraphic;
+        internal short OpaquePriority;
         internal SkaraHdMaterials.Geometry HdGeometry;
         private int _diagonal;
         private short _sortZ;

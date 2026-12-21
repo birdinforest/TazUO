@@ -909,6 +909,11 @@ namespace ClassicUO.Game.Scenes
             (int minChunkX, int minChunkY) = (minX >> 3, minY >> 3);
             (int maxChunkX, int maxChunkY) = (maxX >> 3, maxY >> 3);
 
+            bool replay = ReuseStaticCells && !SkaraGroundOnly &&
+                !SkaraHybridLab.SkaraHouseModel.Near(_world.MapIndex, _world.Player.X, _world.Player.Y, _world.ClientViewRange) &&
+                !ProfileManager.GlobalSettings.UseCircleOfTransparency;
+            bool occluders = UseLights || UseAltLights;
+
             int totalChunksX = maxChunkX - minChunkX + 1;
             int totalChunksY = maxChunkY - minChunkY + 1;
 
@@ -940,6 +945,16 @@ namespace ClassicUO.Game.Scenes
 
                         if (firstObj?.IsDestroyed != false)
                             continue;
+
+                        if (replay && chunk.HasOpaqueRun(tileIdx, firstObj))
+                        {
+                            firstObj = ReplayOpaqueRun(firstObj, occluders);
+                            if (firstObj == null) continue;
+                            // Continue with the unprocessed suffix in its original order.
+                            if (firstObj is Static changed && (changed.Graphic != changed.OpaqueGraphic ||
+                                changed.PriorityZ != changed.OpaquePriority))
+                                chunk.InvalidateRenderCell(x, y);
+                        }
 
                         AddTileToRenderList(firstObj, useHandles, 150, maxCotZ, ref playerPos);
                     }

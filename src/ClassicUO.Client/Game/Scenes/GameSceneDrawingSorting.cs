@@ -668,10 +668,22 @@ namespace ClassicUO.Game.Scenes
 
             RecordLightOccluder(obj);
 
+            if (_runWorldSelection && allowSelection) SelectWorldObject(obj);
+
+            if (obj.AlphaHue != byte.MaxValue)
+            {
+                _renderListTransparentObjects.Add(obj);
+            }
+            else
+            {
+                renderList.Add(obj);
+            }
+        }
+
+        private void SelectWorldObject(GameObject obj)
+        {
             if (
-                _runWorldSelection
-                && allowSelection
-                && (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj) || IsFlyingDragon(obj))
+                (obj.Z <= _maxGroundZ || ForceSkaraHouseSprite(obj) || IsFlyingDragon(obj))
                 && obj.AllowedToDraw
                 && obj.CheckMouseSelection()
             )
@@ -688,15 +700,42 @@ namespace ClassicUO.Game.Scenes
                     SelectedObject.Object = obj;
                 }
             }
+        }
 
-            if (obj.AlphaHue != byte.MaxValue)
+        private static readonly bool ReuseStaticCells =
+            Environment.GetEnvironmentVariable("TAZUO_STATIC_CELLS") != "0";
+
+        // View clipping and dynamic state still run in tile order. Only the
+        // classification, priority and destination list are reused.
+        private GameObject ReplayOpaqueRun(GameObject obj, bool occluders)
+        {
+            for (; obj != null; obj = obj.TNext)
             {
-                _renderListTransparentObjects.Add(obj);
+                if (obj.IsDestroyed || obj.AlphaHue != byte.MaxValue)
+                    return obj;
+                if (obj is Static s)
+                {
+                    if (s.Graphic != s.OpaqueGraphic || s.PriorityZ != s.OpaquePriority ||
+                        s.Z >= _maxZ || !s.AllowedToDraw || s.IsVegetation)
+                        return obj;
+                }
+                else if (obj is not Land || obj.PriorityZ > 150) return obj;
+
+                if (UpdateDrawPosition || obj.IsPositionChanged)
+                    obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
+                int x = obj.RealScreenPosition.X;
+                if (x < _minPixel.X || x > _maxPixel.X) break;
+                int y = obj.RealScreenPosition.Y;
+                if (y > _maxPixel.Y) continue;
+                if (obj is Land { IsStretched: true } land)
+                    y += (land.Z - land.MinZ) * 4;
+                if (y < _minPixel.Y) continue;
+
+                if (occluders) RecordLightOccluder(obj);
+                if (_runWorldSelection) SelectWorldObject(obj);
+                _renderListStatics.Add(obj);
             }
-            else
-            {
-                renderList.Add(obj);
-            }
+            return null;
         }
 
         /// <summary>

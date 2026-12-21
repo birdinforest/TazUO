@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 
 namespace ClassicUO.Game.Map
 {
-    public sealed class Chunk
+    public sealed partial class Chunk
     {
         //private static readonly QueuedPool<Chunk> _pool = new QueuedPool<Chunk>
         //(
@@ -39,6 +39,36 @@ namespace ClassicUO.Game.Map
         public LinkedListNode<int> Node;
 
 
+        // The source Z is distinct from stretched Land.AverageZ. Keep the 64
+        // signed heights beside their chunk so camera motion needs no map reads.
+        [InlineArray(64)]
+        private struct HeightBlock
+        {
+            private sbyte _first;
+        }
+
+        private HeightBlock _shadowHeights;
+        private object _heightSource;
+
+        internal void CaptureShadowHeights(object source, in MapCellsArray cells)
+        {
+            for (int i = 0; i < 64; i++)
+                _shadowHeights[i] = cells[i].Z;
+            _heightSource = source;
+        }
+
+        internal void InvalidateShadowHeights() => _heightSource = null;
+
+        internal bool TryShadowHeight(object source, int x, int y, out sbyte z)
+        {
+            z = default;
+            if (IsLoading || IsDestroyed || _heightSource == null || _heightSource != source ||
+                X != x >> 3 || Y != y >> 3)
+                return false;
+            z = _shadowHeights[(y & 7) * 8 + (x & 7)];
+            return true;
+        }
+
         public int X;
         public int Y;
 
@@ -58,6 +88,8 @@ namespace ClassicUO.Game.Map
         public unsafe void Load(int index, bool updateWorldMap = false)
         {
             IsLoading = true;
+            ResetRenderCells();
+            InvalidateShadowHeights();
             IsDestroyed = false;
 
             try
@@ -74,6 +106,10 @@ namespace ClassicUO.Game.Map
                 MapBlock block = im.MapFile.ReadAt<MapBlock>((long)im.MapAddress);
 
                 MapCellsArray cells = block.Cells;
+                // Live terrain can change while an async chunk is being built.
+                // Its existing stream block cache already tracks those writes.
+                if (map != null && map.Index == index && !im.MapFile.IsStreamBased)
+                    CaptureShadowHeights(map.ShadowHeightSource, cells);
                 int bx = X << 3;
                 int by = Y << 3;
 
@@ -255,6 +291,7 @@ namespace ClassicUO.Game.Map
         public void AddGameObject(GameObject obj, int x, int y)
         {
             obj.RemoveFromTile();
+            InvalidateRenderCell(x, y);
 
             short priorityZ = obj.Z;
             sbyte state = -1;
@@ -440,6 +477,7 @@ namespace ClassicUO.Game.Map
                 return;
             }
 
+            InvalidateRenderCell(x, y);
             if (firstNode == obj)
             {
                 firstNode = obj.TNext;
@@ -462,6 +500,8 @@ namespace ClassicUO.Game.Map
 
         public void Destroy()
         {
+            ResetRenderCells();
+            InvalidateShadowHeights();
             for (int i = 0; i < 8; i++)
             {
                 for (int j = 0; j < 8; j++)
@@ -504,6 +544,8 @@ namespace ClassicUO.Game.Map
 
         public void Clear()
         {
+            ResetRenderCells();
+            InvalidateShadowHeights();
             for (int i = 0; i < 8; i++)
             {
                 for (int j = 0; j < 8; j++)
@@ -556,6 +598,8 @@ namespace ClassicUO.Game.Map
         /// </summary>
         public void ClearForReload()
         {
+            ResetRenderCells();
+            InvalidateShadowHeights();
             for (int i = 0; i < 8; i++)
             {
                 for (int j = 0; j < 8; j++)
