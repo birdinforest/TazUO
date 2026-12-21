@@ -72,10 +72,13 @@ def surface_flags(report):
     return flags
 
 
-def audit_many(roots, out):
+def audit_many(roots, out, proof=None):
     for root in roots:
         verify_assets(root)
-    sheets = compact_many(roots, out)
+    sheets = compact_many(roots, out, proof)
+    if proof:
+        freeze(out / "correction-goals.json", {c: {k:v for k,v in row.items() if k!="before"}
+                                               for c,row in proof.items()})
     targets = {}
     for root in roots:
         for source in (root / "sprites/jobs").glob("*/astra.json"):
@@ -175,7 +178,12 @@ def repair_unit(src, report, task, repair):
             folder / "input" / (c + ".png")
         ).read_bytes():
             raise ValueError("Original changed: " + c)
-        if revised["checks"][c]["sha256"] == report["checks"][c]["sha256"]:
+        # Current queues measure decoded visible pixels, retry and publish failed
+        # evidence. Legacy direct runs still fail here on an unchanged result.
+        marker = folder / "visual-edit.json"
+        from uo_reference_edit import VERSION
+        if (revised["checks"][c]["sha256"] == report["checks"][c]["sha256"]
+                and not (marker.exists() and read(marker)["version"] == VERSION)):
             raise ValueError("Unchanged candidate: " + c)
         warnings[c] = revised["checks"][c]["warnings"]
     return semantic, warnings

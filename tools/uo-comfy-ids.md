@@ -1,5 +1,17 @@
 # uo static item work flow
 
+## 返工验收与失败分流（klein4-rework-v2）
+
+本节适用于通过默认 ID 列表入口新建的生产队列。旧回执和实验记录仍按原版本保存。相同清单不自动触发制作，PC15 审核同步只登记或撤销。新批次的脚本版本、人工拒绝版本及笔记共同决定队列编号。
+
+1. 仅处理清单内、未登记、未占用的物品。PC15 返回最新拒绝版本，空笔记可沿用同一原图连续拒绝中的最近一条非空意见。曾通过或更换原图后不跨版本继承。缺少拼接成员时隔离整组。
+2. 描边问题开放内外边缘。色彩与材质优先局部修改。身份、结构、投影、拼接、原因不明或空笔记从原图重新生成。种子随版本及尝试轮次变化。最后一次复验前从原图重画。保留既定投影、四张风格参照与颜色检查。
+3. 每件最多三轮视觉审核（首稿及两轮修复）。每轮内部仍可能有本地技术重试。被拒稿按 PC15 版本锁定，用原图、被拒稿、新稿同尺度复验。普通新件在首次明确失败后也进入此流程。逐条查看 corrections.html、correction-goals.json、receipts 及 combined-flags.json。
+4. 透明度预乘后的像素无有效变化、重复失败稿、缺少逐项解决证据、复验不确定、色彩超限、明确技术或语义失败均不能送正常审核。只接受通过复验的当前版本。人工决定仍是登记前提。
+5. 达到上限的单元标记 repair-failed，拼接组整组分流到 PC15「返工失败」只读项目。失败项目禁止审核、登记、覆盖，故障和缺件单独记入队列异常。--retry-failed 只处理执行异常，不会清空质量失败记录。修正原因后以新版本明确发起下一次生产。
+
+
+
 在 TazUO 主目录执行。入口使用本机 Python 3.13.1，可用 UO_PYTHON 覆盖。需要 Pillow、numpy、OpenCV、requests、项目 T5、原 MUL 与 Windows 上运行中的 ComfyUI。首次运行从共享盘 UO_ID_Workflow/engine 读取三个版本固定的 UO 脚本并校验 SHA-256，之后复用 T5 缓存。
 
 ```sh
@@ -249,6 +261,6 @@ PC26 的 uo_comfy_material.py 同时提供 UOSpriteMaterialPaletteV5、UORoundGu
 
 ### PC15 审核端版本
 
-资源管理仓库 art-resource-management 的审核改动为 153888d。若在干净基线 7dda5db 上恢复，在该仓库执行
+资源管理仓库 art-resource-management 的审核改动为 8457cfc。若在干净基线 7dda5db 上恢复，在该仓库执行
 `git apply --check --unidiff-zero ../TazUO/tools/pc15/uo-review.patch`，检查通过后去掉 `--check` 应用。
 补丁只包含审核代码、测试与说明。已部署同版本的 PC15 无需重复应用。保留线上 data 和项目目录。

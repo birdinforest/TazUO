@@ -62,6 +62,7 @@ def validate(state, plan):
             "needs-repair",
             "repaired",
             "manual-review",
+            "repair-failed",
             "failed",
             "incomplete",
         ):

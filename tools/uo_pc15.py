@@ -56,18 +56,22 @@ def remote(script):
     return json.loads(result.stdout)
 
 
-def files_for(root):
+def files_for(root, *, failure=False):
     if (root / "queue.json").exists():
         state = read(root / "queue.json")
         if state["summary"].get("phase") != "done" or state["summary"].get("active"):
             raise ValueError("Queue has not completed review")
         for unit in state["units"].values():
-            if unit["stage"] != "manual-review":
+            if unit["stage"] != ("repair-failed" if failure else "manual-review"):
                 continue
+            if not failure and unit.get("reviewer") and unit.get("acceptance") != "verified":
+                raise ValueError("Unverified rework cannot enter review: " + ",".join(unit["ids"]))
             for code in unit["ids"]:
                 revised = code in unit.get("revised", {})
                 folder = root / unit["source"]
                 selected = root / unit["repair"] if revised else folder
+                if unit.get("selected") and selected != root / unit["selected"]:
+                    raise ValueError("Mismatched selected trial: " + code)
                 check = unit["revised" if revised else "original"][code]
                 yield (
                     code,
@@ -77,6 +81,8 @@ def files_for(root):
                     check,
                 )
     else:
+        if failure:
+            raise ValueError("Failure publication requires a production queue")
         result = read(root / "production/result.json")
         for code in read(root / "status.json")["ids"]:
             folder = root / "production/repair" if code in result["repairIds"] else root
@@ -221,7 +227,9 @@ def melbourne_time(ms):
     return datetime.fromtimestamp(ms / 1000, ZoneInfo("Australia/Melbourne")).isoformat(timespec="seconds")
 
 
-def build(root, history=False, *, version=None):
+def build(root, history=False, *, version=None, failure=False):
+    if failure and version:
+        raise ValueError("No approval override on failure evidence")
     material_only = (root / "production/result.json").exists() and read(root / "production/result.json").get("materialOnly")
     generation = {}
     units = {c: u for u in read(root / "queue.json")["units"].values() for c in u["ids"]} if (root / "queue.json").exists() else {}
@@ -237,6 +245,8 @@ def build(root, history=False, *, version=None):
                 "production-flags.json",
                 "surface-flags.json",
                 "repair-targets.json",
+                "correction-goals.json",
+                "combined-flags.json",
                 "region-check.json",
                 "region.png",
             }
@@ -245,9 +255,11 @@ def build(root, history=False, *, version=None):
             rel = "run/" + path.relative_to(root).as_posix()
             grids.append(rel)
             files[".reports/" + rel] = path
-    for code, first, selected, flag, check in files_for(root):
+    for code, first, selected, flag, check in files_for(root, failure=failure):
         if not re.fullmatch("[0-9A-F]{4}", code) or code in items:
             raise ValueError(code)
+        if not failure and (selected / "sprites/reviewer.json").is_file() and read(selected / "sprites/reviewer.json") and units.get(code, {}).get("acceptance") != "verified":
+            raise ValueError("Missing review gate for " + code)
         item, paths, hashes, revision, warnings = candidate(selected, code, check)
         links = []
         unit = units.get(code, {})
@@ -267,6 +279,11 @@ def build(root, history=False, *, version=None):
                 )
                 if page in pages:
                     links.append(dict(label=stage + title, path=page))
+        if unit.get("wave"):
+            for sub, label in (("initial", "首轮"), ("recheck", "返工 1"), ("recheck-2", "返工 2")):
+                base = f"run/batch-{unit['wave']:04d}/{sub}/"
+                if base+"corrections.html" in pages and code in read(root/base[4:]/"correction-goals.json"):
+                    links.append(dict(label=label+"逐项复验", path=base+"corrections.html"))
         if not links:
             raise ValueError("No reports for " + code)
         notes = ["返工候选" if selected != first else "首轮候选", *warnings]
@@ -281,10 +298,13 @@ def build(root, history=False, *, version=None):
         if flag:
             notes.extend([flag["reason"], flag.get("repair", "")])
         note_path = selected / "sprites/reviewer.json"
-        if note_path.exists():
-            instruction = read(note_path).get(code)
-            if instruction:
-                notes.append("本轮采用拒绝笔记（" + instruction["revision"][:8] + "）" + instruction["note"])
+        instruction = (read(note_path).get(code) if note_path.exists() else None) or unit.get("reviewer", {}).get(code)
+        if instruction:
+            note_version = instruction.get("inheritedRevision", instruction["revision"])
+            source = "沿用此前拒绝笔记" if instruction.get("inheritedFrom") else "本轮拒绝笔记"
+            notes.append(source + "（" + note_version[:8] + "）" + (instruction["note"] or "未填写，按整件重绘"))
+        if failure:
+            notes.insert(0, "修复失败，仅供排查 · " + unit["failureReason"])
         images = [dict(label="原图", file="original.png", pixelated=True)]
         images.extend(
             dict(label=label, file=f"{code}-{role}.png")
@@ -304,6 +324,8 @@ def build(root, history=False, *, version=None):
             files[f"statics/{code}/{name}"] = path
         generation[code] = generation_info(selected, code, first != selected)
         items[code] = dict(revision=revision, hashes=hashes, reports=links)
+        if failure:
+            items[code].update(failureReason=unit["failureReason"], reviewNote=(instruction or {}).get("note", ""))
         local[code] = dict(
             revision=revision, folder=selected.relative_to(root).as_posix()
         )
@@ -327,17 +349,26 @@ def build(root, history=False, *, version=None):
         if order.is_dir():
             pages.extend(reports(order, "history/order/", files))
     note = f"本轮 {len(items)} 件可审核。历史报告仅供对照，审核请返回项目卡片。"
+    if failure:
+        note = f"本轮 {len(items)} 件修复失败。仅供排查，禁止审核登记。下方报告保留整批生成证据。"
     files[".reports/index.html"] = index(pages, grids, note)
     bundle = dict(items=items, pages=len(pages), source=root.name, workflow=WORKFLOW["name"], generation=generation)
+    if failure:
+        bundle["uoFailure"] = True
     files[".uo.json"] = json.dumps(bundle, sort_keys=True).encode()
     pid = (
-        "uo-hd-" + digest(json.dumps([root.name, items], sort_keys=True).encode())[:16]
+        ("uo-failed-" if failure else "uo-hd-") + digest(json.dumps([root.name, items], sort_keys=True).encode())[:16]
     )
     record = dict(root=str(root), items=local, pages=len(pages))
     receipt = LOCAL / (pid + ".json")
+    if failure:
+        record["uoFailure"] = True
+        return pid, files, record
     if version is None and receipt.is_file():
         version = read(receipt).get("reviewVersion")
     if version:
+        if any(units.get(c, {}).get("reviewer") for c in items):
+            raise ValueError("Changed rework requires fresh verification")
         from uo_review_revision import overlay
         overlay(root, version, files, bundle, local)
         record["reviewVersion"] = version
@@ -375,9 +406,16 @@ for name,expected in {manifest!r}.items():
     if hashlib.sha256((stage/name).read_bytes()).hexdigest()!=expected:
         raise ValueError(name)
 bundle=read(stage/'.uo.json')
+failed=bool(bundle.get('uoFailure'))
+if failed!=pid.startswith('uo-failed-') or (failed and {expected is not None!r}):
+    raise ValueError('Wrong failure project mode')
+if failed:
+    from arm import uo_review
+    if not getattr(uo_review,'SUPPORTS_UO_FAILURE',False):
+        raise ValueError('PC15 requires read-only UO failure support')
 doc=store.load_document()
 old=next((p for p in doc['projects'] if p['id']==pid),None)
-if old and (old['root']!=str(root) or not old.get('uoReview')):
+if old and (old['root']!=str(root) or not old.get('uoReview') or bool(old.get('uoFailure'))!=failed):
     raise ValueError('Project ID conflict')
 expected={expected!r}
 if expected is not None:
@@ -440,7 +478,8 @@ else:
         atomic(stage/file,{{}})
     stage.rename(root)
 if not old:
-    doc['projects'].append(dict(id=pid,name={title!r},description=bundle['workflow']+' · 原图、4× 五通道、生成与复验报告。通过后制作 Mac 自动登记。',root=str(root),adapter='folder',type='folder',scan='dirs',modelDirs=[],uoReview=True))
+    detail=' · 修复失败记录，仅供排查，不可审核或登记。' if failed else ' · 原图、4× 五通道、生成与复验报告。通过后制作 Mac 自动登记。'
+    doc['projects'].append(dict(id=pid,name={title!r},description=bundle['workflow']+detail,root=str(root),adapter='folder',type='folder',scan='dirs',modelDirs=[],uoReview=True,uoFailure=failed))
     store.save_document(doc)
 print(json.dumps(dict(count=len(bundle['items']),pages=bundle['pages'])))
 """)
@@ -454,21 +493,39 @@ def publish(root, history=False):
     root = root.absolute()
     if not root.resolve().is_relative_to(OUT.resolve()):
         raise ValueError("Use a production directory on T5")
-    pid, files, record = build(root, history)
-    if not record["items"]:
+    for parent in root.resolve().parents:
+        if parent == OUT.resolve():
+            break
+        if (parent / "queue.json").is_file():
+            raise ValueError("Publish the full queue, not an individual trial")
+    queue = root / "queue.json"
+    stages = {u["stage"] for u in read(queue)["units"].values()} if queue.is_file() else {"manual-review"}
+    failed = normal = None
+    if "repair-failed" in stages:
+        failed = _publish_project(root, history, failure=True)
+    if "manual-review" in stages:
+        normal = _publish_project(root, history, failure=False)
+    if not (normal or failed):
         print("No reviewable candidates", flush=True)
+    return normal or failed
+
+
+def _publish_project(root, history, *, failure):
+    pid, files, record = build(root, history, failure=failure)
+    if not record["items"]:
         return
     ensure_art_dir(LOCAL)
     receipt = LOCAL / (pid + ".json")
     old = read(receipt) if receipt.exists() else {}
     if not old or record["pages"] > old.get("pages", 0):
-        title = f"不列颠高清 · {len(record['items'])} 件 · {root.name[-8:]}"
+        label = "不列颠高清 · 修复失败（只读）" if failure else "不列颠高清"
+        title = f"{label} · {len(record['items'])} 件 · {root.name[-8:]}"
         result = upload(files, pid, title)
         if result != dict(count=len(record["items"]), pages=record["pages"]):
             raise ValueError("Incomplete publication")
         with (LOCAL / ".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            if receipt.exists():
+            if not failure and receipt.exists():
                 record["done"] = read(receipt).get("done", {})
             write(receipt, record)
     print(HOME + "/p/" + pid, flush=True)
@@ -477,14 +534,24 @@ def publish(root, history=False):
 
 def repair_notes(ids):
     return remote("from arm.uo_review import repair_notes\n"
-                  f"print(json.dumps(repair_notes({ids!r}, {WORKFLOW['name']!r})))")
+                  f"print(json.dumps(repair_notes({ids!r}, {WORKFLOW['name']!r}, include_empty=True)))")
 
 
 def exchange(payload):
+    # Archived PC15 projects can still have T5 receipts. Only filter polls,
+    # never acknowledgements for decisions that have already been applied.
+    setup = ""
+    if not any(payload.values()):
+        setup = (
+            "from arm import store\n"
+            "live = {p['id'] for p in store.load_document()['projects']}\n"
+            "payload = {k:v for k,v in payload.items() if k in live}\n"
+        )
     return remote(
-        "from arm.uo_review import exchange\nprint(json.dumps(exchange("
-        + repr(payload)
-        + ")))"
+        "from arm.uo_review import exchange\n"
+        + f"payload = {payload!r}\n"
+        + setup
+        + "print(json.dumps(exchange(payload)))"
     )
 
 
@@ -514,6 +581,8 @@ def sample_reminder(name, code):
 
 
 def apply(record, code, decision):
+    if record.get("uoFailure"):
+        raise ValueError("Cannot register failure evidence")
     entry = record["items"][code]
     if decision["revision"] != entry["revision"]:
         raise ValueError("审核版本不一致")

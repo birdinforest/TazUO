@@ -307,3 +307,52 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(read(notes[0]), args.reviewer)
             self.assertEqual(len(self.calls), 4)
             self.assertEqual(len(list(self.root.glob("queue-*"))), 2)
+
+    def test_rejected_noop_never_reaches_review_even_with_astra_pass(self):
+        state = queue.schedule(["0000"], self.rows)
+        u = state["units"]["0000"]
+        u.update(visualEdit=queue.visual.VERSION, reviewer={"0000": {"note": "描边太重。保留亮度"}})
+        previous = self.root / "rejected.png"
+        Image.new("RGBA", (12,12), "red").save(previous)
+        def review(path, ids, receipt):
+            goals = read(path.parent / "correction-goals.json")["0000"]
+            self.assertEqual(goals["goals"][:2], ["描边太重", "保留亮度"])
+            with Image.open(path) as grid:
+                self.assertEqual(grid.width, 208 * 3)
+            return {"checks":[dict(id="0000", issue="pass", style="match",
+                         corrections=[dict(number=n+1,result="resolved",evidence="描边减少")
+                                      for n,_ in enumerate(goals["goals"])])],
+                    "flags":{}, "usage":{"input_tokens":1,"output_tokens":1}}
+        with (patch.object(queue.batch,"OUT",self.root),
+              patch("uo_rework_gate.rejected",return_value=previous),
+              patch("uo_astra_review.inspect_image",review),
+              patch("uo_queue.repair_unit",lambda src,report,task,folder:self.fixture(task["ids"],folder,"red"))):
+            queue.execute(self.root,state)
+            queue.execute(self.root,state)
+        self.assertEqual(len(u["trials"]),3)
+        self.assertEqual(u["stage"],"repair-failed")
+        self.assertIn("像素",u["failureReason"])
+        self.assertTrue(u["selected"].endswith("repair-2"))
+        self.assertEqual(state["summary"]["counts"],{"repair-failed":1})
+        queue.uo_checkpoint.validate(state,state)
+
+    def test_repair_requires_explicit_correction_evidence(self):
+        state = queue.schedule(["0000"], self.rows)
+        u = state["units"]["0000"]
+        u.update(visualEdit=queue.visual.VERSION, reviewer={"0000": {"note": "木纹缺失"}})
+        previous = self.root / "rejected.png"
+        Image.new("RGBA", (12,12), "blue").save(previous)
+        def review(path, ids, receipt):
+            goals = read(path.parent / "correction-goals.json")["0000"]["goals"]
+            corrections = [] if path.parent.name=="initial" else [
+                dict(number=n+1,result="resolved",evidence="旧版平涂，新版木纹清晰") for n in range(len(goals))]
+            return {"checks":[dict(id="0000",issue="pass",style="match",corrections=corrections)],
+                    "flags":{},"usage":{"input_tokens":1,"output_tokens":1}}
+        with (patch.object(queue.batch,"OUT",self.root),
+              patch("uo_rework_gate.rejected",return_value=previous),
+              patch("uo_astra_review.inspect_image",review)):
+            queue.execute(self.root,state)
+        self.assertEqual(len(u["trials"]),2)
+        self.assertEqual(u["acceptance"],"verified")
+        self.assertTrue(u["selected"].endswith("/repair"))
+        self.assertEqual(u["stage"],"manual-review")

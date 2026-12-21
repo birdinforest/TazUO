@@ -532,8 +532,11 @@ def reviewer_prompt(settings, notes):
     corrections = []
     for code, row in sorted(notes.items()):
         text = " ".join(row["note"].split())
-        if not text or len(text) > 500 or not re.fullmatch("[0-9A-F]{4}", code):
+        if len(text) > 500 or not re.fullmatch("[0-9A-F]{4}", code):
             raise ValueError("Invalid review note")
+        if not text:
+            text = ("Rebuild from the original game sprite. Recheck object identity, "
+                    "part count, proportions, materials and source colors.")
         corrections.append(f"Part {code}: {text}" if len(notes) > 1 or row.get("group") else text)
     settings["reviewerNotes"] = notes
     settings["prompt"] = ("Reviewer corrections for the object only: " + " / ".join(corrections)
@@ -632,12 +635,14 @@ def render(batch, source, desc, folder, material, offline, vision=None, reviewer
             apply_feedback(settings, desc, material, feedback)
         reviewer_prompt(settings, reviewer)
         lock_finish(settings, desc, feedback, reviewer, (folder / "second-round.json").exists())
-        if set(issues).intersection(detail.COLOR_ISSUES):
+        import uo_reference_edit
+        if set(issues).intersection(detail.COLOR_ISSUES) or (
+            reviewer and uo_reference_edit.rework_route(reviewer) == "color"
+        ):
             settings["colorRetry"] = True
         preserve_finish(settings, desc, material, assembly)
         patch = source.crop(settings["box"])
         stage = folder / f"attempt-{n + 1}"
-        import uo_reference_edit
         uo_reference_edit.prepare(OUT, folder, patch, desc, settings, feedback, reviewer, stage, assembly)
         result = generate(batch, patch, desc, stage, material, offline, settings)
         raw = Image.open(stage / "master.png")
