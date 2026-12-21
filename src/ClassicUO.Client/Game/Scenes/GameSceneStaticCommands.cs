@@ -17,7 +17,10 @@ public partial class GameScene
     // One command per original graphic in this scene. HD pages remain owned
     // by the placement cache, which validates tint, density and texture life.
     private sealed record StaticCommand(SpriteInfo Original, Vector2 Anchor, Vector3 Normal,
-        float Roughness, bool HasReplacement);
+        float Roughness, bool HasReplacement)
+    {
+        internal readonly StaticQuad OriginalQuad = new(Original.UV, Original.Texture.Width, Original.Texture.Height);
+    }
 
     private readonly StaticCommand[] _staticCommands = new StaticCommand[ushort.MaxValue + 1];
     private int _staticCommandHits;
@@ -32,6 +35,12 @@ public partial class GameScene
             !UseWorldMaterials || !_materials.Dry || SkaraCameraRotated || WorldModelsActive ||
             !hd.CanShareCommand(obj.X, obj.Y)) return false;
 
+        return DrawStaticCommand(batcher, obj, x, y, hue, depth, false);
+    }
+
+    private bool DrawStaticCommand(UltimaBatcher2D batcher, Static obj, int x, int y, Vector3 hue, float depth, bool batch)
+    {
+        var hd = SkaraSample.Hd;
         ushort graphic = obj.Graphic;
         ref var data = ref obj.ItemData;
         ref var index = ref Client.Game.UO.FileManager.Arts.File.GetValidRefEntry(graphic + 0x4000);
@@ -76,13 +85,19 @@ public partial class GameScene
             GroundY: data.IsSurface && !data.IsRoof ? float.NaN : origin.Y + 44);
         float far = hd.FarBlend(art);
         float z = depth + RenderDepth.Surface;
-        if (quad == null || !batcher.TryDrawStatic(art.Texture, quad, pos, hue, z, far, surface))
+        if (batch && (quad != null || art.Texture == cmd.Original.Texture))
+        {
+            batcher.AppendWorldStatic(art.Texture, quad ?? cmd.OriginalQuad, pos, hue, z, far, surface);
+            ++_batchStatics;
+        }
+        else if (quad == null || !batcher.TryDrawStatic(art.Texture, quad, pos, hue, z, far, surface))
         {
             var scale = new Vector2((float)cmd.Original.UV.Width / art.UV.Width,
                 (float)cmd.Original.UV.Height / art.UV.Height);
             batcher.Draw(art.Texture, pos, art.UV, hue, 0f, Vector2.Zero, scale, SpriteEffects.None, z, far, surface);
+            return true;
         }
-        else if (Profiler.Enabled)
+        if (Profiler.Enabled && quad != null)
         {
             Profiler.Count("StaticQuads");
             var bounds = quad.Corners;

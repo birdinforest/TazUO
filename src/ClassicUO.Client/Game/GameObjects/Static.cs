@@ -37,6 +37,7 @@ namespace ClassicUO.Game.GameObjects
         public int Index;
 
         private bool _isLight;
+        internal bool EmitsStaticLight => _isLight;
 
         internal ushort OpaqueGraphic;
         internal short OpaquePriority;

@@ -1680,6 +1680,7 @@ namespace ClassicUO.Game.Scenes
 
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
+            _batchStatics = _batchLands = 0;
             _staticCommandHits = 0;
             _landCommandHits = 0;
             _shadowCasterHits = _shadowColumnHits = 0;
@@ -1737,6 +1738,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("WorldTailSubmit");
             batcher.SetStencil(null);
             Profiler.ExitContext("WorldTailSubmit");
+            Profiler.Count("BatchStatics", _batchStatics);
+            Profiler.Count("BatchLands", _batchLands);
             Profiler.Count("StaticCommandHits", _staticCommandHits);
             Profiler.Count("LandCommandHits", _landCommandHits);
             Profiler.Count("ShadowCasterHits", _shadowCasterHits);
@@ -1770,11 +1773,18 @@ namespace ClassicUO.Game.Scenes
             Profiler.Count("Listed", renderList.Count);
             var currentStencil = stencil;
             bool markOrbit = MarkSkaraShadowReceivers;
+            bool batch = !markOrbit && (renderList == _renderListStatics || renderList == _shadowLand) &&
+                TryReserveWorldBatch(batcher, renderList.Count);
 
             foreach (GameObject obj in renderList)
             {
                 if (landOnly.HasValue && landOnly.Value != (obj is Land))
                     continue;
+                if (batch && TryAppendWorldObject(batcher, obj, out bool drawn))
+                {
+                    if (drawn) ++done;
+                    continue;
+                }
                 if (HideSkaraWorldSprite(obj))
                     continue;
 

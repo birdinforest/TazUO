@@ -9,7 +9,11 @@ internal sealed partial class SkaraHdMaterials
 {
     // A graphic has at most Period² flat appearances outside the sample.
     // The HD atlas owns these references, not the camera or map chunks.
-    internal sealed record LandCommand(SpriteInfo Sprite, FlatLandQuad Diamond, Vector3 Hue, bool Retry = false);
+    internal sealed record LandCommand(SpriteInfo Sprite, FlatLandQuad Diamond, Vector3 Hue, bool Retry = false)
+    {
+        internal readonly StaticQuad OriginalQuad = Diamond == null
+            ? new StaticQuad(Sprite.UV, Sprite.Texture.Width, Sprite.Texture.Height) : null;
+    }
 
     private LandCommand[][] _landCommands;
 

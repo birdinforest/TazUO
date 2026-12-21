@@ -13,6 +13,19 @@ public sealed class StaticQuad
     public readonly Vector4 UV;
     public readonly int SourceHeight;
 
+    // Unscaled original art uses the same UV arithmetic as Draw + SetVertex.
+    // Normalizing the right edge in a single division can round differently.
+    public StaticQuad(Rectangle source, int pageWidth, int pageHeight)
+    {
+        float x = source.X / (float)pageWidth;
+        float y = source.Y / (float)pageHeight;
+        float w = source.Width / (float)pageWidth;
+        float h = source.Height / (float)pageHeight;
+        Corners = new Vector4(0, 0, source.Width, source.Height);
+        UV = new Vector4(x, y, w + x, h + y);
+        SourceHeight = source.Height;
+    }
+
     public StaticQuad(Rectangle source, Rectangle bounds, int pageWidth, int pageHeight, int scale)
     {
         Corners = new Vector4(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom) / scale;
@@ -32,7 +45,13 @@ public sealed unsafe partial class UltimaBatcher2D
             return false;
 
         EnsureSize();
-        ref var v = ref _vertexInfo[_numSprites];
+        WriteStatic(ref _vertexInfo[_numSprites], quad, position, hue, depth, farBlend, surface);
+        return PushSprite(texture, surfaceSet: true);
+    }
+
+    private static void WriteStatic(ref PositionNormalTextureColor4 v, StaticQuad quad, Vector2 position,
+        Vector3 hue, float depth, float farBlend, SurfaceLighting surface)
+    {
         var xy = quad.Corners;
         var uv = quad.UV;
         v.Position0 = new Vector3(position.X + xy.X, position.Y + xy.Y, depth);
@@ -48,6 +67,5 @@ public sealed unsafe partial class UltimaBatcher2D
         // Never derive the far image's offset from the cropped height.
         SetFarVariant(ref v, quad.SourceHeight, farBlend);
         SetSurface(ref v, surface);
-        return PushSprite(texture, surfaceSet: true);
     }
 }
