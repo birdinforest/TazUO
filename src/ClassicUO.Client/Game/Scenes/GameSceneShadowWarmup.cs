@@ -70,16 +70,20 @@ public partial class GameScene
         // The first nonempty list may contain only ground while map
         // chunks stream in. Wait briefly for already-rendered static art.
         // Keep a bounded fallback for wilderness and empty maps.
-        int stride = Math.Max(1, _renderListStatics.Count / 512);
+        // During the initial fade even opaque walls and props are in the
+        // transparent list. Sample the two lists without concatenating them.
+        int opaqueCount = _renderListStatics.Count;
+        int total = opaqueCount + _renderListTransparentObjects.Count;
+        int stride = Math.Max(1, (total + 511) / 512);
         int first = 0;
-        while (first < _renderListStatics.Count && !CachedCaster(_renderListStatics[first]))
+        while (first < total && CachedCaster(first) == null)
             first += stride;
-        if (first >= _renderListStatics.Count && ++_projectionAttempts < 16) return;
+        if (first >= total && ++_projectionAttempts < 16) return;
 
         using var warm = Profiler.Measure("WarmProjection");
         _warmedProjection = true;
         _lampDiscoveryFrames = 16;
-        int capacity = Math.Min(_renderListStatics.Count, 24576);
+        int capacity = Math.Min(total, 24576);
         _shadowLand.EnsureCapacity(capacity);
         _buildingShadowColumns.EnsureCapacity(capacity / 4);
         _projectedShadows.EnsureCapacity(capacity / 8);
@@ -109,9 +113,9 @@ public partial class GameScene
                 preview.MobileShadowOpacity, 1f, mounted.Bottom.Y, mounted.Right));
             _buildingShadowColumns.Add(new Point(-1, -1), new BuildingColumn(origin, 0, 1));
             int count = 0;
-            for (int i = first; i < _renderListStatics.Count && count < 128; i += stride)
+            for (int i = first; i < total && count < 128; i += stride)
             {
-                if (_renderListStatics[i] is not Static obj || !CachedCaster(obj)) continue;
+                if (CachedCaster(i) is not { } obj) continue;
                 ref readonly var art = ref Client.Game.UO.Arts.GetArt(obj.Graphic);
                 if (art.Texture == null) continue;
                 CollectCaster(preview, obj, obj.Graphic, obj.ItemData, art, origin, origin, true);
@@ -136,14 +140,17 @@ public partial class GameScene
             batcher.End();
         }
 
-        static bool CachedCaster(GameObject candidate)
+        Static CachedCaster(int index)
         {
+            var candidate = index < opaqueCount
+                ? _renderListStatics[index]
+                : _renderListTransparentObjects[index - opaqueCount];
             // Bounds are recorded only after the atlas upload. Canopies
             // may look up and load a neighbouring trunk during projection.
             if (candidate is not Static obj || obj.ItemData.IsFoliage || obj.ItemData.IsWet ||
-                obj.ItemData.IsInternal || obj.ItemData.IsTranslucent) return false;
+                obj.ItemData.IsInternal || obj.ItemData.IsTranslucent) return null;
             var bounds = Client.Game.UO.Arts.GetRealArtBounds(obj.Graphic);
-            return bounds.Width > 0 && bounds.Height > 0;
+            return bounds.Width > 0 && bounds.Height > 0 ? obj : null;
         }
 
         void Mark(DepthStencilState stencil)
