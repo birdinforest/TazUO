@@ -1722,6 +1722,7 @@ namespace ClassicUO.Game.Scenes
 
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
+            _receiverHits = 0;
             _hiddenFaces = _coveredFaces = 0;
             _batchStatics = _batchLands = 0;
             _staticCommandHits = 0;
@@ -1784,6 +1785,7 @@ namespace ClassicUO.Game.Scenes
             Profiler.Count("ReusedCells", _reusedCells);
             Profiler.Count("HiddenFaces", _hiddenFaces);
             Profiler.Count("CoveredFaces", _coveredFaces);
+            Profiler.Count("ReceiverHits", _receiverHits);
             Profiler.Count("BatchStatics", _batchStatics);
             Profiler.Count("BatchLands", _batchLands);
             Profiler.Count("StaticCommandHits", _staticCommandHits);
@@ -1821,6 +1823,8 @@ namespace ClassicUO.Game.Scenes
             bool markOrbit = MarkSkaraShadowReceivers;
             bool batch = !markOrbit && (renderList == _renderListStatics || renderList == _shadowLand) &&
                 TryReserveWorldBatch(batcher, renderList.Count);
+            if (batch && CacheReceivers && _collectSunShadows && renderList == _landDestination)
+                BeginReceiverMask();
             if (batch) batcher.BeginResidentWorld(renderList == _shadowLand);
 
             foreach (GameObject obj in renderList)

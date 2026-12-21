@@ -6,7 +6,7 @@ namespace ClassicUO.Game.Scenes;
 
 // Inverse of the non-rotated world pass. Use the entire target, including
 // any margins sampled by post-processing. The default value never rejects.
-internal readonly struct WorldSpriteBounds
+internal readonly record struct WorldSpriteBounds
 {
     private readonly float _left, _top, _right, _bottom;
     private readonly bool _active;

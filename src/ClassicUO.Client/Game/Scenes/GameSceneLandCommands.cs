@@ -31,8 +31,16 @@ public partial class GameScene
         // Atlas insertion must precede clipping even for offscreen cells.
         if (SpriteBounds.Outside(x, y, x + 44, y + 44)) return true;
 
+        AppendFlat(batcher, land, command, new Vector2(x, y), depth, batch);
+        drawn = true;
+        return true;
+    }
+
+    private void AppendFlat(UltimaBatcher2D batcher, Land land, SkaraHdMaterials.LandCommand command,
+        Vector2 position, float depth, bool batch = true)
+    {
+        var hd = SkaraSample.Hd;
         var art = command.Sprite;
-        var position = new Vector2(x, y);
         var lighting = LandLighting(land, art, false);
         float z = depth + RenderDepth.Land;
         float far = hd.FarBlend(art);
@@ -49,8 +57,5 @@ public partial class GameScene
         else
             batcher.Draw(art.Texture, position, art.UV, command.Hue, 0f, Vector2.Zero, Vector2.One,
                 SpriteEffects.None, z, far, lighting);
-
-        drawn = true;
-        return true;
     }
 }

@@ -42,6 +42,8 @@ public partial class GameScene
         if (obj is Land land)
         {
             if (land.IsStretched || land.TileData.IsWet) return false;
+            if (CacheReceivers && _collectSunShadows && _landDestination == _shadowLand && land.Offset == Vector3.Zero)
+                return TryReplayReceiver(batcher, land, out drawn);
             return DrawFlatCommand(batcher, land, pos.X, pos.Y, land.CalculateDepthZ(), true, out drawn);
         }
 

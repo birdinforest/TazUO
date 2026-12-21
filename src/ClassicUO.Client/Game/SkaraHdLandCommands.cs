@@ -15,6 +15,8 @@ internal sealed partial class SkaraHdMaterials
             ? new StaticQuad(Sprite.UV, Sprite.Texture.Width, Sprite.Texture.Height) : null;
     }
 
+    internal object ReceiverGeneration => _generation;
+
     private LandCommand[][] _landCommands;
 
     internal static int FlatPhase(int x, int y) => y % Period * Period + x % Period;
