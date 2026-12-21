@@ -11,7 +11,7 @@ public partial class GameScene
     // Stencil bits are consumed by the sun pass. Retain the ordered pass's
     // inputs only: neither old stencil values nor old lighting may be reused.
     private static readonly bool CacheReceivers =
-        Environment.GetEnvironmentVariable("TAZUO_RECEIVER_MASK") != "0";
+        Environment.GetEnvironmentVariable("TAZUO_RECEIVER_MASK") == "1";
     private Receiver[] _receivers;
     private object _receiverAtlas;
     private WorldSpriteBounds _receiverBounds;
