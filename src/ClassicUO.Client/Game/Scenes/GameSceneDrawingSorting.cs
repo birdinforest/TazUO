@@ -722,10 +722,11 @@ namespace ClassicUO.Game.Scenes
                 }
                 else if (obj is not Land || obj.PriorityZ > 150) return obj;
 
-                if (!known || obj.IsPositionChanged)
+                bool changed = obj.IsPositionChanged;
+                if (UpdateDrawPosition || changed)
+                    obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
+                if (!known || changed)
                 {
-                    if (UpdateDrawPosition || obj.IsPositionChanged)
-                        obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
                     int x = obj.RealScreenPosition.X;
                     if (x < _minPixel.X || x > _maxPixel.X) { complete = false; break; }
                     int y = obj.RealScreenPosition.Y;

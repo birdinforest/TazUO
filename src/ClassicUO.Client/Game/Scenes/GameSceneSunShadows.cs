@@ -15,7 +15,7 @@ public partial class GameScene
     private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
     private readonly Dictionary<LightCell, BuildingColumn> _buildingShadowColumns = new();
     private static readonly bool CullShadowFaces = Environment.GetEnvironmentVariable("TAZUO_SHADOW_OCCLUSION") != "0";
-    private int _hiddenFaces;
+    private int _hiddenFaces, _coveredFaces;
     private bool _collectSunShadows;
 
     private readonly ShadowCoverage[] _coverage = new ShadowCoverage[ShadowCoverage.Slots];
@@ -195,9 +195,14 @@ public partial class GameScene
                             var center = position + (quad.Right + quad.Top) * .5f;
                             var half = new Vector2(Math.Abs(quad.Right.X) + Math.Abs(quad.Top.X),
                                 Math.Abs(quad.Right.Y) + Math.Abs(quad.Top.Y)) * .5f;
-                            if (SpriteBounds.Outside(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y) ||
-                                i == 3 && ShadowCoverage.Contains(_coverage, position, quad.Right, quad.Top))
+                            if (SpriteBounds.Outside(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y))
                             {
+                                ++_hiddenFaces;
+                                continue;
+                            }
+                            if (i == 3 && ShadowCoverage.Contains(_coverage, position, quad.Right, quad.Top))
+                            {
+                                ++_coveredFaces;
                                 ++_hiddenFaces;
                                 continue;
                             }
@@ -222,6 +227,7 @@ public partial class GameScene
                 if (cullFaces && shadow.Right is Vector2 right && ShadowCoverage.Contains(_coverage,
                     new Vector2(shadow.Position.X, shadow.GroundY), right, shadow.Top))
                 {
+                    ++_coveredFaces;
                     ++_hiddenFaces;
                     continue;
                 }

@@ -935,7 +935,7 @@ namespace ClassicUO.Game.Scenes
             int culledChunks = 0, culledCells = 0;
             bool cull = CullStaticCells && replay && !SkaraCameraRotated;
             bool cacheRuns = cull && ReuseVisibleRuns;
-            if (!cacheRuns || UpdateDrawPosition || _visibleOffset != _offset ||
+            if (!cacheRuns || (!UpdateDrawPosition && _visibleOffset != _offset) ||
                 _visibleMin != _minPixel || _visibleMax != _maxPixel) lastFrame = 0;
             _visibleOffset = _offset;
             _visibleMin = _minPixel;
@@ -966,6 +966,8 @@ namespace ClassicUO.Game.Scenes
                         if (visible == 0) { ++culledChunks; continue; }
                     }
                     ulong reusable = chunk.PreviousVisibleRuns(lastFrame) & ~returning;
+                    if (UpdateDrawPosition && reusable != 0)
+                        reusable &= chunk.InteriorCells(_offset, _minPixel, _maxPixel);
                     ulong accepted = 0;
                     while (visible != 0)
                     {
@@ -981,6 +983,8 @@ namespace ClassicUO.Game.Scenes
                             firstObj is Land { TPrevious: null, TNext: null, IsDestroyed: false,
                                 AlphaHue: byte.MaxValue, IsPositionChanged: false, PriorityZ: <= 150 })
                         {
+                            if (UpdateDrawPosition)
+                                firstObj.UpdateRealScreenPosition(_offset.X, _offset.Y);
                             _landDestination.Add(firstObj);
                             accepted |= bit;
                             continue;
@@ -1718,7 +1722,7 @@ namespace ClassicUO.Game.Scenes
 
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
-            _hiddenFaces = 0;
+            _hiddenFaces = _coveredFaces = 0;
             _batchStatics = _batchLands = 0;
             _staticCommandHits = 0;
             _landCommandHits = 0;
@@ -1779,6 +1783,7 @@ namespace ClassicUO.Game.Scenes
             Profiler.ExitContext("WorldTailSubmit");
             Profiler.Count("ReusedCells", _reusedCells);
             Profiler.Count("HiddenFaces", _hiddenFaces);
+            Profiler.Count("CoveredFaces", _coveredFaces);
             Profiler.Count("BatchStatics", _batchStatics);
             Profiler.Count("BatchLands", _batchLands);
             Profiler.Count("StaticCommandHits", _staticCommandHits);
