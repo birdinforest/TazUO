@@ -1370,9 +1370,11 @@ namespace ClassicUO.Game.Scenes
             // At close zoom the legacy low-resolution world target discards their
             // extra pixels before the final viewport upscale can display them.
             bool hasHdSprites = HdAnimationFrames.Enabled && HdAnimationFrames.AvailableFrameCount > 0;
-            _worldRasterScale = SkaraSample.Hd.Enabled || hasHdSprites
-                ? Math.Max(1f, 1f / Camera.Zoom) : 1f;
-            SkaraSample.Hd.SetLandZoom(zoom);
+            var quality = HdDistance.Resolve(HdDistance.Selected(ProfileManager.CurrentProfile), Camera.Zoom,
+                SkaraSample.Hd.Enabled && !SkaraCameraRotated && !UsesDragonFraming && !WorldComparisonActive);
+            _worldRasterScale = HdDistance.RasterScale(quality, Camera.Zoom, SkaraSample.Hd.Enabled || hasHdSprites);
+            _simpleDistantSurfaces = quality == HdDistanceQuality.Performance;
+            SkaraSample.Hd.SetLandZoom(zoom, quality != HdDistanceQuality.Ultra);
 
             Profiler.EnterContext("EnsureRenderTargets");
             EnsureRenderTargets(gd);
@@ -1380,6 +1382,7 @@ namespace ClassicUO.Game.Scenes
             if (Profiler.Enabled)
             {
                 Profiler.Count("ZoomPercent", (int)Math.Round(Camera.Zoom * 100));
+                Profiler.Count("HdQuality", (int)quality);
                 Profiler.Count("RasterPercent", (int)Math.Round(_worldRasterScale * 100));
                 Profiler.Count("TargetWidth", _worldRenderTarget.Width);
                 Profiler.Count("TargetHeight", _worldRenderTarget.Height);
@@ -1413,7 +1416,7 @@ namespace ClassicUO.Game.Scenes
                     _lightRenderTarget,
                     new Rectangle(0, 0, Camera.Bounds.Width, Camera.Bounds.Height),
                     SkaraCameraRotated || ProfileManager.CurrentProfile.EnhancedWorldRendering ||
-                        LightingPreview.OverrideLight || _worldRasterScale > 1f || UsesDragonFraming ? _worldSrcRect : (Rectangle?)null,
+                        LightingPreview.OverrideLight || _worldRasterScale != 1f || UsesDragonFraming ? _worldSrcRect : (Rectangle?)null,
                     hue
                 );
 
@@ -2013,7 +2016,8 @@ namespace ClassicUO.Game.Scenes
         {
             // HD rasterization already accounts for the user's close zoom. Flight framing
             // expands the composite crop regardless of the resolution used to draw the world.
-            float baseCrop = rasterScale > 1f ? viewportSize : viewportSize * zoom;
+            float baseCrop = rasterScale > 1f ? viewportSize : rasterScale < 1f
+                ? MathF.Round(viewportSize * zoom * rasterScale) : viewportSize * zoom;
             return Math.Clamp((int)MathF.Floor(baseCrop * presentationZoom), 1, MAX_TEXTURE_SIZE);
         }
 
@@ -2027,7 +2031,7 @@ namespace ClassicUO.Game.Scenes
             Matrix.CreateTranslation(-camOffset.X, -camOffset.Y, 0f, out Matrix matTrans2);
             Matrix.CreateTranslation(rtCenter.X, rtCenter.Y, 0f, out Matrix matTrans3);
             Matrix.Multiply(ref matTrans1, ref matTrans2, out Matrix temp1);
-            if (_worldRasterScale > 1f)
+            if (_worldRasterScale != 1f)
                 temp1 *= Matrix.CreateScale(_worldRasterScale, _worldRasterScale, 1f);
             Matrix.Multiply(ref temp1, ref matTrans3, out _worldRtMatrix);
         }

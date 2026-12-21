@@ -65,7 +65,15 @@ internal sealed partial class SkaraHdMaterials : IDisposable
 
     internal static int AtlasPageSizeForIndex(int index) => index == 1 ? DefaultAtlasPageSize : SmallAtlasPageSize;
 
-    internal void SetLandZoom(float zoom) => _farBlend = FarBlendAtZoom(zoom);
+    private bool _halfStatics;
+
+    internal void SetLandZoom(float zoom, bool halfStatics = false)
+    {
+        _farBlend = FarBlendAtZoom(zoom);
+        if (_halfStatics == halfStatics) return;
+        _halfStatics = halfStatics;
+        CancelStaticRequests();
+    }
 
     private bool _loaded;
     private bool _enabled;
@@ -308,6 +316,14 @@ internal sealed partial class SkaraHdMaterials : IDisposable
             cached.Center = original.Center;
             return cached;
         }
+        // Keep a resident lower level visible while workers restore native detail.
+        if (PrefetchEnabled && !key.Half && sprites.TryGetValue(key with { Half = true }, out cached) &&
+            Scenes.GameScene.Instance?.SkaraCameraRotated == false)
+        {
+            QueueUpgrade(tile, key);
+            cached.Center = original.Center;
+            return cached;
+        }
         Profiler.Count("HdStaticMiss");
         var sprite = Resolve(original, tile, key);
         return sprite.Texture == null ? original : sprite;
@@ -316,10 +332,13 @@ internal sealed partial class SkaraHdMaterials : IDisposable
     private SpriteKey StaticKey(Tile tile, Point position, int z)
     {
         int variant = InSample(position) ? FindSurfacePlacement(tile, position, z) : -1;
-        return new(tile.Material, tile.Graphic, false, -1, -1, 0, variant + 1, tile.Material == _tintMaterial);
+        var key = new SpriteKey(tile.Material, tile.Graphic, false, -1, -1, 0, variant + 1, tile.Material == _tintMaterial);
+        // No extra atlas allocation for a graphic already resident at full resolution.
+        return _halfStatics && !(key.Tinted ? _tintedSprites : _sprites).ContainsKey(key)
+            ? key with { Half = true } : key;
     }
 
-    private Prepared PrepareStatic(Tile tile, int faceVariant, bool tinted)
+    private Prepared PrepareStatic(Tile tile, int faceVariant, bool tinted, int density)
     {
         int width = tile.Width * Scale, height = tile.Height * Scale;
         var pixels = Read(tile.Albedo, width, height);
@@ -334,8 +353,17 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         var maps = ReadStaticSurface(tile, faceVariant, width, height);
         _pixels.Remove((tile.Albedo, width, height));
         if (far != null) _pixels.Remove((tile.FarAlbedo, width, height));
+        if (density != Scale)
+        {
+            // Filter the registered source images before constructing their separate gutters.
+            if (maps != null) maps = DownsampleStatic(maps, width, height, pixels, far);
+            pixels = DownsampleStatic(pixels, width, height);
+            if (far != null) far = DownsampleStatic(far, width, height);
+            width /= 2;
+            height /= 2;
+        }
         var image = Pack(pixels, width, height, far, maps);
-        if (CacheGeometry && CropGeometry) image.Ink = InkBounds(image.Albedo, width, height, image.Far);
+        if (CacheGeometry && CropGeometry) image.Ink = InkBounds(image.Albedo, width, height, image.Far, density);
         return image;
     }
 

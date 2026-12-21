@@ -16,7 +16,7 @@ internal sealed partial class SkaraHdMaterials
     // The 8x8 chunk owns Static objects and their placement references. A
     // block reload drops just those placements. All copies of a graphic can
     // share its local vertices and UVs, including across adjacent chunks.
-    internal sealed record Geometry(object Generation, string Material, int Graphic, SpriteInfo Sprite, StaticQuad Quad)
+    internal sealed record Geometry(object Generation, string Material, int Graphic, SpriteInfo Sprite, StaticQuad Quad, int Density = Scale)
     {
         // Switching tint ON leaves the old, untinted page alive. Texture
         // lifetime alone cannot tell us which of the two pages to sample.
@@ -39,8 +39,8 @@ internal sealed partial class SkaraHdMaterials
     {
         Rectangle bounds = CropGeometry && image.Ink != Rectangle.Empty
             ? image.Ink : new Rectangle(0, 0, image.Width, image.Height);
-        var quad = new StaticQuad(sprite.UV, bounds, sprite.Texture.Width, sprite.Texture.Height, Scale);
-        _geometry[key] = new Geometry(key.Tinted ? _generation : _untintedGeneration, key.Material, key.Graphic, sprite, quad);
+        var quad = new StaticQuad(sprite.UV, bounds, sprite.Texture.Width, sprite.Texture.Height, key.Density);
+        _geometry[key] = new Geometry(key.Tinted ? _generation : _untintedGeneration, key.Material, key.Graphic, sprite, quad, key.Density);
     }
 
     internal SpriteInfo GetPlacedStatic(Static item, SpriteInfo original, ushort graphic, Point point, out StaticQuad quad)
@@ -52,7 +52,8 @@ internal sealed partial class SkaraHdMaterials
         Geometry entry = item.HdGeometry;
         if (entry == null || entry.Graphic != graphic || entry.Sprite.Texture.IsDisposed ||
             !entry.Matches(_tintMaterial, _generation, _untintedGeneration) ||
-            entry.Sprite.UV.Width != original.UV.Width * Scale || entry.Sprite.UV.Height != original.UV.Height * Scale)
+            (!_halfStatics && entry.Density != Scale) ||
+            entry.Sprite.UV.Width != original.UV.Width * entry.Density || entry.Sprite.UV.Height != original.UV.Height * entry.Density)
         {
             var replacement = GetStatic(original, graphic, point, item.Z);
             if (replacement.Texture == original.Texture || !_tiles.TryGetValue(("static", graphic), out var tile) ||
@@ -67,7 +68,7 @@ internal sealed partial class SkaraHdMaterials
         return sprite;
     }
 
-    internal static Rectangle InkBounds(ReadOnlySpan<uint> packed, int width, int height, bool far)
+    internal static Rectangle InkBounds(ReadOnlySpan<uint> packed, int width, int height, bool far, int density = Scale)
     {
         // Input is the *actual* premultiplied upload, including its one-texel
         // gutters. Ignore the gutters themselves. Union both zoom variants.
@@ -90,10 +91,10 @@ internal sealed partial class SkaraHdMaterials
         if (right < 0) return Rectangle.Empty;
 
         // Two filtering texels plus outward rounding to whole logical pixels.
-        left = Math.Max(0, left - 2) / Scale * Scale;
-        top = Math.Max(0, top - 2) / Scale * Scale;
-        right = Math.Min(width, (right + 3 + Scale - 1) / Scale * Scale);
-        bottom = Math.Min(height, (bottom + 3 + Scale - 1) / Scale * Scale);
+        left = Math.Max(0, left - 2) / density * density;
+        top = Math.Max(0, top - 2) / density * density;
+        right = Math.Min(width, (right + 3 + density - 1) / density * density);
+        bottom = Math.Min(height, (bottom + 3 + density - 1) / density * density);
         return new Rectangle(left, top, right - left, bottom - top);
     }
 }

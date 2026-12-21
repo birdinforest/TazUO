@@ -14,6 +14,13 @@ public partial class GameScene
     private Dictionary<Point, SurfaceEmitter> _surfaceEmitters = new(), _nextSurfaceEmitters = new();
     private int _surfaceMap = -1;
     private bool _surfaceLighting;
+    private bool _simpleDistantSurfaces;
+
+    // Use the shader's geometric normal only outside the player's immediate area.
+    // Preserve relief around local lights and on water, actors and interactive items.
+    private bool UseMaps(GameObject obj, Vector4 local, bool wet, bool hasMaps) =>
+        hasMaps && (!_simpleDistantSurfaces || wet || local.W != 0 || _surfacePreviewSun.HasValue ||
+            Math.Abs(obj.X - _world.Player.X) <= 12 && Math.Abs(obj.Y - _world.Player.Y) <= 12);
     private Vector4? _surfacePreviewSun;
     private Vector3 _surfacePreviewSkip;
 
@@ -108,8 +115,9 @@ public partial class GameScene
     internal SurfaceLighting LandLighting(Land land, SpriteInfo art, bool slope)
     {
         if (!_surfaceLighting && !HasSkaraSpriteLight(land)) return default;
+        var local = SurfaceLocalLight(land);
         return new SurfaceLighting(slope ? Vector3.Zero : Vector3.UnitZ, land.TileData.IsWet ? .18f : .82f,
-            land.Z * 4f, SurfaceLocalLight(land), art.HasSurfaceMaps, Terrain: true);
+            land.Z * 4f, local, UseMaps(land, local, land.TileData.IsWet, art.HasSurfaceMaps), Terrain: true);
     }
 
     internal SurfaceLighting SpriteLighting(GameObject obj, ushort graphic, in StaticTiles data, SpriteInfo art, float groundY)
@@ -122,8 +130,10 @@ public partial class GameScene
 
         // Lamps still emit through the legacy colored lightmap; an emitting
         // sprite does not receive the specular boost from its own light.
-        return new SurfaceLighting(normal, DefaultRoughness(data),
-            obj.Z * 4f, data.IsLight && !HasSkaraSpriteLight(obj) ? Vector4.Zero : SurfaceLocalLight(obj), art.HasSurfaceMaps,
+        var local = data.IsLight && !HasSkaraSpriteLight(obj) ? Vector4.Zero : SurfaceLocalLight(obj);
+        bool maps = obj is Static && !data.IsLight && !data.IsDoor
+            ? UseMaps(obj, local, data.IsWet, art.HasSurfaceMaps) : art.HasSurfaceMaps;
+        return new SurfaceLighting(normal, DefaultRoughness(data), obj.Z * 4f, local, maps,
             GroundY: data.IsWet || data.IsSurface && !data.IsRoof ? float.NaN : groundY);
     }
 

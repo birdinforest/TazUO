@@ -16,7 +16,10 @@ namespace ClassicUO.Game;
 internal sealed partial class SkaraHdMaterials
 {
     private readonly record struct SpriteKey(string Material, int Graphic, bool Slope, int X, int Y,
-        int Pixels, int Variant, bool Tinted);
+        int Pixels, int Variant, bool Tinted, bool Half = false)
+    {
+        internal int Density => Half ? Scale / 2 : Scale;
+    }
 
     private sealed record Prepared(int Width, int Height, uint[] Albedo, uint[] Surface, bool Far)
     {
@@ -29,7 +32,7 @@ internal sealed partial class SkaraHdMaterials
         internal readonly Tile Tile = tile;
         internal readonly SpriteKey Key = key;
         internal int Priority = priority;
-        internal int Reserved => (Tile.Width * Scale + 2) * (Tile.Height * Scale + 2) * 12;
+        internal int Reserved => (Tile.Width * Key.Density + 2) * (Tile.Height * Key.Density + 2) * 12;
         internal TaskCompletionSource<Prepared> Ready;
         internal double Duration;
         internal int GraceFrames;
@@ -78,8 +81,42 @@ internal sealed partial class SkaraHdMaterials
         _rescan = 0;
     }
 
+    private void CancelStaticRequests()
+    {
+        foreach (var request in _ordered)
+        {
+            if (request.Key.Pixels != 0) continue;
+            request.Cancelled = true;
+            _requests.Remove(request.Key);
+        }
+        _ordered.RemoveAll(r => r.Key.Pixels == 0);
+        _lastMove = 0;
+    }
+
+    // Priority zero is reserved for a visible 2x -> 4x transition. Predict may
+    // skip stationary frames, so also update the active work list here.
+    private void QueueUpgrade(Tile tile, SpriteKey key)
+    {
+        // At most two workers. Don't let a whole viewport of new upgrades
+        // displace in-flight work every frame on a memory-constrained device.
+        int slot = _ordered.Count > 0 && _ordered[0].Priority == 0 ? 1 : 0;
+        if (slot == 1 && _ordered.Count > 1 && _ordered[1].Priority == 0) return;
+        if (_requests.TryGetValue(key, out var pending))
+        {
+            if (pending.Priority == 0) return;
+            pending.Priority = 0;
+            _ordered.Remove(pending);
+        }
+        else
+        {
+            pending = new Request(tile, key, 0);
+            _requests.Add(key, pending);
+        }
+        _ordered.Insert(slot, pending);
+    }
+
     private Prepared Prepare(Tile tile, SpriteKey key) => key.Pixels == 0
-        ? PrepareStatic(tile, key.Variant - 1, key.Tinted)
+        ? PrepareStatic(tile, key.Variant - 1, key.Tinted, key.Density)
         : PrepareLand(tile, key.X, key.Y, key.Slope, key.Pixels, key.Variant);
 
     private void PrepareAhead(Request request)
@@ -107,19 +144,19 @@ internal sealed partial class SkaraHdMaterials
                 return;
             }
 
-            int width = tile.Width * Scale, height = tile.Height * Scale;
+            int width = tile.Width * key.Density, height = tile.Height * key.Density;
             var basis = key.Variant == 0 ? tile.FaceNormals : tile.InstanceFaceOverrides[key.Variant - 1].FaceNormals;
             string recipe = JsonSerializer.Serialize(new
             {
-                version = 1, key.Material, width, height, basis, key.Variant,
+                version = key.Half ? 2 : 1, key.Material, width, height, basis, key.Variant,
                 tint = key.Tinted ? new[] { _liveTint.X, _liveTint.Y, _liveTint.Z } : null
             });
-            id = _disk.Key(_directory, recipe, tile.Albedo, height <= 1022 ? tile.FarAlbedo : null,
+            id = _disk.Key(_directory, recipe, tile.Albedo, tile.Height * Scale <= 1022 ? tile.FarAlbedo : null,
                 tile.Normal, tile.Roughness, tile.Occlusion, tile.Faces);
             if (id != null && _disk.TryRead(id, width, height, out var color, out var maps, out bool far))
             {
                 image = new(width, height, color, maps, far);
-                if (CacheGeometry && CropGeometry) image.Ink = InkBounds(color, width, height, far);
+                if (CacheGeometry && CropGeometry) image.Ink = InkBounds(color, width, height, far, key.Density);
                 return;
             }
 
@@ -171,6 +208,7 @@ internal sealed partial class SkaraHdMaterials
     private SpriteInfo Publish(SpriteKey key, Prepared image)
     {
         var sprite = Upload(image, key.Tinted);
+        if (key.Pixels == 0) Profiler.Count(key.Half ? "HdStatic2xUploads" : "HdStatic4xUploads");
         if (CacheGeometry && key.Pixels == 0) CacheQuad(key, sprite, image);
         (key.Tinted ? _tintedSprites : _sprites).Add(key, sprite);
         return sprite;
@@ -208,6 +246,7 @@ internal sealed partial class SkaraHdMaterials
 
         foreach (var r in _requests.Values)
         {
+            if (r.Priority == 0) continue;
             // A static crossing the edge can be suppressed by an alpha fade
             // or occlusion for several draws. Keep its ready CPU pixels briefly.
             if (r.Priority != int.MaxValue && r.Ready != null) r.GraceFrames = 18;
@@ -291,7 +330,8 @@ internal sealed partial class SkaraHdMaterials
         int remaining = (small ? 8 : 32) << 20;
         // A complete large tree can exceed 4 MiB once both gutters and
         // its surface map are included. Never publish a partial atlas pair.
-        int uploads = (small ? 1 : 6) << 20;
+        int uploadLimit = (small ? 1 : 6) << 20;
+        int uploads = uploadLimit;
         int slots = small ? 24 : 96;
         long start = Stopwatch.GetTimestamp();
         double slack = 1000d / Math.Max(1, ClassicUO.Configuration.Settings.GlobalSettings.FPS) -
@@ -308,7 +348,10 @@ internal sealed partial class SkaraHdMaterials
                 slots--;
                 continue;
             }
-            if (r.Priority == int.MaxValue || --slots < 0 || r.Reserved > remaining)
+            // The first visible upgrade may exceed a small device's budget
+            // by itself. Admit it alone, just like a synchronous demand.
+            bool firstUpgrade = r.Priority == 0 && r == _ordered[0];
+            if (r.Priority == int.MaxValue || --slots < 0 || (!firstUpgrade && r.Reserved > remaining))
             {
                 r.Cancelled = true;
                 _requests.Remove(r.Key);
@@ -341,8 +384,9 @@ internal sealed partial class SkaraHdMaterials
             }
             // Never evict in-use pages or grow the atlas speculatively past the device budget.
             long bytes = (long)(_textures.Count + _tintedTextures.Count + 1) * _atlasPageSize * _atlasPageSize * 8;
-            if (bytes > (small ? 384L : 2048L) << 20 || image.Bytes > uploads ||
-                Stopwatch.GetElapsedTime(start).TotalMilliseconds > budget) continue;
+            if (r.Priority != 0 && bytes > (small ? 384L : 2048L) << 20) continue;
+            if ((r.Priority != 0 || uploads != uploadLimit) &&
+                (image.Bytes > uploads || Stopwatch.GetElapsedTime(start).TotalMilliseconds > budget)) continue;
             Publish(r.Key, image);
             Profiler.Count("HdPrefetchUploads");
             uploads -= image.Bytes;
