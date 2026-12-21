@@ -47,6 +47,12 @@ public partial class GameScene
             data.IsTranslucent || obj.AlphaHue == 0 || art.Texture == null)
             return;
 
+        CollectCaster(preview, obj, graphic, data, art, sprite, tileOrigin, legacyCaster);
+    }
+
+    private void CollectCaster(LightingPreview preview, GameObject obj, ushort graphic, in StaticTiles data,
+        SpriteInfo art, Vector2 sprite, Vector2 tileOrigin, bool legacyCaster)
+    {
         if (IsStructure(data))
         {
             var tile = new Point(obj.X, obj.Y);
@@ -93,8 +99,8 @@ public partial class GameScene
         var halfWidth = projection.Right * .5f;
         if (CacheSunShadows && ShadowOutside(SpriteBounds, projection.Origin + halfWidth, halfWidth, projection.Top))
             return;
-        QueueProjectedShadow(art.Texture, source, projection.Origin, false, projection.Top,
-            preview.ShadowOpacity, 1f, projection.Origin.Y, projection.Right);
+        _projectedShadows.Add(new(art.Texture, source, projection.Origin, false, projection.Top,
+            preview.ShadowOpacity, 1f, projection.Origin.Y, projection.Right));
     }
 
     private static Rectangle ShadowArtBounds(ushort graphic, SpriteInfo art)
@@ -129,14 +135,15 @@ public partial class GameScene
         return false;
     }
 
-    private void DrawSunShadows(UltimaBatcher2D batcher)
+    private void DrawSunShadows(UltimaBatcher2D batcher, LightingPreview preview = null)
     {
+        preview ??= LightingPreview;
         if (_projectedShadows.Count == 0 && _buildingShadowColumns.Count == 0) return;
         batcher.SetStencil(_drawGroundShadow);
 
         // The first opaque silhouette consumes this pixel's ground mask.
         // Prioritize the stronger contact shadow during very low sunlight.
-        float sunOpacity = LightingPreview.ShadowOpacity;
+        float sunOpacity = preview.ShadowOpacity;
         foreach (var shadow in _projectedShadows)
             if (shadow.Opacity > sunOpacity)
                 DrawProjected(shadow);
@@ -150,7 +157,7 @@ public partial class GameScene
             {
                 int height = column.TopZ - column.GroundZ;
                 if (height <= 0) continue;
-                Vector2 delta = LightingPreview.ShadowPerPixel * (height * 4);
+                Vector2 delta = preview.ShadowPerPixel * (height * 4);
                 if (CacheSunShadows && ShadowOutside(SpriteBounds, column.Ground, new Vector2(22, 22), delta))
                     continue;
                 LightingPreview.ProjectBuildingColumn(column.Ground, delta, quads);

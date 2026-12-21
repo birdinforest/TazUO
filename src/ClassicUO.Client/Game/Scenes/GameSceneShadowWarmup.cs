@@ -14,6 +14,7 @@ public partial class GameScene
 {
     private static readonly bool WarmShadows = Environment.GetEnvironmentVariable("TAZUO_SHADOW_WARMUP") != "0";
     private bool _warmedProjection;
+    private int _projectionAttempts;
     private int _lampDiscoveryFrames;
     private readonly bool[] _queuedLights = new bool[LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT];
     private readonly byte[] _warmLights = new byte[LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT];
@@ -38,7 +39,7 @@ public partial class GameScene
 
     // Called on the render thread with the world target bound, immediately
     // before the normal clear. Never change the clock, selected object, the
-    // current scene's lighting preview, shadow queues or live emitters.
+    // current scene's lighting preview or live emitters.
     private void WarmProjection(UltimaBatcher2D batcher)
     {
         if (!WarmShadows || !SkaraSample.Hd.Enabled || SkaraCameraRotated ||
@@ -65,6 +66,16 @@ public partial class GameScene
             return;
         }
 
+        if (_collectSunShadows || _projectedShadows.Count != 0 || _buildingShadowColumns.Count != 0) return;
+        // The first nonempty list may contain only ground while map
+        // chunks stream in. Wait briefly for already-rendered static art.
+        // Keep a bounded fallback for wilderness and empty maps.
+        int stride = Math.Max(1, _renderListStatics.Count / 512);
+        int first = 0;
+        while (first < _renderListStatics.Count && !CachedCaster(_renderListStatics[first]))
+            first += stride;
+        if (first >= _renderListStatics.Count && ++_projectionAttempts < 16) return;
+
         using var warm = Profiler.Measure("WarmProjection");
         _warmedProjection = true;
         _lampDiscoveryFrames = 16;
@@ -76,11 +87,8 @@ public partial class GameScene
         var preview = new LightingPreview { OverrideTime = true, Minute = 20 * 60 };
         preview.Update(1f, null);
         var origin = new Vector2(24, 24);
-        var projected = LightingPreview.ProjectStaticShadow(origin, 2, 2, 26, preview.GetShadowTop(1));
         var mounted = LightingPreview.ProjectMountedShadow(origin, origin - Vector2.One, 2, 2,
             preview.GetMobileShadowDirection());
-        Span<SunShadowQuad> column = stackalloc SunShadowQuad[4];
-        LightingPreview.ProjectBuildingColumn(origin, preview.ShadowPerPixel, column);
 
         var white = SolidColorTextureCache.GetTexture(Color.White);
         var black = SolidColorTextureCache.GetTexture(Color.Black);
@@ -95,10 +103,22 @@ public partial class GameScene
             Mark(_markShadowGround);
             Mark(_maskShadowObjects);
             Mark(_maskTransparentShadowObjects);
-            batcher.SetStencil(_drawGroundShadow);
-            Shadow(projected);
-            Shadow(new SunShadowQuad(mounted.Bottom, mounted.Right, mounted.Top));
-            foreach (var quad in column) Shadow(quad);
+            // Exercise the actual queues on resident sprites, without
+            // loading extra art or retaining any references after the clear.
+            _projectedShadows.Add(new(white, pixel, mounted.Bottom, false, mounted.Top,
+                preview.MobileShadowOpacity, 1f, mounted.Bottom.Y, mounted.Right));
+            _buildingShadowColumns.Add(new Point(-1, -1), new BuildingColumn(origin, 0, 1));
+            int count = 0;
+            for (int i = first; i < _renderListStatics.Count && count < 128; i += stride)
+            {
+                if (_renderListStatics[i] is not Static obj || !CachedCaster(obj)) continue;
+                ref readonly var art = ref Client.Game.UO.Arts.GetArt(obj.Graphic);
+                if (art.Texture == null) continue;
+                CollectCaster(preview, obj, obj.Graphic, obj.ItemData, art, origin, origin, true);
+                ++count;
+            }
+            Profiler.Count("WarmCasters", count);
+            DrawSunShadows(batcher, preview);
             batcher.SetStencil(null);
             batcher.ResetProjectionDepthRange();
             batcher.SetBlendState(BlendState.Additive);
@@ -108,10 +128,22 @@ public partial class GameScene
         }
         finally
         {
+            _projectedShadows.Clear();
+            _buildingShadowColumns.Clear();
             batcher.SetBlendState(null);
             batcher.SetStencil(null);
             batcher.ResetProjectionDepthRange();
             batcher.End();
+        }
+
+        static bool CachedCaster(GameObject candidate)
+        {
+            // Bounds are recorded only after the atlas upload. Canopies
+            // may look up and load a neighbouring trunk during projection.
+            if (candidate is not Static obj || obj.ItemData.IsFoliage || obj.ItemData.IsWet ||
+                obj.ItemData.IsInternal || obj.ItemData.IsTranslucent) return false;
+            var bounds = Client.Game.UO.Arts.GetRealArtBounds(obj.Graphic);
+            return bounds.Width > 0 && bounds.Height > 0;
         }
 
         void Mark(DepthStencilState stencil)
@@ -120,9 +152,5 @@ public partial class GameScene
             batcher.Draw(white, origin, hue);
             batcher.Draw(black, origin + Vector2.One, hue);
         }
-
-        void Shadow(SunShadowQuad quad) =>
-            batcher.DrawShadow(white, quad.Origin, pixel, false, 0, quad.Top, preview.ShadowOpacity,
-                1f, quad.Origin.Y, quad.Right);
     }
 }
