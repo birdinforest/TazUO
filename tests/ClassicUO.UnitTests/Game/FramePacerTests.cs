@@ -158,4 +158,49 @@ public class FramePacerTests
         Assert.True(pacer.DisplayPaced);
         Assert.Equal(Ticks(1), pacer.Remaining(early));
     }
+
+    [Fact]
+    public void AnUnavailableWindowSkipsDrawsAndRestoresWithoutCatchUp()
+    {
+        var clock = new FramePacer();
+        clock.SetInterval(10);
+        Assert.True(clock.Schedule(Ticks(1), false));
+        clock.OnDraw(Ticks(1));
+        Assert.True(clock.Schedule(Ticks(10), false));
+        Assert.False(clock.Schedule(Ticks(10), false, true));
+        Assert.Equal(0, clock.Remaining(Ticks(10)));
+        Assert.False(clock.Schedule(Ticks(110), true, true));
+        Assert.True(clock.Schedule(Ticks(111), false));
+        clock.OnDraw(Ticks(111));
+        Assert.False(clock.Schedule(Ticks(112), false));
+        Assert.Equal(0, clock.SubmissionDelay(Ticks(114)));
+    }
+
+    [Fact]
+    public void SubmissionDelayOnlyBorrowsSlackOnceAndResetsAfterStall()
+    {
+        var clock = new FramePacer();
+        clock.SetInterval(10);
+        long Delay(int begin, double draw)
+        {
+            Assert.True(clock.Schedule(Ticks(begin), false));
+            clock.OnDraw(Ticks(begin));
+            return clock.SubmissionDelay(Ticks(begin + draw));
+        }
+
+        Assert.Equal(0, Delay(10, 6));
+        Assert.Equal(Ticks(1), Delay(20, 4));
+        Assert.Equal(0, clock.SubmissionDelay(Ticks(24)));
+        Assert.Equal(0, Delay(30, 9));
+        Assert.Equal(0, Delay(40, 6));
+        clock.OnPresent(Ticks(46), Ticks(49));
+        Assert.Equal(0, Delay(50, 5));
+        Assert.InRange(Delay(60, 5), Ticks(.6) - 1, Ticks(.6) + 1);
+        clock.SetInterval(10, 100);
+        Assert.Equal(0, Delay(70, 5));
+        Assert.Equal(0, Delay(80, 3));
+        clock.SetInterval(1000d / 60);
+        Assert.Equal(0, Delay(90, 5));
+        Assert.Equal(0, Delay(107, 3));
+    }
 }

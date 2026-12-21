@@ -49,7 +49,20 @@ namespace ClassicUO
         private bool _ignoreNextTextInput;
         private bool _pendingMouseMotion;
         private readonly FramePacer _framePacer = new();
+        private static readonly bool PaceSubmissions = OperatingSystem.IsMacOS() &&
+            Environment.GetEnvironmentVariable("TAZUO_PRESENT_PACING") == "1";
+        private static readonly bool PaceWindow = Environment.GetEnvironmentVariable("TAZUO_WINDOW_PACING") != "0";
+        private volatile bool _suspended;
+        private SDL_WindowFlags _windowFlags;
+        private long _lastInput;
+        private long _frameInput;
+        private long _lastPresent;
+        private ulong _drawCpuStart;
         private long _fpsSampleStart;
+
+        // Darwin CLOCK_THREAD_CPUTIME_ID. Read only in diagnostic mode.
+        [DllImport("libSystem.B.dylib", EntryPoint = "clock_gettime_nsec_np")]
+        private static extern ulong ThreadClockNanoseconds(int clockId = 16);
         private double _displayHz;
         private volatile bool _displayChanged;
         private uint _totalFrames;
@@ -592,13 +605,23 @@ namespace ClassicUO
             Profiler.EnterContext("FpsTiming");
             if (_displayChanged) UpdateDisplayTiming();
             bool reduced = !IsActive && ProfileManager.CurrentProfile?.ReduceFPSWhenInactive == true;
-            _suppressedDraw = !_framePacer.Schedule(Stopwatch.GetTimestamp(), reduced);
+            _windowFlags = SDL_GetWindowFlags(Window.Handle);
+            bool unavailable = PaceWindow && (_suspended || (_windowFlags &
+                (SDL_WindowFlags.SDL_WINDOW_HIDDEN | SDL_WindowFlags.SDL_WINDOW_MINIMIZED)) != 0);
+            bool occluded = PaceWindow && (_windowFlags & SDL_WindowFlags.SDL_WINDOW_OCCLUDED) != 0;
+            _suppressedDraw = !_framePacer.Schedule(Stopwatch.GetTimestamp(), reduced || occluded, unavailable);
+            if (unavailable)
+            {
+                _fpsSampleStart = _lastPresent = 0;
+                _totalFrames = 0;
+                Profiler.Count("UnavailableUpdates");
+            }
             if (_suppressedDraw)
             {
                 SuppressDraw();
                 Profiler.Count("SuppressedDraws");
 
-                if (!gameTime.IsRunningSlowly)
+                if (unavailable || !gameTime.IsRunningSlowly)
                 {
                     using (Profiler.Measure("CoarseWait"))
                         Thread.Sleep(1);
@@ -745,6 +768,11 @@ namespace ClassicUO
             Profiler.BeginFrame();
             if (Profiler.Enabled)
             {
+                _frameInput = Interlocked.Exchange(ref _lastInput, 0);
+                if (Profiler.FrameCount == 0) _frameInput = _lastPresent = 0;
+                if (OperatingSystem.IsMacOS()) _drawCpuStart = ThreadClockNanoseconds();
+                Profiler.Count("WindowOccluded", (_windowFlags & SDL_WindowFlags.SDL_WINDOW_OCCLUDED) != 0 ? 1 : 0);
+                Profiler.Count("WindowMaximized", (_windowFlags & SDL_WindowFlags.SDL_WINDOW_MAXIMIZED) != 0 ? 1 : 0);
                 Profiler.Count("FpsLimit", Settings.GlobalSettings.FPS);
                 Profiler.Count("DisplayHzRounded", FramePacer.NominalRate(_displayHz));
                 Profiler.Count("DisplayPaced", _framePacer.DisplayPaced ? 1 : 0);
@@ -872,12 +900,43 @@ namespace ClassicUO
 
         protected override void EndDraw()
         {
+            bool trace = Profiler.Enabled;
+            if (trace && OperatingSystem.IsMacOS() && _drawCpuStart != 0)
+                Profiler.Count("DrawThreadUs", (int)((ThreadClockNanoseconds() - _drawCpuStart) / 1000));
+            bool pace = PaceSubmissions && IsActive && !_suspended && Scene is GameScene &&
+                GraphicsDevice.PresentationParameters.PresentationInterval == PresentInterval.Immediate &&
+                (_windowFlags & SDL_WindowFlags.SDL_WINDOW_METAL) != 0;
+            if (pace)
+            {
+                long delay = _framePacer.SubmissionDelay(Stopwatch.GetTimestamp());
+                if (delay > 0)
+                {
+                    using (Profiler.Measure("SubmissionWait"))
+                        SDL_DelayPrecise((ulong)(delay * 1_000_000_000d / Stopwatch.Frequency));
+                }
+            }
             Profiler.EnterContext("Present");
-            long start = _framePacer.DisplayPaced ? Stopwatch.GetTimestamp() : 0;
+            long start = _framePacer.DisplayPaced || pace || trace ? Stopwatch.GetTimestamp() : 0;
             base.EndDraw();
-            if (start != 0) _framePacer.OnPresent(start, Stopwatch.GetTimestamp());
+            if (start != 0)
+            {
+                long end = Stopwatch.GetTimestamp();
+                _framePacer.OnPresent(start, end);
+                if (trace)
+                {
+                    if (_lastPresent != 0) Profiler.Count("PresentStartIntervalUs", Microseconds(_lastPresent, start));
+                    if (_frameInput != 0) Profiler.Count("InputToPresentReturnUs", Microseconds(_frameInput, end));
+                }
+                _lastPresent = trace ? start : 0;
+            }
+            else _lastPresent = 0;
+            _drawCpuStart = 0;
+            _frameInput = 0;
             Profiler.ExitContext("Present");
         }
+
+        private static int Microseconds(long start, long end) =>
+            (int)Math.Clamp(Stopwatch.GetElapsedTime(start, end).TotalMicroseconds, 0, int.MaxValue);
 
         protected override bool BeginDraw()
         {
@@ -957,8 +1016,20 @@ namespace ClassicUO
                 return false;
             }
 
-            switch ((SDL_EventType)sdlEvent->type)
+            var eventType = (SDL_EventType)sdlEvent->type;
+            if (Profiler.Enabled && eventType is SDL_EventType.SDL_EVENT_KEY_DOWN or
+                SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN or SDL_EventType.SDL_EVENT_MOUSE_WHEEL)
+                Interlocked.Exchange(ref _lastInput, Stopwatch.GetTimestamp());
+
+            switch (eventType)
             {
+                case SDL_EventType.SDL_EVENT_WILL_ENTER_BACKGROUND:
+                    _suspended = true;
+                    break;
+                case SDL_EventType.SDL_EVENT_DID_ENTER_FOREGROUND:
+                    _suspended = false;
+                    _displayChanged = true;
+                    break;
                 case SDL_EventType.SDL_EVENT_AUDIO_DEVICE_ADDED:
                     Log.Trace($"AUDIO ADDED: {sdlEvent->adevice.which}");
                     Audio?.OnAudioDeviceAdded();
