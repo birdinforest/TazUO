@@ -1431,7 +1431,7 @@ namespace ClassicUO.Game.Scenes
                 SkaraSample.Hd.Enabled && !SkaraCameraRotated && !UsesDragonFraming && !WorldComparisonActive);
             _worldRasterScale = HdDistance.RasterScale(quality, Camera.Zoom, SkaraSample.Hd.Enabled || hasHdSprites);
             _simpleDistantSurfaces = quality == HdDistanceQuality.Performance;
-            SkaraSample.Hd.SetLandZoom(zoom, quality != HdDistanceQuality.Ultra);
+            SkaraSample.Hd.SetLandZoom(zoom, HdDistance.HalfStatics(quality));
 
             Profiler.EnterContext("EnsureRenderTargets");
             EnsureRenderTargets(gd);

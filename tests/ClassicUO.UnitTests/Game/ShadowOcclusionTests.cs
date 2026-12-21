@@ -31,6 +31,17 @@ public sealed class ShadowOcclusionTests
     }
 
     [Fact]
+    public void CollidingOpaqueFacesAreCheckedIndependently()
+    {
+        var coverage = new ShadowCoverage[ShadowCoverage.Slots];
+        ShadowCoverage.Record(coverage, Vector2.Zero, new Vector2(40));
+        ShadowCoverage.Record(coverage, new Vector2(50), new Vector2(40));
+        Assert.True(ShadowCoverage.Contains(coverage, new Vector2(9, 31), Vector2.One, Vector2.One));
+        Assert.True(ShadowCoverage.Contains(coverage, new Vector2(59, 81), Vector2.One, Vector2.One));
+        Assert.False(ShadowCoverage.Contains(coverage, new Vector2(9, 31), new Vector2(50), Vector2.One));
+    }
+
+    [Fact]
     public void NeverJoinTouchingEdgesOrAssumeRotatedRectangles()
     {
         var coverage = new ShadowCoverage[ShadowCoverage.Slots];

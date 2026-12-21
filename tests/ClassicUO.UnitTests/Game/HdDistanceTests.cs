@@ -14,6 +14,11 @@ public class HdDistanceTests
         Assert.Equal((int)HdDistanceQuality.Performance, profile.WorldHdQuality);
         profile.WorldHdQuality = (int)HdDistanceQuality.Ultra;
         Assert.Equal(0, profile.WorldHdQuality);
+        profile.WorldHdQuality = (int)HdDistanceQuality.Native;
+        Assert.Equal(3, profile.WorldHdQuality);
+        Assert.False(HdDistance.HalfStatics(HdDistanceQuality.Native));
+        Assert.True(HdDistance.HalfStatics(HdDistanceQuality.Performance));
+        Assert.True(HdDistance.HalfStatics(HdDistanceQuality.Balanced));
         profile.WorldHdQuality = 42;
         Assert.Equal((int)HdDistanceQuality.Performance, profile.WorldHdQuality);
     }
@@ -26,6 +31,9 @@ public class HdDistanceTests
     [InlineData(1, 1.5f, true, 3072, 1280)]
     [InlineData(2, 1.2f, true, 2764, 1152)]
     [InlineData(2, .5f, true, 2304, 960)]
+    [InlineData(3, 1.8f, true, 2304, 960)]
+    [InlineData(3, 1.8f, false, 4147, 1728)]
+    [InlineData(3, 1.2f, true, 2764, 1152)]
     [InlineData(42, 1.8f, true, 4147, 1728)]
     public void FarSettingsOnlyChangeEligibleDistantWorldTargets(int mode, float zoom, bool eligible, int width, int height)
     {

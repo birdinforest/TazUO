@@ -383,7 +383,7 @@ namespace ClassicUO.Configuration
         public bool SkaraNightMaterials { get; set => SetProperty(ref field, value); }
         public bool SkaraNightLighting { get; set => SetProperty(ref field, value); }
         public bool WorldHdAssets { get; set => SetProperty(ref field, value); }
-        public int WorldHdQuality { get; set => SetProperty(ref field, value is >= 0 and <= 2 ? value : (int)HdDistanceQuality.Performance); } = (int)HdDistanceQuality.Performance;
+        public int WorldHdQuality { get; set => SetProperty(ref field, value is >= 0 and <= (int)HdDistanceQuality.Native ? value : (int)HdDistanceQuality.Performance); } = (int)HdDistanceQuality.Performance;
         public int WorldHdAtlasPageSize { get; set => SetProperty(ref field, value); } = SkaraHdMaterials.DefaultAtlasPageSize;
         public bool WorldModels3D { get; set => SetProperty(ref field, value); }
         public bool SkaraCompareMaterials { get; set => SetProperty(ref field, value); }
