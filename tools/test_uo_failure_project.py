@@ -1,4 +1,4 @@
-"""Exercise split publication and read-only failure receipts without a live PC15."""
+"""Exercise split publication and manual failure receipts without a live PC15."""
 import io
 import json
 from pathlib import Path
@@ -62,7 +62,7 @@ class FailureProject(TestCase):
             pc.apply(record, "1407", {})
         with mock.patch.object(pc, "exchange", return_value={}) as poll:
             pc.sync()
-            poll.assert_called_once_with({normal: {}})
+            poll.assert_called_once_with({normal: {}, failed: {}})
         self.uploads.clear()
         self.publish()
         self.assertFalse(self.uploads)
@@ -74,7 +74,22 @@ class FailureProject(TestCase):
         self.assertEqual(set(self.uploads), {failed})
         with mock.patch.object(pc, "exchange") as poll:
             pc.sync()
-            poll.assert_not_called()
+            poll.assert_called_once_with({failed: {}})
+        record = pc.read(self.receipts / (failed + ".json"))
+        decision = dict(revision="pin", status="approved", at="now")
+        with self.assertRaises(ValueError):
+            pc.apply(record, "1407", decision)
+        decision["manualFailureReview"] = True
+        with mock.patch.object(pc, "candidate", return_value=({"name":"wood"}, {}, {}, "pin", [])), \
+             mock.patch.object(pc.registry, "load_manifest_statics", return_value=[]), \
+             mock.patch.object(pc.registry, "load_authored", return_value={}), \
+             mock.patch.object(pc.registry, "register_published") as register:
+            pc.apply(record, "1407", decision)
+            register.assert_called_once()
+        decision.update(status="refused", history=[dict(status="approved")])
+        with mock.patch.object(pc.registry, "unregister_published") as revoke:
+            pc.apply(record, "1407", decision)
+            revoke.assert_called_once_with("1407", {})
 
     def test_cannot_relabel_unverified_or_swap_selected(self):
         self.add("1407", False)

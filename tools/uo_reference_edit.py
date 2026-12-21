@@ -35,7 +35,7 @@ def prior_job(out, job, feedback, reviewer):
         candidates = set()
         for code, note in reviewer.items():
             project = note["project"]
-            if not project.startswith("uo-hd-") or Path(project).name != project:
+            if not project.startswith(("uo-hd-", "uo-failed-")) or Path(project).name != project:
                 raise ValueError("Unexpected reviewer project")
             record = read(out / ".pc15" / (project + ".json"))
             entry = record["items"][code]

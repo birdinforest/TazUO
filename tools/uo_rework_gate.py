@@ -12,7 +12,7 @@ import uo_comfy_ids as batch
 def rejected(code, decision):
     import uo_pc15
     pid = decision["project"]
-    if not re.fullmatch(r"uo-hd-[a-f0-9]{16}", pid):
+    if not re.fullmatch(r"uo-(?:hd|failed)-[a-f0-9]{16}", pid):
         raise ValueError("Invalid review project")
     record = batch.read(batch.OUT / ".pc15" / (pid + ".json"))
     entry = record["items"][code]

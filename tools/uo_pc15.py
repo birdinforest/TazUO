@@ -304,7 +304,7 @@ def build(root, history=False, *, version=None, failure=False):
             source = "沿用此前拒绝笔记" if instruction.get("inheritedFrom") else "本轮拒绝笔记"
             notes.append(source + "（" + note_version[:8] + "）" + (instruction["note"] or "未填写，按整件重绘"))
         if failure:
-            notes.insert(0, "修复失败，仅供排查 · " + unit["failureReason"])
+            notes.insert(0, "自动复验未通过 · " + unit["failureReason"])
         images = [dict(label="原图", file="original.png", pixelated=True)]
         images.extend(
             dict(label=label, file=f"{code}-{role}.png")
@@ -350,7 +350,7 @@ def build(root, history=False, *, version=None, failure=False):
             pages.extend(reports(order, "history/order/", files))
     note = f"本轮 {len(items)} 件可审核。历史报告仅供对照，审核请返回项目卡片。"
     if failure:
-        note = f"本轮 {len(items)} 件修复失败。仅供排查，禁止审核登记。下方报告保留整批生成证据。"
+        note = f"本轮 {len(items)} 件修复失败。请在项目卡片中人工审核。下方报告保留整批生成证据。"
     files[".reports/index.html"] = index(pages, grids, note)
     bundle = dict(items=items, pages=len(pages), source=root.name, workflow=WORKFLOW["name"], generation=generation)
     if failure:
@@ -478,7 +478,7 @@ else:
         atomic(stage/file,{{}})
     stage.rename(root)
 if not old:
-    detail=' · 修复失败记录，仅供排查，不可审核或登记。' if failed else ' · 原图、4× 五通道、生成与复验报告。通过后制作 Mac 自动登记。'
+    detail=' · 修复失败记录，可人工审核，通过后由制作 Mac 登记。' if failed else ' · 原图、4× 五通道、生成与复验报告。通过后制作 Mac 自动登记。'
     doc['projects'].append(dict(id=pid,name={title!r},description=bundle['workflow']+detail,root=str(root),adapter='folder',type='folder',scan='dirs',modelDirs=[],uoReview=True,uoFailure=failed))
     store.save_document(doc)
 print(json.dumps(dict(count=len(bundle['items']),pages=bundle['pages'])))
@@ -518,14 +518,14 @@ def _publish_project(root, history, *, failure):
     receipt = LOCAL / (pid + ".json")
     old = read(receipt) if receipt.exists() else {}
     if not old or record["pages"] > old.get("pages", 0):
-        label = "不列颠高清 · 修复失败（只读）" if failure else "不列颠高清"
+        label = "不列颠高清 · 修复失败（人工复核）" if failure else "不列颠高清"
         title = f"{label} · {len(record['items'])} 件 · {root.name[-8:]}"
         result = upload(files, pid, title)
         if result != dict(count=len(record["items"]), pages=record["pages"]):
             raise ValueError("Incomplete publication")
         with (LOCAL / ".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            if not failure and receipt.exists():
+            if receipt.exists():
                 record["done"] = read(receipt).get("done", {})
             write(receipt, record)
     print(HOME + "/p/" + pid, flush=True)
@@ -544,7 +544,7 @@ def exchange(payload):
     if not any(payload.values()):
         setup = (
             "from arm import store\n"
-            "live = {p['id'] for p in store.load_document()['projects']}\n"
+            "from arm import uo_review\nlive = {p['id'] for p in store.load_document()['projects'] if not p.get('uoFailure') or getattr(uo_review,'MANUAL_FAILURE_REVIEW',False)}\n"
             "payload = {k:v for k,v in payload.items() if k in live}\n"
         )
     return remote(
@@ -581,8 +581,8 @@ def sample_reminder(name, code):
 
 
 def apply(record, code, decision):
-    if record.get("uoFailure"):
-        raise ValueError("Cannot register failure evidence")
+    if record.get("uoFailure") and (decision.get("manualFailureReview") is not True or not decision.get("at")):
+        raise ValueError("失败候选缺少人工审核记录")
     entry = record["items"][code]
     if decision["revision"] != entry["revision"]:
         raise ValueError("审核版本不一致")
@@ -624,7 +624,7 @@ def sync():
         return
     with (LOCAL / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        records = {p.stem: read(p) for p in LOCAL.glob("uo-hd-*.json")}
+        records = {p.stem: read(p) for pattern in ("uo-hd-*.json", "uo-failed-*.json") for p in LOCAL.glob(pattern)}
         if not records:
             return
         updates = {}
