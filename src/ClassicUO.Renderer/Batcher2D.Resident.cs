@@ -8,7 +8,7 @@ namespace ClassicUO.Renderer;
 public sealed unsafe partial class UltimaBatcher2D
 {
     private static readonly bool ResidentEnabled =
-        Environment.GetEnvironmentVariable("TAZUO_RESIDENT_PAGES") != "0";
+        Environment.GetEnvironmentVariable("TAZUO_RESIDENT_PAGES") == "1";
 
     // Geometry templates are immutable and do not own textures. Keep the
     // shader's original screen coordinates: they also drive local lights.
