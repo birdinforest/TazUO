@@ -272,3 +272,11 @@ PC26 的 uo_comfy_material.py 同时提供 UOSpriteMaterialPaletteV5、UORoundGu
 巡检只使用 Python 标准库、本地进程信息、队列和校验副本，不调用模型、联网、恢复或重投。运行进程消失、断点损坏或超过 15 分钟未更新、备份异常、熔断、失败、完成时使用 Mac 通知，同一异常不重复提醒。Mac 休眠期间不执行，通知呈现依赖系统授权。检查 `~/Library/Application Support/TazUO/production-patrol/` 的 queue-*.json、events.jsonl 和 patrol.log。异常先核对 --status、--debug 和原始回执。
 
 只停巡检可执行 `launchctl bootout gui/$(id -u)/local.tazuo.production-patrol` 并移走对应的 LaunchAgents plist。PC15 审核同步、生产队列与 Astra 视觉验收独立运行。不要同时启用旧的定时 AI 巡检。
+
+### Cindy 完成和严重异常通知
+
+在生产 Mac 登录 Cindy，用 schedule_set_pre_run_hook 安装 scripts/schedule-checks/uo-production-events.mjs 的内容，绑定收通知的对话。使用返回的 command 配置每 5 分钟运行的 preRunHook，超时 15 秒，开启完成通知。脚本按当前生产机的 ~/projects/TazUO 和 pyenv 3.13.1 定位程序。Git 拉取本身不创建自动化。保留本地 LaunchAgent，关闭旧的定时 AI 巡检。
+
+前置脚本只读本地巡检结果，写入同目录的 delivery.json。没有新事件退出 2，跳过模型。生产结束、进程异常退出、断点异常、巡检超过 15 分钟未更新、暂停、熔断、执行异常或缺件时放行。单件质量返工失败与暂缓留到结束汇总。完成与严重异常会产生对话用量。两次检查各有最多约 5 分钟的正常间隔，休眠或离线会延迟通知。
+
+收到事件后只读执行 python3 -B tools/uo_patrol_events.py，按 queue 核实最新状态与 PC15 回执，准备在绑定会话通知用户，随后给脚本传 --ack 和已处理的事件 ID。持续异常在确认后不重复唤醒，未确认事件若仍存在，1 小时后可重试。恢复会清除异常，新的异常或结单单独通知。不要手动用 --claim 查询状态，它会占用本轮通知。确认表示会话已处理，无法证明手机已读。
