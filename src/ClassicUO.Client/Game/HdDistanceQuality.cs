@@ -20,7 +20,7 @@ internal static class HdDistance
 
     public static string[] Labels =>
     [
-        TazLang.Get("video_hd_ultra", "Original (4x)"),
+        TazLang.Get("video_hd_ultra", "Original (4x, not recommended)"),
         TazLang.Get("video_hd_balanced", "Balanced (2x, full lighting)"),
         TazLang.Get("video_hd_performance", "Performance (2x, lighter shading)")
     ];

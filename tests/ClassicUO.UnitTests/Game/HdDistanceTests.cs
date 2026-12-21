@@ -7,6 +7,17 @@ namespace ClassicUO.UnitTests.Game;
 
 public class HdDistanceTests
 {
+    [Fact]
+    public void NewProfilesUsePerformanceAndExplicitQualityIsPreserved()
+    {
+        var profile = new ClassicUO.Configuration.Profile();
+        Assert.Equal((int)HdDistanceQuality.Performance, profile.WorldHdQuality);
+        profile.WorldHdQuality = (int)HdDistanceQuality.Ultra;
+        Assert.Equal(0, profile.WorldHdQuality);
+        profile.WorldHdQuality = 42;
+        Assert.Equal((int)HdDistanceQuality.Performance, profile.WorldHdQuality);
+    }
+
     [Theory]
     [InlineData(0, 1.8f, true, 4147, 1728)]
     [InlineData(1, 1.8f, true, 3072, 1280)]

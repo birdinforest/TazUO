@@ -152,6 +152,7 @@ namespace ClassicUO.Renderer
         {
             _vertexInfo = null;
             _basicUOEffect?.Dispose();
+            foreach (var page in _staticPages) page?.Buffer.Dispose();
             _vertexBuffer.Dispose();
             _indexBuffer.Dispose();
         }
@@ -1912,7 +1913,7 @@ namespace ClassicUO.Renderer
             int groups = PreparePages(arrayOffset, batchSize);
             int baseOff;
             using (Profiler.Measure("VertexUpload"))
-                baseOff = UpdateVertexBuffer(arrayOffset, batchSize);
+                baseOff = BindVertexPage(arrayOffset, batchSize);
             if (groups != 0)
             {
                 DrawPages(groups, arrayOffset, baseOff, ref binds, ref calls, ref surfaces);

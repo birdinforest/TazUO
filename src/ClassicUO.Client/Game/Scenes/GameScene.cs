@@ -1677,13 +1677,13 @@ namespace ClassicUO.Game.Scenes
             // SetStencil flushes the previous list. Keep each submission at
             // its original boundary, outside the incoming list's CPU time.
             Profiler.EnterContext("GroundSubmit");
-            batcher.SetStencil(opaqueStencil);
+            batcher.SubmitStaticPass(opaqueStencil, first: true);
             Profiler.ExitContext("GroundSubmit");
             Profiler.EnterContext("Statics");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, opaqueStencil, landOnly: projectedShadows ? false : null);
             Profiler.ExitContext("Statics");
             Profiler.EnterContext("StaticsSubmit");
-            batcher.SetStencil(opaqueStencil);
+            batcher.SubmitStaticPass(opaqueStencil, first: false);
             Profiler.ExitContext("StaticsSubmit");
             Profiler.EnterContext("Animation");
             RenderedObjectsCount += DrawRenderList(batcher, _renderListAnimations, opaqueStencil);
