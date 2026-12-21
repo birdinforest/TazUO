@@ -293,6 +293,8 @@ namespace ClassicUO.Game.Map
             obj.RemoveFromTile();
             InvalidateRenderCell(x, y);
 
+            _lowestZ = Math.Min(_lowestZ, (int)obj.Z);
+            _highestZ = Math.Max(_highestZ, (int)obj.Z);
             short priorityZ = obj.Z;
             sbyte state = -1;
 

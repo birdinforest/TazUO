@@ -40,6 +40,8 @@ internal sealed partial class SkaraHdMaterials
     }
 
     private static readonly bool PrefetchEnabled = Environment.GetEnvironmentVariable("TAZUO_HD_PREFETCH") != "0";
+    private static readonly bool IncrementalPrefetch = Environment.GetEnvironmentVariable("TAZUO_INCREMENTAL_PREFETCH") != "0";
+    private object _prefetchGeneration;
     private readonly Dictionary<SpriteKey, Request> _requests = new();
     private readonly List<Request> _ordered = new();
     private readonly HdMaterialCache _disk = new();
@@ -77,6 +79,7 @@ internal sealed partial class SkaraHdMaterials
         _ordered.Clear();
         _workers = null;
         _jobs = null;
+        _prefetchGeneration = null;
         _lastMove = 0;
         _rescan = 0;
     }
@@ -90,6 +93,7 @@ internal sealed partial class SkaraHdMaterials
             _requests.Remove(request.Key);
         }
         _ordered.RemoveAll(r => r.Key.Pixels == 0);
+        _prefetchGeneration = null;
         _lastMove = 0;
     }
 
@@ -252,6 +256,7 @@ internal sealed partial class SkaraHdMaterials
             if (r.Priority != int.MaxValue && r.Ready != null) r.GraceFrames = 18;
             r.Priority = int.MaxValue;
         }
+        _prefetchGeneration ??= new object();
         int rows = Client.Game.UO.FileManager.Maps.MapBlocksSize[world.MapIndex, 1];
         for (int bx = minTile.X >> 3; bx <= maxTile.X >> 3; bx++)
         for (int by = minTile.Y >> 3; by <= maxTile.Y >> 3; by++)
@@ -266,28 +271,43 @@ internal sealed partial class SkaraHdMaterials
             if (left - 154 >= min.X && left + 154 <= max.X && top - 508 >= min.Y && bottom + 512 <= max.Y)
                 continue;
             var chunk = world.Map.GetChunk(bx * rows + by);
-            if (chunk == null || chunk.IsLoading || chunk.IsDestroyed || chunk.X != bx || chunk.Y != by) continue;
-            for (int i = 0; i < 64; i++)
+            if (chunk == null) continue;
+            if (chunk.IsLoading)
             {
+                // The player may stop before this edge is published. Revisit
+                // it at the stationary cadence even after the initial fade.
+                if (IncrementalPrefetch && _rescan < 30) _rescan = 30;
+                continue;
+            }
+            if (chunk.IsDestroyed || chunk.X != bx || chunk.Y != by) continue;
+            ulong candidates = IncrementalPrefetch
+                ? chunk.PrefetchCandidates(_prefetchGeneration, left, top, min, max, lead * 22)
+                : ulong.MaxValue;
+            while (candidates != 0)
+            {
+                int i = System.Numerics.BitOperations.TrailingZeroCount(candidates);
+                candidates &= candidates - 1;
                 int x = i & 7, y = i >> 3;
                 int sx = left + (x - y) * 22;
                 int outsideX = sx - Math.Clamp(sx, (int)min.X, (int)max.X);
                 if (Math.Abs(outsideX) > lead * 22) continue;
                 int sy = top + (x + y) * 22;
                 if (outsideX == 0 && sy - 508 >= min.Y && sy + 512 <= max.Y) continue;
+                bool resident = IncrementalPrefetch;
                 for (var obj = chunk.GetHeadObject(x, y); obj != null; obj = obj.TNext)
                 {
                     int py = sy - obj.Z * 4;
                     int outsideY = py - Math.Clamp(py, (int)min.Y, (int)max.Y);
                     int priority = EdgePriority(outsideX, outsideY, dx - dy, dx + dy, lead);
-                    if (priority < 0 || obj.IsDestroyed) continue;
+                    if (obj.IsDestroyed || priority < 0 && !resident) continue;
                     var point = new Point(obj.X, obj.Y);
                     Tile tile;
                     SpriteKey key;
                     if (obj is Static item)
                     {
-                        ushort graphic = (ushort)(item.Graphic + Client.Game.UO.FileManager.Arts.File
-                            .GetValidRefEntry(item.Graphic + 0x4000).AnimOffset);
+                        var frame = Client.Game.UO.FileManager.Arts.File.GetValidRefEntry(item.Graphic + 0x4000).AnimOffset;
+                        if (frame != 0 || item.ItemData.IsAnimated) resident = false;
+                        ushort graphic = (ushort)(item.Graphic + frame);
                         if (!TryTile("static", graphic, point, out tile)) continue;
                         key = StaticKey(tile, point, obj.Z);
                     }
@@ -299,11 +319,16 @@ internal sealed partial class SkaraHdMaterials
                     }
                     else continue;
                     if ((key.Tinted ? _tintedSprites : _sprites).ContainsKey(key)) continue;
+                    // Pending, cancelled and failed loads must all be eligible
+                    // for reprioritisation or retry on the next prediction.
+                    resident = false;
+                    if (priority < 0) continue;
                     if (_requests.TryGetValue(key, out var pending))
                         pending.Priority = Math.Min(priority, pending.Priority);
                     else
                         _requests.Add(key, new Request(tile, key, priority));
                 }
+                if (resident) chunk.MarkResident(i);
             }
         }
         _ordered.Clear();

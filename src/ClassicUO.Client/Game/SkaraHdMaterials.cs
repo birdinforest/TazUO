@@ -101,8 +101,9 @@ internal sealed partial class SkaraHdMaterials : IDisposable
                     Log.Warn("HD world atlas: 4096 pages are unsupported on this device. Using 2048 pages.");
             }
         }
-        if (map != _map || !enabled) ResetPrefetch();
-        _global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
+        bool global = profile.WorldHdAssets || profile.SkaraCompareMaterials;
+        if (map != _map || !enabled || global != _global) ResetPrefetch();
+        _global = global;
         _map = map;
         _enabled = enabled && _tiles.Count > 0 && (_global || map == 0 && _bounds != Rectangle.Empty);
         if (!_enabled || Environment.TickCount64 < _nextTintUpdate) return;

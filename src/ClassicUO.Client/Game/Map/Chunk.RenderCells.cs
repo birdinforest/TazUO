@@ -17,12 +17,14 @@ public sealed partial class Chunk
     private void ResetRenderCells()
     {
         _classifiedCells = _opaqueCells = _landFirstCells = _landOnlyCells = _culledLastFrame = 0;
-        _lowLand = _highLand = 0;
+        _lowLand = _highLand = _lowestZ = _highestZ = 0;
+        ResetResidency();
     }
 
     internal void InvalidateRenderCell(int x, int y)
     {
         ulong keep = ~(1UL << (y * 8 + x));
+        _residentCells &= keep;
         _classifiedCells &= keep;
         _opaqueCells &= keep;
         _landFirstCells &= keep;

@@ -376,6 +376,7 @@ namespace ClassicUO.Game
             {
                 foreach (Chunk chunk in Map.GetUsedChunks())
                 {
+                    chunk?.ResetResidency();
                     for (int x = 0; x < 8; x++)
                     {
                         for (int y = 0; y < 8; y++)
