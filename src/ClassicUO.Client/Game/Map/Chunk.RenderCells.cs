@@ -11,12 +11,12 @@ public sealed partial class Chunk
     // can splice a node out directly, without going through the chunk.
     private ulong _classifiedCells, _opaqueCells;
 
-    private ulong _landOnlyCells, _culledLastFrame;
+    private ulong _landFirstCells, _landOnlyCells, _culledLastFrame;
     private int _lowLand, _highLand;
 
     private void ResetRenderCells()
     {
-        _classifiedCells = _opaqueCells = _landOnlyCells = _culledLastFrame = 0;
+        _classifiedCells = _opaqueCells = _landFirstCells = _landOnlyCells = _culledLastFrame = 0;
         _lowLand = _highLand = 0;
     }
 
@@ -25,6 +25,7 @@ public sealed partial class Chunk
         ulong keep = ~(1UL << (y * 8 + x));
         _classifiedCells &= keep;
         _opaqueCells &= keep;
+        _landFirstCells &= keep;
         _landOnlyCells &= keep;
     }
 
@@ -37,6 +38,9 @@ public sealed partial class Chunk
             if (CanReplay(first))
             {
                 _opaqueCells |= bit;
+                // A static at the head may update a clicked name label even
+                // when the first horizontal clip rejects the whole chain.
+                if (first is Land) _landFirstCells |= bit;
                 if (first is Land land && land.TNext == null)
                 {
                     _landOnlyCells |= bit;

@@ -33,14 +33,14 @@ public sealed partial class Chunk
     internal ulong VisibleCells(bool enabled, Point offset, Vector2 min, Vector2 max, out ulong returning)
     {
         ulong hidden = 0;
-        if (enabled && _opaqueCells != 0)
+        if (enabled && _landFirstCells != 0)
         {
             int left = (X - Y) * 176 - offset.X - 22 - 154;
             int top = (X + Y) * 176 - offset.Y - 22;
             ulong columns = Clip(Columns, left, (int)min.X, (int)max.X);
             // Complex cells still run their alpha, foliage, light and handle logic.
             // Only bare land has no per-frame work before the Y clip.
-            hidden = _opaqueCells & ~columns;
+            hidden = _landFirstCells & ~columns;
             if (_landOnlyCells != 0)
             {
                 ulong rows = Clip(Rows, top, (int)min.Y + _lowLand * 4, (int)max.Y + _highLand * 4);
