@@ -8,6 +8,7 @@ from collections import Counter
 import requests
 import uo_reference_edit as visual
 import uo_checkpoint
+import uo_patrol
 import uo_rework_gate as gate
 import uo_comfy_ids as batch
 import uo_workstation
@@ -559,6 +560,7 @@ def dispatch(ids, args):
             )
         checkpoint(root, state)
         print(path, flush=True)
+        uo_patrol.track(root)
         try:
             execute(root, state)
         except (Exception, KeyboardInterrupt) as exc:
@@ -570,5 +572,6 @@ def dispatch(ids, args):
         if getattr(args, "publish", False):
             import uo_pc15
             uo_pc15.publish(root)
+        uo_patrol.track(root, finished=True)
         if state["summary"]["exceptions"]:
             raise SystemExit(2)

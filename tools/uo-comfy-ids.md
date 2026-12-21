@@ -264,3 +264,11 @@ PC26 的 uo_comfy_material.py 同时提供 UOSpriteMaterialPaletteV5、UORoundGu
 资源管理仓库 art-resource-management 的审核改动为 8457cfc。若在干净基线 7dda5db 上恢复，在该仓库执行
 `git apply --check --unidiff-zero ../TazUO/tools/pc15/uo-review.patch`，检查通过后去掉 `--check` 应用。
 补丁只包含审核代码、测试与说明。已部署同版本的 PC15 无需重复应用。保留线上 data 和项目目录。
+
+## Mac 本地巡检
+
+在制作 Mac 用工作流 Python 执行一次 `python3 -B tools/uo_patrol.py --install`，安装用户级 LaunchAgent `local.tazuo.production-patrol`。登录期间每 300 秒本地执行。之后用默认 ID 入口启动生产时自动记录本单 PID 和进程启动时间。预排、查询、历史结单不会启动生产。每单在生产和送审步骤都结束后停止跟踪。
+
+巡检只使用 Python 标准库、本地进程信息、队列和校验副本，不调用模型、联网、恢复或重投。运行进程消失、断点损坏或超过 15 分钟未更新、备份异常、熔断、失败、完成时使用 Mac 通知，同一异常不重复提醒。Mac 休眠期间不执行，通知呈现依赖系统授权。检查 `~/Library/Application Support/TazUO/production-patrol/` 的 queue-*.json、events.jsonl 和 patrol.log。异常先核对 --status、--debug 和原始回执。
+
+只停巡检可执行 `launchctl bootout gui/$(id -u)/local.tazuo.production-patrol` 并移走对应的 LaunchAgents plist。PC15 审核同步、生产队列与 Astra 视觉验收独立运行。不要同时启用旧的定时 AI 巡检。
