@@ -748,6 +748,7 @@ internal sealed partial class SkaraHdMaterials : IDisposable
         _tintedAtlas?.Dispose();
         _tintedAtlas = null;
         InvalidateTintedGeometry();
+        _landCommands = null;
         _tintedSprites.Clear();
         foreach (var tile in _tiles.Values)
             tile.LandPhases = null;

@@ -81,6 +81,10 @@ namespace ClassicUO.Game.GameObjects
 
             var scene = Scenes.GameScene.Instance;
             bool geometricDepth = scene.UsesSkaraTerrainDepth(this);
+            if (!IsStretched && hue == 0 && !geometricDepth &&
+                scene.TryDrawShadowLand(batcher, this, posX, posY, depth, out bool drawn))
+                return drawn;
+
             bool enhancedWater = false;
             if (scene.UseWorldMaterials && hue == 0 && !World.Player.IsDead)
             {
