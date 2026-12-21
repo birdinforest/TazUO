@@ -28,18 +28,21 @@ def font():
     return ImageFont.load_default()
 
 
-def make_card(source, candidate, caption, extent):
+def make_card(source, candidate, caption, extent, previous=None):
     pair = [Image.open(p).convert("RGBA") for p in (source, candidate)]
     pair[0] = pair[0].resize(
         tuple(4 * z for z in pair[0].size), Image.Resampling.NEAREST
     )
+    if previous:
+        pair.insert(1, Image.open(previous).convert("RGBA"))
+        caption = "ORIGINAL  |  REJECTED  |  NEW     " + caption
     w, h = extent
     factor = min(
         (w - 14) / max(im.width for im in pair),
         (h - 12) / max(im.height for im in pair),
         3,
     )
-    card = Image.new("RGB", (2 * w, h + 32), "#18222a")
+    card = Image.new("RGB", (len(pair) * w, h + 32), "#18222a")
     draw = ImageDraw.Draw(card)
     draw.text((8, 6), caption, font=font(), fill="white")
     for i, im in enumerate(pair):
@@ -114,7 +117,7 @@ def build(root, sub="sheets", overrides=None):
     return dest
 
 
-def comparison_cards(root):
+def comparison_cards(root, proof=None):
     """Pack a maximum of ten equal-scale pairs per request, keeping tall pairs together."""
     folder = root / "sprites"
     report = read(folder / "report.json")
@@ -141,6 +144,7 @@ def comparison_cards(root):
             png,
             code + "   " + meta[code]["name"],
             (256, 480) if tall else (208, 216),
+            (proof or {}).get(code, {}).get("before"),
         )
     return cards
 
@@ -149,11 +153,11 @@ def compact(root, dest):
     return compact_many([root], dest)
 
 
-def compact_many(roots, dest):
+def compact_many(roots, dest, proof=None):
     dest.mkdir(parents=True, exist_ok=True)
     cards = {}
     for root in roots:
-        part = comparison_cards(root)
+        part = comparison_cards(root, proof)
         if part.keys() & cards.keys():
             raise ValueError("Duplicate item on sheet")
         cards.update(part)

@@ -1,9 +1,9 @@
 diff --git a/arm/uo_review.py b/arm/uo_review.py
 new file mode 100644
-index 0000000..f772370
+index 0000000..99fe3b6
 --- /dev/null
 +++ b/arm/uo_review.py
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,315 @@
 +"""PC15 review of immutable UO candidates. Only the source Mac installs a decision."""
 +
 +import base64
@@ -32,7 +32,21 @@ index 0000000..f772370
 +LABELS = {"pending": "待审核", "approved": "已通过", "refused": "已拒绝"}
 +
 +
++SUPPORTS_UO_FAILURE = True
++
++
++def failed(project):
++    return project.get("uoFailure") or project["id"].startswith("uo-failed-")
++
++
 +def snapshot(project, bundle):
++    if failed(project) or bundle.get("uoFailure"):
++        rows = {code: dict(status="failed", label="返工失败", reviewedAt=None,
++                           revision=info["revision"], reviewNote=info.get("reviewNote", ""),
++                           registration=info.get("failureReason") or "未通过复验，禁止登记")
++                for code, info in bundle["items"].items()}
++        return dict(items=rows, summary=[dict(label="返工失败", count=len(rows))],
++                    workflow=bundle.get("workflow", "uo static item work flow"))
 +    root = Path(project["root"])
 +    states = read(root / ".decisions.json")
 +    drafts = read(root / ".notes.json") if (root / ".notes.json").exists() else {}
@@ -69,6 +83,8 @@ index 0000000..f772370
 +    data["workflow"] = state["workflow"]
 +    data["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
 +    data["banner"] = "通过后由制作 Mac 校验五通道并登记到本地游戏。通过后改为拒绝会撤销匹配版本的游戏登记，恢复原图。每 15 秒同步审核和登记结果。"
++    if failed(project) or bundle.get("uoFailure"):
++        data.update(uoFailure=True, actions=[], banner="返工已达上限。此项目仅供排查，不能通过或登记。")
 +    for item in data["items"]:
 +        key = item["id"]
 +        item["generation"] = bundle.get("generation", {}).get(key)
@@ -89,7 +105,10 @@ index 0000000..f772370
 +    root = Path(project["root"]).resolve()
 +    if action not in ("pass", "refuse", "note") or not re.fullmatch("[A-F0-9]{4}", code):
 +        raise ValueError("无效审核请求")
-+    item = read(root / ".uo.json")["items"][code]
++    bundle = read(root / ".uo.json")
++    if failed(project) or bundle.get("uoFailure"):
++        raise ValueError("失败项目禁止审核登记")
++    item = bundle["items"][code]
 +    decisions = read(root / ".decisions.json")
 +    draft_path = root / ".notes.json"
 +    drafts = read(draft_path) if draft_path.exists() else {}
@@ -242,7 +261,7 @@ index 0000000..f772370
 +    result = {}
 +    for pid, receipts in request.items():
 +        project = store.get_project(pid)
-+        if not project.get("uoReview"):
++        if not project.get("uoReview") or failed(project):
 +            raise ValueError(pid)
 +        root = Path(project["root"]).resolve()
 +        decisions = read(root / ".decisions.json")
@@ -259,11 +278,11 @@ index 0000000..f772370
 +    return result
 +
 +
-+def repair_notes(ids, workflow):
++def repair_notes(ids, workflow, include_empty=False):
 +    """Return the latest explicit decision per graphic, never pending drafts."""
-+    latest = {}
++    timeline = {}
 +    for project in store.load_document()["projects"]:
-+        if not project.get("uoReview"):
++        if not project.get("uoReview") or failed(project):
 +            continue
 +        root = Path(project["root"])
 +        decisions = read(root / ".decisions.json")
@@ -278,16 +297,33 @@ index 0000000..f772370
 +            item = bundle["items"][code]
 +            if row["revision"] != item["revision"]:
 +                raise ValueError("审核版本不一致 " + code)
-+            if code not in latest or latest[code]["at"] < row["at"]:
-+                latest[code] = dict(project=project["id"], revision=row["revision"],
-+                                    original=item["hashes"]["original.png"], at=row["at"],
-+                                    note=row.get("reviewNote", "") if row["status"] == "refused" else "")
-+    return {code: latest[code] for code in ids if code in latest and latest[code]["note"]}
++            for event in [*row.get("history", []), row]:
++                timeline.setdefault(code, []).append(dict(
++                    project=project["id"], original=item["hashes"]["original.png"],
++                    revision=event["revision"], at=event["at"], status=event["status"],
++                    note=event.get("reviewNote", "")))
++    result = {}
++    for code, events in timeline.items():
++        events.sort(key=lambda e: e["at"], reverse=True)
++        latest = events[0].copy()
++        if latest.pop("status") != "refused":
++            continue
++        if include_empty and not latest["note"]:
++            for prior in events[1:]:
++                if prior["status"] != "refused" or prior["original"] != latest["original"]:
++                    break
++                if prior["note"]:
++                    latest.update(note=prior["note"], inheritedFrom=prior["project"],
++                                  inheritedRevision=prior["revision"])
++                    break
++        if latest["note"] or include_empty:
++            result[code] = latest
++    return result
 diff --git a/docs/pc15.md b/docs/pc15.md
-index 091f11a..6ac1777 100644
+index 091f11a..bc5d3ec 100644
 --- a/docs/pc15.md
 +++ b/docs/pc15.md
-@@ -42,0 +43,10 @@ pc15 使用 E 盘的 WSL 发行版 `homelab-docker`，下表的 BASE 为 `/srv/h
+@@ -42,0 +43,14 @@ pc15 使用 E 盘的 WSL 发行版 `homelab-docker`，下表的 BASE 为 `/srv/h
 +
 +## UO 高清静态批次
 +
@@ -298,8 +334,12 @@ index 091f11a..6ac1777 100644
 +项目与审核页可用 ?progress=done 或 ?progress=open 筛选。普通静态卡和 UO 批次有至少一件且全部通过或拒绝才算已处理。处理进度与本地登记进度独立。
 +
 +UO 项目改判时保留旧决定和笔记，按当前审核时间和素材版本校验。制作 Mac 每分钟重新检查已处理批次。通过改为拒绝时，只撤销匹配五通道的世界静态登记，保留 PNG 和历史记录。确认报告显示撤销成功后重启客户端。异版冲突须查清后再处理。
++
++### UO 修复失败项目
++
++达到返工上限仍有明确问题的单件或拼接组单独列在「返工失败」筛选中。项目 ID 前缀为 uo-failed-，项目和 .uo.json 同时标记 uoFailure。仅供查看原审核笔记、失败原因和历史报告。服务端拒绝通过、拒绝、保存笔记和登记同步。下次返工从最后一次人工拒绝的版本取证，不把失败项目当作新的人工决定。
 diff --git a/server.py b/server.py
-index 7eb195c..c4021f0 100644
+index 7eb195c..2036555 100644
 --- a/server.py
 +++ b/server.py
 @@ -130,0 +131 @@ def project_card(project: dict) -> dict:
@@ -312,22 +352,25 @@ index 7eb195c..c4021f0 100644
 +            processed_count = sum(i["status"] in ("approved", "refused") for i in rows.values())
 +        elif project.get("adapter") == "folder" and not view.get("layout"):
 +            processed_count = sum(i.get("status") in ("approved", "refused") for i in view["items"])
-@@ -139,0 +148,4 @@ def project_card(project: dict) -> dict:
+@@ -139,0 +148,7 @@ def project_card(project: dict) -> dict:
 +    if project.get("uoReview"):
 +        card["uoReports"] = "/api/projects/" + project["id"] + "/reports/"
++    if project.get("uoFailure"):
++        card["uoFailure"] = True
++        processed_count = None
 +    card["processedCount"] = processed_count
 +    card["processed"] = bool(not error and static_count and processed_count == static_count)
-@@ -376,0 +389,4 @@ class Handler(BaseHTTPRequestHandler):
+@@ -376,0 +392,4 @@ class Handler(BaseHTTPRequestHandler):
 +        if project.get("uoReview") and parts[:1] == ["reports"] and method == "GET":
 +            from arm import uo_review
 +            uo_review.report(self, project, parts[1:])
 +            return True
-@@ -380,0 +397,4 @@ class Handler(BaseHTTPRequestHandler):
+@@ -380,0 +400,4 @@ class Handler(BaseHTTPRequestHandler):
 +            if project.get("uoReview"):
 +                from arm import uo_review
 +                uo_review.view(project, view)
 +                view["actions"] = [a for a in view["actions"] if a["id"] in ("pass", "refuse")]
-@@ -411,0 +432,8 @@ class Handler(BaseHTTPRequestHandler):
+@@ -411,0 +435,8 @@ class Handler(BaseHTTPRequestHandler):
 +            if project.get("uoReview"):
 +                from arm import uo_review
 +                with WRITE_LOCK:
@@ -338,10 +381,10 @@ index 7eb195c..c4021f0 100644
 +                return True
 diff --git a/tests/test_uo_review.py b/tests/test_uo_review.py
 new file mode 100644
-index 0000000..6b756f0
+index 0000000..ace33b0
 --- /dev/null
 +++ b/tests/test_uo_review.py
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,197 @@
 +"""Real HTTP routes with an isolated pair of review cards."""
 +
 +import hashlib
@@ -507,8 +550,40 @@ index 0000000..6b756f0
 +        self.assertEqual(state()["status"], "approved")
 +        self.assertEqual(state()["reviewNote"], "木纹")
 +        self.assertEqual(len(uo_review.read(self.root / ".decisions.json")["045B"]["history"]), 2)
++
++    def test_failures_read_only_and_empty_rejection(self):
++        pid = "uo-test-http"
++        body = dict(assetId="045B", revision="pinned")
++        self.request("actions/refuse", body)
++        workflow = "uo static item work flow"
++        self.assertEqual(uo_review.repair_notes(["045B"], workflow), {})
++        self.assertEqual(uo_review.repair_notes(["045B"], workflow, True)["045B"]["note"], "")
++        data = uo_review.read(store.PROJECTS_PATH)
++        data["projects"][0]["uoFailure"] = True
++        uo_review.atomic(store.PROJECTS_PATH, data)
++        view = self.request("statics")
++        self.assertEqual(view["actions"], [])
++        self.assertEqual(self.request("reports/status.json")["items"]["045B"]["status"], "failed")
++        self.assertEqual(uo_review.repair_notes(["045B"], workflow, True), {})
++        with self.assertRaises(ValueError):
++            uo_review.exchange({pid: {}})
++        for action in ("pass", "refuse", "note"):
++            with self.assertRaises(HTTPError):
++                self.request("actions/" + action, dict(body,assetId="0B53"))
++
++    def test_inherit_only_unresolved_notes(self):
++        body = dict(assetId="045B", revision="pinned")
++        self.request("actions/refuse", body)
++        file = self.root / ".decisions.json"
++        row = uo_review.read(file)["045B"]
++        earlier = dict(row, reviewNote="保留木纹", at="2025-01-01")
++        def read_latest(history):
++            uo_review.atomic(file, {"045B": dict(row, history=history)})
++            return uo_review.repair_notes(["045B"], "uo static item work flow", True)["045B"]
++        self.assertEqual(read_latest([earlier])["note"], "保留木纹")
++        self.assertEqual(read_latest([earlier,dict(earlier,status="approved",at="2025-02-01")])["note"], "")
 diff --git a/web/app.js b/web/app.js
-index 9bec917..fd81128 100644
+index 9bec917..e9d225e 100644
 --- a/web/app.js
 +++ b/web/app.js
 @@ -10,0 +11,24 @@ let routeId = 0;
@@ -538,14 +613,14 @@ index 9bec917..fd81128 100644
 +
 @@ -124,0 +149,4 @@ async function renderHome() {
 +        <label>审核进度 <select id="project-filter">
-+          <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option>
++          <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option><option value="failed">返工失败</option>
 +        </select></label>
 +        <span id="project-count" role="status"></span>
 @@ -129 +157 @@ async function renderHome() {
 -          <article class="project-card">
-+          <article class="project-card" data-progress="${project.processed ? "done" : project.staticCount && project.processedCount != null ? "open" : "other"}">
++          <article class="project-card" data-progress="${project.uoFailure ? "failed" : project.processed ? "done" : project.staticCount && project.processedCount != null ? "open" : "other"}">
 @@ -130,0 +159,2 @@ async function renderHome() {
-+            ${project.processedCount == null || !project.staticCount ? "" : `<strong>${project.processed ? "已处理" : "未处理"} · ${project.processedCount}/${project.staticCount}</strong>`}
++            ${project.uoFailure ? "<strong>返工失败 · 只读</strong>" : project.processedCount == null || !project.staticCount ? "" : `<strong>${project.processed ? "已处理" : "未处理"} · ${project.processedCount}/${project.staticCount}</strong>`}
 +            ${reportLink(project)}
 @@ -146,0 +177,18 @@ async function renderHome() {
 +  const filter = app.querySelector("#project-filter");
@@ -572,6 +647,9 @@ index 9bec917..fd81128 100644
 @@ -234,0 +283,2 @@ async function renderProject(projectId, kind) {
 +      ${data.workflow ? `<p>${esc(data.workflow)} <span id="uo-sync" role="status"></span></p>` : ""}
 +      ${reportLink(data)}
+@@ -241 +291 @@ async function renderProject(projectId, kind) {
+-          <option value="pending">待审核</option>
++          ${data.uoFailure ? '<option value="failed">返工失败</option>' : '<option value="pending">待审核</option>'}
 @@ -250 +300 @@ async function renderProject(projectId, kind) {
 -      <p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>
 +      ${data.uoReports ? "" : `<p class="script-note">卡片按钮来自 <code>scripts/actions/</code>。修改 pass.py、refuse.py 会改变点击后的写盘行为；把 <code>_template.py</code> 复制成不以 _ 开头的新脚本，即可增加按钮。</p>`}
@@ -588,16 +666,18 @@ index 9bec917..fd81128 100644
 +    noteDrafts.set(target.dataset.key, {previous: target.dataset.previous, text: target.value});
 +    target.closest("article").querySelector(".status").textContent = "笔记尚未保存";
 +  });
-@@ -281,0 +343 @@ async function renderProject(projectId, kind) {
+@@ -281 +342,2 @@ async function renderProject(projectId, kind) {
+-        <div class="meta">${esc(STATUS_LABEL[item.status] || item.status)}${item.meta ? ` · ${esc(item.meta)}` : ""}${item.shelved ? " · 搁置" : ""}</div>
++        <div class="meta">${esc(item.label || STATUS_LABEL[item.status] || item.status)}${item.meta ? ` · ${esc(item.meta)}` : ""}${item.shelved ? " · 搁置" : ""}</div>
 +        ${data.uoReports ? generationLine(item) : ""}
 @@ -291,3 +353,7 @@ async function renderProject(projectId, kind) {
 -        <div class="review-actions">
 -          ${(data.actions || []).map((action) => `
 -            <button type="button" class="${esc(action.style)}" data-action="${esc(action.id)}">${esc(action.label)}</button>
 +        ${data.uoReports ? `<p>${item.reports.map(r => `<a target="_blank" rel="noopener" href="${esc(data.uoReports + r.path)}">${esc(r.label)} ↗</a>`).join(" · ")}</p><strong>${esc(item.registration)}</strong>${item.reviewedAt ? `<p class="meta">审核时间 ${esc(item.reviewedAt.slice(0,19).replace("T"," "))} UTC</p>` : ""}` : ""}
-+        ${data.uoReports ? noteEditor(projectId, item) : ""}
++        ${data.uoFailure ? `<p>原审核笔记 ${esc(item.reviewNote || "未填写")}</p>` : data.uoReports ? noteEditor(projectId, item) : ""}
 +        <div class="review-actions" data-at="${esc(item.reviewedAt || "")}" data-state="${esc(item.status)}" data-revision="${esc(item.revision || "")}">
-+          ${data.uoReports ? '<button type="button" data-action="note">保存笔记</button>' : ""}
++          ${data.uoReports && !data.uoFailure ? '<button type="button" data-action="note">保存笔记</button>' : ""}
 +          ${(data.actions || []).filter(a => !(a.id === "pass" && item.status === "approved") &&
 +            !(a.id === "refuse" && item.status === "refused")).map((action) => `
 +            <button type="button" class="${esc(action.style)}" data-action="${esc(action.id)}">${["approved", "refused"].includes(item.status) && ["pass", "refuse"].includes(action.id) ? "改为" : ""}${esc(action.label)}</button>
@@ -676,14 +756,14 @@ index 9bec917..fd81128 100644
 @@ -443,0 +567 @@ async function runAction(projectId, button, banner) {
 +    if (field) field.readOnly = false;
 diff --git a/web/library.js b/web/library.js
-index 7a5c1a7..6ac9b88 100644
+index 7a5c1a7..49e02d5 100644
 --- a/web/library.js
 +++ b/web/library.js
 @@ -158,0 +159,3 @@ export async function library(ctx, parts) {
 +    <select id="review-progress" aria-label="筛选审核项目" style="max-width:100%">
-+      <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option>
++      <option value="">全部项目</option><option value="done">已处理</option><option value="open">未处理</option><option value="failed">返工失败</option>
 +    </select>
-@@ -167,0 +171,17 @@ export async function library(ctx, parts) {
+@@ -167,0 +171,21 @@ export async function library(ctx, parts) {
 +  const progress = app.querySelector("#review-progress");
 +  const projectLinks = [...app.querySelectorAll("#lib-links a")].filter(a =>
 +    progress.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -691,6 +771,10 @@ index 7a5c1a7..6ac9b88 100644
 +    if (!progress.isConnected) return;
 +    for (const a of projectLinks) {
 +      const row = projects.find(x => a.pathname === "/p/" + enc(x.id));
++      if (row?.uoFailure) {
++        a.dataset.progress = "failed";
++        continue;
++      }
 +      if (!row?.staticCount || row.processedCount == null) continue;
 +      a.dataset.progress = row.processed ? "done" : "open";
 +      a.textContent += row.processed ? " · 已处理" : ` · 未处理 ${row.processedCount}/${row.staticCount}`;

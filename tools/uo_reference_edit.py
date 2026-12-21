@@ -2,13 +2,14 @@
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image
 
-VERSION = "klein4-local-v1"
+VERSION = "klein4-rework-v2"
 MODEL = "flux-2-klein-4b.safetensors"
 VAE = "flux2-vae.safetensors"
 SAMPLES = Path(__file__).parent / "sample/static"
@@ -59,11 +60,68 @@ def prior_job(out, job, feedback, reviewer):
     return base / ("attempt-%d" % audit["selected"])
 
 
+def rework_route(reviewer, feedback=None, second=False):
+    """Choose the smallest edit that can fix every requested defect."""
+    issues = {row.get("issue") for row in (feedback or {}).values()}
+    if second or issues & {"identity", "structure", "projection", "seam", "uncertain"}:
+        return "full"
+    kinds = set()
+    for row in (reviewer or {}).values():
+        note = row["note"].strip().lower()
+        if not note or re.search(
+            "身份|形态|形状|缺失|位置|角度|拼接|接缝|部件缺|应该是|不应该是|"
+            "不是|不确定|结构错误|结构不对|结构有误|重画|重绘|"
+            "identity|geometry|structure|shape|missing|seam|projection|uncertain", note
+        ):
+            return "full"
+        if re.search("描边|锯齿|白边|黑边|边缘|勾边|outline|halo|jagg|edge", note):
+            kinds.add("edge")
+        elif re.search("颜色|色调|色差|色相|亮度|色彩|偏暗|过暗|太暗|偏亮|colour|color|brightness|hue", note):
+            kinds.add("color")
+        elif re.search("材质|纹理|木纹|质感|material|texture|grain", note):
+            kinds.add("material")
+        else:
+            return "full"
+    if any(re.search("描边|锯齿|outline|halo|jagg", row.get("repair", ""), re.I)
+           for row in (feedback or {}).values()):
+        kinds.add("edge")
+    if len(kinds) > 1:
+        return "full"
+    return next(iter(kinds), "local")
+
+
+def rework_settings(settings, reviewer, feedback, second, attempt):
+    route = rework_route(reviewer, feedback, second)
+    instruction = {
+        "full": "Reconstruct every part from the original sprite, including correct spatial relationships, openings, joins and contact points.",
+        "edge": "Repaint the full perimeter and internal outlines with continuous antialiased material edges, replacing thick dark strokes and bright halos with natural shading.",
+        "color": "Match each visible plane to the source hue, brightness and saturation, including the indicated local accents.",
+        "material": "Restore the specified surface material, fine physical texture and natural highlights within its boundaries.",
+        "local": "Correct the marked area and blend its surface continuously into the surrounding material.",
+    }[route]
+    if any(re.search("描边|锯齿|白边|黑边|outline|halo|jagg", row["note"], re.I)
+           for row in (reviewer or {}).values()) and route != "edge":
+        instruction += " Use smooth material edges free of ink outlines or white halos."
+    if reviewer or feedback:
+        settings["prompt"] = instruction + " " + settings["prompt"]
+        identity = [(code, row["revision"], row["at"], row["note"])
+                    for code, row in sorted((reviewer or {}).items())]
+        key = json.dumps([VERSION, identity, feedback, second, attempt, settings["seed"]], sort_keys=True)
+        settings["seed"] = int(hashlib.sha256(key.encode()).hexdigest()[:12], 16)
+        if route == "color":
+            settings["colorRetry"] = True
+    return route
+
+
 def region(alpha, desc, feedback, reviewer):
     # Coordinates normalized to the visible object, never to sheet margins.
     x, y, w, h = cv2.boundingRect(alpha)
     if not w or not h:
         raise ValueError("Empty source")
+    if rework_route(reviewer, feedback) == "edge":
+        # Include the antialiased fringe outside the low-resolution source and
+        # internal strokes. The material node still constrains coverage.
+        return cv2.dilate(alpha, np.ones((7, 7), np.uint8))
     mask = np.zeros_like(alpha)
     note = " ".join(n["note"] for n in (reviewer or {}).values())
     if "crate" in desc.lower() and "框架" in note:
@@ -97,7 +155,7 @@ def edit_mask(alpha, desc, feedback, reviewer, assembly, crop, src):
     if not assembly:
         return region(alpha, desc, feedback, reviewer)
     combined = np.zeros_like(alpha)
-    for code in feedback or reviewer or {}:
+    for code in set(feedback or {}) | set(reviewer or {}):
         piece = assembly["items"][code]
         dx, dy = (4 * (x - y) for x, y in zip(piece["canvasPosition"], crop[:2]))
         with Image.open(src / (code + ".png")) as im:
@@ -111,22 +169,31 @@ def edit_mask(alpha, desc, feedback, reviewer, assembly, crop, src):
         y, x = y + dy, x + dx
         valid = (y >= 0) & (x >= 0) & (y < plane.shape[0]) & (x < plane.shape[1])
         plane[y[valid], x[valid]] = 255
-        part = {code: feedback[code]} if feedback else None
-        combined |= region(plane, desc, part, reviewer)
-    return combined & alpha
+        part = {code: feedback[code]} if code in (feedback or {}) else None
+        notes = {code: reviewer[code]} if code in (reviewer or {}) else None
+        combined |= region(plane, desc, part, notes)
+    return combined if rework_route(reviewer, feedback) == "edge" else combined & alpha
 
 
 def prepare(out, job, patch, desc, settings, feedback, reviewer, stage, assembly=None):
     marker = job.parents[1] / "visual-edit.json"
     if not marker.exists():
         return
-    if read(marker)["version"] != VERSION:
+    version = read(marker)["version"]
+    if version not in (VERSION, "klein4-local-v1"):
         raise ValueError("Unknown edit recipe")
     refs = read(SAMPLES / "workflow.json")["references"]
     if len(refs) != 4 or any(sha(SAMPLES / f) != v for f, v in refs.items()):
         raise ValueError("Reference image changed")
-    info = dict(version=VERSION, model=MODEL, references=refs)
+    info = dict(version=version, model=MODEL, references=refs)
     settings["visualEdit"] = info
+    if version == VERSION and (reviewer or feedback):
+        info["route"] = rework_settings(settings, reviewer, feedback,
+                                        (job / "second-round.json").exists(), stage.name)
+        if info["route"] == "full":
+            # Keep the source-driven generation path. No previous master,
+            # latent mask, or post-composite can reintroduce a rejected shape.
+            return
     prior = prior_job(out, job, feedback, reviewer)
     if prior is None:
         return
@@ -323,7 +390,7 @@ def protect(stage, info, out):
         if not np.array_equal(saved[~mask], original[~mask]):
             raise ValueError("Edit leaked outside mask")
         changes[key] = int(np.count_nonzero(saved != original))
-    if not changes["albedo"]:
+    if not changes["albedo"] and info.get("version") != VERSION:
         raise ValueError("Empty visual edit")
     (stage / "region-check.json").write_text(
         json.dumps(dict(outsideChanged=0, changedSamples=changes))

@@ -8,6 +8,7 @@ from collections import Counter
 import requests
 import uo_reference_edit as visual
 import uo_checkpoint
+import uo_rework_gate as gate
 import uo_comfy_ids as batch
 import uo_workstation
 from art_storage import ensure_art_dir
@@ -101,7 +102,7 @@ def summary(state):
         if stage in ("waiting", "retry-repair") and u["category"] in state["blocked"]:
             stage = "held"
         counts[stage] += len(u["ids"])
-        if stage == "manual-review":
+        if stage in ("manual-review", "repair-failed"):
             revised += len(u.get("revised", {}))
             unresolved.extend(u["outstanding"])
             if u.get("quarantined"):
@@ -109,6 +110,8 @@ def summary(state):
             for code, item in u.get("revised", u["original"]).items():
                 if item["warnings"] or item["semantic"] != "candidate":
                     warnings.append(code)
+        if stage == "repair-failed":
+            outstanding[key] = u["failureReason"]
         if stage in ("failed", "incomplete", "held"):
             outstanding[key] = u.get("error") or u.get("missing") or u["category"]
     return {
@@ -221,6 +224,8 @@ def produce(base, u, repair):
 
 
 def defect(u):
+    if u["stage"] == "repair-failed":
+        return next(iter(u["outstanding"].values()))["issue"]
     if u["stage"] == "failed":
         return "execution"
     for c, item in u.get("revised", {}).items():
@@ -362,10 +367,13 @@ def inspect(root, state, wave, repair):
     dest = root / f"batch-{wave['number']:04d}" / (stage_dir if repair else "initial")
     roots = []
     reviewed = []
+    proof = {}
     for u in units:
         folder = root / u["repair" if repair else "source"]
         try:
             snapshot = sample(folder, u, repair)
+            if u.get("visualEdit") == visual.VERSION:
+                proof.update(gate.evidence(root, u, folder))
         except (ValueError, KeyError, FileNotFoundError) as exc:
             # Never reshuffle an already billed sheet on resume.
             if any((dest / "receipts").glob("*.json")):
@@ -379,13 +387,17 @@ def inspect(root, state, wave, repair):
         reviewed.append(u)
     if not roots:
         return
-    flags, receipts = audit_many(roots, dest)
+    flags, receipts = audit_many(roots, dest, proof)
     wave["requests"] += len(receipts)
     wave["tokens"] += sum(
         r["usage"]["input_tokens"] + r["usage"]["output_tokens"] for r in receipts
     )
     for u in reviewed:
         current = {c: flags[c] for c in u["ids"] if c in flags}
+        strict = u.get("visualEdit") == visual.VERSION
+        if strict:
+            gate.enforce(u, u["revised" if repair else "original"], current, proof, receipts)
+            flags.update(current)
         if not repair:
             u["flags"] = current
         folder = u["repair" if repair else "source"]
@@ -398,6 +410,15 @@ def inspect(root, state, wave, repair):
             if repair:
                 u.pop("revised", None)
             continue
+        if strict:
+            # Only the current, explicitly verified version can go to the reviewer.
+            u.update(selected=folder, outstanding=current, quarantined=bool(quality["hard"]))
+            if quality["hard"]:
+                reason = " · ".join(c + " " + f["reason"] for c,f in current.items())
+                u.update(stage="repair-failed", acceptance="failed", failureReason=reason)
+            else:
+                u.update(stage="manual-review", acceptance="verified")
+            continue
         best = choose(trials)
         q = best["quality"]
         u.update(stage="manual-review", outstanding=best["flags"], selected=best["folder"],
@@ -406,6 +427,11 @@ def inspect(root, state, wave, repair):
             u.pop("revised", None)
         else:
             u.update(repair=best["folder"], revised=best["checks"])
+
+
+    if dest.is_dir():
+        batch.write(dest / "combined-flags.json", flags)
+        gate.report(dest, proof, receipts, flags)
 
 
 def execute(root, state):
@@ -524,7 +550,7 @@ def dispatch(ids, args):
         active = {
             c
             for u in state["units"].values()
-            if u["stage"] not in ("manual-review", "incomplete", "failed")
+            if u["stage"] not in ("manual-review", "repair-failed", "incomplete", "failed")
             for c in u["ids"]
         }
         if active - set(audit["ids"]):
