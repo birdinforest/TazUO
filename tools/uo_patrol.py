@@ -24,12 +24,6 @@ def identity(pid):
     return p.stdout.strip() if not p.returncode else ""
 
 
-def notify(text):
-    # Message is an argument, never AppleScript source.
-    script = 'on run argv\ndisplay notification (item 1 of argv) with title "UO 生产巡检"\nend run'
-    subprocess.run(["/usr/bin/osascript", "-e", script, text], check=True, timeout=8)
-
-
 def inspect(root, job, now):
     running = bool(job["started"] and identity(job["pid"]) == job["started"])
     plan = json.loads((root / "plan.json").read_bytes())
@@ -76,10 +70,6 @@ def tick(path, job):
         text = path.stem[-8:] + " · " + ("，".join(messages) or "巡检恢复正常")
         with (STORE / "events.jsonl").open("ab") as out:
             out.write((json.dumps({"at":now,"queue":path.stem,"message":text}, ensure_ascii=False)+"\n").encode())
-        try:
-            notify(text)
-        except (OSError, subprocess.SubprocessError) as exc:
-            job["notificationError"] = str(exc)[:160]
     cp.atomic(path, cp.encode(job))
 
 
