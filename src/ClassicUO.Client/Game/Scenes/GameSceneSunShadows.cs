@@ -12,9 +12,25 @@ namespace ClassicUO.Game.Scenes;
 
 public partial class GameScene
 {
-    private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
+    internal readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
     private readonly Dictionary<LightCell, BuildingColumn> _buildingShadowColumns = new();
+    private static readonly bool CullShadowFaces = Environment.GetEnvironmentVariable("TAZUO_SHADOW_OCCLUSION") != "0";
+    private int _hiddenFaces;
     private bool _collectSunShadows;
+
+    // Adjacent identical extrusions cast a single uniform silhouette. Only
+    // the perimeter can extend it. Never infer coverage from a textured
+    // object's bounds or suppress either footprint (indices 0 and 1).
+    internal static bool SharedShadowFace(Dictionary<LightCell, BuildingColumn> columns,
+        LightCell tile, in BuildingColumn column, int side, Vector2 delta)
+    {
+        int dx = side == 2 ? (delta.X + delta.Y >= 0 ? 1 : -1) : 0;
+        int dy = side == 3 ? (delta.Y - delta.X >= 0 ? 1 : -1) : 0;
+        return (dx != 0 || dy != 0) &&
+            columns.TryGetValue(new LightCell(tile.X + dx, tile.Y + dy), out var adjacent) &&
+            adjacent.GroundZ == column.GroundZ && adjacent.TopZ == column.TopZ &&
+            adjacent.Ground == column.Ground + new Vector2((dx - dy) * 22, (dx + dy) * 22);
+    }
     private static readonly bool CacheSunShadows = Environment.GetEnvironmentVariable("TAZUO_SHADOW_CACHE") != "0";
 
     private int ShadowGroundZ(GameObject obj) => CacheSunShadows
@@ -165,7 +181,8 @@ public partial class GameScene
             var white = SolidColorTextureCache.GetTexture(Color.White);
             var pixel = new Rectangle(0, 0, 1, 1);
             Span<SunShadowQuad> quads = stackalloc SunShadowQuad[4];
-            foreach (var column in _buildingShadowColumns.Values)
+            bool cullFaces = CullShadowFaces && !SkaraCameraRotated && _skaraExhibit == null;
+            foreach (var (tile, column) in _buildingShadowColumns)
             {
                 int height = column.TopZ - column.GroundZ;
                 if (height <= 0) continue;
@@ -178,8 +195,14 @@ public partial class GameScene
                     var corner = column.Ground - new Vector2(0, 22);
                     var local = shape.Get(delta, out bool hit);
                     if (hit) ++_shadowColumnHits;
-                    foreach (ref readonly var quad in local)
+                    for (int i = 0; i < local.Length; i++)
                     {
+                        if (cullFaces && i >= 2 && SharedShadowFace(_buildingShadowColumns, tile, column, i, delta))
+                        {
+                            ++_hiddenFaces;
+                            continue;
+                        }
+                        ref readonly var quad = ref local[i];
                         var position = corner + quad.Origin;
                         batcher.DrawShadow(white, position, pixel, false, 0,
                             quad.Top, sunOpacity, 1f, position.Y, quad.Right);

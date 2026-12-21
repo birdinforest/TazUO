@@ -16,6 +16,7 @@ public sealed partial class Chunk
 
     private void ResetRenderCells()
     {
+        _visibleRuns = 0;
         _classifiedCells = _opaqueCells = _landFirstCells = _landOnlyCells = _culledLastFrame = 0;
         _lowLand = _highLand = _lowestZ = _highestZ = 0;
         ResetResidency();
@@ -24,6 +25,7 @@ public sealed partial class Chunk
     internal void InvalidateRenderCell(int x, int y)
     {
         ulong keep = ~(1UL << (y * 8 + x));
+        _visibleRuns &= keep;
         _residentCells &= keep;
         _classifiedCells &= keep;
         _opaqueCells &= keep;

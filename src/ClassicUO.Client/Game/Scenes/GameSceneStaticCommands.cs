@@ -79,6 +79,15 @@ public partial class GameScene
         if (SpriteBounds.Outside(pos.X, pos.Y, pos.X + cmd.Original.UV.Width, pos.Y + cmd.Original.UV.Height))
             return true;
 
+        // In the reserved batch the cropped quad is guaranteed to be used.
+        // Its shadow has already been queued and can reach into the viewport.
+        if (batch && CullShadowFaces && quad != null)
+        {
+            var edge = quad.Corners;
+            if (SpriteBounds.Outside(pos.X + edge.X, pos.Y + edge.Y, pos.X + edge.Z, pos.Y + edge.W))
+                return true;
+        }
+
         var local = SurfaceLocalLight(obj);
         var surface = new SurfaceLighting(cmd.Normal, cmd.Roughness, obj.Z * 4f, local,
             UseMaps(obj, local, false, art.HasSurfaceMaps),

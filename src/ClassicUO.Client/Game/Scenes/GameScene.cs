@@ -793,8 +793,18 @@ namespace ClassicUO.Game.Scenes
         private readonly List<GameObject> _shadowLand = new();
         private List<GameObject> _landDestination;
 
+        private static readonly bool ReuseVisibleRuns = Environment.GetEnvironmentVariable("TAZUO_VISIBLE_RUNS") != "0";
+        private static long _nextViewFrame;
+        private long _viewFrame;
+        private Point _visibleOffset;
+        private Vector2 _visibleMin, _visibleMax;
+        private int _reusedCells;
+
         private void FillGameObjectList()
         {
+            _reusedCells = 0;
+            long lastFrame = _viewFrame;
+            _viewFrame = 0;
             _renderListStatics.Clear();
             _shadowLand.Clear();
             _landDestination = CullStaticCells && !SkaraCameraRotated && LightingPreview.OverrideTime &&
@@ -924,6 +934,14 @@ namespace ClassicUO.Game.Scenes
 
             int culledChunks = 0, culledCells = 0;
             bool cull = CullStaticCells && replay && !SkaraCameraRotated;
+            bool cacheRuns = cull && ReuseVisibleRuns;
+            if (!cacheRuns || UpdateDrawPosition || _visibleOffset != _offset ||
+                _visibleMin != _minPixel || _visibleMax != _maxPixel) lastFrame = 0;
+            _visibleOffset = _offset;
+            _visibleMin = _minPixel;
+            _visibleMax = _maxPixel;
+            if (cacheRuns) _viewFrame = System.Threading.Interlocked.Increment(ref _nextViewFrame);
+
             int totalChunksX = maxChunkX - minChunkX + 1;
             int totalChunksY = maxChunkY - minChunkY + 1;
 
@@ -947,6 +965,8 @@ namespace ClassicUO.Game.Scenes
                         culledCells += 64 - System.Numerics.BitOperations.PopCount(visible);
                         if (visible == 0) { ++culledChunks; continue; }
                     }
+                    ulong reusable = chunk.PreviousVisibleRuns(lastFrame) & ~returning;
+                    ulong accepted = 0;
                     while (visible != 0)
                     {
                         int tileIdx = System.Numerics.BitOperations.TrailingZeroCount(visible);
@@ -954,8 +974,17 @@ namespace ClassicUO.Game.Scenes
                         int x = tileIdx & 7;        // tileIdx % 8
                         int y = tileIdx >> 3;       // tileIdx / 8
 
-                        // Inline GetHeadObject logic for better performance
+                        ulong bit = 1UL << tileIdx;
+                        bool known = (reusable & bit) != 0;
                         GameObject firstObj = tiles[x, y];
+                        if (known && !_runWorldSelection && !occluders &&
+                            firstObj is Land { TPrevious: null, TNext: null, IsDestroyed: false,
+                                AlphaHue: byte.MaxValue, IsPositionChanged: false, PriorityZ: <= 150 })
+                        {
+                            _landDestination.Add(firstObj);
+                            accepted |= bit;
+                            continue;
+                        }
                         while (firstObj?.TPrevious != null)
                         {
                             firstObj = firstObj.TPrevious;
@@ -970,10 +999,14 @@ namespace ClassicUO.Game.Scenes
                             for (var obj = firstObj; obj != null; obj = obj.TNext)
                                 obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
 
-                        if (replay && chunk.HasOpaqueRun(tileIdx, firstObj))
+                        if (known || replay && chunk.HasOpaqueRun(tileIdx, firstObj))
                         {
-                            firstObj = ReplayOpaqueRun(firstObj, occluders);
-                            if (firstObj == null) continue;
+                            firstObj = ReplayOpaqueRun(firstObj, occluders, known, out bool complete);
+                            if (firstObj == null)
+                            {
+                                if (complete) accepted |= bit;
+                                continue;
+                            }
                             // Continue with the unprocessed suffix in its original order.
                             if (firstObj is Static changed && (changed.Graphic != changed.OpaqueGraphic ||
                                 changed.PriorityZ != changed.OpaquePriority))
@@ -981,6 +1014,11 @@ namespace ClassicUO.Game.Scenes
                         }
 
                         AddTileToRenderList(firstObj, useHandles, 150, maxCotZ, ref playerPos);
+                    }
+                    if (cacheRuns)
+                    {
+                        chunk.StoreVisibleRuns(_viewFrame, accepted);
+                        _reusedCells += System.Numerics.BitOperations.PopCount(accepted & reusable);
                     }
                 }
             }
@@ -1680,6 +1718,7 @@ namespace ClassicUO.Game.Scenes
 
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
+            _hiddenFaces = 0;
             _batchStatics = _batchLands = 0;
             _staticCommandHits = 0;
             _landCommandHits = 0;
@@ -1738,6 +1777,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("WorldTailSubmit");
             batcher.SetStencil(null);
             Profiler.ExitContext("WorldTailSubmit");
+            Profiler.Count("ReusedCells", _reusedCells);
+            Profiler.Count("HiddenFaces", _hiddenFaces);
             Profiler.Count("BatchStatics", _batchStatics);
             Profiler.Count("BatchLands", _batchLands);
             Profiler.Count("StaticCommandHits", _staticCommandHits);

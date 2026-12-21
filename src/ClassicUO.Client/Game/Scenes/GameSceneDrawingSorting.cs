@@ -705,10 +705,11 @@ namespace ClassicUO.Game.Scenes
         private static readonly bool ReuseStaticCells =
             Environment.GetEnvironmentVariable("TAZUO_STATIC_CELLS") != "0";
 
-        // View clipping and dynamic state still run in tile order. Only the
-        // classification, priority and destination list are reused.
-        private GameObject ReplayOpaqueRun(GameObject obj, bool occluders)
+        // Reuse only complete lists. A clipped layer or a fallback suffix
+        // invalidates the cell. Pick, light and live links stay in tile order.
+        private GameObject ReplayOpaqueRun(GameObject obj, bool occluders, bool known, out bool complete)
         {
+            complete = true;
             for (; obj != null; obj = obj.TNext)
             {
                 if (obj.IsDestroyed || obj.AlphaHue != byte.MaxValue)
@@ -721,15 +722,18 @@ namespace ClassicUO.Game.Scenes
                 }
                 else if (obj is not Land || obj.PriorityZ > 150) return obj;
 
-                if (UpdateDrawPosition || obj.IsPositionChanged)
-                    obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
-                int x = obj.RealScreenPosition.X;
-                if (x < _minPixel.X || x > _maxPixel.X) break;
-                int y = obj.RealScreenPosition.Y;
-                if (y > _maxPixel.Y) continue;
-                if (obj is Land { IsStretched: true } land)
-                    y += (land.Z - land.MinZ) * 4;
-                if (y < _minPixel.Y) continue;
+                if (!known || obj.IsPositionChanged)
+                {
+                    if (UpdateDrawPosition || obj.IsPositionChanged)
+                        obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
+                    int x = obj.RealScreenPosition.X;
+                    if (x < _minPixel.X || x > _maxPixel.X) { complete = false; break; }
+                    int y = obj.RealScreenPosition.Y;
+                    if (y > _maxPixel.Y) { complete = false; continue; }
+                    if (obj is Land { IsStretched: true } land)
+                        y += (land.Z - land.MinZ) * 4;
+                    if (y < _minPixel.Y) { complete = false; continue; }
+                }
 
                 if (occluders) RecordLightOccluder(obj);
                 if (_runWorldSelection) SelectWorldObject(obj);
