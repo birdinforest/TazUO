@@ -12,25 +12,14 @@ namespace ClassicUO.Game.Scenes;
 
 public partial class GameScene
 {
-    internal readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
+    private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
     private readonly Dictionary<LightCell, BuildingColumn> _buildingShadowColumns = new();
     private static readonly bool CullShadowFaces = Environment.GetEnvironmentVariable("TAZUO_SHADOW_OCCLUSION") != "0";
     private int _hiddenFaces;
     private bool _collectSunShadows;
 
-    // Adjacent identical extrusions cast a single uniform silhouette. Only
-    // the perimeter can extend it. Never infer coverage from a textured
-    // object's bounds or suppress either footprint (indices 0 and 1).
-    internal static bool SharedShadowFace(Dictionary<LightCell, BuildingColumn> columns,
-        LightCell tile, in BuildingColumn column, int side, Vector2 delta)
-    {
-        int dx = side == 2 ? (delta.X + delta.Y >= 0 ? 1 : -1) : 0;
-        int dy = side == 3 ? (delta.Y - delta.X >= 0 ? 1 : -1) : 0;
-        return (dx != 0 || dy != 0) &&
-            columns.TryGetValue(new LightCell(tile.X + dx, tile.Y + dy), out var adjacent) &&
-            adjacent.GroundZ == column.GroundZ && adjacent.TopZ == column.TopZ &&
-            adjacent.Ground == column.Ground + new Vector2((dx - dy) * 22, (dx + dy) * 22);
-    }
+    private readonly ShadowCoverage[] _coverage = new ShadowCoverage[ShadowCoverage.Slots];
+
     private static readonly bool CacheSunShadows = Environment.GetEnvironmentVariable("TAZUO_SHADOW_CACHE") != "0";
 
     private int ShadowGroundZ(GameObject obj) => CacheSunShadows
@@ -176,13 +165,15 @@ public partial class GameScene
             if (shadow.Opacity > sunOpacity)
                 DrawProjected(shadow);
 
+        bool cullFaces = CullShadowFaces && !SkaraCameraRotated && _skaraExhibit == null &&
+            _buildingShadowColumns.Count > 0 && sunOpacity > 0;
+        if (cullFaces) Array.Clear(_coverage);
         if (_buildingShadowColumns.Count > 0)
         {
             var white = SolidColorTextureCache.GetTexture(Color.White);
             var pixel = new Rectangle(0, 0, 1, 1);
             Span<SunShadowQuad> quads = stackalloc SunShadowQuad[4];
-            bool cullFaces = CullShadowFaces && !SkaraCameraRotated && _skaraExhibit == null;
-            foreach (var (tile, column) in _buildingShadowColumns)
+            foreach (var column in _buildingShadowColumns.Values)
             {
                 int height = column.TopZ - column.GroundZ;
                 if (height <= 0) continue;
@@ -197,15 +188,23 @@ public partial class GameScene
                     if (hit) ++_shadowColumnHits;
                     for (int i = 0; i < local.Length; i++)
                     {
-                        if (cullFaces && i >= 2 && SharedShadowFace(_buildingShadowColumns, tile, column, i, delta))
-                        {
-                            ++_hiddenFaces;
-                            continue;
-                        }
                         ref readonly var quad = ref local[i];
                         var position = corner + quad.Origin;
+                        if (cullFaces)
+                        {
+                            var center = position + (quad.Right + quad.Top) * .5f;
+                            var half = new Vector2(Math.Abs(quad.Right.X) + Math.Abs(quad.Top.X),
+                                Math.Abs(quad.Right.Y) + Math.Abs(quad.Top.Y)) * .5f;
+                            if (SpriteBounds.Outside(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y) ||
+                                i == 3 && ShadowCoverage.Contains(_coverage, position, quad.Right, quad.Top))
+                            {
+                                ++_hiddenFaces;
+                                continue;
+                            }
+                        }
                         batcher.DrawShadow(white, position, pixel, false, 0,
                             quad.Top, sunOpacity, 1f, position.Y, quad.Right);
+                        if (cullFaces && i == 2) ShadowCoverage.Record(_coverage, position, delta);
                     }
                     continue;
                 }
@@ -218,7 +217,16 @@ public partial class GameScene
 
         foreach (var shadow in _projectedShadows)
             if (shadow.Opacity <= sunOpacity)
+            {
+                // A previous white face consumed every covered stencil pixel.
+                if (cullFaces && shadow.Right is Vector2 right && ShadowCoverage.Contains(_coverage,
+                    new Vector2(shadow.Position.X, shadow.GroundY), right, shadow.Top))
+                {
+                    ++_hiddenFaces;
+                    continue;
+                }
                 DrawProjected(shadow);
+            }
 
         _buildingShadowColumns.Clear();
         _projectedShadows.Clear();
