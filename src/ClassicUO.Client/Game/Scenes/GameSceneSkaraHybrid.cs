@@ -546,7 +546,7 @@ public partial class GameScene
 
         var anchor = pillar.Anchor;
         var foot = anchor - Vector3.Up * (pillar.Dimensions.Y / 2);
-        var tile = new Point(_skaraExhibitLayout.Origin[0] + (int)MathF.Round(foot.X),
+        var tile = new LightCell(_skaraExhibitLayout.Origin[0] + (int)MathF.Round(foot.X),
             _skaraExhibitLayout.Origin[1] + (int)MathF.Round(foot.Z));
         int baseZ = _skaraExhibitLayout.Origin[2] + (int)MathF.Round(foot.Y * LabLayout.HeightScale);
         int topZ = baseZ + (int)MathF.Round(pillar.Dimensions.Y * LabLayout.HeightScale);

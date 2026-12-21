@@ -41,9 +41,12 @@ internal sealed class LightingPreview
     {
         float nearHeight = Math.Max(0, rootY - (topLeft.Y + height));
         float farHeight = Math.Max(nearHeight + 1, rootY - topLeft.Y);
-        var bottom = new Vector2(topLeft.X, rootY) + direction * nearHeight;
-        return new SunShadowQuad(bottom, new Vector2(width, 0), direction * (farHeight - nearHeight));
+        var shape = StaticShape(width, nearHeight, farHeight, direction);
+        return shape with { Origin = new Vector2(topLeft.X, rootY) + shape.Origin };
     }
+
+    internal static SunShadowQuad StaticShape(float width, float nearHeight, float farHeight, Vector2 direction) =>
+        new(direction * nearHeight, new Vector2(width, 0), direction * (farHeight - nearHeight));
 
     internal static void ProjectBuildingColumn(Vector2 ground, Vector2 delta, Span<SunShadowQuad> quads)
     {

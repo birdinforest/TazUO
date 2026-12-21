@@ -1682,6 +1682,7 @@ namespace ClassicUO.Game.Scenes
         {
             _staticCommandHits = 0;
             _landCommandHits = 0;
+            _shadowCasterHits = _shadowColumnHits = 0;
             bool projectedShadows = LightingPreview.OverrideTime && ProfileManager.CurrentProfile.ShadowsEnabled;
             _collectSunShadows = projectedShadows;
             if (projectedShadows)
@@ -1738,6 +1739,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.ExitContext("WorldTailSubmit");
             Profiler.Count("StaticCommandHits", _staticCommandHits);
             Profiler.Count("LandCommandHits", _landCommandHits);
+            Profiler.Count("ShadowCasterHits", _shadowCasterHits);
+            Profiler.Count("ShadowColumnHits", _shadowColumnHits);
 
             if (SkaraGroundOnly)
                 return;

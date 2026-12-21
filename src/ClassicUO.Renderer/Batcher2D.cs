@@ -584,25 +584,9 @@ namespace ClassicUO.Renderer
             }
 
             float width = sourceRect.Width;
-            float height = sourceRect.Height * 0.5f;
-            float translatedY = position.Y + height - 10;
-            float ratio = height / width;
-
             EnsureSize();
 
             ref PositionNormalTextureColor4 vertex = ref _vertexInfo[_numSprites];
-
-            vertex.Position0.X = position.X + width * ratio;
-            vertex.Position0.Y = translatedY;
-
-            vertex.Position1.X = position.X + width * (ratio + 1f);
-            vertex.Position1.Y = translatedY;
-
-            vertex.Position2.X = position.X;
-            vertex.Position2.Y = translatedY + height;
-
-            vertex.Position3.X = position.X + width;
-            vertex.Position3.Y = translatedY + height;
 
             if (projectedTop is Vector2 top)
             {
@@ -615,12 +599,29 @@ namespace ClassicUO.Renderer
                 vertex.Position2 = new Vector3(origin, depth);
                 vertex.Position3 = new Vector3(origin + right, depth);
             }
+            else
+            {
+                float height = sourceRect.Height * 0.5f;
+                float translatedY = position.Y + height - 10;
+                float ratio = height / width;
 
-            vertex.Position0.Z = depth;
-            vertex.Position1.Z = depth;
-            vertex.Position2.Z = depth;
-            vertex.Position3.Z = depth;
+                vertex.Position0.X = position.X + width * ratio;
+                vertex.Position0.Y = translatedY;
 
+                vertex.Position1.X = position.X + width * (ratio + 1f);
+                vertex.Position1.Y = translatedY;
+
+                vertex.Position2.X = position.X;
+                vertex.Position2.Y = translatedY + height;
+
+                vertex.Position3.X = position.X + width;
+                vertex.Position3.Y = translatedY + height;
+
+                vertex.Position0.Z = depth;
+                vertex.Position1.Z = depth;
+                vertex.Position2.Z = depth;
+                vertex.Position3.Z = depth;
+            }
 
             float sourceX = ((sourceRect.X + 0.5f) / (float)texture.Width);
             float sourceY = ((sourceRect.Y + 0.5f) / (float)texture.Height);
@@ -658,9 +659,6 @@ namespace ClassicUO.Renderer
             vertex.Normal3.Y = 0;
             vertex.Normal3.Z = 1;
 
-            vertex.Hue0.Z = vertex.Hue1.Z = vertex.Hue2.Z = vertex.Hue3.Z = vertex.Hue0.X = vertex.Hue1.X = vertex.Hue2.X = vertex.Hue3.X = 0;
-            vertex.Hue0.Y = vertex.Hue1.Y = vertex.Hue2.Y = vertex.Hue3.Y = ShaderHueTranslator.SHADER_SHADOW;
-
             if (projectedTop.HasValue)
             {
                 Vector3 right = vertex.Position3 - vertex.Position2;
@@ -675,6 +673,11 @@ namespace ClassicUO.Renderer
 
                 var tint = new Vector3(0, ShaderHueTranslator.SHADER_PROJECTED_SHADOW, opacity);
                 vertex.Hue0 = vertex.Hue1 = vertex.Hue2 = vertex.Hue3 = tint;
+            }
+            else
+            {
+                vertex.Hue0.Z = vertex.Hue1.Z = vertex.Hue2.Z = vertex.Hue3.Z = vertex.Hue0.X = vertex.Hue1.X = vertex.Hue2.X = vertex.Hue3.X = 0;
+                vertex.Hue0.Y = vertex.Hue1.Y = vertex.Hue2.Y = vertex.Hue3.Y = ShaderHueTranslator.SHADER_SHADOW;
             }
 
             PushSprite(texture);

@@ -111,7 +111,7 @@ public partial class GameScene
             // loading extra art or retaining any references after the clear.
             _projectedShadows.Add(new(white, pixel, mounted.Bottom, false, mounted.Top,
                 preview.MobileShadowOpacity, 1f, mounted.Bottom.Y, mounted.Right));
-            _buildingShadowColumns.Add(new Point(-1, -1), new BuildingColumn(origin, 0, 1));
+            _buildingShadowColumns.Add(new LightCell(-1, -1), new BuildingColumn(origin, 0, 1));
             int count = 0;
             for (int i = first; i < total && count < 128; i += stride)
             {

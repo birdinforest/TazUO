@@ -13,7 +13,7 @@ namespace ClassicUO.Game.Scenes;
 public partial class GameScene
 {
     private readonly record struct BuildingColumn(Vector2 Ground, int GroundZ, int TopZ);
-    private readonly Dictionary<Point, BuildingColumn> _buildingShadowColumns = new();
+    private readonly Dictionary<LightCell, BuildingColumn> _buildingShadowColumns = new();
     private bool _collectSunShadows;
     private static readonly bool CacheSunShadows = Environment.GetEnvironmentVariable("TAZUO_SHADOW_CACHE") != "0";
 
@@ -33,10 +33,12 @@ public partial class GameScene
         data.IsRoof || data.IsWall && (data.IsNoShoot || data.IsImpassable) && data.Height >= 12;
 
     private static bool IsTreeTrunk(ushort graphic, in StaticTiles data) =>
-        !data.IsFoliage && (StaticFilters.IsTree(graphic, out _) ||
-            string.Equals(data.Name, "tree", StringComparison.OrdinalIgnoreCase) ||
-            data.Name?.EndsWith(" tree", StringComparison.OrdinalIgnoreCase) == true ||
-            data.Name?.EndsWith(" trunk", StringComparison.OrdinalIgnoreCase) == true);
+        !data.IsFoliage && (StaticFilters.IsTree(graphic, out _) || NamedTrunk(data.Name));
+
+    private static bool NamedTrunk(string name) =>
+        string.Equals(name, "tree", StringComparison.OrdinalIgnoreCase) ||
+        name?.EndsWith(" tree", StringComparison.OrdinalIgnoreCase) == true ||
+        name?.EndsWith(" trunk", StringComparison.OrdinalIgnoreCase) == true;
 
     internal void QueueStaticSunShadow(GameObject obj, ushort graphic, in StaticTiles data,
         SpriteInfo art, Vector2 sprite, Vector2 tileOrigin, bool legacyCaster)
@@ -55,7 +57,7 @@ public partial class GameScene
     {
         if (IsStructure(data))
         {
-            var tile = new Point(obj.X, obj.Y);
+            var tile = new LightCell(obj.X, obj.Y);
             int top = obj.Z + Math.Max(1, (int)data.Height);
             // Keep the highest *visible* roof or wall per cell each frame.
             // House changes and roof hiding can change the winner at any time.
@@ -75,7 +77,13 @@ public partial class GameScene
             return;
         }
 
-        bool trunk = IsTreeTrunk(graphic, data);
+        CasterShape shape = null;
+        if (IncrementalShadows && obj is Static && graphic == obj.Graphic &&
+            !data.IsAnimated && !data.IsFoliage && !SkaraCameraRotated)
+            shape = _casterShapes[graphic] ??= new CasterShape(data.Name);
+
+        bool trunk = shape == null ? IsTreeTrunk(graphic, data)
+            : StaticFilters.IsTree(graphic, out _) || shape.IsTrunk(data.Name);
         if (data.IsTransparent || !trunk && !legacyCaster && !data.IsFoliage && !data.IsContainer && data.Height < 3)
             return;
 
@@ -95,7 +103,11 @@ public partial class GameScene
         }
 
         Vector2 direction = preview.GetShadowTop(1);
-        var projection = LightingPreview.ProjectStaticShadow(topLeft, bounds.Width, bounds.Height, rootY, direction);
+        bool hit = false;
+        var projection = shape == null
+            ? LightingPreview.ProjectStaticShadow(topLeft, bounds.Width, bounds.Height, rootY, direction)
+            : shape.Project(topLeft, bounds.Width, bounds.Height, rootY, direction, out hit);
+        if (hit) ++_shadowCasterHits;
         var halfWidth = projection.Right * .5f;
         if (CacheSunShadows && ShadowOutside(SpriteBounds, projection.Origin + halfWidth, halfWidth, projection.Top))
             return;
@@ -160,6 +172,20 @@ public partial class GameScene
                 Vector2 delta = preview.ShadowPerPixel * (height * 4);
                 if (CacheSunShadows && ShadowOutside(SpriteBounds, column.Ground, new Vector2(22, 22), delta))
                     continue;
+                if (IncrementalShadows && height < _columnShapes.Length && !SkaraCameraRotated)
+                {
+                    var shape = _columnShapes[height] ??= new ColumnShape();
+                    var corner = column.Ground - new Vector2(0, 22);
+                    var local = shape.Get(delta, out bool hit);
+                    if (hit) ++_shadowColumnHits;
+                    foreach (ref readonly var quad in local)
+                    {
+                        var position = corner + quad.Origin;
+                        batcher.DrawShadow(white, position, pixel, false, 0,
+                            quad.Top, sunOpacity, 1f, position.Y, quad.Right);
+                    }
+                    continue;
+                }
                 LightingPreview.ProjectBuildingColumn(column.Ground, delta, quads);
                 foreach (var quad in quads)
                     batcher.DrawShadow(white, quad.Origin, pixel, false, 0,
