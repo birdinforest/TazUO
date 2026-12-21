@@ -1821,6 +1821,7 @@ namespace ClassicUO.Game.Scenes
             bool markOrbit = MarkSkaraShadowReceivers;
             bool batch = !markOrbit && (renderList == _renderListStatics || renderList == _shadowLand) &&
                 TryReserveWorldBatch(batcher, renderList.Count);
+            if (batch) batcher.BeginResidentWorld(renderList == _shadowLand);
 
             foreach (GameObject obj in renderList)
             {

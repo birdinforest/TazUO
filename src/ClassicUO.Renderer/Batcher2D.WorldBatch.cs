@@ -40,7 +40,10 @@ public sealed unsafe partial class UltimaBatcher2D
     {
         if (texture == null || texture.IsDisposed) return;
         EnsureSize();
-        WriteStatic(ref _vertexInfo[_numSprites], quad, position, hue, depth, farBlend, surface);
+        if (_residentStart >= 0 && _pending != null && _numSprites < _pending.Length)
+            _pending[_numSprites] = new WorldCommand(quad, position, hue, depth, farBlend, surface);
+        else
+            WriteStatic(ref _vertexInfo[_numSprites], quad, position, hue, depth, farBlend, surface);
         _textureInfo[_numSprites++] = texture;
     }
 
@@ -49,7 +52,10 @@ public sealed unsafe partial class UltimaBatcher2D
     {
         if (texture == null || texture.IsDisposed) return;
         EnsureSize();
-        WriteFlatLand(ref _vertexInfo[_numSprites], quad, position, hue, depth, farBlend, surface);
+        if (_residentStart >= 0 && _pending != null && _numSprites < _pending.Length)
+            _pending[_numSprites] = new WorldCommand(quad, position, hue, depth, farBlend, surface);
+        else
+            WriteFlatLand(ref _vertexInfo[_numSprites], quad, position, hue, depth, farBlend, surface);
         _textureInfo[_numSprites++] = texture;
     }
 }

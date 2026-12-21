@@ -153,6 +153,7 @@ namespace ClassicUO.Renderer
             _vertexInfo = null;
             _basicUOEffect?.Dispose();
             foreach (var page in _staticPages) page?.Buffer.Dispose();
+            foreach (var page in _residentPages) page?.Buffer.Dispose();
             _vertexBuffer.Dispose();
             _indexBuffer.Dispose();
         }
@@ -1893,6 +1894,28 @@ namespace ClassicUO.Renderer
 
         private void Flush()
         {
+            if (_residentStart < 0 || _pending == null)
+            {
+                FlushCore();
+                return;
+            }
+            try
+            {
+                FlushCore();
+            }
+            catch
+            {
+                Array.Clear(_pending);
+                throw;
+            }
+            finally
+            {
+                _residentStart = -1;
+            }
+        }
+
+        private void FlushCore()
+        {
             if (_numSprites == 0)
             {
                 return;
@@ -1913,10 +1936,21 @@ namespace ClassicUO.Renderer
             ++FlushesDone;
 
             int batchSize = Math.Min(_numSprites, MAX_SPRITES);
-            int groups = PreparePages(arrayOffset, batchSize);
-            int baseOff;
+            int groups, baseOff;
             using (Profiler.Measure("VertexUpload"))
-                baseOff = BindVertexPage(arrayOffset, batchSize);
+            {
+                if (_residentStart >= 0 && _pending != null && arrayOffset + batchSize <= _pending.Length)
+                {
+                    groups = BindResident(arrayOffset, batchSize);
+                    baseOff = 0;
+                }
+                else
+                {
+                    if (_residentStart >= 0) GraphicsDevice.SetVertexBuffer(_vertexBuffer);
+                    groups = PreparePages(arrayOffset, batchSize);
+                    baseOff = BindVertexPage(arrayOffset, batchSize);
+                }
+            }
             if (groups != 0)
             {
                 DrawPages(groups, arrayOffset, baseOff, ref binds, ref calls, ref surfaces);

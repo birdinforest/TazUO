@@ -30,6 +30,7 @@ public sealed unsafe partial class UltimaBatcher2D
         if (!RetainStaticPages || _customEffect != null || _projectionZFar != 0f)
         {
             SetStencil(next);
+            FinishResidentPass(first);
             return;
         }
         _staticPage = first ? 0 : _nextStaticPage;
