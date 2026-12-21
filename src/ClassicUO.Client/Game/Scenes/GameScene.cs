@@ -788,9 +788,16 @@ namespace ClassicUO.Game.Scenes
 
         public bool ASyncMapLoading = ProfileManager.CurrentProfile.EnableASyncMapLoading;
 
+        private static readonly bool CullStaticCells = Environment.GetEnvironmentVariable("TAZUO_CELL_CULL") != "0";
+        private readonly List<GameObject> _shadowLand = new();
+        private List<GameObject> _landDestination;
+
         private void FillGameObjectList()
         {
             _renderListStatics.Clear();
+            _shadowLand.Clear();
+            _landDestination = CullStaticCells && !SkaraCameraRotated && LightingPreview.OverrideTime &&
+                ProfileManager.CurrentProfile.ShadowsEnabled ? _shadowLand : _renderListStatics;
             _renderListAnimations.Clear();
             _renderListEffects.Clear();
             _renderListTransparentObjects.Clear();
@@ -914,6 +921,8 @@ namespace ClassicUO.Game.Scenes
                 !ProfileManager.GlobalSettings.UseCircleOfTransparency;
             bool occluders = UseLights || UseAltLights;
 
+            int culledChunks = 0, culledCells = 0;
+            bool cull = CullStaticCells && replay && !SkaraCameraRotated;
             int totalChunksX = maxChunkX - minChunkX + 1;
             int totalChunksY = maxChunkY - minChunkY + 1;
 
@@ -931,8 +940,16 @@ namespace ClassicUO.Game.Scenes
 
                     // Access tiles directly instead of calling GetHeadObject 64 times
                     GameObject[,] tiles = chunk.Tiles;
-                    for (int tileIdx = 0; tileIdx < 64; tileIdx++) // 8x8 = 64
+                    ulong visible = chunk.VisibleCells(cull, _offset, _minPixel, _maxPixel, out ulong returning);
+                    if (visible != ulong.MaxValue)
                     {
+                        culledCells += 64 - System.Numerics.BitOperations.PopCount(visible);
+                        if (visible == 0) { ++culledChunks; continue; }
+                    }
+                    while (visible != 0)
+                    {
+                        int tileIdx = System.Numerics.BitOperations.TrailingZeroCount(visible);
+                        visible &= visible - 1;
                         int x = tileIdx & 7;        // tileIdx % 8
                         int y = tileIdx >> 3;       // tileIdx / 8
 
@@ -945,6 +962,12 @@ namespace ClassicUO.Game.Scenes
 
                         if (firstObj?.IsDestroyed != false)
                             continue;
+
+                        // A zoom or a mode change can expose a skipped cell
+                        // without changing the current frame's camera offset.
+                        if (!UpdateDrawPosition && (returning & (1UL << tileIdx)) != 0)
+                            for (var obj = firstObj; obj != null; obj = obj.TNext)
+                                obj.UpdateRealScreenPosition(_offset.X, _offset.Y);
 
                         if (replay && chunk.HasOpaqueRun(tileIdx, firstObj))
                         {
@@ -963,17 +986,8 @@ namespace ClassicUO.Game.Scenes
 
 
 
-            //for (var x = minX; x <= maxX; x++)
-            //    for (var y = minY; y <= maxY; y++)
-            //    {
-            //        AddTileToRenderList(
-            //            map.GetTile(x, y),
-            //            use_handles,
-            //            150,
-            //            maxCotZ,
-            //            ref playerPos
-            //        );
-            //    }
+            Profiler.Count("CulledChunks", culledChunks);
+            Profiler.Count("CulledCells", culledCells);
 
             if (_alphaChanged)
             {
@@ -1669,7 +1683,7 @@ namespace ClassicUO.Game.Scenes
             {
                 Profiler.EnterContext("ShadowGround");
                 batcher.SetStencil(_markShadowGround);
-                RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, _markShadowGround, landOnly: true);
+                RenderedObjectsCount += DrawRenderList(batcher, _landDestination, _markShadowGround, landOnly: _landDestination == _shadowLand ? null : true);
                 Profiler.ExitContext("ShadowGround");
             }
 
@@ -1680,7 +1694,7 @@ namespace ClassicUO.Game.Scenes
             batcher.SubmitStaticPass(opaqueStencil, first: true);
             Profiler.ExitContext("GroundSubmit");
             Profiler.EnterContext("Statics");
-            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, opaqueStencil, landOnly: projectedShadows ? false : null);
+            RenderedObjectsCount += DrawRenderList(batcher, _renderListStatics, opaqueStencil, landOnly: projectedShadows && _landDestination != _shadowLand ? false : null);
             Profiler.ExitContext("Statics");
             Profiler.EnterContext("StaticsSubmit");
             batcher.SubmitStaticPass(opaqueStencil, first: false);

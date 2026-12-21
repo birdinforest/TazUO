@@ -11,7 +11,7 @@ public sealed unsafe partial class UltimaBatcher2D
     // Retain only the end-of-pass opaque stream. Live textures, render states,
     // stencil, matrices, uniforms and page runs are still bound by Flush.
     private static readonly bool RetainStaticPages =
-        Environment.GetEnvironmentVariable("TAZUO_STATIC_PAGES") != "0";
+        Environment.GetEnvironmentVariable("TAZUO_STATIC_PAGES") == "1";
 
     private sealed class StaticVertexPage(GraphicsDevice device)
     {

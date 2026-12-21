@@ -11,13 +11,21 @@ public sealed partial class Chunk
     // can splice a node out directly, without going through the chunk.
     private ulong _classifiedCells, _opaqueCells;
 
-    private void ResetRenderCells() => _classifiedCells = _opaqueCells = 0;
+    private ulong _landOnlyCells, _culledLastFrame;
+    private int _lowLand, _highLand;
+
+    private void ResetRenderCells()
+    {
+        _classifiedCells = _opaqueCells = _landOnlyCells = _culledLastFrame = 0;
+        _lowLand = _highLand = 0;
+    }
 
     internal void InvalidateRenderCell(int x, int y)
     {
         ulong keep = ~(1UL << (y * 8 + x));
         _classifiedCells &= keep;
         _opaqueCells &= keep;
+        _landOnlyCells &= keep;
     }
 
     internal bool HasOpaqueRun(int index, GameObject first)
@@ -26,7 +34,18 @@ public sealed partial class Chunk
         if ((_classifiedCells & bit) == 0)
         {
             _classifiedCells |= bit;
-            if (CanReplay(first)) _opaqueCells |= bit;
+            if (CanReplay(first))
+            {
+                _opaqueCells |= bit;
+                if (first is Land land && land.TNext == null)
+                {
+                    _landOnlyCells |= bit;
+                    // An unchanged chunk can only grow its conservative height
+                    // envelope. Replacing a cell never shrinks it prematurely.
+                    _lowLand = System.Math.Min(_lowLand, land.IsStretched ? land.MinZ : land.Z);
+                    _highLand = System.Math.Max(_highLand, land.Z);
+                }
+            }
         }
         return (_opaqueCells & bit) != 0;
     }

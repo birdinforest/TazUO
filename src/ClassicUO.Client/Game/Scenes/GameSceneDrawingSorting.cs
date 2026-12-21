@@ -733,7 +733,7 @@ namespace ClassicUO.Game.Scenes
 
                 if (occluders) RecordLightOccluder(obj);
                 if (_runWorldSelection) SelectWorldObject(obj);
-                _renderListStatics.Add(obj);
+                (obj is Land ? _landDestination : _renderListStatics).Add(obj);
             }
             return null;
         }
@@ -931,7 +931,7 @@ namespace ClassicUO.Game.Scenes
 
                         PushToRenderList(
                             obj,
-                            _renderListStatics,
+                            _landDestination,
                             true
                         );
                         break;
