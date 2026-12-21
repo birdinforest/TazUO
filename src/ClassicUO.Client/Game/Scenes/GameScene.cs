@@ -636,6 +636,11 @@ namespace ClassicUO.Game.Scenes
 
         public void AddLight(GameObject obj, GameObject lightObject, int x, int y)
         {
+            // Only record IDs that actually reach the static light path.
+            // This also works when the current daytime pass needs no lightmap.
+            if (_lampDiscoveryFrames > 0 && obj == lightObject && obj is Static lamp && !_skipComparisonLightCollection)
+                ObserveStaticLight(lamp);
+
             if (
                 _skipComparisonLightCollection || _lightCount >= LightsLoader.MAX_LIGHTS_DATA_INDEX_COUNT
                 || !UseLights && !UseAltLights && !LightingPreview.OverrideLight
@@ -679,11 +684,7 @@ namespace ClassicUO.Game.Scenes
 
                 ushort graphic = lightObject.Graphic;
 
-                if (
-                    graphic >= 0x3E02 && graphic <= 0x3E0B
-                    || graphic >= 0x3914 && graphic <= 0x3929
-                    || graphic == 0x0B1D
-                )
+                if (FixedLightShape(graphic))
                 {
                     light.Id = 2;
                 }
@@ -1586,6 +1587,8 @@ namespace ClassicUO.Game.Scenes
             // Always use render target for consistent scaling
             RenderTargetBinding[] previousRenderTargets = batcher.GraphicsDevice.GetRenderTargets();
             batcher.GraphicsDevice.SetRenderTarget(_worldRenderTarget);
+            if (!_warmedProjection || _lampDiscoveryFrames > 0 || _nextWarmLight < _warmLightCount)
+                WarmProjection(batcher);
             batcher.GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, Color.Black, 1f, 0);
 
             batcher.SetSampler(SamplerState.PointClamp);
