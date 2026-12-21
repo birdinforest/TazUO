@@ -121,6 +121,11 @@ namespace ClassicUO.Game.GameObjects
             Vector3 hueVec = ShaderHueTranslator.GetHueVector(hue, partial, AlphaHue / 255f);
 
             graphic = GetDisplayGraphic(graphic);
+            if (graphic == Graphic && hue == Hue && hueVec.Y == ShaderHueTranslator.SHADER_NONE &&
+                !OutlineColor.HasValue && !_isLight &&
+                GameScene.Instance.TryReplayStatic(batcher, this, posX, posY, hueVec, depth))
+                return true;
+
             bool isTree = graphic == Constants.TREE_REPLACE_GRAPHIC;
 
             int material = !isTree && Scenes.GameScene.Instance.UseWorldMaterials

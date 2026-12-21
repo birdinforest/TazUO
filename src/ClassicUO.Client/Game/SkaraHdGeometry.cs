@@ -24,6 +24,10 @@ internal sealed partial class SkaraHdMaterials
             => Generation == (Material == tint ? tinted : untinted);
     }
 
+    internal bool CanShareCommand(int x, int y) =>
+        _enabled && _global && !DrawOriginal && !InSample(new Point(x, y));
+    internal bool HasStaticTile(ushort graphic) => _tiles.ContainsKey(("static", graphic));
+
     private readonly Dictionary<SpriteKey, Geometry> _geometry = new();
     private object _generation = new();
     private readonly object _untintedGeneration = new();

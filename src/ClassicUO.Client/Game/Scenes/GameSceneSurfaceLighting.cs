@@ -11,7 +11,13 @@ namespace ClassicUO.Game.Scenes;
 public partial class GameScene
 {
     private readonly record struct SurfaceEmitter(Vector3 WorldProjection, float Strength, int Distance);
-    private Dictionary<Point, SurfaceEmitter> _surfaceEmitters = new(), _nextSurfaceEmitters = new();
+    // FNA Point hashes by X + Y, collapsing a whole isometric row.
+    internal readonly record struct LightCell(int X, int Y)
+    {
+        public override int GetHashCode() => unchecked(X * 65537 + Y);
+    }
+
+    private Dictionary<LightCell, SurfaceEmitter> _surfaceEmitters = new(), _nextSurfaceEmitters = new();
     private int _surfaceMap = -1;
     private bool _surfaceLighting;
     private bool _simpleDistantSurfaces;
@@ -92,11 +98,13 @@ public partial class GameScene
         {
             int distance = dx * dx + dy * dy;
             if (distance > 25) continue;
-            var cell = new Point(obj.X + dx, obj.Y + dy);
-            if (!_nextSurfaceEmitters.TryGetValue(cell, out var old) || old.Distance > distance ||
+            var cell = new LightCell(obj.X + dx, obj.Y + dy);
+            ref var old = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(
+                _nextSurfaceEmitters, cell, out bool found);
+            if (!found || old.Distance > distance ||
                 old.Distance == distance && (world.X < old.WorldProjection.X ||
                     world.X == old.WorldProjection.X && world.Y < old.WorldProjection.Y))
-                _nextSurfaceEmitters[cell] = new SurfaceEmitter(world, strength, distance);
+                old = new SurfaceEmitter(world, strength, distance);
         }
     }
 
@@ -105,7 +113,7 @@ public partial class GameScene
         if (HasSkaraSpriteLight(obj))
             return SkaraSpriteLight(obj);
 
-        if (!_surfaceEmitters.TryGetValue(new Point(obj.X, obj.Y), out var light) ||
+        if (!_surfaceEmitters.TryGetValue(new LightCell(obj.X, obj.Y), out var light) ||
             Math.Abs(light.WorldProjection.Z - obj.Z * 4) > 100f)
             return Vector4.Zero;
         return new Vector4(light.WorldProjection.X - _offset.X, light.WorldProjection.Y - _offset.Y,
@@ -123,10 +131,7 @@ public partial class GameScene
     internal SurfaceLighting SpriteLighting(GameObject obj, ushort graphic, in StaticTiles data, SpriteInfo art, float groundY)
     {
         if (data.IsInternal || !_surfaceLighting && !HasSkaraSpriteLight(obj)) return default;
-        var point = new Point(obj.X, obj.Y);
-        if (!SkaraSample.Hd.TryGetSurfaceNormal(graphic, point, obj.Z, out var normal))
-            normal = data.IsWall ? new(.707107f, .707107f, 0)
-                : data.IsRoof || !data.IsSurface && data.Height >= 4 ? new(.36f, .36f, .86f) : Vector3.UnitZ;
+        var normal = SpriteNormal(obj, graphic, data);
 
         // Lamps still emit through the legacy colored lightmap; an emitting
         // sprite does not receive the specular boost from its own light.
@@ -135,6 +140,15 @@ public partial class GameScene
             ? UseMaps(obj, local, data.IsWet, art.HasSurfaceMaps) : art.HasSurfaceMaps;
         return new SurfaceLighting(normal, DefaultRoughness(data), obj.Z * 4f, local, maps,
             GroundY: data.IsWet || data.IsSurface && !data.IsRoof ? float.NaN : groundY);
+    }
+
+    private Vector3 SpriteNormal(GameObject obj, ushort graphic, in StaticTiles data)
+    {
+        var point = new Point(obj.X, obj.Y);
+        if (!SkaraSample.Hd.TryGetSurfaceNormal(graphic, point, obj.Z, out var normal))
+            normal = data.IsWall ? new(.707107f, .707107f, 0)
+                : data.IsRoof || !data.IsSurface && data.Height >= 4 ? new(.36f, .36f, .86f) : Vector3.UnitZ;
+        return normal;
     }
 
     internal static float DefaultRoughness(in StaticTiles data)

@@ -31,6 +31,7 @@ internal sealed class WorldMaterials
         }
     }
     private bool _loaded;
+    internal bool Dry => _loaded && _wetness <= 0;
     private uint _previousTick;
     private float _wetness, _naturalWetness;
     private float? _weatherPreviewWetness;

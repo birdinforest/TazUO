@@ -1680,6 +1680,7 @@ namespace ClassicUO.Game.Scenes
 
         private void DrawWorldObjects(UltimaBatcher2D batcher)
         {
+            _staticCommandHits = 0;
             bool projectedShadows = LightingPreview.OverrideTime && ProfileManager.CurrentProfile.ShadowsEnabled;
             _collectSunShadows = projectedShadows;
             if (projectedShadows)
@@ -1734,6 +1735,7 @@ namespace ClassicUO.Game.Scenes
             Profiler.EnterContext("WorldTailSubmit");
             batcher.SetStencil(null);
             Profiler.ExitContext("WorldTailSubmit");
+            Profiler.Count("StaticCommandHits", _staticCommandHits);
 
             if (SkaraGroundOnly)
                 return;
