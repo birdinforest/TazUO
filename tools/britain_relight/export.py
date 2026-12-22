@@ -57,9 +57,10 @@ def separate(im):
     return rgb, coverage, cv.boundingRect(obj.astype(np.uint8))
 
 
-def plate(d, layout, *, variant="b", align=False, take_coverage=False):
+def plate(d, layout, *, variant="b", align=False, take_coverage=False, source_dir=None):
     im = np.array(
-        Image.open(d / variant / "master.png").convert("RGB"), dtype=np.float32
+        Image.open((source_dir or d) / variant / "master.png").convert("RGB"),
+        dtype=np.float32,
     )
     source, coverage, (x, y, w, h) = separate(im)
     Image.fromarray(byte(coverage * 255)).save(d / "source-alpha.png")

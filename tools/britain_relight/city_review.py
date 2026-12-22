@@ -44,7 +44,7 @@ def copy(source, dest):
     shutil.copyfile(source, dest)
 
 
-def prepare(record):
+def prepare(record, *, city=CITY, verify=validate):
     # The PC15 registrar only accepts frozen local receipts under its own T5 root.
     root = g.ensure_art_dir(pc.OUT / ("relight-" + record["assetsSHA"][:16]))
     sprites = root / "sprites"
@@ -60,21 +60,21 @@ def prepare(record):
     for item in record["items"]:
         c = item["id"]
         tile = item["tile"]
-        copy(CITY / (c + ".png"), sprites / "input" / (c + ".png"))
+        copy(city / (c + ".png"), sprites / "input" / (c + ".png"))
         meta = metadata[c] = {
             "name": rows[c]["name"],
             "sourceSize": [tile["width"], tile["height"]],
         }
-        assert list(Image.open(CITY / (c + ".png")).size) == meta["sourceSize"]
+        assert list(Image.open(city / (c + ".png")).size) == meta["sourceSize"]
         hashes = {}
         for role in pc.CHANNELS:
             name = f"{c}-{role}.png"
-            src = CITY / "candidate" / name
+            src = city / "candidate" / name
             hashes[role] = item["sha256"][name]
             if pc.digest(src.read_bytes()) != hashes[role]:
                 raise ValueError(name)
             copy(src, sprites / "4x" / ((c + ".png") if role == "albedo" else name))
-        metrics, color = validate(
+        metrics, color = verify(
             np.asarray(Image.open(sprites / "input" / (c + ".png"))),
             np.asarray(Image.open(sprites / "4x" / (c + ".png"))),
         )
@@ -87,7 +87,7 @@ def prepare(record):
         flags = []
         if c in NOTES:
             flags.append(NOTES[c])
-        elif item["projectionIoU"] < 0.8:
+        elif item.get("projectionIoU", color.get("iou", 1)) < 0.8:
             flags.append("母图与原生投影差异较大，重点核对形体。")
         if c in ("1564", "1E79"):
             flags.append("已登记邻件仅用于原生定位，未替换。")
@@ -215,19 +215,22 @@ def colors(files, record):
     ).encode()
 
 
-def bundle(record, root):
+def bundle(record, root, *, title=TITLE, custom_reports=None):
     files = {}
     items = {}
     local = {}
     generation = {}
     groups = {}
     for r in record["items"]:
-        groups.setdefault(r["group"], []).append(r)
-    scenes(files)
-    pages = ["colors.html", "scenes.html"]
-    colors(files, record)
+        groups.setdefault(r.get("group", r["id"]), []).append(r)
+    if custom_reports:
+        pages, intro = custom_reports(files, record)
+    else:
+        scenes(files)
+        pages = ["colors.html", "scenes.html"]
+        colors(files, record)
     for k, group in groups.items():
-        report = page(k, group, files)
+        report = k + ".html" if custom_reports else page(k, group, files)
         pages.append(report)
         for r in group:
             c = r["id"]
@@ -241,48 +244,57 @@ def bundle(record, root):
                 item,
                 id=c,
                 status="pending",
-                note=" · ".join(["原画去光重建 v3 · 原生锁色", *warnings]),
+                note=" · ".join([record["workflow"], *warnings]),
                 images=images,
             )
             files[f"statics/{c}/meta.json"] = encoded(meta)
             for name, src in paths.items():
                 files[f"statics/{c}/{name}"] = src
-            links = [{"label": "制作与复拼", "path": report}]
+            links = [
+                {
+                    "label": "深浅底对照" if custom_reports else "制作与复拼",
+                    "path": report,
+                }
+            ]
             items[c] = {"revision": revision, "hashes": hashes, "reports": links}
             local[c] = {"revision": revision, "folder": "."}
             generation[c] = {
-                "stage": "功能图保真" if c in NOTES else "独立重绘",
-                "profile": TITLE,
+                "stage": "功能图保真"
+                if c in NOTES
+                else ("母图轮廓重建" if custom_reports else "独立重绘"),
+                "profile": title,
                 "promptId": r.get("pc26"),
                 "fileTime": pc.melbourne_time(
                     paths[f"{c}-albedo.png"].stat().st_mtime_ns // 1000000
                 ),
             }
-    pid = "uo-hd-" + pc.digest(encoded([TITLE, items]))[:16]
+    pid = "uo-hd-" + pc.digest(encoded([title, items]))[:16]
     count = len(items)
     files[".reports/index.html"] = pc.index(
         pages,
         [],
-        f"本批 {count} 件，含 4 张功能图。点 colors.html 比较原图、上一版和本版。点 scenes.html 查看 16 个实机机位，点各组编号查看母图、原生摆位与分切结果。",
+        intro
+        if custom_reports
+        else f"本批 {count} 件，含 4 张功能图。点 colors.html 比较原图、上一版和本版。点 scenes.html 查看 16 个实机机位，点各组编号查看母图、原生摆位与分切结果。",
     )
     files[".uo.json"] = encoded(
         {
             "items": items,
             "pages": len(pages),
             "source": root.name,
-            "workflow": TITLE,
+            "workflow": title,
             "generation": generation,
         }
     )
     return pid, files, {"root": str(root), "items": local, "pages": len(pages)}
 
 
-def publish(pid, files, receipt):
+def publish(pid, files, receipt, *, city=CITY, title=TITLE):
     g.ensure_art_dir(pc.LOCAL)
     target = pc.LOCAL / (pid + ".json")
     if not target.exists():
         count = len(receipt["items"])
-        result = pc.upload(files, pid, TITLE + f" · {count} 件")
+        result = pc.upload(files, pid, title + f" · {count} 件")
         if result != {"count": count, "pages": receipt["pages"]}:
             raise ValueError(result)
         with (pc.LOCAL / ".lock").open("a") as lock:
@@ -293,7 +305,7 @@ def publish(pid, files, receipt):
         raise ValueError("Changed project receipt")
     url = pc.HOME + "/p/" + pid
     pc.write(
-        CITY / "publication.json",
+        city / "publication.json",
         {
             "id": pid,
             "url": url,
