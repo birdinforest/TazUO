@@ -1,0 +1,14 @@
+{
+  "map": 1,
+  "center": [3038, 996, 0],
+  "zoom": 1.8,
+  "live": "bin/water-reference/rock8wide/day.png",
+  "concept": "~/.gemini/antigravity/brain/f05a4d85-37a6-4df2-85b5-9e9df95ad6b2/01_day_wide_clear.jpg",
+  "liveSize": [2304,960],
+  "conceptSize": [1344,756],
+  "liveAnchors": [[1216,242],[1363,383],[1234,510],[1105,639],[1161,878],[1253,785],[1015,731]],
+  "conceptAnchors": [[974,410],[1027,460],[981,505],[934,551],[954,638],[987,605],[901,585]],
+  "targets": [{"graphic":"0E77","placement":[3033,997,1,0],"padding":18,
+    "note":"原画与实机桶群不同，裁片仅作色调和木材参考。历史返工版仍有深描边和规则亮暗条带，未通过。",
+    "exampleQueue":"queue-da7a99ec631ac7f0"}]
+}

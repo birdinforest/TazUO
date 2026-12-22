@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>不列颠 · 高清素材工作单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c23;color:#e2eae9;font:15px/1.7 system-ui}main{max-width:990px;margin:auto;padding:20px}
+h1,h2,h3{line-height:1.4;margin:.5em 0;color:#f1d4a2}h1{font-size:26px}h2{font-size:20px}h3{font-size:16px}section{padding:16px 0;border-top:1px solid #38535f}small,p{color:#b9cbce;margin:6px 0}strong{color:#91e0ce}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:9px;margin:13px 0}
+figure,.card,details{background:#192b34;margin:0;padding:10px;border-radius:9px}figcaption{font-size:13px;text-align:center}img{display:block;width:100%;height:136px;object-fit:contain;image-rendering:pixelated;background:#314049}
+.card b{display:block;font:600 24px/1.4 system-ui;color:#9be0d6}input,select{font:inherit;padding:9px;border:1px solid #4b646f;background:#152831;color:inherit;border-radius:7px;width:100%;min-width:0}summary{cursor:pointer}
+details{margin:6px 0;overflow-wrap:anywhere}ol{padding-left:1.4em}li{margin:7px 0}button{font:inherit;color:#10232a;background:#9be0d6;border:none;border-radius:6px;padding:6px 18px}
+</style><main>
+<small>地图 1　/　Sosaria · base · city　/　静态精灵</small>
+<h1>不列颠 · 从原画到五通道</h1>
+<p>先核对游戏中实际存在的物件，再决定复用、补绘或重建。此页为只读快照，不会提交任务。</p>
+<div id="stats" class="grid"></div>
+<section><h2>制作顺序</h2><ol>
+<li>找相同机位，用桥头、灯座、墙角配准。每张原画独立核对。</li>
+<li>从地图摆位找 Graphic、Z 与 Hue。按原生轮廓切出带上下文的参考区，单独核对遮挡与身份。</li>
+<li>复查旧工单和审核意见。可用的整组候选先复拼，缺损区域再交 PC26 补绘。</li>
+<li>按原投影制作母本，整组分切，导出 4× 底色、法线、粗糙度、AO 和面向。反光与投影留给引擎。</li>
+<li>昼夜、晴雨、远近景复拍。确认共边、材质和角色可读性后，按人工决定登记。</li>
+</ol></section>
+<div id="examples"></div>
+<section><h2>按 ID 查找现有工作</h2><p>附近表示与取景中心的横纵坐标差均不超过 10 格。只作定位线索，不保证出现在画面中。</p>
+<div class="grid"><input type="search" id="q" placeholder="ID、名称、分类、队列阶段" aria-label="查找"><select id="area" aria-label="范围"><option value="">全城</option><option value="dock">码头附近</option><option value="plaza">广场附近</option></select></div>
+<strong id="num"></strong><div id="list"></div><button id="more">再显示 30 件</button></section></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+function add(parent,tag,s='',cls=''){let n=document.createElement(tag);n.textContent=s;n.className=cls;parent.append(n);return n}
+for(let [v,t] of [[data.total,'有效静态 ID'],[data.registered,'登记表命中'],[data.pending,'待核对'],[data.queued,'其中有队列记录']]){let n=add($('stats'),'div','','card');add(n,'b',v);add(n,'small',t)}
+add($('stats').parentNode.querySelector('section'),'p',data.pc15===null?'本次未连接 PC15。':'其中 '+data.pc15+' 个 ID 在 PC15 审核或失败项目中，和队列记录有重叠。')
+for(const example of data.examples){
+ let e=add($('examples'),'section'),r=data.records[example.graphic];
+ add(e,'h2','0x'+example.graphic+' · '+r.name);
+ add(e,'small','摆位 '+example.placement.slice(0,3).join(', ')+'　Hue '+example.placement[3]);
+ add(e,'p','配准地标最大残差 '+example.error.toFixed(2)+' 原画像素。按地图投影估算，可见轮廓宽约 '+example.referenceWidth+' 像素，4× 成品需要 '+example.visibleWidth4x+' 像素。');
+ add(e,'strong',example.note);
+ for(let group of example.groups){
+  add(e,'h3',group.title);let grid=add(e,'div','','grid');
+  for(let [label,url] of group.images){let item=add(grid,'figure'),im=add(item,'img');im.src=url;im.alt=label;add(item,'figcaption',label)}
+  if(group.note)add(e,'p',group.note)
+ }
+}
+let limit=30;
+function refresh(){let word=$('q').value.trim().toLowerCase().replace(/^0x/,''),area=$('area').value;
+ let a=Object.entries(data.records).filter(([k,r])=>(!area||r.near[area])&&[k,r.name,r.category,r.route,...r.history.map(h=>h.stage)].join(' ').toLowerCase().includes(word));
+ $('list').replaceChildren();$('num').textContent=a.length+' 件';$('more').hidden=a.length<=limit;
+ for(let [k,r] of a.slice(0,limit)){
+ let d=add($('list'),'details');add(d,'summary','0x'+k+'　'+r.name+' · '+r.route);
+ add(d,'p',r.category+'，原生 '+r.nativeSize.join(' × ')+'，城内 '+r.placements.length+' 处。'+(r.group?'已定义组 '+r.group.join(' / '):'仍须核查拼接关系。'));
+ if(r.held)add(d,'p','历史暂缓意见 · '+r.held);
+ if(r.changed)add(d,'strong','地图摆位有变化，需重新核对。');
+ for(let h of r.history){add(d,'p',h.queue+' · '+h.stage);if(h.reason)add(d,'small',h.reason)}
+ let pos=add(d,'details');add(pos,'summary','查看摆位 X / Y / Z / Hue / 来源');
+ for(let t of r.placements)add(pos,'div',t.join(' / '));
+ }}
+$('q').oninput=$('area').onchange=()=>{limit=30;refresh()};$('more').onclick=()=>{limit+=30;refresh()};refresh()
+</script></html>

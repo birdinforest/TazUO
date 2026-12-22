@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T23:17:25",
+  "generatedAt": "2026-12-22T19:18:06",
   "source": "tools/skara-hd.py authored_statics",
-  "count": 623,
+  "count": 631,
   "items": [
     {
       "graphic": 6,
@@ -192,6 +192,16 @@
       "height": 75,
       "inManifest": true,
       "sourceAlbedo": "0060.png"
+    },
+    {
+      "graphic": 100,
+      "hex": "0064",
+      "name": "stone wall",
+      "material": "stone",
+      "width": 44,
+      "height": 56,
+      "inManifest": true,
+      "sourceAlbedo": "0064.png"
     },
     {
       "graphic": 105,
@@ -894,6 +904,16 @@
       "sourceAlbedo": "0573.png"
     },
     {
+      "graphic": 1431,
+      "hex": "0597",
+      "name": "slate roof",
+      "material": "stone",
+      "width": 50,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0597.png"
+    },
+    {
       "graphic": 1441,
       "hex": "05A1",
       "name": "slate roof",
@@ -1352,6 +1372,46 @@
       "height": 57,
       "inManifest": true,
       "sourceAlbedo": "0861.png"
+    },
+    {
+      "graphic": 2146,
+      "hex": "0862",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0862.png"
+    },
+    {
+      "graphic": 2147,
+      "hex": "0863",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0863.png"
+    },
+    {
+      "graphic": 2148,
+      "hex": "0864",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 63,
+      "inManifest": true,
+      "sourceAlbedo": "0864.png"
+    },
+    {
+      "graphic": 2149,
+      "hex": "0865",
+      "name": "wooden fence",
+      "material": "wood",
+      "width": 44,
+      "height": 50,
+      "inManifest": true,
+      "sourceAlbedo": "0865.png"
     },
     {
       "graphic": 2177,
@@ -3884,6 +3944,16 @@
       "sourceAlbedo": "0E76.png"
     },
     {
+      "graphic": 3703,
+      "hex": "0E77",
+      "name": "barrel",
+      "material": "wood",
+      "width": 50,
+      "height": 48,
+      "inManifest": true,
+      "sourceAlbedo": "0E77.png"
+    },
+    {
       "graphic": 3707,
       "hex": "0E7B",
       "name": "water tub",
@@ -5762,6 +5832,16 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "3528.png"
+    },
+    {
+      "graphic": 14999,
+      "hex": "3A97",
+      "name": "cart",
+      "material": "wood",
+      "width": 80,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "3A97.png"
     },
     {
       "graphic": 15723,
