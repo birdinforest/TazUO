@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T19:18:06",
+  "generatedAt": "2026-12-22T23:57:29",
   "source": "tools/skara-hd.py authored_statics",
-  "count": 644,
+  "count": 696,
   "items": [
     {
       "graphic": 6,
@@ -764,6 +764,26 @@
       "sourceAlbedo": "020A.png"
     },
     {
+      "graphic": 943,
+      "hex": "03AF",
+      "name": "pier",
+      "material": "wood",
+      "width": 44,
+      "height": 46,
+      "inManifest": true,
+      "sourceAlbedo": "03AF.png"
+    },
+    {
+      "graphic": 944,
+      "hex": "03B0",
+      "name": "pier",
+      "material": "wood",
+      "width": 44,
+      "height": 46,
+      "inManifest": true,
+      "sourceAlbedo": "03B0.png"
+    },
+    {
       "graphic": 1007,
       "hex": "03EF",
       "name": "stone stairs",
@@ -1452,6 +1472,26 @@
       "height": 74,
       "inManifest": true,
       "sourceAlbedo": "08BC.png"
+    },
+    {
+      "graphic": 2354,
+      "hex": "0932",
+      "name": "oven",
+      "material": "stone",
+      "width": 44,
+      "height": 134,
+      "inManifest": true,
+      "sourceAlbedo": "0932.png"
+    },
+    {
+      "graphic": 2355,
+      "hex": "0933",
+      "name": "oven",
+      "material": "stone",
+      "width": 44,
+      "height": 134,
+      "inManifest": true,
+      "sourceAlbedo": "0933.png"
     },
     {
       "graphic": 2386,
@@ -2272,6 +2312,26 @@
       "height": 58,
       "inManifest": true,
       "sourceAlbedo": "0B02.png"
+    },
+    {
+      "graphic": 2843,
+      "hex": "0B1B",
+      "name": "candle",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0B1B.png"
+    },
+    {
+      "graphic": 2844,
+      "hex": "0B1C",
+      "name": "candle",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "0B1C.png"
     },
     {
       "graphic": 2845,
@@ -3762,6 +3822,26 @@
       "height": 35,
       "inManifest": true,
       "sourceAlbedo": "0E23.png"
+    },
+    {
+      "graphic": 3630,
+      "hex": "0E2E",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "0E2E.png"
+    },
+    {
+      "graphic": 3631,
+      "hex": "0E2F",
+      "name": "crystal ball",
+      "material": "detail",
+      "width": 44,
+      "height": 33,
+      "inManifest": true,
+      "sourceAlbedo": "0E2F.png"
     },
     {
       "graphic": 3632,
@@ -5264,6 +5344,26 @@
       "sourceAlbedo": "18DB.png"
     },
     {
+      "graphic": 6531,
+      "hex": "1983",
+      "name": "forge",
+      "material": "stone",
+      "width": 45,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "1983.png"
+    },
+    {
+      "graphic": 6532,
+      "hex": "1984",
+      "name": "forge",
+      "material": "stone",
+      "width": 45,
+      "height": 73,
+      "inManifest": true,
+      "sourceAlbedo": "1984.png"
+    },
+    {
       "graphic": 7112,
       "hex": "1BC8",
       "name": "gold nuggets",
@@ -5574,6 +5674,26 @@
       "sourceAlbedo": "1FD8.png"
     },
     {
+      "graphic": 8866,
+      "hex": "22A2",
+      "name": "water trough",
+      "material": "wood",
+      "width": 50,
+      "height": 80,
+      "inManifest": true,
+      "sourceAlbedo": "22A2.png"
+    },
+    {
+      "graphic": 8867,
+      "hex": "22A3",
+      "name": "water trough",
+      "material": "wood",
+      "width": 50,
+      "height": 80,
+      "inManifest": true,
+      "sourceAlbedo": "22A3.png"
+    },
+    {
       "graphic": 9790,
       "hex": "263E",
       "name": "blood",
@@ -5614,6 +5734,66 @@
       "sourceAlbedo": "2807.png"
     },
     {
+      "graphic": 10750,
+      "hex": "29FE",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "29FE.png"
+    },
+    {
+      "graphic": 10751,
+      "hex": "29FF",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "29FF.png"
+    },
+    {
+      "graphic": 10752,
+      "hex": "2A00",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "2A00.png"
+    },
+    {
+      "graphic": 10753,
+      "hex": "2A01",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "2A01.png"
+    },
+    {
+      "graphic": 10754,
+      "hex": "2A02",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "2A02.png"
+    },
+    {
+      "graphic": 10755,
+      "hex": "2A03",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 66,
+      "height": 66,
+      "inManifest": true,
+      "sourceAlbedo": "2A03.png"
+    },
+    {
       "graphic": 10812,
       "hex": "2A3C",
       "name": "goza mat",
@@ -5644,6 +5824,26 @@
       "sourceAlbedo": "2FF9.png"
     },
     {
+      "graphic": 12335,
+      "hex": "302F",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "302F.png"
+    },
+    {
+      "graphic": 12336,
+      "hex": "3030",
+      "name": "candelabra",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3030.png"
+    },
+    {
       "graphic": 13493,
       "hex": "34B5",
       "name": "whirlpool",
@@ -5672,6 +5872,16 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "34B7.png"
+    },
+    {
+      "graphic": 13496,
+      "hex": "34B8",
+      "name": "water",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "34B8.png"
     },
     {
       "graphic": 13567,
@@ -5914,6 +6124,36 @@
       "sourceAlbedo": "3528.png"
     },
     {
+      "graphic": 13614,
+      "hex": "352E",
+      "name": "splash",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "352E.png"
+    },
+    {
+      "graphic": 13615,
+      "hex": "352F",
+      "name": "splash",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "352F.png"
+    },
+    {
+      "graphic": 13616,
+      "hex": "3530",
+      "name": "splash",
+      "material": "detail",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "3530.png"
+    },
+    {
       "graphic": 14999,
       "hex": "3A97",
       "name": "cart",
@@ -6054,6 +6294,106 @@
       "sourceAlbedo": "4CCF.png"
     },
     {
+      "graphic": 19664,
+      "hex": "4CD0",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD0.png"
+    },
+    {
+      "graphic": 19665,
+      "hex": "4CD1",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD1.png"
+    },
+    {
+      "graphic": 19666,
+      "hex": "4CD2",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD2.png"
+    },
+    {
+      "graphic": 19667,
+      "hex": "4CD3",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD3.png"
+    },
+    {
+      "graphic": 19668,
+      "hex": "4CD4",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD4.png"
+    },
+    {
+      "graphic": 19669,
+      "hex": "4CD5",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD5.png"
+    },
+    {
+      "graphic": 19670,
+      "hex": "4CD6",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD6.png"
+    },
+    {
+      "graphic": 19671,
+      "hex": "4CD7",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD7.png"
+    },
+    {
+      "graphic": 19672,
+      "hex": "4CD8",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD8.png"
+    },
+    {
+      "graphic": 19673,
+      "hex": "4CD9",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CD9.png"
+    },
+    {
       "graphic": 20438,
       "hex": "4FD6",
       "name": "crystal ball",
@@ -6122,6 +6462,96 @@
       "height": 84,
       "inManifest": true,
       "sourceAlbedo": "531C.png"
+    },
+    {
+      "graphic": 21282,
+      "hex": "5322",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "5322.png"
+    },
+    {
+      "graphic": 21283,
+      "hex": "5323",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "5323.png"
+    },
+    {
+      "graphic": 21284,
+      "hex": "5324",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "5324.png"
+    },
+    {
+      "graphic": 21285,
+      "hex": "5325",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "5325.png"
+    },
+    {
+      "graphic": 21409,
+      "hex": "53A1",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "53A1.png"
+    },
+    {
+      "graphic": 21410,
+      "hex": "53A2",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "53A2.png"
+    },
+    {
+      "graphic": 21411,
+      "hex": "53A3",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "53A3.png"
+    },
+    {
+      "graphic": 21412,
+      "hex": "53A4",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "53A4.png"
+    },
+    {
+      "graphic": 21413,
+      "hex": "53A5",
+      "name": "bonfire",
+      "material": "detail",
+      "width": 72,
+      "height": 120,
+      "inManifest": true,
+      "sourceAlbedo": "53A5.png"
     },
     {
       "graphic": 21516,
@@ -6384,6 +6814,76 @@
       "sourceAlbedo": "56D7.png"
     },
     {
+      "graphic": 22370,
+      "hex": "5762",
+      "name": "cauldron",
+      "material": "detail",
+      "width": 44,
+      "height": 85,
+      "inManifest": true,
+      "sourceAlbedo": "5762.png"
+    },
+    {
+      "graphic": 22371,
+      "hex": "5763",
+      "name": "cauldron",
+      "material": "detail",
+      "width": 44,
+      "height": 85,
+      "inManifest": true,
+      "sourceAlbedo": "5763.png"
+    },
+    {
+      "graphic": 22372,
+      "hex": "5764",
+      "name": "cauldron",
+      "material": "detail",
+      "width": 44,
+      "height": 85,
+      "inManifest": true,
+      "sourceAlbedo": "5764.png"
+    },
+    {
+      "graphic": 22379,
+      "hex": "576B",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "576B.png"
+    },
+    {
+      "graphic": 22380,
+      "hex": "576C",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "576C.png"
+    },
+    {
+      "graphic": 22381,
+      "hex": "576D",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "576D.png"
+    },
+    {
+      "graphic": 22382,
+      "hex": "576E",
+      "name": "fire pit",
+      "material": "detail",
+      "width": 44,
+      "height": 36,
+      "inManifest": true,
+      "sourceAlbedo": "576E.png"
+    },
+    {
       "graphic": 22392,
       "hex": "5778",
       "name": "lantern",
@@ -6392,6 +6892,26 @@
       "height": 38,
       "inManifest": true,
       "sourceAlbedo": "5778.png"
+    },
+    {
+      "graphic": 22393,
+      "hex": "5779",
+      "name": "lantern",
+      "material": "metal",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "5779.png"
+    },
+    {
+      "graphic": 22394,
+      "hex": "577A",
+      "name": "lantern",
+      "material": "metal",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "577A.png"
     },
     {
       "graphic": 25482,
