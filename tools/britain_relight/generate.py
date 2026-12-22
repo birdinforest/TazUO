@@ -92,7 +92,7 @@ def de_light(im, s):
     return Image.fromarray(np.clip(flat * 255, 0, 255).astype("uint8"))
 
 
-def prepare(name):
+def prepare(name, native_color=False):
     d = ensure_art_dir(OUT / name)
     inv = json.loads((ART / "item/britain-hd-inventory/inventory.json").read_bytes())
     base = Path(inv["inputs"]["baseMulRoot"])
@@ -131,6 +131,8 @@ def prepare(name):
     crop = Image.open(ref).convert("RGB").crop(box)
     crop.save(d / "region.png")
     flat = de_light(crop, 7)
+    if native_color:
+        flat = flat.convert("L").convert("RGB")
     flat.save(d / "reflectance.png")
     # Model input carries group structure and material placement. No other sprites.
     x0, y0, x1, y1 = plate.getbbox()
@@ -152,6 +154,8 @@ def prepare(name):
         255,
     )
     src = Image.fromarray(rgb.astype("uint8"))
+    if native_color:
+        src = ink.convert("RGB")
     src.putalpha(ink.getchannel("A"))
     src = src.resize((ink.width * scale, ink.height * scale), Image.Resampling.LANCZOS)
     guide.paste(src, (32, 32), src.getchannel("A"))
@@ -186,7 +190,7 @@ def verify_inputs(d, variant):
             raise ValueError(f"Input mismatch in {d.name}/{variant} node {node}")
 
 
-def run(name, variant, direction=None):
+def run(name, variant, direction=None, *, native_color=False):
     if name not in units:
         raise ValueError(name)
     d = OUT / name
@@ -204,7 +208,7 @@ def run(name, variant, direction=None):
             print(name, variant, "already generated in this pilot")
             return
     else:
-        d, info = prepare(name)
+        d, info = prepare(name, native_color)
         out = ensure_art_dir(d / variant)
     g = {}
 
@@ -248,6 +252,14 @@ def run(name, variant, direction=None):
             + (direction or info["description"])
             + ". Hand painted subtle tactile detail, tiny irregular surface wear. Unlit diffuse albedo, neutral flat illumination, no directional shading, no cast shadow, no glossy highlights, no ink outlines, no ground, no other objects."
         )
+        if native_color:
+            prompt = prompt.replace(
+                "Image 2 is a pigment and material reference only.",
+                "STRICT COLOR LOCK. Image 1 is the sole color authority. Preserve every local hue, brightness, saturation and neutral area exactly at its original position. No recoloring, warming, toning, bleaching, color grading, or contrast shifts. Image 2 is monochrome microtexture only.",
+            ).replace(
+                "Unlit diffuse",
+                "Preserve the exact original colors of image 1. Unlit diffuse",
+            )
         cond = node("4", "CLIPTextEncode", clip=clip, text=prompt)
         neg = node("5", "ConditioningZeroOut", conditioning=cond)
         guide = Image.open(d / "guide.png")
@@ -272,7 +284,14 @@ def run(name, variant, direction=None):
             "13",
             "SamplerCustom",
             model=model,
-            noise_seed=int(sha(("clean49/" + name + variant).encode())[:10], 16),
+            noise_seed=int(
+                sha(
+                    (
+                        ("native51/" if native_color else "clean49/") + name + variant
+                    ).encode()
+                )[:10],
+                16,
+            ),
             add_noise=True,
             cfg=1.0,
             positive=cond,

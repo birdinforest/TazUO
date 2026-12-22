@@ -8,14 +8,14 @@ import shutil
 
 import numpy as np
 from city import CITY, INV, g, read
-from edges import inspect_edge
+from native_color import validate
 from PIL import Image
 
 # isort: split
 # Import after city initializes the repository tool path.
 import uo_pc15 as pc
 
-TITLE = "不列颠城 · 原画去光重建 v2"
+TITLE = "不列颠城 · 原画去光重建 v3 · 原生锁色"
 HEADER = """<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>不列颠 · 原画去光重建</title><style>
 body{font:16px/1.55 system-ui;margin:auto;padding:18px;max-width:1060px;background:#111b23;color:#ece7d9}figure{margin:0}figcaption,p{color:#c0ced2}figure,section{padding:10px}img{width:100%;object-fit:contain;max-height:460px;background:#283640}main{display:grid;grid-template-columns:1fr 1fr;gap:8px}a,h2{color:#edcf89}h1{font-size:1.55rem}h2{font-size:1.15rem}a{overflow-wrap:anywhere}section{margin:12px 0;background:#192931;border-radius:12px}a img{display:block}small{color:#bed2d5}
 @media(max-width:600px){main{grid-template-columns:1fr}body{padding:10px}img{max-height:340px}}
@@ -74,7 +74,11 @@ def prepare(record):
             if pc.digest(src.read_bytes()) != hashes[role]:
                 raise ValueError(name)
             copy(src, sprites / "4x" / ((c + ".png") if role == "albedo" else name))
-        metrics = inspect_edge(np.asarray(Image.open(sprites / "4x" / (c + ".png"))))
+        metrics, color = validate(
+            np.asarray(Image.open(sprites / "input" / (c + ".png"))),
+            np.asarray(Image.open(sprites / "4x" / (c + ".png"))),
+        )
+        assert color == item["nativeColor"]
         assert (
             metrics == item["edgeChecks"]
             and not metrics["isolated"]
@@ -139,12 +143,12 @@ def page(k, group, files):
             ("原生摆位", folder / "native.png"),
             ("落盘复拼", folder / "reassembled.png"),
             ("参考切片", folder / "region.png"),
-            ("去光估算", folder / "reflectance.png"),
+            ("去光灰度纹理", folder / "reflectance.png"),
             ("PC26 母图 · 色键底", folder / group[0]["variant"] / "master.png"),
-            ("分切前 · 已去底", folder / "unlit-4x.png"),
+            ("中间稿 · 去底，未锁色", folder / "unlit-4x.png"),
         ]
         detail = (
-            "原画切片提供同类材质参考，投影以 MUL 为准。亮度、法线和粗糙度为估算。母图原始轮廓与原生占位重合度 %.1f%%，此值用于辅助定位，不是画质评分。"
+            "颜色和轮廓取自原生 MUL。可见区域每种原生 RGB 的使用次数都为原图的 16 倍，保持灰度染色区，原画只提供灰度纹理参考。光照贴图为估算。母图原始轮廓与原生占位重合度 %.1f%%，此值用于辅助定位，不是画质评分。"
             % (100 * group[0]["projectionIoU"])
         )
     title = HEADER + f"<h1>制作记录　{k}</h1><p>{html.escape(detail)}</p><main>"
@@ -154,10 +158,61 @@ def page(k, group, files):
         title += figure(label, dest)
     title += "</main>"
     for r in group:
-        title += f"<section><h2>0x{r['id']}</h2>摆位与 Hue {r['sample']['xyzHue']} · 边界孤立亮点 {r['edgeChecks']['isolated']} · 色键残留 {r['edgeChecks']['magenta']}</section>"
+        title += f"<section><h2>0x{r['id']}</h2>摆位与 Hue {r['sample']['xyzHue']} · 原生调色板 {r['nativeColor']['paletteSize']} 色 · 颜色占比一致 · 边界孤立亮点 {r['edgeChecks']['isolated']} · 色键残留 {r['edgeChecks']['magenta']}</section>"
     file = k + ".html"
     files[".reports/" + file] = (title + "</html>").encode()
     return file
+
+
+def colors(files, record):
+    # Older HD files are only read here, after the new pack has been sealed.
+    older = CITY.with_name("relight-city")
+    previous = {i["id"]: i for i in read(older / "record.json")["items"]}
+    rows = []
+    for r in record["items"]:
+        code = r["id"]
+        src = CITY / (code + ".png")
+        name = code + "-albedo.png"
+        old = older / "candidate" / name
+        new = CITY / "candidate" / name
+        if g.sha(old.read_bytes()) != previous[code]["sha256"][name]:
+            raise ValueError("Changed comparison " + code)
+        if g.sha(src.read_bytes()) != g.sha((older / src.name).read_bytes()):
+            raise ValueError("Different original " + code)
+        native = np.array(Image.open(src))
+        v = np.array(Image.open(old))
+
+        def mean(im):
+            mask = im[:, :, 3].astype(float)
+            return (im[:, :, :3] * mask[:, :, None]).sum((0, 1)) / max(1, mask.sum())
+
+        a, b = mean(native), mean(v)
+        change = float(abs(a - b).max())
+        group = r["group"]
+        section = f'<section id="g{code}"><h2><a href="{group}.html">0x{code} · 制作记录</a></h2><div class="trio">'
+        for key, label, path, avg in [
+            ("mul", "原图", src, a),
+            ("old", "上版", old, b),
+            ("locked", "本版", new, mean(np.array(Image.open(new)))),
+        ]:
+            file = code + "-" + key + ".png"
+            files[".reports/" + file] = path
+            value = (
+                " ".join(str(round(c)) for c in avg)
+                if native[:, :, 3].any()
+                else "透明"
+            )
+            section += f'<figure><figcaption>{label}<br><small>{value}</small></figcaption><a href="{file}"><img loading="lazy" alt="{label} {code}" src="{file}"></a></figure>'
+        section += "</div></section>"
+        rows.append((-change, code, section))
+    title = (
+        HEADER
+        + """<style>.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.trio figure{padding:0}.trio img{height:clamp(150px,44vw,350px)}.trio figure:first-child img{image-rendering:pixelated}small{font-size:clamp(10px,3vw,15px)}section:target{outline:1px solid}</style>
+    <h1>不列颠城 · 原生锁色</h1><p>先看上一版偏色最大的素材。数字为透明度加权的平均 RGB，点图看原尺寸。新版保留原图每种颜色的比例，允许同色区内的明暗细节移动。染色和场景光照请看<a href="scenes.html">实机对比</a>。可用浏览器在页面中查找 ID。</p>"""
+    )
+    files[".reports/colors.html"] = (
+        title + "".join(row[2] for row in sorted(rows)) + "</html>"
+    ).encode()
 
 
 def bundle(record, root):
@@ -169,7 +224,8 @@ def bundle(record, root):
     for r in record["items"]:
         groups.setdefault(r["group"], []).append(r)
     scenes(files)
-    pages = ["scenes.html"]
+    pages = ["colors.html", "scenes.html"]
+    colors(files, record)
     for k, group in groups.items():
         report = page(k, group, files)
         pages.append(report)
@@ -185,7 +241,7 @@ def bundle(record, root):
                 item,
                 id=c,
                 status="pending",
-                note=" · ".join(["原画去光重建 v2", *warnings]),
+                note=" · ".join(["原画去光重建 v3 · 原生锁色", *warnings]),
                 images=images,
             )
             files[f"statics/{c}/meta.json"] = encoded(meta)
@@ -207,7 +263,7 @@ def bundle(record, root):
     files[".reports/index.html"] = pc.index(
         pages,
         [],
-        f"本批 {count} 件，含 4 张功能图。点 scenes.html 查看 16 个实机机位，点各组编号查看母图、原生摆位与分切结果。",
+        f"本批 {count} 件，含 4 张功能图。点 colors.html 比较原图、上一版和本版。点 scenes.html 查看 16 个实机机位，点各组编号查看母图、原生摆位与分切结果。",
     )
     files[".uo.json"] = encoded(
         {

@@ -6,26 +6,12 @@ import json
 import cv2 as cv
 import numpy as np
 from city import CITY, INV, TECH, g, read
-from edges import anomalies, inspect_edge
-from export import byte, extend, maps, plate
+from export import byte, maps, plate
+from native_color import lock_color, validate
 from PIL import Image
 from uo_extract import original
 
 DST = CITY / "candidate"
-
-
-def clean(rgb, alpha):
-    # Repair isolated edge spikes with local interior pigment before deriving relief.
-    for _ in range(5):
-        _, _, spike, key = anomalies(np.dstack((rgb, alpha)))
-        reject = spike | key
-        if not reject.any():
-            break
-        valid = (alpha >= 128) & ~reject
-        rgb = np.where(reject[:, :, None], extend(rgb, valid), rgb)
-        if spike.any():
-            rgb[spike] = np.minimum(rgb[spike], cv.medianBlur(rgb, 5)[spike])
-    return rgb
 
 
 def surfaces(name, mat, rgb, alpha):
@@ -49,7 +35,7 @@ def surfaces(name, mat, rgb, alpha):
         if "cart" in name
         else "detail"
     )
-    channels, basis = maps(kind, clean(rgb, alpha), alpha)
+    channels, basis = maps(kind, rgb, alpha)
     if mat == "metal":
         shiny = (rgb.max(2) - rgb.min(2)) < 26
         rough = channels["roughness"]
@@ -66,7 +52,9 @@ def surfaces(name, mat, rgb, alpha):
 def save(code, mat, channels, basis):
     h, w = channels["ao"].shape
     assert h % 4 == w % 4 == 0
-    checks = inspect_edge(channels["albedo"])
+    checks, color = validate(
+        np.array(Image.open(CITY / f"{code}.png")), channels["albedo"]
+    )
     if checks["isolated"] or checks["magenta"]:
         raise ValueError(f"{code} edge: {checks}")
     assert np.all((channels["faces"] == 0) == (channels["albedo"][:, :, 3] == 0))
@@ -89,7 +77,13 @@ def save(code, mat, channels, basis):
         Image.fromarray(a).save(file)
         hashes[file.name] = g.sha(file.read_bytes())
         tile["occlusion" if k == "ao" else k] = file.name
-    return {"id": code, "tile": tile, "sha256": hashes, "edgeChecks": checks}
+    return {
+        "id": code,
+        "tile": tile,
+        "sha256": hashes,
+        "edgeChecks": checks,
+        "nativeColor": color,
+    }
 
 
 def cut(k, unit, rows, variant):
@@ -97,17 +91,14 @@ def cut(k, unit, rows, variant):
     layout = read(d / "layout.json")
     g.verify_inputs(d, variant)
     master = d / variant / "master.png"
-    grouped = len(layout["items"]) > 1
-    first = rows[unit["ids"][0]]
-    lock = grouped or first["category"] == "建筑与铺面" or first["name"] == "ground"
-    rgb = plate(d, layout, variant=variant, align=True, take_coverage=not lock)
+    rgb = plate(d, layout, variant=variant, align=True)
     native = (
         Image.open(d / "native.png")
         .getchannel("A")
         .resize((rgb.shape[1], rgb.shape[0]), Image.Resampling.NEAREST)
     )
     source = np.asarray(Image.open(d / "source-alpha.png"))
-    image = Image.open(d / "unlit-4x.png")
+
     # Registration metric is measured on the model's silhouette before cutting.
     mask = source > 127
     xx, yy, ww, hh = cv.boundingRect(mask.astype("uint8"))
@@ -122,21 +113,17 @@ def cut(k, unit, rows, variant):
     x, y, x1, y1 = [v * 4 for v in layout["rect"]]
     desired = np.asarray(native)[y:y1, x:x1] > 127
     iou = float((raw & desired).sum() / (raw | desired).sum())
-    if not lock and iou < 0.66:
-        lock = True
+
     items = []
     for code in unit["ids"]:
         copies = [p for p in layout["items"] if p["id"] == code]
         q = copies[len(copies) // 2]
         w, h = q["size"]
         x, y = [v * 4 for v in q["offset"]]
-        full = np.asarray(
-            Image.open(CITY / (code + ".png"))
-            .getchannel("A")
-            .resize((w * 4, h * 4), Image.Resampling.NEAREST)
+        img, alpha = lock_color(
+            np.asarray(Image.open(CITY / (code + ".png"))),
+            rgb[y : y + h * 4, x : x + w * 4],
         )
-        alpha = full if lock else np.asarray(image.getchannel("A"))
-        img = rgb[y : y + h * 4, x : x + w * 4]
         name = rows[code]["name"].lower()
         channels, basis = surfaces(name, unit["material"], img, alpha)
         item = save(code, unit["material"], channels, basis)
@@ -147,7 +134,7 @@ def cut(k, unit, rows, variant):
             pc26=read(d / variant / "prompt.json")["prompt_id"],
             masterSHA=g.sha(master.read_bytes()),
             projectionIoU=round(iou, 4),
-            locked=lock,
+            locked=True,
             crop=unit["box"],
             refSHA=layout["refSHA"],
         )
@@ -163,8 +150,7 @@ def cut(k, unit, rows, variant):
             )
         )
         board.alpha_composite(im, tuple(v * 4 for v in q["offset"]))
-    if lock:
-        assert np.array_equal(np.asarray(native), np.asarray(board.getchannel("A")))
+    assert np.array_equal(np.asarray(native), np.asarray(board.getchannel("A")))
     board.save(d / "reassembled.png")
     g.write(d / "results.json", items)
     return items
@@ -276,7 +262,7 @@ def main():
     g.write(
         CITY / "record.json",
         {
-            "workflow": "原画去光重建 v2",
+            "workflow": "原画去光重建 v3 · 原生锁色",
             "status": "pending-user-QA",
             "items": allitems,
             "manifestSHA": g.sha((DST / "world-statics.json").read_bytes()),

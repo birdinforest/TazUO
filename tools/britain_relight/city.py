@@ -1,4 +1,4 @@
-"""Freeze the Britain v2 backlog. Only raw MUL anchors and de-lit concept crops enter the model."""
+"""Freeze the Britain v3 backlog. Only raw MUL anchors and de-lit concept crops enter the model."""
 
 import argparse
 import concurrent.futures
@@ -9,7 +9,7 @@ import re
 import generate as g
 
 ROOT = g.ROOT
-CITY = g.OUT.parent / "relight-city"
+CITY = g.OUT.parent / "relight-native"
 TECH = {"17F3", "3400", "576F", "6519"}
 INV = ROOT / "art/item/britain-hd-inventory/inventory.json"
 
@@ -227,7 +227,14 @@ def main():
 
     def job(k):
         try:
-            g.run(k, args.variant, REPAIRS[k] if args.variant == "d" else None)
+            info = doc["units"][k]
+            direction = REPAIRS.get(k, info["description"])
+            direction = re.sub(
+                r"\b(blue green|blue gray|warm|dark|pale|orange|red-brown|brown|red|green|yellow|chestnut|golden)\b",
+                "",
+                direction,
+            )
+            g.run(k, args.variant, direction, native_color=True)
         except (OSError, RuntimeError, ValueError, KeyError) as e:
             print("FAILED", k, repr(e), flush=True)
             return k
