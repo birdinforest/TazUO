@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-22T19:18:06",
   "source": "tools/skara-hd.py authored_statics",
-  "count": 631,
+  "count": 644,
   "items": [
     {
       "graphic": 6,
@@ -4774,6 +4774,16 @@
       "sourceAlbedo": "13D9.png"
     },
     {
+      "graphic": 5115,
+      "hex": "13FB",
+      "name": "large battle axe",
+      "material": "metal",
+      "width": 44,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "13FB.png"
+    },
+    {
       "graphic": 5116,
       "hex": "13FC",
       "name": "heavy crossbow",
@@ -4782,6 +4792,16 @@
       "height": 36,
       "inManifest": true,
       "sourceAlbedo": "13FC.png"
+    },
+    {
+      "graphic": 5138,
+      "hex": "1412",
+      "name": "plate helm",
+      "material": "metal",
+      "width": 44,
+      "height": 40,
+      "inManifest": true,
+      "sourceAlbedo": "1412.png"
     },
     {
       "graphic": 5164,
@@ -5194,6 +5214,16 @@
       "sourceAlbedo": "17B2.png"
     },
     {
+      "graphic": 6226,
+      "hex": "1852",
+      "name": "scales",
+      "material": "metal",
+      "width": 44,
+      "height": 44,
+      "inManifest": true,
+      "sourceAlbedo": "1852.png"
+    },
+    {
       "graphic": 6258,
       "hex": "1872",
       "name": "beef carcass",
@@ -5212,6 +5242,16 @@
       "height": 86,
       "inManifest": true,
       "sourceAlbedo": "1874.png"
+    },
+    {
+      "graphic": 6343,
+      "hex": "18C7",
+      "name": "armor",
+      "material": "metal",
+      "width": 110,
+      "height": 107,
+      "inManifest": true,
+      "sourceAlbedo": "18C7.png"
     },
     {
       "graphic": 6363,
@@ -5404,6 +5444,16 @@
       "sourceAlbedo": "1CC6.png"
     },
     {
+      "graphic": 7608,
+      "hex": "1DB8",
+      "name": "barrel lid",
+      "material": "wood",
+      "width": 22,
+      "height": 31,
+      "inManifest": true,
+      "sourceAlbedo": "1DB8.png"
+    },
+    {
       "graphic": 7717,
       "hex": "1E25",
       "name": "books",
@@ -5412,6 +5462,26 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "1E25.png"
+    },
+    {
+      "graphic": 7722,
+      "hex": "1E2A",
+      "name": "oars",
+      "material": "wood",
+      "width": 44,
+      "height": 84,
+      "inManifest": true,
+      "sourceAlbedo": "1E2A.png"
+    },
+    {
+      "graphic": 7868,
+      "hex": "1EBC",
+      "name": "tinker tools",
+      "material": "metal",
+      "width": 45,
+      "height": 41,
+      "inManifest": true,
+      "sourceAlbedo": "1EBC.png"
     },
     {
       "graphic": 7943,
@@ -5522,6 +5592,16 @@
       "height": 34,
       "inManifest": true,
       "sourceAlbedo": "26B9.png"
+    },
+    {
+      "graphic": 10163,
+      "hex": "27B3",
+      "name": "lute",
+      "material": "wood",
+      "width": 44,
+      "height": 32,
+      "inManifest": true,
+      "sourceAlbedo": "27B3.png"
     },
     {
       "graphic": 10247,
@@ -5844,6 +5924,16 @@
       "sourceAlbedo": "3A97.png"
     },
     {
+      "graphic": 15175,
+      "hex": "3B47",
+      "name": "barrel",
+      "material": "wood",
+      "width": 21,
+      "height": 52,
+      "inManifest": true,
+      "sourceAlbedo": "3B47.png"
+    },
+    {
       "graphic": 15723,
       "hex": "3D6B",
       "name": "rabbit corse",
@@ -5954,6 +6044,16 @@
       "sourceAlbedo": "4B77.png"
     },
     {
+      "graphic": 19663,
+      "hex": "4CCF",
+      "name": "fish barrel",
+      "material": "wood",
+      "width": 44,
+      "height": 65,
+      "inManifest": true,
+      "sourceAlbedo": "4CCF.png"
+    },
+    {
       "graphic": 20438,
       "hex": "4FD6",
       "name": "crystal ball",
@@ -6004,6 +6104,16 @@
       "sourceAlbedo": "4FDA.png"
     },
     {
+      "graphic": 20679,
+      "hex": "50C7",
+      "name": "lemon crate",
+      "material": "wood",
+      "width": 44,
+      "height": 60,
+      "inManifest": true,
+      "sourceAlbedo": "50C7.png"
+    },
+    {
       "graphic": 21276,
       "hex": "531C",
       "name": "wagon",
@@ -6012,6 +6122,16 @@
       "height": 84,
       "inManifest": true,
       "sourceAlbedo": "531C.png"
+    },
+    {
+      "graphic": 21516,
+      "hex": "540C",
+      "name": "cart",
+      "material": "wood",
+      "width": 80,
+      "height": 64,
+      "inManifest": true,
+      "sourceAlbedo": "540C.png"
     },
     {
       "graphic": 21609,
@@ -6262,6 +6382,16 @@
       "height": 44,
       "inManifest": true,
       "sourceAlbedo": "56D7.png"
+    },
+    {
+      "graphic": 22392,
+      "hex": "5778",
+      "name": "lantern",
+      "material": "metal",
+      "width": 44,
+      "height": 38,
+      "inManifest": true,
+      "sourceAlbedo": "5778.png"
     },
     {
       "graphic": 25482,

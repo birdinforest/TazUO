@@ -5,8 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
-import hd_static_queue as hd
 from generate import ROOT, ensure_art_dir, sha, write
+import hd_static_queue as hd
 
 
 def register(folder, approved):
@@ -17,15 +17,17 @@ def register(folder, approved):
     fingerprint = hashlib.sha256(
         json.dumps([r["sha256"] for r in rows], sort_keys=True).encode()
     ).hexdigest()
-    if (
-        not fingerprint == approved == record["assetsSHA"]
-        or sha((src / "world-statics.json").read_bytes()) != record["manifestSHA"]
+    if not fingerprint == approved == record["assetsSHA"] or (
+        "manifestSHA" in record
+        and sha((src / "world-statics.json").read_bytes()) != record["manifestSHA"]
     ):
         raise ValueError("Review digest mismatch")
     tiles = {
         f"{t['graphic']:04X}": t
         for t in hd.read_json(src / "world-statics.json")["tiles"]
     }
+    if any(tiles.get(r["id"]) != r["tile"] for r in rows):
+        raise ValueError("Manifest tile mismatch")
     names = {
         r["graphic"]: r["name"]
         for r in hd.read_json(ROOT / "art/item/britain-hd-inventory/inventory.json")[
@@ -67,7 +69,7 @@ def register(folder, approved):
             ):
                 raise ValueError(c)
         write(
-            folder / r["group"] / f"{c}-meta.json",
+            folder / r.get("group", c) / f"{c}-meta.json",
             {
                 "id": c,
                 "status": "reviewed",
