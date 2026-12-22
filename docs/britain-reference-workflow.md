@@ -2,9 +2,14 @@
 
 目标是让同一个 Graphic 在原地图、其他摆位及昼夜变化中仍然像原来的物件，并能辨认出定稿原画的材质。以原生 MUL 决定配色、轮廓和锚点，原画只提供材质与细节密度参考，用实机决定是否通过。
 
-## v4 独立物件实验 · 原色与轮廓
+## v4 原色与轮廓（含建筑拼接共边）
 
-2026-12-22 先测天平、双刃斧、手推车，核对后另测 10 件。仅适用这批独立物件。拼接共边、地块和完整动画未纳入。T5 [实验目录](../art/item/britain-city-production/placement/relight-v4/) 中 `pilot.json` 固定首批结果，`record.json` 为 13 件五通道总清单，`publication.json` 记录审核入口。v3 成品保留。**2026-12-22 用户已确认登记这 13 件**（`assetsSHA`: `65ce533fc21b424c54f65db3e9f6109b1eef12c2b6db2240e14c48bb500ce68e`），已写入 `authored_statics` 及 project、Debug、Release 三份运行包并核验摘要。其余候选未经人工审核不写入常规客户端。
+2026-12-22 先测天平、双刃斧、手推车，核对后另测 10 件。T5 [实验目录](../art/item/britain-city-production/placement/relight-v4/) 中 `pilot.json` 固定首批结果，`record.json` 为 13 件五通道总清单，`publication.json` 记录审核入口。v3 成品保留。**2026-12-22 用户已确认登记这 13 件**（`assetsSHA`: `65ce533fc21b424c54f65db3e9f6109b1eef12c2b6db2240e14c48bb500ce68e`），已写入 `authored_statics` 及 project、Debug、Release 三份运行包并核验摘要。其余候选未经人工审核不写入常规客户端。
+
+**建筑拼接件共边验证（2026-12-22）**　在 [stitched_v4.py](../tools/britain_relight/stitched_v4.py) 中验证了 6 组代表性建筑拼接件共 23 个 Graphic（灰泥墙 `014C-0152-0153`、陶瓦屋顶 `05B3-05B4-05B5-05B9-05BE`、帐篷顶 `065E-065F-0660-0665-0666`、石墙 `02CE-02D0-02D3-02D6-02D8`、木栅门 `086E-0870`、石阶 `071F-074F-0782`），结果存档于 T5 [relight-v4-stitched](../art/item/britain-city-production/placement/relight-v4-stitched/)：
+
+- 从 `layout.json` 与不列颠真实地图 `statics1.mul` 全部建筑 3D 邻接中提取「无深重叠背衬的贴边共边」（`inner_edge & nb_touch & ~nb_deep | outer_edge & nb`）。共边 4 HD 像素内严格锁死原生 4× 边界（偏差 `0.0000` 原图像素），4–9 HD 像素平滑过渡到 PC26 整组抗锯齿覆盖率，自由外边限制在原生轮廓 ±0.5 原图像素（2 HD 像素）内，消除锯齿同时防止母图外凸。
+- 实测覆盖全部 476 对真实地图建筑邻接，内部共边漏缝数为 `0`（`minSeamAlpha = 1.0`），原生 RGB 调色板与加权均值偏差 `≤ 0.0048 / 255`，木门 `086E/0870`、石阶 `071F/074F/0782` 与石墙顶 `02CE/02D8` 的自由外轮廓获得平滑抗锯齿。全量重建时，独立物件走 `contours.py`，多件拼接组与建筑件走 `stitched_v4.py` 的共边保护规则。
 
 - 读取原生 MUL 和已归档 PC26 母图，校验原始输入。斧头使用轮廓更干净的 b 轮。母图原尺寸去底，预乘缩放并配准后从真实覆盖率生成抗锯齿边缘，孔洞与外边同样处理。v3 的原生二值蒙版只用于对照，不参与最终裁切。
 - 用连续色区权重代替 4× 硬分区。按透明度加权分配原色，保留原生可见 RGB 集合，允许同色区域内细节位置和单色面积微调。检查色值集合、加权均值、半透明覆盖、孤立亮点、色键和原 4 像素网格线上集中的透明度变化比例。网格比例只是排查指标，仍需逐张看深浅底和实机。
