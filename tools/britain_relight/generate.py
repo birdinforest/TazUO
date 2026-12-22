@@ -186,7 +186,7 @@ def verify_inputs(d, variant):
             raise ValueError(f"Input mismatch in {d.name}/{variant} node {node}")
 
 
-def run(name, variant):
+def run(name, variant, direction=None):
     if name not in units:
         raise ValueError(name)
     d = OUT / name
@@ -245,7 +245,7 @@ def run(name, variant):
         vae = node("3", "VAELoader", vae_name="flux2-vae.safetensors")
         prompt = (
             "Repaint the blurry pixel art of image 1 as a sharp, finely detailed realistic hand painted 4K game asset. Remove blockiness and pixel stairs. Preserve its exact silhouette, geometry, scale, counts, internal openings and position on an absolutely uniform solid chroma key magenta (#da1cbe) background matching image 1, including all openings. No rim light, no white keyline, no reflected magenta on the object. Image 2 is a pigment and material reference only. Repaint as a richly detailed medieval isometric game sprite of "
-            + info["description"]
+            + (direction or info["description"])
             + ". Hand painted subtle tactile detail, tiny irregular surface wear. Unlit diffuse albedo, neutral flat illumination, no directional shading, no cast shadow, no glossy highlights, no ink outlines, no ground, no other objects."
         )
         cond = node("4", "CLIPTextEncode", clip=clip, text=prompt)
@@ -263,7 +263,7 @@ def run(name, variant):
         cond = node("8", "ReferenceLatent", conditioning=cond, latent=target)
         cond = node("9", "ReferenceLatent", conditioning=cond, latent=mat)
         sampler = node("10", "KSamplerSelect", sampler_name="euler")
-        steps = {"a": 6, "b": 4, "c": 5}[variant]
+        steps = {"a": 6, "b": 4, "c": 5, "d": 5}[variant]
         sig = node(
             "11", "Flux2Scheduler", steps=steps, width=guide.width, height=guide.height
         )

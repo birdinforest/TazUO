@@ -57,8 +57,10 @@ def separate(im):
     return rgb, coverage, cv.boundingRect(obj.astype(np.uint8))
 
 
-def plate(d, layout):
-    im = np.array(Image.open(d / "b/master.png").convert("RGB"), dtype=np.float32)
+def plate(d, layout, *, variant="b", align=False, take_coverage=False):
+    im = np.array(
+        Image.open(d / variant / "master.png").convert("RGB"), dtype=np.float32
+    )
     source, coverage, (x, y, w, h) = separate(im)
     Image.fromarray(byte(coverage * 255)).save(d / "source-alpha.png")
     x0, y0, x1, y1 = layout["rect"]
@@ -78,7 +80,7 @@ def plate(d, layout):
         .getchannel("A")
         .resize((W * 4, H * 4), Image.Resampling.BICUBIC)
     )
-    if d.name == "fence":
+    if d.name == "fence" or align:
         mask = byte(work[:, :, 3] * 255)
         flow = cv.calcOpticalFlowFarneback(
             blur(target, 3), blur(mask, 3), None, 0.5, 5, 39, 7, 7, 1.5, 0
@@ -89,12 +91,14 @@ def plate(d, layout):
         )
     alpha = work[:, :, 3]
     rgb = extend(work[:, :, :3] / np.maximum(1e-6, alpha[..., None]), alpha > 0.6)
-    if d.name in ("cart", "barrel"):
+    if d.name in ("cart", "barrel") or take_coverage:
         target = byte(alpha * 255)
         Image.fromarray(target).save(d / "coverage.png")
     lum = rgb @ np.float32([0.2126, 0.7152, 0.0722])
     weight = alpha * (target.astype(np.float32) / 255)
     field = blur(np.log(lum + 12) * weight, 34) / np.maximum(0.01, blur(weight, 34))
+    if not np.any(weight > 0.55):
+        raise ValueError("Foreground does not overlap original projection")
     base = np.median(field[weight > 0.5])
     gain = np.exp(np.clip(0.75 * (base - field), -0.55, 0.55))
     if d.name == "cart":

@@ -1,0 +1,264 @@
+"""Create a pinned review on the household PC15 service, using its existing decision protocol."""
+
+import argparse
+import fcntl
+import html
+import json
+import shutil
+
+import numpy as np
+from city import CITY, INV, g, read
+from edges import inspect_edge
+from PIL import Image
+
+# isort: split
+# Import after city initializes the repository tool path.
+import uo_pc15 as pc
+
+TITLE = "不列颠城 · 原画去光重建 v2"
+HEADER = """<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>不列颠 · 原画去光重建</title><style>
+body{font:16px/1.55 system-ui;margin:auto;padding:18px;max-width:1060px;background:#111b23;color:#ece7d9}figure{margin:0}figcaption,p{color:#c0ced2}figure,section{padding:10px}img{width:100%;object-fit:contain;max-height:460px;background:#283640}main{display:grid;grid-template-columns:1fr 1fr;gap:8px}a,h2{color:#edcf89}h1{font-size:1.55rem}h2{font-size:1.15rem}a{overflow-wrap:anywhere}section{margin:12px 0;background:#192931;border-radius:12px}a img{display:block}small{color:#bed2d5}
+@media(max-width:600px){main{grid-template-columns:1fr}body{padding:10px}img{max-height:340px}}
+</style>"""
+NOTES = {
+    "17F3": "透明光源。原图完全透明，逐像素保留无色覆盖，预览空白正常。",
+    "3400": "魔法暗区遮罩，保留原生覆盖与染色。",
+    "576F": "暗区遮罩，保留原生菱形和暗色值。",
+    "6519": "刷怪标记，保留技术标记，不绘制可见装饰。",
+}
+
+
+def encoded(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True).encode()
+
+
+def figure(label, url):
+    return f'<figure><figcaption>{html.escape(label)}</figcaption><a href="{url}"><img loading="lazy" alt="{html.escape(label)}" src="{url}"></a></figure>'
+
+
+def copy(source, dest):
+    if dest.exists():
+        if pc.digest(dest.read_bytes()) != pc.digest(source.read_bytes()):
+            raise ValueError(f"Changed: {dest}")
+        return
+    shutil.copyfile(source, dest)
+
+
+def prepare(record):
+    # The PC15 registrar only accepts frozen local receipts under its own T5 root.
+    root = g.ensure_art_dir(pc.OUT / ("relight-" + record["assetsSHA"][:16]))
+    sprites = root / "sprites"
+    for sub in ["input", "4x"]:
+        (sprites / sub).mkdir(parents=True, exist_ok=True)
+    checks = {}
+    metadata = {}
+    rows = {
+        r["graphic"]: r
+        for r in read(INV)["scans"]["base"]["city"]["rows"]
+        if r["kind"] == "static"
+    }
+    for item in record["items"]:
+        c = item["id"]
+        tile = item["tile"]
+        copy(CITY / (c + ".png"), sprites / "input" / (c + ".png"))
+        meta = metadata[c] = {
+            "name": rows[c]["name"],
+            "sourceSize": [tile["width"], tile["height"]],
+        }
+        assert list(Image.open(CITY / (c + ".png")).size) == meta["sourceSize"]
+        hashes = {}
+        for role in pc.CHANNELS:
+            name = f"{c}-{role}.png"
+            src = CITY / "candidate" / name
+            hashes[role] = item["sha256"][name]
+            if pc.digest(src.read_bytes()) != hashes[role]:
+                raise ValueError(name)
+            copy(src, sprites / "4x" / ((c + ".png") if role == "albedo" else name))
+        metrics = inspect_edge(np.asarray(Image.open(sprites / "4x" / (c + ".png"))))
+        assert (
+            metrics == item["edgeChecks"]
+            and not metrics["isolated"]
+            and not metrics["magenta"]
+        )
+        flags = []
+        if c in NOTES:
+            flags.append(NOTES[c])
+        elif item["projectionIoU"] < 0.8:
+            flags.append("母图与原生投影差异较大，重点核对形体。")
+        if c in ("1564", "1E79"):
+            flags.append("已登记邻件仅用于原生定位，未替换。")
+        if metrics["suspects"]:
+            flags.append(
+                f"有 {metrics['suspects']} 个连续亮部候选像素，请核对材质反光。"
+            )
+        checks[c] = {
+            "sha256": hashes.pop("albedo"),
+            "material": tile["material"],
+            "channels": hashes,
+            "archiveFaceNormals": tile["faceNormals"],
+            "warnings": flags,
+        }
+    pc.write(sprites / "input/metadata.json", metadata)
+    pc.write(sprites / "report.json", {"checks": checks})
+    return root
+
+
+def scenes(files):
+    scene = CITY / "scenes"
+    stats = read(scene / "coverage.json")
+    title = (
+        HEADER
+        + "<h1>城内实机抽查</h1><p>离线 TazUO · Map 1 · 2304 × 960 · 0.50 倍。对照原生与本批候选，周围物件保留原生。金线依据独立黑白探针帧标出候选响应区域，动态物也可能影响范围。地图遮挡、服务器物件与透明光源均可能使目标不可见。机位抽查不代表逐件实机验收。</p>"
+    )
+    for i, s in enumerate(stats):
+        title += f"<section><h2>{i + 1:02}　机位 {s['position']}</h2><main>"
+        for tag, name in [
+            ("before", "原生 · 正午"),
+            ("after", "本批 · 正午"),
+            ("marked", "探针标注"),
+            ("midnight", "本批 · 午夜"),
+        ]:
+            file = f"{tag}-{i}.jpg"
+            files[".reports/" + file] = scene / file
+            title += figure(name, file)
+        title += "</main></section>"
+    files[".reports/scenes.html"] = (title + "</html>").encode()
+
+
+def page(k, group, files):
+    imgs = []
+    if k in NOTES:
+        imgs = [
+            ("原生功能图", CITY / (k + ".png")),
+            ("4× 保真覆盖", CITY / "candidate" / f"{k}-albedo.png"),
+        ]
+        detail = NOTES[k]
+    else:
+        folder = CITY / k
+        imgs = [
+            ("原生摆位", folder / "native.png"),
+            ("落盘复拼", folder / "reassembled.png"),
+            ("参考切片", folder / "region.png"),
+            ("去光估算", folder / "reflectance.png"),
+            ("PC26 母图 · 色键底", folder / group[0]["variant"] / "master.png"),
+            ("分切前 · 已去底", folder / "unlit-4x.png"),
+        ]
+        detail = (
+            "原画切片提供同类材质参考，投影以 MUL 为准。亮度、法线和粗糙度为估算。母图原始轮廓与原生占位重合度 %.1f%%，此值用于辅助定位，不是画质评分。"
+            % (100 * group[0]["projectionIoU"])
+        )
+    title = HEADER + f"<h1>制作记录　{k}</h1><p>{html.escape(detail)}</p><main>"
+    for label, src in imgs:
+        dest = k + "-" + src.name
+        files[".reports/" + dest] = src
+        title += figure(label, dest)
+    title += "</main>"
+    for r in group:
+        title += f"<section><h2>0x{r['id']}</h2>摆位与 Hue {r['sample']['xyzHue']} · 边界孤立亮点 {r['edgeChecks']['isolated']} · 色键残留 {r['edgeChecks']['magenta']}</section>"
+    file = k + ".html"
+    files[".reports/" + file] = (title + "</html>").encode()
+    return file
+
+
+def bundle(record, root):
+    files = {}
+    items = {}
+    local = {}
+    generation = {}
+    groups = {}
+    for r in record["items"]:
+        groups.setdefault(r["group"], []).append(r)
+    scenes(files)
+    pages = ["scenes.html"]
+    for k, group in groups.items():
+        report = page(k, group, files)
+        pages.append(report)
+        for r in group:
+            c = r["id"]
+            item, paths, hashes, revision, warnings = pc.candidate(root, c, {})
+            images = [{"label": "原图", "file": "original.png", "pixelated": True}]
+            images.extend(
+                {"label": label, "file": f"{c}-{role}.png"}
+                for role, label in pc.CHANNELS.items()
+            )
+            meta = dict(
+                item,
+                id=c,
+                status="pending",
+                note=" · ".join(["原画去光重建 v2", *warnings]),
+                images=images,
+            )
+            files[f"statics/{c}/meta.json"] = encoded(meta)
+            for name, src in paths.items():
+                files[f"statics/{c}/{name}"] = src
+            links = [{"label": "制作与复拼", "path": report}]
+            items[c] = {"revision": revision, "hashes": hashes, "reports": links}
+            local[c] = {"revision": revision, "folder": "."}
+            generation[c] = {
+                "stage": "功能图保真" if c in NOTES else "独立重绘",
+                "profile": TITLE,
+                "promptId": r.get("pc26"),
+                "fileTime": pc.melbourne_time(
+                    paths[f"{c}-albedo.png"].stat().st_mtime_ns // 1000000
+                ),
+            }
+    pid = "uo-hd-" + pc.digest(encoded([TITLE, items]))[:16]
+    count = len(items)
+    files[".reports/index.html"] = pc.index(
+        pages,
+        [],
+        f"本批 {count} 件，含 4 张功能图。点 scenes.html 查看 16 个实机机位，点各组编号查看母图、原生摆位与分切结果。",
+    )
+    files[".uo.json"] = encoded(
+        {
+            "items": items,
+            "pages": len(pages),
+            "source": root.name,
+            "workflow": TITLE,
+            "generation": generation,
+        }
+    )
+    return pid, files, {"root": str(root), "items": local, "pages": len(pages)}
+
+
+def publish(pid, files, receipt):
+    g.ensure_art_dir(pc.LOCAL)
+    target = pc.LOCAL / (pid + ".json")
+    if not target.exists():
+        count = len(receipt["items"])
+        result = pc.upload(files, pid, TITLE + f" · {count} 件")
+        if result != {"count": count, "pages": receipt["pages"]}:
+            raise ValueError(result)
+        with (pc.LOCAL / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not target.exists():
+                pc.write(target, receipt)
+    elif read(target)["items"] != receipt["items"]:
+        raise ValueError("Changed project receipt")
+    url = pc.HOME + "/p/" + pid
+    pc.write(
+        CITY / "publication.json",
+        {
+            "id": pid,
+            "url": url,
+            "count": len(receipt["items"]),
+            "pages": receipt["pages"],
+        },
+    )
+    print(url, flush=True)
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--publish", action="store_true")
+    a.add_argument("--prepare", action="store_true")
+    args = a.parse_args()
+    rec = read(CITY / "record.json")
+    assert sorted(r["id"] for r in rec["items"]) == read(CITY / "plan.json")["ids"]
+    target = prepare(rec)
+    print("pinned", target, flush=True)
+    if not args.prepare:
+        pid, files, receipt = bundle(rec, target)
+        print(pid, len(files), len(receipt["items"]), receipt["pages"], flush=True)
+        if args.publish:
+            publish(pid, files, receipt)

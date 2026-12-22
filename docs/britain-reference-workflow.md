@@ -51,6 +51,33 @@ T=tools/britain_relight
 
 2026-12-22 用户明确确认第一批 8 件。成品摘要为 `6792cc6fcc34cbff0ba9dd90441daa32468cfb7dfefe074f6e2df6dc46c15b73`。使用 `register.py <批次目录> --approved-sha <已确认的 assetsSHA>` 只处理已整批确认的版本。它核验清单和文件摘要，调用 `hd_static_queue.register_published` 写入源图、运行包和 authored_statics，再逐包核对。保留 T5 母图与回执，Git 仅保存工具、文档和登记索引。新候选按各自审核结果另行登记。旧候选或其他版次的决定不得转用。
 
+## 原画去光重建 v2 · 主城剩余静态物
+
+2026-12-22 在 8 件试验登记后，按本机主城掩膜、地图与服务端摆位核对出 1,089 个有效静态 Graphic，809 件已有登记，余下 280 件进入独立审核。这个数字以本机完整登记库和运行包为准。Git 不含本机全量素材库。Land、动画和动态水面另行管理。
+
+- [批次目录](../art/item/britain-city-production/placement/relight-city/)中的 `ids.txt` 和 `plan.json` 固定范围、原生摆位、同组关系和参考裁框。制作时读取同级 `families.json`、库存和原始 MUL。部分拼接组的已登记邻件只取原生图帮助定位，不覆盖其成品。原画未直接画出的物件采用对应材质切片，不推断其被遮挡的准确纹理。
+- 276 件可见物分为 188 个制作单元。PC26 先画整组，母图按原尺寸去底，配准原投影后分切并导出五通道。保留各轮母图，按组选择返工版。透明光源、遮罩和生成器 `17F3 / 3400 / 576F / 6519` 保留原功能像素和透明度，仅制作 4× 兼容图。合计 1,400 张图，候选 `record.json` 的 `assetsSHA` 为 `c66b423157ef3ad92f903569998c8332c0bd26756c2e0e002c7be3b9ee6e4025`。
+- 重点看母图与原生投影交并比低于 80% 的 `18C7 / 1EBC / 5778`。比值只提示复核轮廓、细杆与孔洞。连续亮部可能是材质高光，应结合深色背景人工判断。独立 Metal 客户端在 16 个固定机位拍原生、候选正午、黑白探针和午夜。标线只表示探针响应，受遮挡和运动影响，不能证明每个 ID 在画面中可见。
+
+下列为本轮执行顺序，沿用上节的 P、T。运行前检查 `tools/uo-comfy-ids --doctor` 和清单预排。**`city.py --plan` 校验后立即生成**。本组脚本固定指向本轮目录，后续新批次须先切换独立目录和抓帧目标，勿覆盖已有审核回执。恢复本批按原计划执行 `city.py`，不再根据变化中的登记表重新规划。
+
+```sh
+"$P" -B "$T/city.py" --plan
+"$P" -B "$T/city_cut.py" --partial
+# 仅选用复核后的返工版本。参数为 plan.json 中的组名。
+"$P" -B "$T/city.py" --variant c 13F3
+"$P" -B "$T/city_cut.py" --partial --variant c 13F3
+"$P" -B "$T/city.py" --variant d
+"$P" -B "$T/city_cut.py" --variant d 19B7 19B8 18C7 1E6E 1BD7 1BDA 1B9B 508D 50C6 50C7
+# 依赖本机 bin/relight-qa 的 controller.cs、route.targets、run.py 和游戏数据。
+"$P" -B "$T/city_proof.py" build base
+"$P" -B "$T/city_proof.py" live black white night mark
+"$P" -B "$T/city_review.py" --prepare
+"$P" -B "$T/city_review.py"
+```
+
+不带 `--partial` 的分切会核对缺件和落盘文件摘要。打包阶段固定版本，预览时只打印项目编号与数量。确认投递时用 `city_review.py --publish` 传至 PC15，审核入口写在批次的 `publication.json`。从审核页进全部报告，`scenes.html` 看机位，组名页面看母图和落盘复拼。选择通过或拒绝后由本机同步程序核对版本并按审核决定处理。请勿对待审批次运行整批登记脚本。
+
 ## 库存和裁片工具
 
 从 `expedition-client-dev` 主目录执行。默认只在终端报告，不投递、不登记。加 `--pc15` 读取审核与失败项目，需要能访问审核服务。省略时 PC15 状态为未知。保存时使用新的快照名，脚本通过 T5 存储工具建立目录。

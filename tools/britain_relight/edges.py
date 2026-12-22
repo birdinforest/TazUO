@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 
-def inspect_edge(rgba):
+def anomalies(rgba):
     rgb = rgba[:, :, :3].astype(np.float32)
     mask = rgba[:, :, 3] >= 128
     edge = mask & ~cv.erode(
@@ -30,6 +30,11 @@ def inspect_edge(rgba):
     key = (np.minimum(rgb[:, :, 0], rgb[:, :, 2]) - rgb[:, :, 1] > 32) & (
         rgba[:, :, 3] > 0
     )
+    return edge, spikes, isolated, key
+
+
+def inspect_edge(rgba):
+    edge, spikes, isolated, key = anomalies(rgba)
     return {
         "edgePixels": int(edge.sum()),
         "suspects": int(spikes.sum()),
