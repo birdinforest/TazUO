@@ -123,6 +123,12 @@ public static class MiscTab
                 new Accessor<bool>(() => profile.UseSmoothBoatMovement),
                 TazLang.Get("mog_general_clientversionlimitedtooltip"),
                 new SearchMetadata(TazLang.Get("mog_general_smoothboat"), Keywords: [TazLang.Get("mog_kw_boat"), TazLang.Get("mog_kw_smooth")])
+            ),
+            Option.Checkbox(
+                TazLang.Get("mog_general_minimalnaval"),
+                new Accessor<bool>(() => profile.MinimalNavalGuidance),
+                TazLang.Get("mog_general_minimalnaval_tooltip"),
+                new SearchMetadata(TazLang.Get("mog_general_minimalnaval"), Keywords: [TazLang.Get("mog_kw_boat"), "naval", "海战", "极简"])
             )
         ).WithSearch(new SearchMetadata(TazLang.Get("mog_misctab_label"),
             Keywords: [TazLang.Get("mog_kw_misc"), TazLang.Get("mog_kw_miscellaneous"), TazLang.Get("mog_kw_other")], Tags: [TazLang.Get("mog_kw_misc")]));

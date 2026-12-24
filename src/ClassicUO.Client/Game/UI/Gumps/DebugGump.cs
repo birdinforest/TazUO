@@ -24,6 +24,10 @@ namespace ClassicUO.Game.UI.Gumps
         private const string DEBUG_STRING_SMALL_NO_ZOOM = "FPS: {0}";
         private static Point _last_position = new Point(-1, -1);
 
+        internal static string SiegeLabel => TazLang.Get("debug_siege", "Naval siege (GM)");
+        internal static void OpenSiege() => GameActions.Say("[SiegeDebug", 0);
+
+        private readonly NiceButton _siege;
         private uint _timeToUpdate;
         private readonly AlphaBlendControl _alphaBlendControl;
         private string _cacheText = string.Empty;
@@ -49,6 +53,10 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             );
 
+            Add(_siege = new NiceButton(10, 0, 168, 26, ButtonAction.Activate, SiegeLabel, clientUi: true)
+            {
+                ButtonParameter = 1, IsSelectable = false, DisplayBorder = true, IsVisible = false
+            });
             LayerOrder = UILayer.Over;
 
             WantUpdateSize = true;
@@ -57,6 +65,12 @@ namespace ClassicUO.Game.UI.Gumps
         public bool IsMinimized { get; set; }
 
         public override GumpType GumpType => GumpType.Debug;
+
+        public override void OnButtonClick(int buttonID)
+        {
+            if (buttonID == 1 && _siege.IsVisible && World.InGame)
+                OpenSiege();
+        }
 
         public override bool OnMouseDoubleClick(int x, int y, MouseButtonType button)
         {
@@ -139,8 +153,11 @@ namespace ClassicUO.Game.UI.Gumps
 
                 Vector2 size = Fonts.Bold.MeasureString(_cacheText);
 
-                _alphaBlendControl.Width = Width = (int) (size.X + 20);
-                _alphaBlendControl.Height = Height = (int) (size.Y + 20);
+                // The legacy IsMinimized flag selects the expanded diagnostics view.
+                _siege.IsVisible = IsMinimized && World.InGame;
+                _siege.Y = (int)size.Y + 14;
+                _alphaBlendControl.Width = Width = (int)Math.Max(size.X + 20, _siege.IsVisible ? _siege.Width + 20 : 0);
+                _alphaBlendControl.Height = Height = (int)size.Y + 20 + (_siege.IsVisible ? _siege.Height + 4 : 0);
 
                 WantUpdateSize = true;
             }

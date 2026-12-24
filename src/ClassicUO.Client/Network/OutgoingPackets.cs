@@ -3780,6 +3780,49 @@ namespace ClassicUO.Network
             writer.Dispose();
         }
 
+        public static void Send_NavalHelmCommand(
+            this AsyncNetClient socket,
+            byte action,
+            byte arg1 = 0,
+            byte arg2 = 0,
+            ushort x = 0,
+            ushort y = 0,
+            sbyte z = 0,
+            byte arg3 = 0)
+        {
+            const byte ID = 0xBF;
+            int length = AsyncNetClient.PacketsTable.GetPacketLength(ID);
+            var writer = new StackDataWriter(length < 0 ? 32 : length);
+
+            writer.WriteUInt8(ID);
+            if (length < 0)
+            {
+                writer.WriteZero(2);
+            }
+
+            writer.WriteUInt16BE(0x34);
+            writer.WriteUInt8(action);
+            writer.WriteUInt8(arg1);
+            writer.WriteUInt8(arg2);
+            writer.WriteUInt16BE(x);
+            writer.WriteUInt16BE(y);
+            writer.WriteInt8(z);
+            writer.WriteUInt8(arg3);
+
+            if (length < 0)
+            {
+                writer.Seek(1, SeekOrigin.Begin);
+                writer.WriteUInt16BE((ushort)writer.BytesWritten);
+            }
+            else
+            {
+                writer.WriteZero(length - writer.BytesWritten);
+            }
+
+            socket.Send(writer.BufferWritten);
+            writer.Dispose();
+        }
+
         public static void Send_Resync(this AsyncNetClient socket)
         {
             const byte ID = 0x22;

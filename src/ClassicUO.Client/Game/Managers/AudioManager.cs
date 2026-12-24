@@ -13,6 +13,8 @@ namespace ClassicUO.Game.Managers
 {
     public sealed class AudioManager
     {
+        private readonly SiegeAudio _siegeAudio = new();
+        private bool _siegeActive;
         const float SOUND_DELTA = 250;
 
         private bool _canReproduceAudio = true;
@@ -37,6 +39,12 @@ namespace ClassicUO.Game.Managers
         /// </summary>
         public LimitedFIFOCollection<(int, string)> LastPlayedSounds { get; } = new(5);
         public LimitedFIFOCollection<(int, string)> LastPlayedMusic { get; } = new(5);
+
+        internal void ResetSiege()
+        {
+            _siegeAudio.ResetSession();
+            _siegeActive = false;
+        }
 
         public void Initialize()
         {
@@ -98,6 +106,7 @@ namespace ClassicUO.Game.Managers
 
         public void PlaySound(int index, bool skipFilter = false)
         {
+            if (SiegeState.Active) return;
             GlobalSettingsSave globalSettings = ProfileManager.GlobalSettings;
 
             if (!_canReproduceAudio || _audioDeviceDisconnected || globalSettings == null)
@@ -163,6 +172,7 @@ namespace ClassicUO.Game.Managers
 
         public void PlaySoundWithDistance(World world, int index, int x, int y)
         {
+            if (SiegeState.Active) return;
             if (!_canReproduceAudio || _audioDeviceDisconnected || !world.InGame)
             {
                 return;
@@ -230,6 +240,7 @@ namespace ClassicUO.Game.Managers
 
         public void PlayMusic(int music, bool iswarmode = false, bool is_login = false, bool skipIgnore = false)
         {
+            if (SiegeState.Active) return;
             if (!_canReproduceAudio || _audioDeviceDisconnected)
             {
                 return;
@@ -338,7 +349,7 @@ namespace ClassicUO.Game.Managers
 
                     try
                     {
-                        _currentMusic[i].Volume = i == 0 && _currentMusic[1] != null ? 0 : volume;
+                        _currentMusic[i].Volume = SiegeState.Active || i == 0 && _currentMusic[1] != null ? 0 : volume;
                     }
                     catch (Exception ex)
                     {
@@ -398,6 +409,7 @@ namespace ClassicUO.Game.Managers
 
         public void PlayAmbientSound(int index, float volume, bool skipFilter = false)
         {
+            if (SiegeState.Active) return;
             if (!_canReproduceAudio || _audioDeviceDisconnected)
             {
                 return;
@@ -540,6 +552,20 @@ namespace ClassicUO.Game.Managers
                 _nextAudioHealthCheck = Time.Ticks + 5000;
             }
 
+            bool siege = SiegeState.Active;
+            if (siege != _siegeActive)
+            {
+                _siegeActive = siege;
+                if (siege)
+                {
+                    StopSounds();
+                    StopAmbientSound();
+                }
+                else _siegeAudio.Stop();
+                UpdateCurrentMusicVolume();
+            }
+            if (siege) _siegeAudio.Update(ProfileManager.GlobalSettings);
+
             bool runninWarMusic = _currentMusic[1] != null;
             GlobalSettingsSave globalSettings = ProfileManager.GlobalSettings;
 
@@ -562,7 +588,7 @@ namespace ClassicUO.Game.Managers
                                 volume = i == 0 && runninWarMusic || !globalSettings.EnableMusic ? 0 : globalSettings.MusicVolume / SOUND_DELTA;
                             }
 
-                            _currentMusic[i].Volume = volume;
+                            _currentMusic[i].Volume = siege ? 0 : volume;
                         }
                     }
                     else if (!globalSettings.ReproduceSoundsInBackground && _currentMusic[i].Volume != 0.0f)
@@ -717,6 +743,7 @@ namespace ClassicUO.Game.Managers
         {
             try
             {
+                _siegeAudio.Stop();
                 StopSounds();
                 StopMusic();
                 StopAmbientPlayback(clearState: false);

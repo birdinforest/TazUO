@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using ClassicUO.Game.Data;
+using Microsoft.Xna.Framework;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Network;
 using ClassicUO.Utility.Collections;
@@ -28,6 +29,34 @@ namespace ClassicUO.Game.Managers
             _world = world;
         }
 
+
+        internal static Vector2 StepDeltaWorld(Direction dir) => (dir & Direction.Mask) switch
+        {
+            Direction.North => new Vector2(0f, -1f),
+            Direction.Right => new Vector2(1f, -1f),
+            Direction.East => new Vector2(1f, 0f),
+            Direction.Down => new Vector2(1f, 1f),
+            Direction.South => new Vector2(0f, 1f),
+            Direction.Left => new Vector2(-1f, 1f),
+            Direction.West => new Vector2(-1f, 0f),
+            Direction.Up => new Vector2(-1f, -1f),
+            _ => Vector2.Zero
+        };
+
+        internal bool TryGetBoatWorldCenter(uint serial, out float wx, out float wy, out float wz)
+        {
+            Item item = _world.Items.Get(serial);
+            if (item == null || item.IsDestroyed)
+            {
+                wx = wy = wz = 0f;
+                return false;
+            }
+
+            wx = item.X + (item.Offset.X + item.Offset.Y) / 44f;
+            wy = item.Y + (item.Offset.Y - item.Offset.X) / 44f;
+            wz = item.Z;
+            return true;
+        }
 
         private int GetVelocity(byte speed)
         {

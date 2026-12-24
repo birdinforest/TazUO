@@ -399,6 +399,7 @@ namespace ClassicUO.Configuration
 
         public bool AnimatedWaterEffect { get; set => SetProperty(ref field, value); } = false;
         public bool EnableWeatherEffects { get; set => SetProperty(ref field, value); } = false;
+        public bool ReduceSiegeLightning { get; set => SetProperty(ref field, value); }
         public bool EnableEnhancedWeather { get; set => SetProperty(ref field, value); } = false;
 
         public bool PartyAura { get; set => SetProperty(ref field, value); }
@@ -444,6 +445,9 @@ namespace ClassicUO.Configuration
         public bool TextFading { get; set => SetProperty(ref field, value); } = true;
 
         public bool UseSmoothBoatMovement { get; set => SetProperty(ref field, value); }
+        public bool MinimalNavalGuidance { get; set => SetProperty(ref field, value); }
+        public int NavalStatusHudX { get; set => SetProperty(ref field, value); } = -1;
+        public int NavalStatusHudY { get; set => SetProperty(ref field, value); } = -1;
 
         public bool IgnoreStaminaCheck { get; set => SetProperty(ref field, value); }
 

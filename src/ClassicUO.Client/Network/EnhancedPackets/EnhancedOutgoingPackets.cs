@@ -81,6 +81,26 @@ internal static class EnhancedOutgoingPackets
         }
     }
 
+    public static void SendRiftExpeditionAction(this AsyncNetClient socket, byte action, uint gateSerial)
+    {
+        if (!EnhancedPacketHandler.Enabled)
+            return;
+
+        StackDataWriter writer = Extensions.GetWriter(EnhancedPacketType.RiftExpedition);
+        try
+        {
+            writer.WriteUInt16BE(RiftExpeditionPacket.Version);
+            writer.WriteUInt8(action);
+            writer.WriteUInt32BE(gateSerial);
+            writer.FinalLength();
+            socket.Send(writer.BufferWritten, true);
+        }
+        finally
+        {
+            writer.Dispose();
+        }
+    }
+
     public static void SendEnhancedPacket(this AsyncNetClient socket)
     {
         EnhancedPacketType id = EnhancedPacketType.EnableEnhancedPacket;

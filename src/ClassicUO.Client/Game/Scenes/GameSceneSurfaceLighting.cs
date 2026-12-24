@@ -169,4 +169,19 @@ public partial class GameScene
         return new SurfaceLighting(new Vector3(.46f, .46f, .76f), roughness, obj.Z * 4f,
             SurfaceLocalLight(obj), GroundY: groundY);
     }
+
+    internal bool HasRoofAbove(int worldX, int worldY, int worldZ)
+    {
+        var map = _world?.Map;
+        if (map == null) return false;
+        for (var tile = map.GetTile(worldX, worldY, false); tile != null; tile = tile.TNext)
+        {
+            if (tile.Z <= worldZ) continue;
+            if (tile is Static s && (s.ItemData.IsRoof || (s.ItemData.IsSurface && tile.Z >= worldZ + 8)) ||
+                tile is Item item && (item.ItemData.IsRoof || (item.ItemData.IsSurface && tile.Z >= worldZ + 8)) ||
+                tile is Multi multi && (multi.ItemData.IsRoof || (multi.ItemData.IsSurface && tile.Z >= worldZ + 8)))
+                return true;
+        }
+        return false;
+    }
 }

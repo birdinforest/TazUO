@@ -82,6 +82,10 @@
                       Condition="'$(ExpeditionBuild)' == 'true'"
                       WithCulture="false"
                       LogicalName="ClassicUO.Configuration.language.ZH.ini" />
+    <None Include="../../art/audio/britain-siege-v1/ready/*.wav;../../art/audio/britain-siege-v1/manifest.json"
+          Condition="Exists('../../art/audio/britain-siege-v1/manifest.json')"
+          Link="Data/Audio/britain-siege-v1/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/Frostward/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Data/WorldMaterials/materials.json;Data/WorldMaterials/SkaraHD/manifest.json;Data/WorldMaterials/SkaraHD/world-statics.json;Data/WorldMaterials/SkaraHD/*.png"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

@@ -512,6 +512,7 @@ public static class VideoTab
                 new Accessor<bool>(() => profile.AnimatedWaterEffect),
                 search: new SearchMetadata(TazLang.Get("mog_videotab_misc_animwater"), Keywords: [TazLang.Get("mog_kw_water"), TazLang.Get("mog_kw_anim")])
             ),
+            Option.Checkbox(TazLang.Get("reduce_siege_lightning"), new Accessor<bool>(() => profile.ReduceSiegeLightning)),
             OptionsUi.CheckBoxGroup(
                 new PropertyBinder(
                     new Accessor<bool>(() => profile.EnableEnhancedWeather, b =>

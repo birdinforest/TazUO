@@ -278,10 +278,16 @@ namespace ClassicUO.Game.UI.Gumps
                 content.AddToRight
                 (
                     new CheckboxWithLabel(TazLang.Get("mog_general_smoothboat"), isChecked: profile.UseSmoothBoatMovement,
-                        valueChanged: (b) => { profile.UseSmoothBoatMovement = b; }), true,
-                    page
+                        valueChanged: (b) => { profile.UseSmoothBoatMovement = b; }), true, page
                 );
             }
+
+            content.BlankLine();
+
+            var minimalNavalCheckbox = new CheckboxWithLabel(TazLang.Get("mog_general_minimalnaval"), isChecked: profile.MinimalNavalGuidance,
+                valueChanged: (b) => { profile.MinimalNavalGuidance = b; });
+            minimalNavalCheckbox.SetTooltip(TazLang.Get("mog_general_minimalnaval_tooltip"));
+            content.AddToRight(minimalNavalCheckbox, true, page);
 
             content.BlankLine();
 
@@ -1356,6 +1362,8 @@ namespace ClassicUO.Game.UI.Gumps
 
             content.BlankLine();
 
+            content.AddToRight(new CheckboxWithLabel(TazLang.Get("reduce_siege_lightning"),
+                isChecked: profile.ReduceSiegeLightning, valueChanged: b => profile.ReduceSiegeLightning = b), true, page);
             content.AddToRight(new CheckboxWithLabel("Enable post processing effects", 0,
                 profile.EnablePostProcessingEffects, (b) =>
                 {

@@ -233,8 +233,9 @@ namespace ClassicUO.Game.Scenes
 
         private void UpdateLightingPreview()
         {
+            UpdateSiegeClimate();
             LightingPreview.Update(_world.Light.IsometricLevel, _world.Weather.CurrentWeather);
-            if (LightingPreview.Weather is PreviewWeather.Rain or PreviewWeather.Snow)
+            if (LightingPreview.Siege.Visible || LightingPreview.Weather is PreviewWeather.Rain or PreviewWeather.Snow)
             {
                 bool enhanced = _world.Weather is EnhancedWeather;
                 if (_previewWeather == null || enhanced != (_previewWeather is EnhancedWeather))
@@ -243,8 +244,8 @@ namespace ClassicUO.Game.Scenes
                     _previewWeather = enhanced ? new EnhancedWeather(_world, preview: true) : new Weather(_world, preview: true);
                 }
                 _previewWeather.Generate(
-                    LightingPreview.Weather == PreviewWeather.Rain ? WeatherType.WT_RAIN : WeatherType.WT_SNOW,
-                    (byte)LightingPreview.Precipitation, 75);
+                    LightingPreview.Siege.Visible || LightingPreview.Weather == PreviewWeather.Rain ? WeatherType.WT_RAIN : WeatherType.WT_SNOW,
+                    LightingPreview.Siege.Visible ? (SiegeIndoors ? (byte)0 : LightingPreview.Siege.Density) : (byte)LightingPreview.Precipitation, 75);
             }
             else
             {
@@ -540,6 +541,11 @@ namespace ClassicUO.Game.Scenes
 
             AsyncNetClient.Socket.Disconnected -= SocketOnDisconnected;
             _ = AsyncNetClient.Socket.Disconnect();
+            SiegeState.Reset();
+            Client.Game.Audio?.ResetSiege();
+            DisposeNavalEffects();
+            DisposeNavalHelm();
+            DisposeRiftExpedition();
             SkaraSample.Dispose();
             DisposeSkaraHouseToggle();
             DisposeSkaraExhibit();
@@ -1190,6 +1196,10 @@ namespace ClassicUO.Game.Scenes
             _world.Weather.UpdateAudio();
             _animatedStaticsManager.Process();
             _world.BoatMovingManager.Update();
+            UpdateNavalHelm();
+            UpdateNavalEffects();
+            UpdateRiftExpedition();
+
             if (!MountedDragonInFlight)
                 _world.Player.Pathfinder.ProcessAutoWalk();
             _world.DelayedObjectClickManager.Update();
@@ -1217,7 +1227,7 @@ namespace ClassicUO.Game.Scenes
             bool useWASD = ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys;
 
             UpdateDragonSteering();
-            if (!MountedDragonInFlight && !MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
+            if (!MountedDragonInFlight && !NavalHelmActive && !MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
             {
                 Direction dir = DirectionHelper.DirectionFromKeyboardArrows(
                     _flags[0],
@@ -1485,6 +1495,12 @@ namespace ClassicUO.Game.Scenes
                 Profiler.ExitContext("DrawLights");
             }
 
+            if (!SkaraCameraRotated && !SkaraGroundOnly)
+            {
+                DrawNavalPostLightingOverlay(batcher, Matrix.Identity);
+                DrawRiftPostLightingOverlay(batcher, Matrix.Identity);
+            }
+
             Profiler.EnterContext("DrawOverlays");
 
             // Overheads (names, health bars, overhead text) can optionally be drawn in screen
@@ -1504,6 +1520,8 @@ namespace ClassicUO.Game.Scenes
                 batcher.Begin(null, Camera.ViewTransformMatrix);
                 DrawSelection(batcher);
                 batcher.End();
+                DrawRiftWorldLabels(batcher);
+                DrawNavalHelmHud(batcher);
             }
             else
             {
@@ -1619,7 +1637,8 @@ namespace ClassicUO.Game.Scenes
             Profiler.Count("SurfaceEnabled", _surfaceLighting ? 1 : 0);
             if (UseWorldMaterials)
                 _materials.BeginFrame(_world, batcher, _offset, ProfileManager.CurrentProfile.DisableWeather,
-                    LightingPreview.Weather == PreviewWeather.Server ? null : LightingPreview.Weather == PreviewWeather.Rain,
+                    LightingPreview.Siege.Visible ? LightingPreview.Siege.Density > 0 :
+                        LightingPreview.Weather == PreviewWeather.Server ? null : LightingPreview.Weather == PreviewWeather.Rain,
                     LightingPreview.Wetness);
             PrepareSkaraExhibit(batcher);
             _skaraSpriteLamp = Vector4.Zero;
@@ -1676,6 +1695,10 @@ namespace ClassicUO.Game.Scenes
                     try
                     {
                         DrawWorldObjects(batcher);
+                        DrawNavalRangeOverlay(batcher);
+                        DrawNavalHelmWorldOverlay(batcher);
+                        DrawNavalEffects(batcher);
+                        DrawRiftWorldOverlay(batcher);
                     }
                     finally
                     {
@@ -1696,7 +1719,7 @@ namespace ClassicUO.Game.Scenes
                 ProfileManager.CurrentProfile?.DisableWeather != true))
             {
                 Profiler.EnterContext("Weather");
-                (LightingPreview.Weather == PreviewWeather.Server ? _world.Weather : _previewWeather)
+                (!LightingPreview.Siege.Visible && LightingPreview.Weather == PreviewWeather.Server ? _world.Weather : _previewWeather)
                     ?.Draw(batcher, 0, 0, MAX_LAYER_DEPTH - 1);
                 Profiler.ExitContext("Weather");
             }
@@ -1976,6 +1999,8 @@ namespace ClassicUO.Game.Scenes
                 );
             }
 
+            DrawNavalDynamicLights(batcher);
+            DrawRiftDynamicLights(batcher);
             _lightCount = 0;
 
             batcher.SetBlendState(null);
@@ -2109,7 +2134,7 @@ namespace ClassicUO.Game.Scenes
         private void EnsureWorldMatrix(int rtW, int rtH, int vpW, int vpH)
         {
             var vpCenter = new Vector2(vpW * 0.5f, vpH * 0.5f);
-            Vector2 camOffset = Camera.Offset;
+            Vector2 camOffset = Camera.Offset + _navalShakeOffset;
             var rtCenter = new Vector2(rtW * 0.5f, rtH * 0.5f);
 
             Matrix.CreateTranslation(-vpCenter.X, -vpCenter.Y, 0f, out Matrix matTrans1);

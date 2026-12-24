@@ -25,7 +25,8 @@ internal sealed class LightingPreview
     internal float AoStrength { get; set; } = 1f;
     internal float RoughnessStrength { get; set; } = 1f;
 
-    internal bool OverrideLight => OverrideTime || Weather != PreviewWeather.Server;
+    internal SiegeClimate Siege { get; set; }
+    internal bool OverrideLight => Siege.Visible || OverrideTime || Weather != PreviewWeather.Server;
     internal Vector3 LightColor { get; private set; }
     internal Vector2 ShadowPerPixel { get; private set; }
     internal float ShadowOpacity { get; private set; }
@@ -92,7 +93,7 @@ internal sealed class LightingPreview
 
     internal void Update(float serverLight, WeatherType? serverWeather)
     {
-        float cloud = Weather switch
+        float cloud = Siege.Visible ? Siege.Cloud : Weather switch
         {
             PreviewWeather.Cloudy => .72f,
             PreviewWeather.Rain or PreviewWeather.Snow => .86f,
@@ -104,6 +105,9 @@ internal sealed class LightingPreview
         if (!OverrideTime)
         {
             LightColor = new Vector3(serverLight * (1f - cloud * .2f));
+            if (Siege.Visible)
+                LightColor = LightColor * Vector3.Lerp(Vector3.One, new Vector3(.91f, .96f, 1f), cloud)
+                    + new Vector3(.12f, .15f, .19f) * Siege.Lightning;
             return;
         }
 

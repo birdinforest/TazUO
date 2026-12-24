@@ -467,6 +467,9 @@ namespace ClassicUO.Game.Scenes
             if (BeginSkaraOrbit())
                 return true;
 
+            if (TryHandleNavalHelmLeftDown())
+                return true;
+
             // Drop focus from other inputs the instant the world is pressed, not just on release,
             // so a press-and-hold (e.g. hold-to-walk) also releases the previously focused field.
             UIManager.RestoreSystemChatFocus();
@@ -555,6 +558,9 @@ namespace ClassicUO.Game.Scenes
                     _skaraFocusOffset = _skaraOrbitPivot - _skaraExhibit.CameraFocus;
                 return true;
             }
+
+            if (TryHandleNavalHelmLeftUp())
+                return true;
 
             if (
                 UIManager.PopupMenu != null
@@ -1060,6 +1066,9 @@ namespace ClassicUO.Game.Scenes
                 return false;
             }
 
+            if (TryHandleNavalHelmRightDown())
+                return true;
+
             _rightMousePressed = true;
             _continueRunning = false;
             StopFollowing();
@@ -1080,6 +1089,9 @@ namespace ClassicUO.Game.Scenes
             _rightMousePressed = false;
             StopDragonSteering();
             if (MountedDragonInFlight)
+                return true;
+
+            if (TryHandleNavalHelmRightUp())
                 return true;
 
             if (_boatIsMoving)
@@ -1140,6 +1152,9 @@ namespace ClassicUO.Game.Scenes
             {
                 return false;
             }
+
+            if (NavalHelmActive)
+                return true;
 
             _rightMousePressed = true;
             _continueRunning = false;
@@ -1256,6 +1271,11 @@ namespace ClassicUO.Game.Scenes
 
         internal override bool OnMouseWheel(bool up)
         {
+            if (TryHandleNavalHelmMouseWheel(up))
+            {
+                return true;
+            }
+
             if (HotKeys.IsPressed(HotKeyRegistrar.ItemDragLockId) && Client.Game.UO.GameCursor.ItemHold.Enabled)
             {
                 if (!up && !Client.Game.UO.GameCursor.ItemHold.IsFixedPosition)
@@ -1441,6 +1461,11 @@ namespace ClassicUO.Game.Scenes
             if (key == SDL.SDL_Keycode.SDLK_ESCAPE && _world.TargetManager.IsTargeting)
             {
                 _world.TargetManager.CancelTarget();
+            }
+
+            if (TryHandleNavalHelmKeyDown(e))
+            {
+                return;
             }
 
             if (UIManager.KeyboardFocusControl != UIManager.SystemChat.TextBoxControl)

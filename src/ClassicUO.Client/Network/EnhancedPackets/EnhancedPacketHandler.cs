@@ -23,6 +23,8 @@ public class EnhancedPacketHandler
         Handler.Add(EnhancedPacketType.EnableEnhancedPacket, EnableEnhancedPacket);
         Handler.Add(EnhancedPacketType.DisableFeatures, DisableFeatures);
         Handler.Add(EnhancedPacketType.DragonFlight, DragonFlightPacket.Receive);
+        Handler.Add(EnhancedPacketType.NavalEffect, NavalEffectPacket.Receive);
+        Handler.Add(EnhancedPacketType.RiftExpedition, RiftExpeditionPacket.Receive);
     }
 
     /// <summary>
