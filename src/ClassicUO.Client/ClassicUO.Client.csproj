@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ExpeditionBuild)' == 'true'">
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <FileVersion>$(Version).0</FileVersion>
     <Product>Ultima Expedition</Product>
   </PropertyGroup>

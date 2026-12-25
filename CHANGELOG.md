@@ -1,5 +1,18 @@
 # Changelog
-All notable changes to TazUO will be recorded here.
+All notable changes to TazUO and Ultima Expedition will be recorded here.
+
+---
+
+## Ultima Expedition 1.0.2 (2026-12-26)
+* ***Fix:*** Fixed equipment durability tracking (`DurabilityManager`) failing to parse Memento localized/colored OPL durability lines (`<BASEFONT COLOR=#808080>durability X / Y</BASEFONT>`, `耐久度 X / Y`, and Traditional Chinese Cliloc `耐用度 X / Y`), which previously kept the top-left paperdoll durability icon hidden and left the Equipment Durability Gump empty
+* ***Localization:*** Added Simplified Chinese strings `durability_minimize_tooltip` and `durability_title` in `language.ZH.ini`, and corrected `mog_kw_durability` (`可流性` → `耐久度`)
+* ***Tests:*** Added `DurabilityManagerTests` (14 cases) covering English, localized colored English, Simplified/Traditional Chinese, multiline durability bonus prefixes, and non-matching OPL inputs
+
+## Ultima Expedition 1.0.1 (2026-12-20)
+* ***Fix:*** Unified surface-lit legacy grass across flat and sloped terrain (`6168ca202`, game revision `r5`)
+
+## Ultima Expedition 1.0.0 (2026-12-15)
+* ***Release:*** Initial Ultima Expedition baseline with FE map loading, dynamic Gump image localization with embedded Noto font, Frostward particle atlas, and self-contained Windows/macOS releases
 
 ---
 

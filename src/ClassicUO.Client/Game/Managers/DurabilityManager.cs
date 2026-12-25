@@ -43,6 +43,11 @@ namespace ClassicUO.Game.Managers
 {
     public class DurabilityManager : IDisposable
     {
+        private static readonly Regex DurabilityRegex = new(
+            @"(?<![A-Za-z])(?:durability|耐久度|耐用度)[\s:：]+(\d+)\s*/\s*(\d+)",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled
+        );
+
         private readonly Dictionary<uint, DurabiltyProp> _itemLayerSlots = new();
 
         private static readonly Layer[] _equipLayers =
@@ -73,7 +78,7 @@ namespace ClassicUO.Game.Managers
             if (!World.Items.TryGetValue(e.Serial, out GameObjects.Item item) || item.IsDestroyed)
                 return;
 
-            if (item.Container == World.Player.Serial && _equipLayers.Contains(item.Layer))
+            if (World.Player != null && item.Container == World.Player.Serial && _equipLayers.Contains(item.Layer))
             {
                 DurabiltyProp durability = ParseDurability((int)item.Serial, e.Data);
 
@@ -91,18 +96,23 @@ namespace ClassicUO.Game.Managers
             HasDurabilityData = _itemLayerSlots.Count > 0;
         }
 
-        private static DurabiltyProp ParseDurability(int serial, string data)
+        internal static DurabiltyProp ParseDurability(int serial, string data)
         {
-            MatchCollection matches = Regex.Matches(data, @"(?<=Durability )(\d*) / (\d*)"); //This should match 45 / 255 for example
-
-            if (matches.Count == 0)
+            if (string.IsNullOrEmpty(data))
             {
                 return new DurabiltyProp();
             }
 
-            string[] parts = data.Substring(matches[0].Index, matches[0].Length).Split('/');
+            Match match = DurabilityRegex.Match(data);
 
-            return int.TryParse(parts[0].Trim(), out int min) && int.TryParse(parts[1].Trim(), out int max) ? new DurabiltyProp(serial, min, max) : new DurabiltyProp();
+            if (!match.Success)
+            {
+                return new DurabiltyProp();
+            }
+
+            return int.TryParse(match.Groups[1].Value, out int min) && int.TryParse(match.Groups[2].Value, out int max)
+                ? new DurabiltyProp(serial, min, max)
+                : new DurabiltyProp();
         }
 
         public void Dispose() => EventSink.OPLOnReceive -= OnOPLReceive;
